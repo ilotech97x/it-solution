@@ -986,3 +986,43 @@ img[hidden]{display:none!important}
 #legendeCarteLive{top:52px}
 .legende-carte,p.carte-legende{margin:0}
 .lv-fin>b{white-space:nowrap}
+
+/* ---- mode lancement (lancement.js) : « Bientôt sur Woulib », Food avec Woulib Maison, réglages de l'administration */
+.bas a[href="#/bientot"]{--c:#7A4A00;--cd:#FFF1C9}.bas a[href="#/compte"],.bas a[href="#/connexion"]{--c:#4C2DB3;--cd:#ECE6FF}
+.rubs a{position:relative}
+.rubs a.bientot-p{color:var(--texte-2);border-style:dashed;background:transparent}
+.rubs a.bientot-p em{font:800 10px/1 var(--police);letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:99px;background:var(--soleil-doux);color:#7A4A00}
+.bientot{padding-top:18px;padding-bottom:32px}
+.bt-hero{display:grid;justify-items:center;text-align:center;gap:8px;padding:28px 18px;border-radius:var(--r-carte);background:linear-gradient(160deg,var(--food-doux),var(--soleil-doux))}
+.bt-hero h1{margin:0;font-size:26px}.bt-hero p{margin:0;max-width:440px;color:var(--texte-2)}
+.bt-hero em{font:800 12px/1 var(--police);letter-spacing:.06em;text-transform:uppercase;color:var(--food)}
+.bt-ico{display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--surface);color:var(--food);box-shadow:var(--ombre-1)}
+.bt-ico svg{width:30px;height:30px}.bt-ico.petit{width:46px;height:46px;border-radius:14px;flex:none;background:var(--food-doux);box-shadow:none}.bt-ico.petit svg{width:24px;height:24px}
+.bt-quoi{margin:18px 0 6px}.bt-quoi h2{font-size:17px;margin:0 0 8px}
+.bt-quoi ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bt-quoi li{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--ligne)}
+.bt-quoi li svg{flex:none;width:20px;height:20px;color:var(--com);margin-top:1px}
+.bt-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}.bt-actions .btn{flex:1 1 220px}
+.bt-note{margin:4px 0 8px}
+.bt-liste{display:grid;gap:12px;margin:16px 0}
+.bt-carte{display:grid;gap:10px;padding:12px;border-radius:20px;background:var(--surface);border:1px solid var(--ligne);box-shadow:var(--ombre-1)}
+.bt-lien{display:flex;align-items:center;gap:12px;color:var(--encre);text-decoration:none}
+.bt-lien>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}.bt-lien b{font-size:16px}.bt-lien small{color:var(--texte-2);font-size:13px;line-height:1.35}
+.bt-lien>svg{flex:none;width:20px;height:20px;color:var(--texte-2)}
+.bt-carte .btn{justify-self:start}
+.mz-hero{display:grid;border-radius:var(--r-carte);overflow:hidden;background:var(--surface);border:1px solid var(--ligne);box-shadow:var(--ombre-1);margin:14px 0}
+.mz-img{display:block;aspect-ratio:16/9;background:var(--food-doux);overflow:hidden}.mz-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mz-txt{display:grid;gap:6px;padding:14px}.mz-txt em{font:800 12px/1 var(--police);letter-spacing:.06em;text-transform:uppercase;color:var(--food)}
+.mz-txt h2{margin:0;font-size:22px}.mz-txt p{margin:0;color:var(--texte-2);font-size:14px}
+.mz-infos{display:flex;flex-wrap:wrap;gap:6px 14px;font:700 13px var(--police);color:var(--texte-2)}.mz-infos .ouv{color:var(--com)}.mz-infos .fer{color:var(--food)}
+.mz-chips{position:sticky;top:0;z-index:3;display:flex;gap:8px;padding:8px 0;background:var(--fond,#FFF8F3)}
+.mz-liste{display:grid;gap:10px}.mz-plat .prod-t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mz-sec{scroll-margin-top:56px}.mz-note{margin:18px 0 0}
+.mz-vide{margin-top:14px}
+.lancement-adm .panneau{margin:14px 0}.lancement-adm h2{margin:0 0 6px;font-size:18px}
+.lc-mod{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--ligne)}.lc-mod small{display:block;color:var(--texte-2);font-weight:600}
+.lc-rel{padding:12px 0;border-top:1px solid var(--ligne)}.lc-rel header{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline}
+.lc-chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.lc-chiffres>div{padding:8px;border-radius:12px;background:var(--doux-fond);display:grid;gap:2px}
+.lc-chiffres small{font-size:11px;color:var(--texte-2);line-height:1.2}.lc-chiffres b{font-size:15px}.lc-chiffres .du{background:var(--soleil-doux)}
+.lv-regle{margin:2px 0 0}
+#lcTaux{display:flex;align-items:flex-end;gap:12px}#lcTaux label{display:grid;gap:4px;font-weight:700}#lcTaux input{width:96px}

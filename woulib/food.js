@@ -253,7 +253,8 @@ const pageMarche = async marche => {
   if (marche !== 'commerce' && !veutRub) { [, v2] = await Promise.all([chargerRegistre(), food2Pret()]); if (!universOuvert('food')) return universFerme('food'); }
   if (marche !== 'commerce') {   // les trois parties : seulement celles que la base sait faire (« Plats maison » = food2.sql, « Courses » = boutique.sql)
     const dispo = RUBS.filter(([k]) => k === 'restaurant' || (k === 'maison' ? v2 : BOUTIQUES)); const el = $('#rubs');
-    if (dispo.length > 1 && el) el.innerHTML = dispo.map(([k, t, ic]) => `<a href="${k === 'restaurant' ? '#/manger' : '#/manger?rub=' + k}" class="${k === rub ? 'on' : ''}" ${k === rub ? 'aria-current="page"' : ''}>${UIF.ic(ic, 26)}<span>${t}</span></a>`).join('');
+    if (LANC && el && ['maison', 'restaurants', 'courses'].some(m => !modOn(m))) el.innerHTML = navRubsLancement(rub === 'restaurant' ? 'restaurants' : rub);   // mode lancement : les parties fermées restent visibles, marquées « Bientôt »
+    else if (dispo.length > 1 && el) el.innerHTML = dispo.map(([k, t, ic]) => `<a href="${k === 'restaurant' ? '#/manger' : '#/manger?rub=' + k}" class="${k === rub ? 'on' : ''}" ${k === rub ? 'aria-current="page"' : ''}>${UIF.ic(ic, 26)}<span>${t}</span></a>`).join('');
     else if (el) el.remove();
     $('#rchForm')?.addEventListener('submit', e => { e.preventDefault(); const m = e.target.q.value.trim(); aller(`#/manger?rub=${rub}${m ? '&q=' + encodeURIComponent(m) : ''}`); });
   }
@@ -310,11 +311,17 @@ const pageMarche = async marche => {
   if (com && !p.q && !p.rayon) afficherBoutiqueAccueil(terr).catch(() => {});   // la boutique ouverte la plus proche, en vitrine
   afficherEnCours('commandes').catch(() => {});
 };
-APP.pages.manger = () => {   // anciennes adresses « #/manger?vue=commerces… » : la rubrique Commerce, sans étape dans l'historique
-  const p = param(); if (p.vue !== 'commerces') return pageMarche('food');
-  const u = new URLSearchParams(Object.entries(p).filter(([k, v]) => v && k !== 'vue')); rediriger('#/commerce' + (u.toString() ? '?' + u : ''));
+APP.pages.manger = async () => {   // anciennes adresses « #/manger?vue=commerces… » : la rubrique Commerce, sans étape dans l'historique
+  const p = param(); if (p.vue === 'commerces') { const u = new URLSearchParams(Object.entries(p).filter(([k, v]) => v && k !== 'vue')); return rediriger('#/commerce' + (u.toString() ? '?' + u : '')); }
+  // mode lancement (lancement.sql) : la partie fermée montre « Bientôt sur Woulib » ; sans « restaurants », Food s'ouvre sur la cuisine de Woulib Maison
+  if (await lancementPret()) {
+    if (p.rub === 'courses' && !modOn('courses')) return pageBientot('courses');
+    if (p.rub === 'restaurant' && !modOn('restaurants')) return pageBientot('restaurants');
+    if (!modOn('restaurants') && p.rub !== 'courses') return modOn('maison') && !p.q ? pageMaison() : pageBientot('restaurants');
+  }
+  return pageMarche('food');
 };
-APP.pages.commerce = () => pageMarche('commerce');
+APP.pages.commerce = async () => { if (await lancementPret() && !modOn('commerce')) return pageBientot('commerce'); return pageMarche('commerce'); };
 // heure écrite à la française : « 22 h », « 11 h 30 », « minuit »
 const hFr = t => t === '24:00' || t === '00:00' ? 'minuit' : t.replace(/^0?(\d{1,2}):(\d{2})$/, (_, h, m) => `${h} h${m === '00' ? '' : ' ' + m}`);
 // carte d'un restaurant ou d'un commerce dans une liste (maquette 23/11) : photo 16:9 avec le badge « délai · frais » dessus, nom et note, puis « Ouvert · cuisine · ville »

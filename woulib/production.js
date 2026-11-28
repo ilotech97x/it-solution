@@ -137,13 +137,16 @@ let ongletLv = 'dispo', minLv = null;
 const lienMission = m => (m.type === 'colis' ? '#/colis/' : '#/livraison/') + m.id;
 const etape = (lettre, titre, p) => `<div class="lv-etape"><i aria-hidden="true">${lettre}</i><div><b>${esc(titre)}</b>${p.nom ? ` · ${esc(p.nom)}` : ''}<div class="petit">${esc([p.adresse, p.commune].filter(Boolean).join(', ') || 'Adresse non précisée')}${p.note ? `<br>📝 ${esc(p.note)}` : ''}</div>
   <div class="actions">${itineraires(p.lat, p.lng, [p.adresse, p.commune].filter(Boolean).join(', '))}${p.telephone ? `<a class="btn btn-s" href="tel:${esc(p.telephone)}">📞 ${esc(p.telephone)}</a>` : ''}</div></div></div>`;
+// ce que gagne le livreur (calculé en SQL : lancement.sql) ; repas de Woulib Maison = commission sur les articles + 100 % des frais de livraison et du pourboire
+const pctL = x => String(Number(x)).replace('.', ',');
+const regleGain = m => m.maison && m.commission_pct != null ? `<p class="muted petit lv-regle">${pctL(m.commission_pct)} % des articles + ${eur(m.frais_part)} de livraison et pourboire</p>` : '';
 function carteMission(m, avecEncaisser) {
-  return `<article class="lv-c"><header><span class="lv-type">${m.type === 'colis' ? '📦 Colis' : '🍱 Repas'}</span>${tag(ST_M[m.statut] || ['gris', m.statut])}<b class="lv-gain">+ ${eur(m.gain)}</b></header>
+  return `<article class="lv-c"><header><span class="lv-type">${m.type === 'colis' ? '📦 Colis' : '🍱 Repas'}</span>${tag(ST_M[m.statut] || ['gris', m.statut])}<b class="lv-gain">Vous gagnez ${eur(m.gain)}</b></header>${regleGain(m)}
     <h3>${esc(m.titre)}${m.articles > 1 ? ` <small>· ${m.articles} articles</small>` : ''}</h3>${m.distance_km != null ? `<p class="muted petit" style="margin:0 0 6px">Trajet ${String(m.distance_km).replace('.', ',')} km</p>` : ''}
     ${htmlEncaissement(m, m.type === 'colis' ? 'colis' : 'livraison')}${etape('A', 'Retrait', m.de)}${m.vers ? etape('B', 'Livraison', m.vers) : ''}
     <div class="actions"><a class="btn btn-p" href="${lienMission(m)}">Ouvrir la mission</a></div></article>`;
 }
-const carteDispo = m => `<article class="lv-c"><header><span class="lv-type">${m.type === 'colis' ? '📦 Colis' : '🍱 Repas'}</span><b class="lv-gain">+ ${eur(m.gain)}</b></header>
+const carteDispo = m => `<article class="lv-c"><header><span class="lv-type">${m.type === 'colis' ? '📦 Colis' : '🍱 Repas'}</span><b class="lv-gain">Vous gagnez ${eur(m.gain)}</b></header>${regleGain(m)}
   <h3>${esc(m.titre)}</h3><p class="petit" style="margin:0">${esc(m.de_commune || '')} → ${esc(m.vers_commune || '?')}</p>
   <p class="muted petit" style="margin:2px 0 8px">${m.jusqu != null ? `à ${m.jusqu} km de vous · ` : ''}${m.distance_km != null ? `trajet ${String(m.distance_km).replace('.', ',')} km · ` : ''}${m.articles || 1} article(s)</p>
   <div class="enc ${Number(m.a_encaisser) > 0 ? 'due' : 'ok'}"><div><b>${Number(m.a_encaisser) > 0 ? `À encaisser : ${eur(m.a_encaisser)}` : 'Rien à encaisser'}</b><small>${esc(libellePaiement({ paiement: m.paiement, paiement_statut: 'a_encaisser' }))}</small></div></div>
@@ -161,7 +164,7 @@ APP.pages.livreur = async () => {
     const liste = { dispo: t.disponibles.length ? t.disponibles.map(carteDispo).join('') : (t.en_ligne ? vide('🛵', 'Aucune mission pour l’instant', 'Vous serez prévenu dès qu’un restaurant ou un client en publie une près de vous.') : vide('⚪', 'Vous êtes hors ligne', 'Passez en ligne pour recevoir des missions.')),
       acceptees: t.acceptees.length ? t.acceptees.map(m => carteMission(m)).join('') : vide('📋', 'Rien d’accepté', 'Les missions que vous acceptez apparaissent ici.'),
       cours: t.en_cours.length ? t.en_cours.map(m => carteMission(m)).join('') : vide('🚀', 'Aucune livraison en cours', 'Une fois la commande récupérée, elle passe ici.'),
-      fin: t.terminees.length ? t.terminees.map(m => `<div class="lv-fin"><div><b>${esc(m.titre)}</b><small>${esc(m.type === 'colis' ? 'Colis' : 'Repas')} · ${esc(jourHeure(m.fin_at || m.maj_at))} · ${esc(libellePaiement(m))}</small></div><b>${m.statut === 'livree' ? '+ ' + eur(m.gain) : tag(ST_M[m.statut])}</b></div>`).join('') : vide('🏁', 'Pas encore de mission terminée', 'Vos 30 derniers jours s’afficheront ici.') }[ongletLv];
+      fin: t.terminees.length ? t.terminees.map(m => `<div class="lv-fin"><div><b>${esc(m.titre)}</b><small>${esc(m.type === 'colis' ? 'Colis' : 'Repas')} · ${esc(jourHeure(m.fin_at || m.maj_at))} · ${esc(libellePaiement(m))}</small></div><b>${m.statut === 'livree' ? '+ ' + eur(m.gain) + (m.maison && m.commission_pct != null ? ` <small class="muted">${pctL(m.commission_pct)} %</small>` : '') : tag(ST_M[m.statut])}</b></div>`).join('') : vide('🏁', 'Pas encore de mission terminée', 'Vos 30 derniers jours s’afficheront ici.') }[ongletLv];
     vue(`<div class="wrap lv-p"><div class="lv-tete"><div><h1>Espace livreur</h1><small class="muted">${esc(t.territoire)}</small></div>
       <button class="lv-onoff ${t.en_ligne ? 'on' : ''}" id="lvOnOff" aria-pressed="${t.en_ligne}"><span class="pt"></span>${t.en_ligne ? 'En ligne' : 'Hors ligne'}</button></div>
       ${part}
@@ -169,7 +172,7 @@ APP.pages.livreur = async () => {
       ${t.a_reverser?.length ? `<div class="panneau lv-rev"><b>💶 À remettre aux restaurants</b>${t.a_reverser.map(x => `<div><span>${esc(x.nom)}</span><b>${eur(x.montant)}</b></div>`).join('')}</div>` : ''}
       <div class="lv-onglets" role="tablist">${onglets.map(([k, n, c]) => `<button role="tab" aria-selected="${k === ongletLv}" data-lv-onglet="${k}">${n}${c ? `<i>${c}</i>` : ''}</button>`).join('')}</div>
       <div class="lv-liste">${liste}</div>
-      <p class="muted petit">Gains calculés par Woulib (frais de livraison, colis). <a href="#/chauffeur">Espace chauffeur complet</a> · <a href="conditions-livreurs.html" target="_blank" rel="noopener">Conditions livreurs</a></p></div>`);
+      <p class="muted petit">${t.taux_commission != null ? `<b>Votre rémunération</b> : sur les repas de Woulib Maison, ${pctL(t.taux_commission)} % du montant des articles, plus 100 % des frais de livraison et des pourboires. Le taux est montré sur chaque course avant d’accepter, puis figé à la livraison. Vous êtes indépendant : vous gérez vos charges. ` : 'Gains calculés par Woulib (frais de livraison, colis). '}<a href="#/chauffeur">Espace chauffeur complet</a> · <a href="conditions-livreurs.html" target="_blank" rel="noopener">Conditions livreurs</a></p></div>`);
   };
   await dessiner();
   $('#app').onclick = async ev => {

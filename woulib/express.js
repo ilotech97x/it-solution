@@ -13,7 +13,7 @@ declarerUnivers('express', { routes: /^#\/(express|colis)\b/, zone: 'move', accu
 
 // ---------------------------------------------------------------- envoyer
 APP.pages.express = async () => {
-  await chargerRegistre(); if (!universOuvert('express')) return universFerme('express');
+  await chargerRegistre(); if (!modOn('colis')) return pageBientot('colis'); if (!universOuvert('express')) return universFerme('express');   // modOn : mode lancement (lancement.sql)
   let terr = terrPrefere() || profil?.territoire || 'Martinique'; if (!TERRITOIRES[terr] || terr === 'Autre pays') terr = 'Martinique';
   const pts = { retrait: null, depot: null }; let taille = 'petit', estim = {}, L = null, carte = null, calques = null;
   vue(`<div class="wrap page-move"><h1 class="titre-move">Delivery</h1><p class="sous-joie">Un colis à envoyer ? On s’en occupe 📦</p>${roles(0, [['#/express', 'J’envoie un colis'], ['#/chauffeur?livreur=1', 'Je livre (livreur)']])}<p class="muted" style="margin:10px 0 14px">📦 Un livreur vérifié récupère le colis et le livre.</p><div class="fiche fiche-d"><div style="position:relative"><div id="carte" class="carte-move"></div><p class="carte-legende" id="legendeCarte" aria-live="polite"></p></div>

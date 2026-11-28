@@ -10,6 +10,11 @@ function declarerUnivers(code, m) { MODULES[code] = m; }
 // registre lu dans la base (statut, ouverture par territoire) ; repli si la base ne répond pas.
 // BASE_V2 : la base a reçu univers.sql, move.sql et food.sql à jour (sinon les fonctions qui en dépendent restent masquées)
 let REGISTRE = null, BASE_V2 = false, BOUTIQUES = false, PROD_V1 = false;   // PROD_V1 : production.sql installé (paiements, conditions acceptées, espace livreur, carte live)
+// LANC : mode lancement (lancement.sql, woulib_lancement()) : { maison, restaurants, courses, commerce, colis, mobility, maison_id }.
+// undefined = pas encore su ; null = lancement.sql pas installé (tout reste ouvert, comme avant). Gardé sur l'appareil pour que la barre du bas soit juste dès le premier écran.
+let LANC = (() => { try { const v = localStorage.getItem('wl-lanc'); return v === null ? undefined : JSON.parse(v); } catch (e) { return undefined; } })();
+const modOn = m => !LANC || LANC[m] !== false;   // un module éteint n'est pas supprimé : sa page montre « Bientôt sur Woulib »
+const lancementPret = async () => { await chargerRegistre(); return LANC; };   // le cache sert à la barre du bas ; une page attend toujours le réglage à jour (une fois par ouverture de l'appli)
 let _unused_prod = null;   // BOUTIQUES : boutique.sql installé
 // « market » et « daily » (doublons de la rubrique Commerce) sont masqués dans la base (univers.sql) et absents d'ici
 const REPLI = [['food', '🍛', 'Woulib Food', 'actif'], ['move', '🚗', 'Woulib Move', 'actif'], ['express', '📦', 'Woulib Express', 'actif'],
@@ -20,8 +25,11 @@ async function chargerRegistre() {
   if (REGISTRE) return REGISTRE;
   try {
     // les trois requêtes partent ensemble (pas de chaîne au démarrage) ; la dernière dit si boutique.sql est installé
-    const [u, t, bq, pv] = await Promise.all([q(sb.from('univers').select('*').order('ordre')), q(sb.from('univers_territoires').select('univers, territoire, actif, parametres')),
-      q(sb.from('restaurants').select('genre').limit(1)).then(() => true, () => false), q(sb.rpc('woulib_production_version')).then(() => true, () => false)]);
+    const [u, t, bq, pv, lanc] = await Promise.all([q(sb.from('univers').select('*').order('ordre')), q(sb.from('univers_territoires').select('univers, territoire, actif, parametres')),
+      q(sb.from('restaurants').select('genre').limit(1)).then(() => true, () => false), q(sb.rpc('woulib_production_version')).then(() => true, () => false),
+      q(sb.rpc('woulib_lancement')).then(r => r || null, () => null)]);
+    const avant = JSON.stringify(LANC); LANC = lanc; try { localStorage.setItem('wl-lanc', JSON.stringify(lanc)); } catch (e) { /* stockage plein ou bloqué */ }
+    if (avant !== JSON.stringify(lanc) && typeof nav === 'function') nav();   // la barre du bas suit le réglage
     REGISTRE = u.filter(x => x.statut !== 'masque').map(x => ({ ...x, fermes: t.filter(y => y.univers === x.code && !y.actif).map(y => y.territoire),
       reglages: Object.fromEntries(t.filter(y => y.univers === x.code && y.parametres).map(y => [y.territoire, y.parametres])) })); BASE_V2 = true;
     BOUTIQUES = bq; PROD_V1 = pv;
@@ -56,7 +64,8 @@ const ICO = Object.fromEntries(Object.entries({
   maison: 'M3 10.5 12 3l9 7.5M5 9v12h14V9M10 21v-6h4v6', drapeau: 'M5 21V4h11l-2 4 2 4H5', etoile: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z',
   coche: 'M5 12l4 4 10-10', document: 'M6 3h9l4 4v14H6zM14 3v5h5', sortie: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10', telephone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
   localiser: 'M12 2v3M12 19v3M2 12h3M19 12h3M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', avion: 'M3 13l7-2 4-7h2l-1 7 6 2v2l-6-1-2 5h-2l1-5-7 1z', poubelle: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
-  partage: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5'
+  partage: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5',
+  bientot: 'M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z'
 }).map(([k, d]) => [k, svg(d)]));
 ICO.trajets = ICO.bouger;
 // territoire que l'appli montre : celui choisi sur cet appareil, sinon celui du profil, sinon la Martinique
@@ -71,17 +80,23 @@ function rubriqueDe(h) {
   const o = si(/^#\/commerce\b/, '#/commerce') || (/^#\/manger\b/.test(p) && /vue=commerces/.test(h) ? '#/commerce' : null)
     || si(/^#\/(express|colis|livraison)\b/, '#/express') || (/^#\/chauffeur\b/.test(p) && /livreur/.test(h) ? '#/express' : null)
     || si(/^#\/(bouger|move|woulib|course|courses|chauffeur|partage|gps)\b/, '#/bouger')
-    || si(/^#\/(compte|connexion|inscription|activite|assistance|notifs|espace-pro|pros|pro|projets|projet|bienvenue|admin)\b/, moi ? '#/compte' : '#/connexion')
+    || si(/^#\/(compte|connexion|inscription|activite|assistance|notifs|espace-pro|pros|pro|projets|projet|bienvenue|admin|lancement|livreur)\b/, moi ? '#/compte' : '#/connexion')
     || si(/^#\/(manger|commandes)\b/, '#/manger') || (p === '#/' || p === '' ? '#/manger' : null);
   if (o === '#/manger' || o === '#/commerce') derniereRubrique = o;
   return o || (/^#\/(resto|suivi|recherche)\b/.test(p) ? derniereRubrique : null);
 }
+const BIENTOT_ONGLETS = ['commerce', 'colis', 'mobility'], ONGLET_MODULE = { '#/commerce': 'commerce', '#/express': 'colis', '#/bouger': 'mobility' };
 const APP = {
   nom: 'Woulib', titre: 'Woulib — repas livrés, VTC, taxis et GPS', accueilConnecte: '#/', apresInscription: '#/bienvenue', pourTel: 'que le restaurant, le chauffeur ou le livreur puisse vous joindre',
   menu: () => [],
   // cinq rubriques, toujours les mêmes (vision Woulib du 09/11), Food en premier et par défaut (maquette validée 23/11) : pas d'onglet « Accueil »
-  menuBas: () => [['#/manger', ICO.manger, 'Food'], ['#/commerce', ICO.commerce, 'Commerce'], ['#/express', ICO.colis, 'Delivery'], ['#/bouger', ICO.bouger, 'Mobility'], [moi ? '#/compte' : '#/connexion', ICO.compte, 'Profil']],
-  ongletDe: h => rubriqueDe(h), racines: ['#/'],
+  // Au lancement (lancement.sql) : Food, un seul onglet « Bientôt » qui regroupe ce qui n'est pas encore ouvert (Commerce, Delivery, Mobility), puis Profil.
+  menuBas: () => [['#/manger', ICO.manger, 'Food'], ...[['#/commerce', ICO.commerce, 'Commerce', 'commerce'], ['#/express', ICO.colis, 'Delivery', 'colis'], ['#/bouger', ICO.bouger, 'Mobility', 'mobility']].filter(x => modOn(x[3])).map(x => x.slice(0, 3)),
+    ...BIENTOT_ONGLETS.some(m => !modOn(m)) ? [['#/bientot', ICO.bientot, 'Bientôt']] : [], [moi ? '#/compte' : '#/connexion', ICO.compte, 'Profil']],
+  // onglet éclairé : un module fermé n'a pas d'onglet, on éclaire « Bientôt » (sauf l'espace du livreur ou du chauffeur, qui reste sous « Profil »)
+  ongletDe: h => { const o = rubriqueDe(h);
+    if (o && ONGLET_MODULE[o] && !modOn(ONGLET_MODULE[o])) return /^#\/(chauffeur|livreur)(\/|\?|$)/.test(h) ? (moi ? '#/compte' : '#/connexion') : '#/bientot';
+    return /^#\/bientot(\/|\?|$)/.test(h) ? '#/bientot' : o; }, racines: ['#/'],
   // ordinateur : le rail latéral porte aussi le logo et l'espace pro (ce ne sont pas des onglets du téléphone)
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Woulib, accueil">Woulib</a>',
   menuRail: () => [['#/espace-pro', ICO.pro, 'Espace pro']],
@@ -192,7 +207,7 @@ const PROFILS = () => [[ICO.accueil, 'Commander et me déplacer', 'Repas, course
   [ICO.manger, 'J’ai un restaurant, un snack, un traiteur', 'Votre carte en ligne, des livreurs sans en embaucher.', '#/pro/resto/nouveau', `Commission ${tauxPro('food')} % sur les repas`],
   ...!BOUTIQUES ? [] : [[ICO.commerce, 'J’ai un commerce : boissons, épicerie, dépannage', 'Votre boutique en ligne : les clients remplissent leur panier, vous livrez ou ils passent prendre.', '#/pro/boutique/nouveau', `Commission ${tauxPro('food', 'commission_commerces_pct')} % sur les ventes`]],
   [ICO.taxi, 'Je suis chauffeur VTC ou taxi', 'Des courses près de chez vous, payées directement par le client.', '#/chauffeur', `Commission ${tauxPro('move')} % sur les courses`],
-  [ICO.colis, 'Je veux livrer (scooter, vélo, voiture)', 'Les frais de livraison et 100 % des pourboires pour vous.', '#/chauffeur', 'Commission 10 % sur les frais de livraison, 0 % sur les pourboires'],
+  [ICO.colis, 'Je veux livrer (scooter, vélo, voiture)', LANC?.maison ? 'Une commission sur chaque repas livré, plus 100 % des frais de livraison et des pourboires. Statut indépendant.' : 'Les frais de livraison et 100 % des pourboires pour vous.', '#/chauffeur', LANC?.maison ? 'Commission sur les repas livrés, payée chaque semaine' : 'Commission 10 % sur les frais de livraison, 0 % sur les pourboires'],
   [ICO.pro, 'Je propose mes services', 'Ménage, jardin, bricolage, informatique, conciergerie…', 'https://immo.ilo-tech.com/#/compte/partenaire', `Commission ${tauxPro('living')} % sur les prestations`],
   [ICO.maison, 'Je loue un logement', 'Villa, gîte, appartement : vos réservations, vos règles.', 'https://immo.ilo-tech.com/#/compte/logements', `Commission ${tauxPro('living')} % sur les séjours`],
   [ICO.billet, 'J’organise des événements', 'Billets QR code, contrôle à l’entrée, liste des participants.', '../pass/#/orga', `Commission ${tauxPro('events')} % sur les billets payants, 0 % sur les gratuits`]];
@@ -241,7 +256,8 @@ APP.pages.compte = async sous => {
       ['mentions-legales.html', ICO.document, 'Mentions légales', ''], ['conditions-livreurs.html', ICO.document, 'Conditions livreurs et chauffeurs', ''], ['conditions-commercants.html', ICO.document, 'Conditions commerçants et restaurants', '']])}
     ${groupe('Plus', [['#/compte/favoris', ICO.coeur, 'Favoris', 'Restaurants et commerces'], ['#/projets', ICO.calendrier, 'Mes projets', 'Anniversaire, mariage, séjour…'], ['#/gps', ICO.gps, 'GPS et alertes route', 'Itinéraire, guidage à la voix, accidents et routes coupées'],
       ['../pass/', ICO.billet, 'Événements et billets', 'Sur EventPass, même compte'], ['https://immo.ilo-tech.com/', ICO.maison, 'Logements et séjours', 'Sur Kaz An Nou, même compte'],
-      ...profil?.role === 'admin' || mesModerations.length ? [['../central/', ICO.bouclier, 'Administration (ILO Central)', 'Validations, modération, assistance, chiffres']] : []])}
+      ...profil?.role === 'admin' || mesModerations.length ? [['../central/', ICO.bouclier, 'Administration (ILO Central)', 'Validations, modération, assistance, chiffres']] : [],
+      ...profil?.role === 'admin' && LANC ? [['#/lancement', ICO.bientot, 'Lancement et livreurs', 'Modules ouverts, Woulib Maison, commission, relevé']] : []])}
     <div class="menu-g" style="margin-top:14px">${ligne(['#/deconnexion', ICO.sortie, 'Se déconnecter', '', 'ko'])}</div></div>`);
 };
 // bouton « Signaler » d'un restaurant, d'une commande, d'une course… (data-signaler = type, data-id, data-univers, data-nom)

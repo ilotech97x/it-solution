@@ -35,7 +35,7 @@ const lieuxDuCompte = () => moi ? q(sb.from('adresses').select('*').order('creat
 const iconeLieu = t => /maison|chez/i.test(t) ? '🏠' : /travail|bureau|boulot/i.test(t) ? '💼' : '⭐';
 
 APP.pages.bouger = async () => {
-  await chargerRegistre(); if (!universOuvert('move')) return universFerme('move');
+  await chargerRegistre(); if (!modOn('mobility')) return pageBientot('mobility'); if (!universOuvert('move')) return universFerme('move');   // modOn : mode lancement (lancement.sql)
   let terr = territoireActif();
   const p = param(), pts = { depart: null, arrivee: null };
   let cat = 'eco', carte = null, calques = null, L = null, estim = {}, dispo = null, nbPass = 1, quand = '', lieux = [], auCompte = false;
@@ -303,7 +303,7 @@ function partagerPosition(actif) {
 }
 // le livreur peut tenir sa propre boutique (boissons, apéro, dépannage) : il reçoit les commandes et livre lui-même
 async function blocBoutique() {
-  await chargerRegistre(); if (!BOUTIQUES) return '';
+  await chargerRegistre(); if (!BOUTIQUES || !modOn('commerce')) return '';   // mode lancement : pas de boutiques tierces
   const b = (await q(sb.from('restaurants').select('id, nom, statut, ouvert').eq('owner', moi.id).eq('genre', 'boutique').limit(1)).catch(() => null))?.[0];
   if (b === undefined) return `<a class="appel-boutique" href="#/pro/boutique/nouveau"><span>🛒</span><div><b>Vendez des boissons et du dépannage</b><small>Votre boutique dans Woulib : les clients remplissent leur panier, vous livrez ou ils passent prendre. Vous gérez vos prix et votre stock.</small></div><i>›</i></a>`;
   if (!b) return '';
