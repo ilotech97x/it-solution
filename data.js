@@ -488,45 +488,52 @@ const CATEGORIES = [
     accroche: 'Un objet, un support, une pièce : on l’imprime en 3D.' }
 ];
 
-// Catalogue de la page Services : 9 catégories (cahier des charges du 28/11). Chaque service est dans UNE catégorie canonique (« services »).
+// Catalogue de la page Services : 10 catégories (cahier des charges, révisé le 29/11). Chaque service est dans UNE catégorie canonique (« services »).
+// Le marketing n'est plus une catégorie : il a sa page (/digital/). Ses services (marketing, reseaux, contenuia) restent dans SERVICES et CATEGORIES (devis, packs, recherche), voir MARKETING_HORS.
 // « aussi » : liens croisés de navigation (le service apparaît aussi dans la recherche et le filtre de l'autre catégorie, sans doublon de prix ni de carte en « Tout voir »).
 // L'ordre de « services » est l'ordre d'affichage. Un service absent de la liste n'apparaît pas : en ajouter un ici en créant un service.
 const FAMILLES = [
   { id: 'informatique', court: 'Informatique', nom: 'Informatique & appareils', icon: 'monitor', couleur: '#2b8cff',
-    desc: 'Dépannage, réparation, installation, mobiles, jeux, fichiers, cours : chez vous, en agence ou à distance.',
-    services: ['repair', 'boost', 'hwfixe', 'hwportable', 'install', 'reconditionne', 'printer', 'mobile', 'console', 'emulation', 'gamer', 'stockage', 'recup', 'recyclage', 'cours', 'seniors', 'abonnement', 'impression3d'] },
-  { id: 'internet', court: 'Internet & Starlink', nom: 'Internet, Wi-Fi & Starlink', icon: 'wifi', couleur: '#22d3ee',
-    desc: 'Starlink, Wi-Fi dans toute la maison, réseau et câblage, téléphone fixe, TV et multimédia.',
+    desc: 'Dépannage, réparation, installation, mobiles, fichiers : chez vous, en agence ou à distance.',
+    services: ['repair', 'boost', 'hwfixe', 'hwportable', 'install', 'reconditionne', 'printer', 'mobile', 'stockage', 'recup', 'recyclage', 'impression3d'] },
+  { id: 'internet', court: 'Internet', nom: 'Internet, réseaux & Starlink', icon: 'wifi', couleur: '#22d3ee',
+    desc: 'Starlink, Wi-Fi dans toute la maison, réseau d’entreprise, téléphonie, TV et multimédia.',
     services: ['starlink', 'network', 'reseaupro', 'telephonie', 'multimedia'] },
-  { id: 'maison', court: 'Sécurité & maison', nom: 'Sécurité & maison connectée', icon: 'camera', couleur: '#ef4444',
+  { id: 'gaming', court: 'Gaming', nom: 'Gaming', icon: 'gamepad', couleur: '#e11d74',
+    desc: 'Entretien de console, émulation et jeux rétro, PC gamer sur mesure.',
+    services: ['console', 'emulation', 'gamer'] },
+  { id: 'maison', court: 'Maison', nom: 'Sécurité & maison connectée', icon: 'camera', couleur: '#ef4444',
     desc: 'Caméras, alarme et accès, domotique, gîtes connectés et suivi de l’énergie.',
     services: ['camera', 'alarme', 'domotique', 'locsaison', 'energie'] },
-  { id: 'drone', court: 'Drone & immobilier', nom: 'Drone, photo & immobilier', icon: 'drone', couleur: '#38bdf8',
+  { id: 'drone', court: 'Drone & immo', nom: 'Drone, photo & immobilier', icon: 'drone', couleur: '#38bdf8',
     desc: 'Photos et vidéos aériennes, inspection de toiture, suivi de chantier, pack pour vendre ou louer un bien.',
     services: ['drone', 'immobilier'] },
-  { id: 'web', court: 'Sites & logiciels', nom: 'Sites web, applications & logiciels', icon: 'globe', couleur: '#6366f1',
+  { id: 'web', court: 'Sites & applis', nom: 'Sites web, applications & logiciels', icon: 'globe', couleur: '#6366f1',
     desc: 'Site, boutique en ligne, application mobile, programmation sur mesure et logiciel de gestion.',
     services: ['siteweb', 'maintweb', 'sitepirate', 'appmobile', 'devsurmesure', 'erp'] },
-  { id: 'ia', court: 'IA & automatisation', nom: 'IA & automatisation', icon: 'sparkles', couleur: '#a855f7',
+  { id: 'ia', court: 'IA', nom: 'IA & automatisation', icon: 'sparkles', couleur: '#a855f7',
     desc: 'Assistants, formation à l’IA, automatisation des tâches et liaison de vos outils.',
     services: ['iapro'] },
-  { id: 'cyber', court: 'Cybersécurité & données', nom: 'Cybersécurité, données & continuité', icon: 'shield', couleur: '#f43f5e',
+  { id: 'cyber', court: 'Cyber & données', nom: 'Cybersécurité, données & continuité', icon: 'shield', couleur: '#f43f5e',
     desc: 'Antivirus, comptes piratés, audit, sauvegardes, RGPD, plan cyclone et protection électrique.',
-    services: ['antivirus', 'comptes', 'cyberexpress', 'cyber', 'formation', 'rgpd', 'sauvegarde', 'cyclone', 'ups'] },
-  { id: 'pro', court: 'Professionnels', nom: 'Solutions pour professionnels', icon: 'briefcase', couleur: '#8b5cf6',
+    services: ['antivirus', 'comptes', 'cyberexpress', 'cyber', 'rgpd', 'sauvegarde', 'cyclone', 'ups'] },
+  { id: 'pro', court: 'Entreprises', nom: 'Solutions pour professionnels', icon: 'briefcase', couleur: '#8b5cf6',
     desc: 'Bureau, caisse, maintenance du parc, facture électronique, conseil, DSI à temps partagé et tableaux de bord.',
     services: ['pos', 'maintenance', 'locationpc', 'cloudpro', 'efacture', 'conseil', 'dsi', 'data'] },
-  { id: 'marketing', court: 'Marketing', nom: 'Marketing & visibilité', icon: 'megaphone', couleur: '#84cc16',
-    desc: 'Visibilité locale, réseaux sociaux, publicité et vidéos créées avec l’IA.',
-    services: ['marketing', 'reseaux', 'contenuia'], agence: '/digital/' }
+  { id: 'suivi', court: 'Formation', nom: 'Formation & suivi', icon: 'users', couleur: '#16a34a',
+    desc: 'Cours, accompagnement des seniors, abonnement d’entretien, formation de l’équipe contre les arnaques.',
+    services: ['cours', 'seniors', 'abonnement', 'formation'] }
 ];
+// Marketing : sorti du catalogue Services (page /digital/). Les services restent trouvables par la recherche et dans le devis.
+const MARKETING_HORS = { ids: ['marketing', 'reseaux', 'contenuia'], nom: 'Marketing et réseaux sociaux', lien: '/digital/' };
 // Liens croisés : id du service → autres catégories où on le retrouve (jamais de second prix ni de seconde carte en « Tout voir »)
 const AUSSI = {
   starlink: ['cyber'], network: ['pro'], reseaupro: ['pro'], telephonie: ['pro'], multimedia: ['maison'],
   cyclone: ['internet', 'pro'], ups: ['informatique', 'maison'], energie: ['internet'], locsaison: ['drone'],
-  recup: ['cyber'], sauvegarde: ['informatique', 'pro'], stockage: ['cyber'], antivirus: ['informatique'], comptes: ['informatique'],
-  immobilier: ['maison'], drone: ['pro'], siteweb: ['marketing'], marketing: ['web'], contenuia: ['ia'], reseaux: ['ia'],
-  devsurmesure: ['ia', 'pro'], erp: ['pro'], cloudpro: ['internet'], data: ['ia'], iapro: ['marketing', 'pro'], maintenance: ['informatique']
+  recup: ['cyber'], sauvegarde: ['informatique', 'pro'], stockage: ['cyber'], antivirus: ['informatique'], comptes: ['informatique', 'suivi'],
+  immobilier: ['maison'], drone: ['pro'], devsurmesure: ['ia', 'pro'], erp: ['pro'], cloudpro: ['internet'], data: ['ia'], iapro: ['pro', 'suivi'],
+  maintenance: ['informatique', 'suivi'], maintweb: ['suivi'], dsi: ['suivi'], conseil: ['suivi'], formation: ['cyber', 'pro'], cours: ['informatique'],
+  seniors: ['informatique'], abonnement: ['informatique'], console: ['informatique'], gamer: ['informatique']
 };
 const famOf = id => FAMILLES.find(f => f.services.includes(id));
 // Sous-catégories du cahier (navigation et recherche seulement)
@@ -548,8 +555,13 @@ const SOUS_CAT = {
 };
 // Services pensés pour les professionnels (mot-clé « professionnel » de la recherche ; ce n'est pas un filtre imposé)
 const SERVICES_PRO = ['reseaupro', 'telephonie', 'pos', 'maintenance', 'locationpc', 'cloudpro', 'efacture', 'erp', 'conseil', 'dsi', 'data', 'cyber', 'cyberexpress', 'formation', 'rgpd', 'marketing', 'reseaux', 'contenuia', 'iapro', 'devsurmesure', 'abonnement'];
-// Anciens liens #filtre=… (avant les 9 catégories) : ancien identifiant → nouveau
-const FILTRE_ANCIEN = { reseaux: 'internet', securite: 'maison' };
+// Filtre facultatif « Particulier / Professionnel » : seuls les services réservés à l'un des deux sont listés ; tous les autres conviennent aux deux.
+// Pro seul = SERVICES_PRO sans les services ouverts à tous. Particulier seul = services du quotidien (jeux, seniors, cours, mobile, TV, PC reconditionné).
+const PUBLIC_PRO_SEUL = SERVICES_PRO.filter(id => !['abonnement', 'iapro', 'devsurmesure', 'cyberexpress', 'marketing', 'reseaux', 'contenuia'].includes(id));
+const PUBLIC_PART_SEUL = ['seniors', 'cours', 'console', 'emulation', 'gamer', 'mobile', 'multimedia', 'reconditionne', 'impression3d'];
+// Filtre facultatif « À domicile / À distance / En agence » : lit le champ « modes » de chaque service (site, distance, atelier) ; libellés dans MODES.
+// Anciens liens #filtre=… (avant les 10 catégories ; jeux, cours et suivi sont passés dans « gaming » et « suivi ») : ancien identifiant → nouveau
+const FILTRE_ANCIEN = { reseaux: 'internet', securite: 'maison', marketing: 'all' };   // marketing : plus de catégorie, le lien lance la recherche « marketing » (app.js)
 
 // Recherche « Que souhaitez-vous faire ? » : suggestions cliquables et intentions (formulation courante → services).
 const SUGGESTIONS = ['Installer Starlink', 'Mon Wi-Fi ne marche pas', 'Réparer mon ordinateur', 'Installer des caméras', 'Créer mon site', 'Automatiser mon entreprise', 'Préparer ma maison aux cyclones', 'Récupérer mes fichiers'];
