@@ -245,6 +245,43 @@ body:not([data-page=accueil]) .pied,body:not([data-page=accueil]) .eco{display:n
 @media print{body{background:#fff!important;padding:0!important}.haut,.pied,.bas,.no-print,.toast{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* Composants communs (commun/composants.js) : seulement ce que ds.css n'a pas déjà. Jetons de ds.css uniquement. */
+.ui-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ui-entete{display:flex;align-items:center;gap:10px;margin:8px 0 16px}
+.ui-entete h1{flex:1;min-width:0;margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.ui-entete-actions{display:flex;gap:8px}
+.ui-liste{display:grid;gap:10px}
+.ui-carte{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;background:var(--surface);border:1px solid var(--ligne);
+  border-radius:var(--r-carte);color:var(--encre);text-decoration:none}
+.ui-carte:hover{border-color:var(--bord-champ)}
+.ui-carte:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}
+.ui-carte img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--doux-fond)}
+.ui-carte:not(:has(img)){grid-template-columns:minmax(0,1fr) auto}
+.ui-carte-corps{display:grid;gap:4px;min-width:0}
+.ui-carte-corps strong{overflow-wrap:anywhere}
+.ui-carte .prix{font-weight:800;white-space:nowrap}
+.ui-etiquettes{display:flex;flex-wrap:wrap;gap:4px}
+.ui-champ{display:grid;gap:6px;margin-bottom:14px}
+.ui-champ label{font-weight:700}
+.ui-etapes{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ui-etapes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:0 0 16px;position:relative;color:var(--texte-2)}
+.ui-etapes li::before{content:'';position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--ligne)}
+.ui-etapes li:last-child::before{display:none}
+.ui-etapes li.faite,.ui-etapes li.courante{color:var(--encre)}
+.ui-etapes li.faite::before{background:var(--canne)}
+.ui-etapes li small{display:block}
+.ui-puce{width:28px;height:28px;border-radius:50%;border:2px solid var(--ligne);background:var(--surface);display:grid;place-items:center}
+.ui-etapes .faite .ui-puce{background:var(--canne);border-color:var(--canne);color:#fff}
+.ui-etapes .courante .ui-puce{border-color:var(--lagon);box-shadow:0 0 0 4px var(--lagon-doux)}
+.ui-pied{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;padding:24px var(--g);font-size:14px}
+.ui-pied a{color:var(--texte-2)}
+.ui-fermer{position:absolute;top:12px;right:12px}
+.ui-aide-preuve{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0 0}
+.ui-aide-preuve .ui-ico{width:16px;height:16px}
+.ui-preuve{display:grid;gap:8px;background:var(--surface);border:1px solid var(--ligne);border-radius:var(--r-carte);padding:12px}
+.ui-preuve img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:var(--doux-fond)}
+@media (prefers-reduced-motion:reduce){.ui-carte,.ui-etapes *{transition:none!important}}
+
 /* Sousou : tontine entre proches. Thème vert de confiance, sobre et chaleureux, posé sur le design system commun (commun/ds.css).
    Typographie : Fredoka (titres, montants) et Nunito (texte), hébergées avec l'appli. Icônes au trait (24 px, trait 2).
    Contrastes : action #17663F sur blanc 7,1:1 ; texte secondaire #4A5F52 sur #F6FAF6 6,3:1 ; or #8A5A00 sur #FFF3D6 5,6:1.
@@ -533,3 +570,35 @@ html[data-contraste] .btn-sec{border-width:2px}
 .hors{position:sticky;top:0;z-index:60;background:#7a4b00;color:#fff;padding:8px 14px;text-align:center;font-weight:700;font-size:14px}
 .saut{position:absolute;left:8px;top:-60px;z-index:100;background:var(--action);color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none}.saut:focus{top:8px}
 #app:focus{outline:none}
+
+/* ===== lot 9 : annonces, liens et QR, désaccords, transparence, démonstration (sousou9.js) ===== */
+.etat.contestee{background:var(--erreur-doux);color:var(--erreur);outline:1.5px dashed var(--erreur);outline-offset:-1.5px}
+.annonces{display:grid;gap:8px;margin:0 0 12px}
+.annonce{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 14px;border-radius:14px;background:var(--or-doux);border-left:5px solid var(--or);color:var(--encre)}
+.annonce .ic{color:var(--or-texte);margin-top:1px}.annonce p{margin:0;overflow-wrap:anywhere;font-weight:700}.annonce small{color:var(--texte-2)}
+.annonces .plus-options{background:var(--surface);border-radius:14px;padding:4px 12px}
+.invit-zone .lien-carte{display:grid;gap:10px;justify-items:center;padding:14px;border:1px solid var(--ligne);border-radius:var(--r-carte);margin:0 0 12px;background:var(--surface)}
+.lien-carte .qr{width:min(220px,70vw);background:#fff;padding:8px;border-radius:12px;border:1px solid var(--ligne)}.lien-carte .qr svg{display:block;width:100%;height:auto}
+.lien-carte .lien-infos{display:grid;text-align:center}.lien-carte .lien-infos small{color:var(--texte-2)}
+.lien-carte .btn-plein{width:100%}.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.deux label{display:grid;gap:4px;font-weight:700}
+.creer-lien{margin:8px 0 0}.liens-passes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--texte-2)}.liens-passes li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.desacc-l{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.desacc{padding:12px 14px;border:1px solid var(--ligne);border-radius:14px;background:var(--surface);display:grid;gap:6px}.desacc.ouvert{border-color:var(--erreur)}
+.desacc-t{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.desacc p{margin:0;overflow-wrap:anywhere}
+.desacc .decision{padding:8px 10px;border-radius:10px;background:var(--action-doux)}.desacc .btn{justify-self:start}
+.choix-l{border:0;margin:0;padding:0;display:grid;gap:8px}.choix-l legend{font-weight:800;margin-bottom:6px}
+.choix-l label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ligne);border-radius:12px;min-height:44px}.choix-l label.off{opacity:.5}
+.choix-l input{margin-top:3px}
+.feuille .f{display:grid;gap:12px}.feuille .champ,.feuille textarea,.feuille select{width:100%}
+.chiffres-3{grid-template-columns:repeat(3,minmax(0,1fr))}.chiffres-3 .chiffre{padding:10px}.chiffres-3 .chiffre b{font-size:17px}
+.transp-l{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.transp-l li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--ligne)}
+.carte-cloture{display:flex;gap:12px;align-items:flex-start}.carte-cloture .ic{color:var(--action);flex:none}.carte-cloture h2{margin-top:0}
+.histo-c{display:grid;gap:10px;padding:12px}.histo-c .ui-carte{border:0;padding:0;box-shadow:none}.lien-histo{margin:14px 0 0}
+.demo .exemple,.exemple{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--or-doux);color:var(--or-texte);font-weight:800;font-size:13px;border:1.5px dashed var(--or)}
+.demo-tete{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.demo-fin{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--action-doux)}
+.demo .membres-l li{flex-wrap:wrap}
+.confiance .avert-sousou{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--action-doux);border-left:5px solid var(--marque)}
+.confiance .avert-sousou .ic{color:var(--marque);flex:none}.confiance .avert-sousou p{margin:0}
+.confiance .deux-l{display:grid;gap:14px;margin-top:14px}.confiance h3{font-size:16px;margin:0 0 6px}.confiance ul{margin:0;padding-left:20px;display:grid;gap:4px}
+#accueil9{display:grid;gap:14px;margin:14px 0}
+@media (min-width:760px){.confiance .deux-l{grid-template-columns:1fr 1fr}}

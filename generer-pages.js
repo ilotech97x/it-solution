@@ -855,7 +855,7 @@ ${ld.map(o => `  <script type="application/ld+json">${JSON.stringify(o)}</script
     <div class="top-actions"><a class="btn btn-head" href="conseils.html">Conseils</a><a class="btn btn-head" href="index.html">Prendre rendez-vous</a></div>
   </header>
 `;
-const pied = () => `  <footer class="seo-pied">${reseauxHtml()}<p>IloTech — entreprise individuelle · SIRET ${esc(ENTREPRISE.siret)} · <a href="services.html">Services et tarifs</a> · <a href="conseils.html">Conseils</a> · <a href="outils-gratuits.html">Outils gratuits</a> · <a href="https://ilo-tech.com/digital/">IloTech Studio, agence marketing</a> · <a href="https://immo.ilo-tech.com/">IloTech Immobilier</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></footer>
+const pied = () => `  <footer class="seo-pied">${reseauxHtml()}<p>IloTech — entreprise individuelle · SIRET ${esc(ENTREPRISE.siret)} · <a href="services.html">Services et tarifs</a> · <a href="conseils.html">Conseils</a> · <a href="outils-gratuits.html">Outils gratuits</a> · <a href="https://ilo-tech.com/digital/">IloTech Digital & Marketing, agence marketing</a> · <a href="https://immo.ilo-tech.com/">IloTech Immobilier</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></footer>
   <script src="config.js?v=1" defer></script>
   <script src="mesure.js?v=2" defer></script>
   <script src="data.js?v=${V}" defer></script>
@@ -1003,7 +1003,7 @@ ${CATEGORIES.map(c => `- ${c.nom} : ${c.services.map(id => svc(id)).filter(Boole
 
 ## Autres sites IloTech
 - [Kaz An Nou](https://immo.ilo-tech.com/) : réservation de villas, gîtes et appartements et services pour la maison (ménage, accueil, jardin, piscine), aux Antilles, en Guyane, à La Réunion, dans l’Hexagone et ailleurs ; propriétaires et prestataires vérifiés. Offres photo, drone et visite 3D d’IloTech Immobilier en Martinique.
-- [IloTech Digital & Marketing](${SITE}digital/) : agence marketing et IA (IloTech Studio) : réseaux sociaux, contenus créés avec l’IA, sites, automatisation.
+- [IloTech Digital & Marketing](${SITE}digital/) : agence marketing et IA : réseaux sociaux, contenus créés avec l’IA, sites, automatisation.
 - [Boutique IloTech](${SITE}boutique.html) : matériel (Starlink, Wi-Fi, caméras, onduleurs, PC reconditionnés) et mobilité électrique sur commande (vélos à assistance, trottinettes, motos électriques légères), retrait à Ducos ou au Robert.
 - [EventPass](${SITE}pass/) : billetterie et sorties aux Antilles, en Guyane, à La Réunion, dans l’Hexagone et ailleurs (billets QR code, paiement à l’entrée, organisateurs vérifiés, heure locale de chaque événement).
 - [Eventik](${SITE}evenements/) : location de matériel pour événements ; lancement en préparation, liste d’attente ouverte.

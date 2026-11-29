@@ -436,61 +436,144 @@ function vitrineCompacte(c) {
   </div>`;
 }
 
-// ----- filtres de la page Services : familles, recherche, compteurs, lien partageable (#filtre=web)
+// ----- recherche et filtres de la page Services : « Que souhaitez-vous faire ? », 9 catégories, packs, compteurs, lien partageable (#filtre=web)
 const sansAccent = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[-’'.]/g, '');   // « Wi-Fi » = « wifi »
-function servicesVisibles(fam) {
-  const q = sansAccent(state.q).trim().split(/\s+/).filter(Boolean);
-  return fam.services.filter(id => CATEGORIES.some(c => !c.bientot && c.services.includes(id))).filter(id => {
-    if (!q.length) return true;
-    const x = svc(id), cat = catOf(id), texte = sansAccent([x.nom, x.desc, fam.nom, cat.nom, cat.accroche].join(' '));
-    return q.every(m => texte.includes(m));
+const normRech = t => sansAccent(t).replace(/[^a-z0-9]+/g, ' ').trim();
+const MOTS_VIDES = new Set('mon ma mes ton ta le la les un une des du de d l je j veux voudrais souhaite besoin pour sur a au aux et ou en ne pas qui que quoi est ce cette jai comment svp'.split(' '));
+const racineMot = t => { const r = t.replace(/(ations?|ions?|ant|er|ez|es|s|e|x)$/, ''); return t.length > 5 && r.length >= 4 ? r : t; };
+const publie = id => CATEGORIES.some(c => !c.bientot && c.services.includes(id));
+const idsFamille = f => f.services.filter(publie);
+const idsAussi = f => SERVICES.map(s => s.id).filter(id => publie(id) && (AUSSI[id] || []).includes(f.id));
+let INDEX_RECH = null, INTENT_N = null;
+// index de recherche : nom, description, catégories, sous-catégorie, noms des options, contenu, lieux d'intervention, type de client
+function indexRech() {
+  if (INDEX_RECH) return INDEX_RECH;
+  INTENT_N = INTENTIONS.map(([m, ids]) => [m.map(normRech), ids]);
+  const lieux = { site: 'domicile sur place chez vous', atelier: 'agence atelier depot', distance: 'distance telephone' };
+  INDEX_RECH = {};
+  SERVICES.forEach(x => {
+    const f = famOf(x.id), c = catOf(x.id), aussi = (AUSSI[x.id] || []).map(i => (FAMILLES.find(g => g.id === i) || {}).nom);
+    const texte = normRech([x.nom, x.desc, SOUS_CAT[x.id], f && f.nom, ...aussi, c.nom, c.accroche, (x.options || []).map(o => o[1]).join(' '), (x.compris || []).join(' '),
+      (x.modes || []).map(m => lieux[m]).join(' '), SERVICES_PRO.includes(x.id) ? 'professionnel entreprise' : 'particulier'].join(' '));
+    INDEX_RECH[x.id] = { nom: normRech(x.nom), texte };
   });
+  PACKS.forEach(p => { INDEX_RECH['pack:' + p.id] = { texte: normRech([p.nom, p.pour, p.inclus.join(' '), 'pack formule prix fixe'].join(' ')) }; });
+  return INDEX_RECH;
 }
+// recherche : { sc: score par service, packs: score par pack } ; null si rien n'est tapé. Les mots doivent tous se retrouver (accents et pluriels ignorés) OU une intention connue est reconnue.
+function rechercher(brut) {
+  const phrase = normRech(brut);
+  if (!phrase) return null;
+  const idx = indexRech();
+  let toks = phrase.split(' ').filter(t => !MOTS_VIDES.has(t));
+  if (!toks.length) toks = phrase.split(' ');
+  // un mot tapé doit commencer un mot du texte (« camera » = « caméras »), ou le égaler s'il est très court (« pc », « mat »)
+  const dans = txt => { const m = ' ' + txt + ' '; return toks.every(t => t.length < 4 ? m.includes(' ' + t + ' ') : m.includes(' ' + t) || (t.length > 5 && m.includes(' ' + racineMot(t)))); };
+  const sc = {}, packs = {};
+  INTENT_N.forEach(([ms, ids]) => ms.forEach(m => {
+    if ((' ' + phrase + ' ').includes(' ' + m + ' ')) ids.forEach((id, i) => { sc[id] = Math.max(sc[id] || 0, 6 + m.split(' ').length - i * 0.1); });
+  }));
+  SERVICES.forEach(x => { const e = idx[x.id]; if (dans(e.texte)) sc[x.id] = (sc[x.id] || 0) + 2 + (toks.every(t => e.nom.includes(t)) ? 3 : 0); });
+  PACKS.forEach(p => {
+    const a = dans(idx['pack:' + p.id].texte) ? 3 : 0, b = Math.max(0, ...Object.keys(p.items).map(id => sc[id] >= 6 ? 1 : 0));
+    if (a + b) packs[p.id] = a + b;
+  });
+  return { sc, packs };
+}
+function comptes() {
+  const r = rechercher(state.q), ok = id => !r || r.sc[id] > 0, nb = {};
+  FAMILLES.forEach(f => { nb[f.id] = [...idsFamille(f), ...idsAussi(f)].filter(ok).length; });
+  nb.all = SERVICES.filter(s => publie(s.id) && ok(s.id)).length;
+  nb.packs = PACKS.filter(p => !r || r.packs[p.id]).length;
+  return nb;
+}
+const pluriel = (n, un, plus) => n + ' ' + (n > 1 ? plus : un);
+function texteCompte(nb) {
+  const q = state.q.trim(), pour = q ? ` pour « ${esc(q)} »` : '';
+  if (state.filtre === 'packs') return pluriel(nb.packs, 'formule', 'formules') + pour;
+  if (state.filtre !== 'all') { const f = FAMILLES.find(x => x.id === state.filtre); return pluriel(nb[state.filtre], 'service', 'services') + (f ? ` dans « ${esc(f.nom)} »` : '') + pour; }
+  return pluriel(nb.all, 'service', 'services') + ' et ' + pluriel(q ? nb.packs : PACKS.length, 'formule', 'formules') + pour;
+}
+const filtreActif = () => state.q.trim() !== '' || state.filtre !== 'all';
 function barreFiltres() {
-  const nb = Object.fromEntries(FAMILLES.map(f => [f.id, servicesVisibles(f).length]));
-  const total = Object.values(nb).reduce((a, b) => a + b, 0);
-  const bouton = (id, nom, n, t) => `<button type="button" id="filtre-${id}" class="filter ${state.filtre === id ? 'selected' : ''}" data-filter="${id}" aria-pressed="${state.filtre === id}" style="--t:${t}">${esc(nom)} <em class="f-nb">${n}</em></button>`;
+  const nb = comptes();
+  const bouton = (id, nom, n, t, titre) => `<button type="button" id="filtre-${id}" class="filter ${state.filtre === id ? 'selected' : ''}" data-filter="${id}" aria-pressed="${state.filtre === id}" style="--t:${t}"${titre ? ` title="${esc(titre)}"` : ''}>${esc(nom)} <em class="f-nb">${n}</em></button>`;
   return `<div class="filtres-row" id="filtres-row">
-    <div class="f-recherche"><label class="sr-only" for="svc-q">Rechercher un service</label>${ico('search')}<input type="search" id="svc-q" value="${esc(state.q)}" placeholder="Rechercher (Wi-Fi, caméra…)" autocomplete="off" enterkeyhint="search"></div>
-    <div class="filtres" id="service-filters" role="group" aria-label="Familles de services">${bouton('all', 'Tout voir', total, 'var(--primary)')}${FAMILLES.map(f => bouton(f.id, f.nom, nb[f.id], f.couleur)).join('')}</div></div>`;
+    <div class="f-recherche"><label class="sr-only" for="svc-q">Rechercher un service ou décrire votre besoin</label>
+      <div class="f-champ">${ico('search')}<input type="search" id="svc-q" value="${esc(state.q)}" placeholder="Que souhaitez-vous faire ? Wi-Fi, PC lent, caméras…" autocomplete="off" enterkeyhint="search" aria-describedby="svc-compte"></div></div>
+    <div class="f-sugg" role="group" aria-label="Suggestions de recherche">${SUGGESTIONS.map(s => `<button type="button" class="sugg" data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <p class="f-compte" id="svc-compte" role="status"><span id="svc-compte-t">${texteCompte(nb)}</span> <button type="button" class="link f-effacer" data-act="raz-filtres" ${filtreActif() ? '' : 'hidden'}>Effacer</button></p>
+    <div class="filtres" id="service-filters" role="group" aria-label="Catégories de services">${bouton('all', 'Tout voir', nb.all, 'var(--primary)')}${bouton('packs', 'Packs', nb.packs, '#f59e0b', 'Formules tout compris à prix fixe')}${FAMILLES.map(f => bouton(f.id, f.court || f.nom, nb[f.id], f.couleur, f.nom)).join('')}</div></div>`;
 }
+const grilleIds = ids => `<div class="grid services svc-grid">${ids.map(id => {
+  const x = svc(id), inPack = packValid() && pack(state.pack).items[id];
+  return carteService(x, catOf(id), !inPack && state.sel.includes(id), inPack);
+}).join('')}</div>`;
+// packs : porte d'entrée vers les services (le prix de la formule reste celui de la fiche, rien n'est recalculé ici)
+const vuePacks = list => `<p class="fam-desc">Formules tout compris à prix fixe. Chaque formule renvoie vers les services qu’elle contient : touchez-en un pour le voir dans son catalogue.</p>
+  <div class="grid g3 packs">${list.map(p => `<div class="pack-cell">${packCard(p, state.pack === p.id && packValid(), `selectPack('${p.id}')`)}
+    <p class="pack-liens"><span>Services inclus :</span> ${Object.keys(p.items).filter(id => svc(id)).map(id => `<button type="button" class="link" data-voir="${id}">${esc(svc(id).nom)}</button>`).join('')}</p></div>`).join('')}</div>`;
+function aucunResultat() {
+  const pk = state.filtre === 'packs';
+  return `<div class="notice f-vide"><p><b>${pk ? 'Aucune formule' : 'Aucun service'} ne correspond à « ${esc(state.q)} ».</b> Essayez un mot plus simple (Wi-Fi, PC, caméra, site…), ou dites-nous votre besoin : devis gratuit, réponse rapide.</p>
+    <div class="f-vide-actions"><button type="button" class="btn btn-wa" data-act="chat">${ico('chat')}<span>Écrire sur WhatsApp</span></button>
+    <button type="button" class="btn" data-act="symptomes">Décrire mon problème</button>
+    <button type="button" class="link" data-act="raz-filtres">Tout afficher</button></div></div>`;
+}
+const lienAgence = f => f.agence ? ` <a class="link f-agence" href="${f.agence}">Découvrir l’agence IloTech Digital &amp; Marketing →</a>` : '';
 function listeServices() {
-  const fams = FAMILLES.filter(f => state.filtre === 'all' || f.id === state.filtre);
-  const grille = f => `<div class="grid services svc-grid">${servicesVisibles(f).map(id => {
-    const x = svc(id), inPack = packValid() && pack(state.pack).items[id];
-    return carteService(x, catOf(id), !inPack && state.sel.includes(id), inPack);
-  }).join('')}</div>`;
-  const ok = fams.filter(f => servicesVisibles(f).length);
-  if (!ok.length) return `<p class="notice f-vide">Aucun service ne correspond à « ${esc(state.q)} ». <button type="button" class="link" data-act="raz-filtres">Tout afficher</button></p>`;
-  if (state.filtre !== 'all') return vitrineFamille(ok[0]) + grille(ok[0]);
-  return ok.map(f => `<section class="fam" id="fam-${f.id}" style="--t:${f.couleur}" aria-labelledby="fam-t-${f.id}">
-    <h3 class="fam-titre" id="fam-t-${f.id}"><span class="fam-ico">${ico(f.icon)}</span>${esc(f.nom)} <em class="f-nb">${servicesVisibles(f).length}</em></h3>
-    <p class="fam-desc">${esc(f.desc)}</p>${grille(f)}</section>`).join('');
+  const r = rechercher(state.q), tri = ids => r ? ids.filter(id => r.sc[id] > 0).sort((a, b) => r.sc[b] - r.sc[a]) : ids;
+  const packsOk = PACKS.filter(p => !r || r.packs[p.id]);
+  if (state.filtre === 'packs') return packsOk.length ? vuePacks(packsOk) : aucunResultat();
+  if (state.filtre === 'all') {
+    if (r) {
+      const ids = tri(SERVICES.map(s => s.id).filter(publie));
+      if (!ids.length && !packsOk.length) return aucunResultat();
+      return (ids.length ? grilleIds(ids) : '') + (packsOk.length ? `<h3 class="sec fam-aussi">Formules à prix fixe</h3>` + vuePacks(packsOk) : '');
+    }
+    return FAMILLES.map(f => `<section class="fam" id="fam-${f.id}" style="--t:${f.couleur}" aria-labelledby="fam-t-${f.id}">
+      <h3 class="fam-titre" id="fam-t-${f.id}"><span class="fam-ico">${ico(f.icon)}</span>${esc(f.nom)} <em class="f-nb">${idsFamille(f).length}</em></h3>
+      <p class="fam-desc">${esc(f.desc)}${lienAgence(f)}</p>${grilleIds(idsFamille(f))}</section>`).join('');
+  }
+  const f = FAMILLES.find(x => x.id === state.filtre), propres = tri(idsFamille(f)), aussi = tri(idsAussi(f));
+  if (!propres.length && !aussi.length) return aucunResultat();
+  return vitrineFamille(f) + (propres.length ? grilleIds(propres) : '')
+    + (aussi.length ? `<h3 class="sec fam-aussi">Voir aussi</h3><p class="fam-desc">Services classés dans une autre catégorie, utiles ici (mêmes prix, une seule fiche).</p>` + grilleIds(aussi) : '');
 }
-// bandeau de la famille choisie : l'accroche et le prix de départ
+// bandeau de la catégorie choisie : l'accroche et le prix de départ
 function vitrineFamille(f) {
-  const moins = f.services.map(svc).filter(x => x.base).sort((a, b) => a.base - b.base)[0];
+  const moins = idsFamille(f).map(svc).filter(x => x.base).sort((a, b) => a.base - b.base)[0];
   return `<div class="cat-vitrine" style="--t:${f.couleur}"><span class="cv-icone">${ico(f.icon)}</span>
-    <p class="cv-texte"><b>${esc(f.nom)}</b><span class="cv-accroche">${esc(f.desc)}</span></p>
+    <p class="cv-texte"><b>${esc(f.nom)}</b><span class="cv-accroche">${esc(f.desc)}${lienAgence(f)}</span></p>
     <span class="cv-prix-1"><small>dès</small> <b>${moins ? eur(moins.base) : 'Devis'}</b></span></div>`;
 }
 // frappe dans la recherche : on met à jour la liste et les compteurs sans toucher au champ (le curseur et le clavier restent en place)
 function majFiltres() {
   const l = document.getElementById('svc-liste');
   if (!l) return;
-  const nb = Object.fromEntries(FAMILLES.map(f => [f.id, servicesVisibles(f).length]));
-  nb.all = Object.values(nb).reduce((a, b) => a + b, 0);
+  const nb = comptes();
   document.querySelectorAll('#service-filters [data-filter]').forEach(b => { const e = b.querySelector('.f-nb'); if (e) e.textContent = nb[b.dataset.filter]; });
+  const t = document.getElementById('svc-compte-t'); if (t) t.innerHTML = texteCompte(nb);
+  const x = document.querySelector('.f-effacer'); if (x) x.hidden = !filtreActif();
   l.innerHTML = listeServices();
 }
-const FILTRES_OK = () => ['all', ...FAMILLES.map(f => f.id)];
+const FILTRES_OK = () => ['all', 'packs', ...FAMILLES.map(f => f.id)];
+const filtreNeuf = id => FILTRE_ANCIEN[id] || id;   // anciens liens #filtre=reseaux, #filtre=securite…
 function setFiltre(id, majUrl = true) {
+  id = filtreNeuf(id);
   if (!FILTRES_OK().includes(id)) id = 'all';
   state.filtre = id;
   if (majUrl) { try { history.replaceState(null, '', location.pathname + location.search + (id === 'all' ? '' : '#filtre=' + id)); } catch (e) {} }
   stat('filtre', id);
 }
-function filtreDuLien() { const m = /^#filtre=([\w-]*)$/.exec(location.hash); return m ? (FILTRES_OK().includes(m[1]) ? m[1] : 'all') : null; }
+function filtreDuLien() { const m = /^#filtre=([\w-]*)$/.exec(location.hash); return m ? (FILTRES_OK().includes(filtreNeuf(m[1])) ? filtreNeuf(m[1]) : 'all') : null; }
+// suggestion cliquable : cherche dans tout le catalogue ; « voir un service d'une formule » : ouvre sa catégorie et l'amène à l'écran
+function chercher(txt) { sansSaut(() => { state.q = txt; setFiltre('all'); render(); document.getElementById('svc-q')?.focus({ preventScroll: true }); }); }
+function voirService(id) {
+  const f = famOf(id); if (!f) return;
+  state.q = ''; setFiltre(f.id); render();
+  const c = document.getElementById('svc-' + id); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('vient'); c.querySelector('input')?.focus({ preventScroll: true }); }
+}
 
 // carte d'un service : image à gauche (photo de la catégorie pour le 1er service, sinon illustration), texte à droite
 function carteService(x, c, on, inPack) {
@@ -571,11 +654,12 @@ const VIEWS = {
     return `<div class="pick-head"><h2 id="stepTitle">De quoi avez-vous besoin ?</h2>
         <div class="help-row"><button type="button" class="btn btn-help" onclick="setTab('symptomes')">${ico('search')}<span>Je ne sais pas, j'explique mon problème</span></button></div></div>
       ${barreFiltres()}
-      <div id="svc-liste" class="svc-liste" role="region" aria-label="Services" aria-live="polite">${listeServices()}</div>
+      <div id="svc-liste" class="svc-liste" role="region" aria-label="Services">${listeServices()}</div>
       ${blocMateriel()}
       ${(() => {
+        if (state.filtre === 'packs') return '';   // les formules sont déjà la liste
         const f = FAMILLES.find(x => x.id === state.filtre);
-        const ids = f ? f.services : null;
+        const ids = f ? [...f.services, ...idsAussi(f)] : null;
         const list = state.toutes ? PACKS : (ids ? PACKS.filter(p => (state.pack === p.id && packValid()) || Object.keys(p.items).some(id => ids.includes(id))) : PACKS.filter(p => p.populaire || (state.pack === p.id && packValid()))).slice(0, 3);
         const bouton = `<button type="button" class="link sec-toggle" onclick="state.toutes=!state.toutes;render()">${state.toutes ? 'Moins de formules' : `Voir les ${PACKS.length} formules`}</button>`;
         if (!list.length) return `<p class="sec sec-seul">${ico('box')} Formules tout compris à prix fixe ${bouton}</p>`;
@@ -747,7 +831,7 @@ const univOf = cat => (CATEGORIES.find(c => c.id === cat) || CATEGORIES[0]).univ
 // choisir une famille : la page ne saute pas (même position de défilement), le focus revient sur la puce touchée
 function sansSaut(f) { const y = scrollY; f(); scrollTo(0, y); }
 const filtreDe = svcId => (famOf(svcId) || FAMILLES[0]).id;
-function choisirFiltre(id) { sansSaut(() => { state.q = ''; setFiltre(id); render(); document.getElementById('filtre-' + state.filtre)?.focus({ preventScroll: true }); }); }
+function choisirFiltre(id, gardeRecherche) { sansSaut(() => { if (!gardeRecherche) state.q = ''; setFiltre(id); render(); document.getElementById('filtre-' + state.filtre)?.focus({ preventScroll: true }); }); }
 // anciens liens : un pôle (menu, ?pole=) ou une catégorie (carrousel, ?cat=) ouvre la famille de son premier service
 function setUniv(u) { const c = CATEGORIES.find(x => x.univers === u && !x.bientot); if (c) { choisirFiltre(filtreDe(c.services[0])); stat('pole', u); } }
 function setCat(c) { const x = CATEGORIES.find(y => y.id === c && !y.bientot); if (x) { state.cat = c; choisirFiltre(filtreDe(x.services[0])); } }
@@ -755,14 +839,18 @@ function setCat(c) { const x = CATEGORIES.find(y => y.id === c && !y.bientot); i
 // actions de l'en-tête et du sélecteur de services : écouteurs (aucun onclick en ligne, compatible avec une CSP stricte)
 (function () {
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-act],[data-filter],[data-menu-univ]');
+    const b = e.target.closest('[data-act],[data-filter],[data-menu-univ],[data-sugg],[data-voir]');
     if (!b) return;
-    if (b.dataset.filter) return choisirFiltre(b.dataset.filter);
+    if (b.dataset.filter) return choisirFiltre(b.dataset.filter, true);   // la recherche en cours reste : recherche et catégorie se combinent
+    if (b.dataset.sugg) return chercher(b.dataset.sugg);
+    if (b.dataset.voir) return voirService(b.dataset.voir);
     if (b.dataset.menuUniv) { $('menuSite').close(); setUniv(b.dataset.menuUniv); return scrollTo({ top: 0, behavior: 'smooth' }); }
     e.preventDefault();
     const a = b.dataset.act;
     if (a === 'raz-filtres') choisirFiltre('all');
     else if (a === 'home') home();
+    else if (a === 'chat') openChat();
+    else if (a === 'symptomes') setTab('symptomes');
     else if (a === 'grand') setGrand(!document.body.classList.contains('grand'));
     else if (a === 'aide') openHelp();
     else if (a === 'menu') ouvrirMenu();
@@ -1148,7 +1236,7 @@ function ouvrirMenu() {
         ${lien('services.html', 'Tous les services et tarifs')}${lien('boutique.html', 'Boutique IloTech', 'Bientôt : matériel et accessoires')}${lien('installation-starlink-martinique.html', 'Installation Starlink', 'Internet partout en Martinique')}
         ${lien('conseils.html', 'Conseils et guides')}${lien('outils-gratuits.html', 'Outils gratuits', 'QR code, mot de passe…')}
         ${lien('fiche-tarifs.html', 'Fiche tarifs à imprimer')}<a href="#" onclick="$('menuSite').close();openSuivi();return false">Suivre ma demande</a>
-        <h3>Nos autres sites</h3>${lien('https://ilo-tech.com/digital/', 'IloTech Studio', 'Agence marketing et IA')}${lien('https://immo.ilo-tech.com/', 'IloTech Immobilier', 'Photos, drone, annonces')}</section>
+        <h3>Nos autres sites</h3>${lien('https://ilo-tech.com/digital/', 'IloTech Digital & Marketing', 'Agence marketing et IA')}${lien('https://immo.ilo-tech.com/', 'IloTech Immobilier', 'Photos, drone, annonces')}</section>
       <section><h3>Nous contacter</h3>${Object.values(AGENCES).map(a => `<div class="menu-agence"><b>Agence ${a.de}</b>
           <a class="btn btn-primary" href="${telUrl(a.tel)}">${ico('phone')} ${esc(a.tel)}</a>
           <a class="btn btn-wa" href="${waUrl(a.tel, "Bonjour IloTech, j'aimerais un renseignement.")}" target="_blank" rel="noopener">${ico('chat')} WhatsApp</a></div>`).join('')}

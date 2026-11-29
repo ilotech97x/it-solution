@@ -12,9 +12,9 @@ const BT = {
     liste: ['Les rayons des supérettes et épiceries du coin', 'Une recherche par produit', 'Livraison à domicile ou retrait en magasin'] },
   commerce: { ico: 'commerce', titre: 'Le commerce', accroche: 'Les boutiques de votre quartier, réunies dans une seule appli.',
     liste: ['Boissons, dépannage, produits locaux', 'Vos commandes suivies comme un repas', 'Les commerçants vérifiés par Woulib'] },
-  colis: { ico: 'colis', titre: 'Delivery', accroche: 'Envoyez un colis ou un document : un coursier vérifié le récupère et le livre.',
+  colis: { ico: 'colis', titre: 'Colis', accroche: 'Envoyez un colis ou un document : un coursier vérifié le récupère et le livre.',
     liste: ['Le prix affiché avant d’envoyer, selon la distance et la taille', 'Un code de remise pour que le colis arrive entre les bonnes mains', 'Le suivi du coursier en direct'] },
-  mobility: { ico: 'bouger', titre: 'Mobility', accroche: 'VTC, taxi, covoiturage et GPS avec alertes route, aux Antilles.',
+  mobility: { ico: 'bouger', titre: 'Trajets', accroche: 'VTC, taxi, covoiturage et GPS avec alertes route, aux Antilles.',
     liste: ['Des chauffeurs vérifiés, le prix avant de partir', 'Le covoiturage pour partager les frais', 'Le GPS qui partage les alertes route'] }
 };
 const ORDRE = ['restaurants', 'courses', 'commerce', 'colis', 'mobility'];
@@ -110,7 +110,7 @@ async function pageMaison() {
 globalThis.pageMaison = pageMaison;
 
 // ---------------------------------------------------------------- administration : modules, Woulib Maison, taux du livreur, relevé par semaine
-const MOD_L = { maison: 'Plats maison de Woulib', restaurants: 'Restaurants (tiers)', courses: 'Courses', commerce: 'Commerce (boutiques tierces)', colis: 'Delivery (colis)', mobility: 'Mobility (VTC, taxi, covoiturage)' };
+const MOD_L = { maison: 'Plats maison de Woulib', restaurants: 'Restaurants (tiers)', courses: 'Courses', commerce: 'Commerce (boutiques tierces)', colis: 'Colis', mobility: 'Trajets (VTC, taxi, covoiturage)' };
 const jjmm = d => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
 APP.pages.lancement = async () => {
   if (!moi) return exigeCompte();

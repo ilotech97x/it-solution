@@ -90,8 +90,8 @@ const APP = {
   nom: 'Woulib', titre: 'Woulib — repas livrés, VTC, taxis et GPS', accueilConnecte: '#/', apresInscription: '#/bienvenue', pourTel: 'que le restaurant, le chauffeur ou le livreur puisse vous joindre',
   menu: () => [],
   // cinq rubriques, toujours les mêmes (vision Woulib du 09/11), Food en premier et par défaut (maquette validée 23/11) : pas d'onglet « Accueil »
-  // Au lancement (lancement.sql) : Food, un seul onglet « Bientôt » qui regroupe ce qui n'est pas encore ouvert (Commerce, Delivery, Mobility), puis Profil.
-  menuBas: () => [['#/manger', ICO.manger, 'Food'], ...[['#/commerce', ICO.commerce, 'Commerce', 'commerce'], ['#/express', ICO.colis, 'Delivery', 'colis'], ['#/bouger', ICO.bouger, 'Mobility', 'mobility']].filter(x => modOn(x[3])).map(x => x.slice(0, 3)),
+  // Au lancement (lancement.sql) : Food, un seul onglet « Bientôt » qui regroupe ce qui n'est pas encore ouvert (Commerce, Colis, Trajets), puis Profil.
+  menuBas: () => [['#/manger', ICO.manger, 'Food'], ...[['#/commerce', ICO.commerce, 'Commerce', 'commerce'], ['#/express', ICO.colis, 'Colis', 'colis'], ['#/bouger', ICO.bouger, 'Trajets', 'mobility']].filter(x => modOn(x[3])).map(x => x.slice(0, 3)),
     ...BIENTOT_ONGLETS.some(m => !modOn(m)) ? [['#/bientot', ICO.bientot, 'Bientôt']] : [], [moi ? '#/compte' : '#/connexion', ICO.compte, 'Profil']],
   // onglet éclairé : un module fermé n'a pas d'onglet, on éclaire « Bientôt » (sauf l'espace du livreur ou du chauffeur, qui reste sous « Profil »)
   ongletDe: h => { const o = rubriqueDe(h);
@@ -183,7 +183,7 @@ const carteRangee = (x, n) => { const e = etatOuverture(x); return `<a class="ca
 // accueil : bonjour, une recherche, quatre raccourcis, ce qui est en cours, puis des rangées faites de vraies données
 // pas de page d'accueil (demande du 11/11) : l'appli s'ouvre sur la première rubrique, Food (23/11) ; les blocs utiles sont dans les rubriques
 APP.pages[''] = () => rediriger('#/manger');
-// ce qui est en cours (commande, achat ou course), avec une barre d'avancement : en tête de Mobility (courses), Food et Commerce (commandes)
+// ce qui est en cours (commande, achat ou course), avec une barre d'avancement : en tête de Trajets (courses), Food et Commerce (commandes)
 async function afficherEnCours(quoi) {
   if (!moi || !$('#enCours')) return;
   const [cmd, crs] = await Promise.all([

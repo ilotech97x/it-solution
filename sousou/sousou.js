@@ -59,8 +59,9 @@ const APP = {
   // 4e lot (sousou4.sql : renouveler, importer, engagement signé) : caché tant que sou_version() < 4
   let versionB = null;   // version de la base Sousou (0 si inconnue) : 4 = renouveler, importer, engagement ; 5 = remplacer un membre, double main
   const versionBase = () => versionB || (versionB = q(sb.rpc('sou_version')).then(v => Number(v) || 0, () => 0));
-  const lot4Pret = () => versionBase().then(v => v >= 4), lot5Pret = () => versionBase().then(v => v >= 5), lot6Pret = () => versionBase().then(v => v >= 6), lot7Pret = () => versionBase().then(v => v >= 7), lot8Pret = () => versionBase().then(v => v >= 8);   // 6 = attestation pour la banque ; 7 = annuler une déclaration, modifier la tontine, retirer un membre
+  const lot4Pret = () => versionBase().then(v => v >= 4), lot5Pret = () => versionBase().then(v => v >= 5), lot6Pret = () => versionBase().then(v => v >= 6), lot7Pret = () => versionBase().then(v => v >= 7), lot8Pret = () => versionBase().then(v => v >= 8), lot9Pret = () => versionBase().then(v => v >= 9);   // 9 = désaccords, liens et QR, annonces, clôture (sousou9.js) ; 6 =attestation pour la banque ; 7 = annuler une déclaration, modifier la tontine, retirer un membre
 
+  APP.version = versionBase;   // sousou9.js (lot 9) lit la version par ici
   let minuteur = null, instantane = '';
   APP.quitter = h => {
     clearInterval(minuteur); minuteur = null; instantane = '';
@@ -76,7 +77,7 @@ const APP = {
   const rythme = p => p === 'mensuelle' ? 'mois' : 'semaine';
   const ini = n => (String(n || '?').trim()[0] || '?').toUpperCase();
   const STATUT = { preparation: ['gris', 'En préparation'], en_cours: ['ok', 'En cours'], terminee: ['info', 'Terminée'], annulee: ['ko', 'Annulée'] };
-  const ETAT = { a_payer: ['horloge', 'À payer'], declaree: ['horloge', 'Déclarée, à confirmer'], confirmee: ['coche', 'Confirmée'], en_retard: ['alerte', 'En retard'] };
+  const ETAT = { a_payer: ['horloge', 'À payer'], declaree: ['horloge', 'Déclarée, à confirmer'], confirmee: ['coche', 'Confirmée'], en_retard: ['alerte', 'En retard'], contestee: ['alerte', 'Contestée'] };
   const etat = s => `<span class="etat ${s}">${svg(IC_D[ETAT[s][0]], 'ic-s')}${ETAT[s][1]}</span>`;
   const tagStatut = s => tag(STATUT[s] || ['gris', s]);
   const dans = n => n < 0 ? 'dépassée' : n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : 'dans ' + n + ' jours';
@@ -126,7 +127,7 @@ const APP = {
   async function bandeauInvitation() {
     const m = /rejoindre\?code=([A-Za-z0-9]+)/.exec(decodeURIComponent(param().retour || '')); if (!m) return '';
     try {
-      const t = await q(sb.rpc('sou_invitation', { code_c: m[1] })); if (!t) return '';
+      const t = await q(sb.rpc('sou_invitation', { code_c: m[1] })); if (!t || !t.nom) return '';   // lien révoqué, expiré ou épuisé : rien à montrer (lot 9)
       return `<div class="invit" id="invit"><small>Vous êtes invité(e)</small><b>${esc(t.nom)}</b><span>${esc(t.organisateur)} vous attend : ${eur(t.montant)} par ${rythme(t.periodicite)}, ${t.nb_membres} personnes, cagnotte de ${eur(t.cagnotte)}.</span></div>`;
     } catch (e) { return ''; }
   }
@@ -239,11 +240,13 @@ const APP = {
         <p style="margin:12px 0 0"><a href="#/aide">Voir un exemple et les risques</a></p></section>
       <div class="avert"><b>Sousou ne touche jamais à l’argent</b> : il passe directement entre vous. Une tontine repose sur la confiance : ne vous engagez qu’avec des personnes que vous connaissez.</div></div>`);
     pret.then(tel => { const l = $('.hero-s .btn-p'); if (tel && l) l.setAttribute('href', '#/connexion'); });
+    if (APP.l9) APP.l9.visiteur();   // démonstration « Exemple » et confiance (seulement si le lot 9 est installé)
   }
   async function accueil() {
     if (!moi) return accueilVisiteur();
     attente();
     const l = await q(sb.rpc('sou_mes_tontines'));
+    const hist = APP.l9 && await lot9Pret() ? await q(sb.rpc('sou_historique_tontines')).catch(() => []) : [], clos = new Set(hist.filter(x => x.cloturee).map(x => x.id));   // lot 9 : les tontines clôturées vont dans l'historique
     const dois = l.reduce((s, x) => s + Number(x.je_dois), 0), recoit = l.reduce((s, x) => s + Number(x.on_me_doit), 0);
     const carte = x => {
       const enCours = x.statut === 'en_cours', fait = enCours ? Math.round(100 * (x.tour_actuel - 1) / x.nb_membres) : 0;
@@ -257,7 +260,7 @@ const APP = {
         <div class="t-etat">${Number(x.en_retard) > 0 ? `<span class="alerte-t ko">En retard : à verser dès que possible</span>` : Number(x.je_dois) > 0 && x.tour_jours != null && x.tour_jours <= 3 ? `<span class="alerte-t">Échéance ${dans(x.tour_jours)}</span>` : ''}${Number(x.je_dois) > 0 ? `<span class="alerte-t">À verser : ${eur(x.je_dois)}</span>` : ''}${Number(x.on_me_doit) > 0 ? `<span class="alerte-t ok">On vous doit ${eur(x.on_me_doit)}</span>` : ''}
           ${x.a_confirmer > 0 ? `<span class="alerte-t">${pluriel(x.a_confirmer, 'cotisation à confirmer', 'cotisations à confirmer')}</span>` : ''}</div></a>`;
     };
-    const actives = l.filter(x => x.statut === 'preparation' || x.statut === 'en_cours'), finies = l.filter(x => x.statut === 'terminee' || x.statut === 'annulee'), enCours = actives.filter(x => x.statut === 'en_cours');
+    const actives = l.filter(x => x.statut === 'preparation' || x.statut === 'en_cours'), finies = l.filter(x => (x.statut === 'terminee' || x.statut === 'annulee') && !clos.has(x.id)), enCours = actives.filter(x => x.statut === 'en_cours');
     // « ce que je dois, ce que je vais recevoir, quand » : tout vient de la base (sou_mes_tontines) ; ici on choisit seulement quoi mettre en avant
     const aVerser = enCours.filter(x => Number(x.je_dois) > 0 && x.tour_jours != null).sort((a, b) => a.tour_jours - b.tour_jours)[0];
     const monTour = enCours.filter(x => !x.tour_pour_moi && x.mon_tour_jours != null).sort((a, b) => a.mon_tour_jours - b.mon_tour_jours)[0];
@@ -272,7 +275,7 @@ const APP = {
       <div class="actions-h"><a class="btn btn-p btn-gros btn-plein" href="#/creer">${IC.plus} Créer une tontine</a></div>
       ${actives.length ? `<section><h2>Mes tontines</h2><div class="liste-t">${actives.map(carte).join('')}</div></section>`
         : `<div class="vide-etat"><span class="ill">${IC.accueil}</span><h3>Pas encore de tontine</h3><p class="muted">Créez la vôtre en 2 minutes et invitez vos proches par WhatsApp, ou entrez le code que l’on vous a envoyé.</p><a href="#/aide">Comment ça marche ?</a></div>`}
-      ${finies.length ? `<section><h2>Terminées ou annulées</h2><div class="liste-t">${finies.map(carte).join('')}</div></section>` : ''}
+      ${finies.length ? `<section><h2>Terminées ou annulées</h2><div class="liste-t">${finies.map(carte).join('')}</div></section>` : ''}${hist.length ? APP.l9.lienHistorique(hist.length) : ''}
       <section class="carte"><h2>Vous avez un code ?</h2><form class="rejoindre-f" id="fRej" aria-label="Rejoindre avec un code"><input class="champ" name="code" maxlength="8" placeholder="Code d’invitation" autocomplete="off" autocapitalize="characters" aria-label="Code d’invitation" required><button class="btn btn-p">Rejoindre</button></form></section>
       ${blocInstallation()}</div>`);
     $('#app').onsubmit = e => { e.preventDefault(); aller('#/rejoindre?code=' + encodeURIComponent(e.target.code.value.trim().toUpperCase())); };
@@ -318,6 +321,7 @@ const APP = {
     const fil = v2 ? filMessages(d, actif) : '';
     const hist = v2 && (t.statut === 'en_cours' || t.statut === 'terminee') ? `<a class="btn btn-sec btn-plein" href="#/recap/${t.id}">Historique et récapitulatif imprimable</a>`
       + (d4 && d4.lot6 ? `<a class="btn btn-sec btn-plein" id="lienAttest" href="#/attestation/${t.id}">Attestation pour la banque</a>` : '') : '';
+    const L9 = d4 && d4.l9 && APP.l9 ? APP.l9.rendu(d, d4.l9) : { haut: '', invit: '', bas: '' };   // lot 9 : annonces, liens et QR, désaccords, rappels, transparence, clôture
     let corps = '', agirHaut = '';
     const retirer = m => orga && d4 && d4.lot7 && m.id !== M.id ? `<button class="btn btn-sec btn-s" data-act="retirer" data-id="${esc(m.id)}" aria-label="Retirer ${esc(m.prenom)} du groupe">Retirer</button>` : '<span></span>';
     const modifier = orga && d4 && d4.lot7 && t.statut === 'preparation' ? `<section class="carte"><details class="plus-options"><summary>Modifier le nom ou la date de début</summary>
@@ -343,7 +347,7 @@ const APP = {
           <button class="btn btn-sec btn-plein" data-act="copier" data-lien="${esc(lien)}">Copier le lien d’invitation</button>
           <details class="plus-options inviter-num"><summary>Écrire à un numéro précis sur WhatsApp</summary><div class="tel-champ"><select id="inNumPays" aria-label="Pays">${optionsPays(lirePays())}</select><input id="inNum" type="tel" inputmode="tel" placeholder="0696 12 34 56" aria-label="Numéro à inviter"></div>
           <button class="btn btn-wa-sou btn-plein" data-act="inviter-num" data-msg="${esc(msg)}">Envoyer l’invitation à ce numéro</button></details></section>
-        ${modifier}${fil}
+        ${L9.invit}${modifier}${fil}
         <section class="danger-zone">${orga ? '<button class="lien-danger" data-act="annuler">Annuler la tontine</button>' : '<button class="lien-danger" data-act="quitter">Quitter la tontine</button>'}</section></div></div>`;
     } else if (t.statut === 'annulee') {
       corps = '<div class="avert"><b>Cette tontine a été annulée</b> avant son démarrage. Aucun argent n’est dû.</div>';
@@ -452,20 +456,20 @@ const APP = {
           : `<label class="case-ok"><input type="checkbox" id="reglOk"> <span>J’ai lu et j’accepte le règlement de cette tontine.</span></label><button class="btn btn-p btn-plein" data-act="regl">J’accepte le règlement</button>`}</section>`;
     }
     const cote = `${t.statut === 'terminee' ? lot4 : ''}${objBas ? '' : objectif}${t.statut === 'en_cours' ? rempl + lot4 : ''}`;
-    return `<div class="wrap sou pg-t">${entete}${regl && !(d4.reg.moi) ? regl : ''}${agirHaut}${cote.trim() ? `<div class="cote">${cote}</div>` : ''}${corps}${objBas ? `<div class="cote cote-bas">${objectif}</div>` : ''}${regl && d4.reg.moi ? regl : ''}</div>`;
+    return `<div class="wrap sou pg-t">${entete}${L9.haut}${regl && !(d4.reg.moi) ? regl : ''}${agirHaut}${cote.trim() ? `<div class="cote">${cote}</div>` : ''}${corps}${objBas ? `<div class="cote cote-bas">${objectif}</div>` : ''}${regl && d4.reg.moi ? regl : ''}${L9.bas}</div>`;
   }
 
   async function tontine(id) {
     if (!exigeCompte()) return;
     attente();
     const M_ID = () => d.moi.id;
-    const avec4 = await lot4Pret(), avec6 = await lot6Pret(), avec7 = await lot7Pret(), avec8 = await lot8Pret();
-    const lire4 = () => avec4 ? Promise.all([q(sb.rpc('sou_detail4', { t_id: id })), avec8 ? q(sb.rpc('sou_reglement_etat', { t_id: id })).catch(() => null) : null]).then(([x, r]) => x && Object.assign(x, { lot6: avec6, lot7: avec7, reg: r })).catch(() => null) : Promise.resolve(null);
+    const avec4 = await lot4Pret(), avec6 = await lot6Pret(), avec7 = await lot7Pret(), avec8 = await lot8Pret(), avec9 = !!APP.l9 && await lot9Pret();
+    const lire4 = () => avec4 ? Promise.all([q(sb.rpc('sou_detail4', { t_id: id })), avec8 ? q(sb.rpc('sou_reglement_etat', { t_id: id })).catch(() => null) : null, avec9 ? q(sb.rpc('sou_detail9', { t_id: id })).catch(() => null) : null]).then(([x, r, n]) => x && Object.assign(x, { lot6: avec6, lot7: avec7, reg: r, l9: n })).catch(() => null) : Promise.resolve(null);
     let [d, d4] = await Promise.all([q(sb.rpc('sou_detail', { t_id: id })), lire4()]);
     let emoji = '';
     const dessiner = (x, garder = true) => {
       const m0 = $('#msgTexte'), brouillon = garder && m0 ? m0.value : '';   // un message en cours d'écriture survit au rafraîchissement
-      instantane = JSON.stringify(x); d = x; emoji = x.tontine.objectif_emoji || ''; vue(pageTontine(x, d4)); lier();
+      instantane = JSON.stringify([x, d4 && d4.l9 || null]); d = x; emoji = x.tontine.objectif_emoji || ''; vue(pageTontine(x, d4)); lier();
       const m1 = $('#msgTexte'); if (m1 && brouillon) m1.value = brouillon;
       const fil = $('.msgs'); if (fil) fil.scrollTop = fil.scrollHeight;
       const fr = $('#frise'), cur = fr && fr.querySelector('.en_cours'); if (cur) fr.scrollLeft = cur.offsetLeft - fr.clientWidth / 2 + cur.offsetWidth / 2;
@@ -479,6 +483,7 @@ const APP = {
       const a = $('#app');
       a.onchange = e => { if (e.target.name === 'mode') { const ol = $('#ordreL'); ol.hidden = e.target.value !== 'choisi'; dessinerOrdre(); } };
       a.onclick = async e => {
+        if (e.target.closest('[data-act^="l9-"]') && d4 && d4.l9) { await APP.l9.agir(e, { d, l9: d4.l9, recharger }); return; }   // lot 9 (sousou9.js)
         const em = e.target.closest('[data-emoji]');
         if (em) { emoji = emoji === em.dataset.emoji ? '' : em.dataset.emoji; a.querySelectorAll('[data-emoji]').forEach(x => { const on = x.dataset.emoji === emoji; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', String(on)); }); return; }
         const o = e.target.closest('[data-ord]');
@@ -552,8 +557,9 @@ const APP = {
       if (document.hidden || enSaisie()) return;
       if (document.querySelector('dialog[open]')) return;   // une fenêtre est ouverte : on ne touche à rien
       try {
-        const x = await q(sb.rpc('sou_detail', { t_id: id }));
-        if (JSON.stringify(x) === instantane || $('#app [data-sur]')) return;
+        const x = await q(sb.rpc('sou_detail', { t_id: id })), n9 = avec9 ? await q(sb.rpc('sou_detail9', { t_id: id })).catch(() => null) : null;
+        if (JSON.stringify([x, n9]) === instantane || $('#app [data-sur]')) return;
+        if (avec9 && d4 && n9) d4.l9 = n9;
         // on garde ouverts les volets ouverts et la position de la page
         const ouverts = [...document.querySelectorAll('#app details')].map((el, i) => el.open ? (el.querySelector('summary')?.textContent.trim() || '#' + i) : null).filter(Boolean);
         const y = window.scrollY;
@@ -665,8 +671,8 @@ const APP = {
     }
     attente();
     let t;
-    try { t = await q(sb.rpc('sou_apercu', { code_c: code })); t.lot5 = await lot5Pret(); t.lot8 = await lot8Pret(); if (t.lot8 && t.statut === 'preparation' && !t.deja_membre) t.reglement = (await q(sb.rpc('sou_reglement', { code_c: code }))).texte; } catch (err) {
-      vue(`<div class="wrap sou"><div class="vide-etat"><h3>Code inconnu</h3><p class="muted">${esc(erreur(err))}</p><a class="btn btn-p" href="#/rejoindre">Essayer un autre code</a></div></div>`); return;
+    try { t = await q(sb.rpc('sou_apercu', { code_c: code })); t.lot5 = await lot5Pret(); t.lot8 = await lot8Pret(); t.lot9 = await lot9Pret(); if (t.lot8 && t.statut === 'preparation' && !t.deja_membre) t.reglement = (await q(sb.rpc('sou_reglement', { code_c: code }))).texte; } catch (err) {
+      vue(`<div class="wrap sou"><div class="vide-etat"><h3>${/lien d’invitation/.test(erreur(err)) ? 'Lien non valable' : 'Code inconnu'}</h3><p class="muted">${esc(erreur(err))}</p><a class="btn btn-p" href="#/rejoindre">Essayer un autre code</a></div></div>`); return;
     }
     const places = t.nb_membres - t.inscrits, ouvert = t.statut === 'preparation' && places > 0 && !t.deja_membre;
     vue(`<div class="wrap sou"><div class="entrer">${logoEntrer('Rejoindre « ' + esc(t.nom) + ' »', 'Organisé par <b>' + esc(t.organisateur) + '</b>' + (t.suite_de ? ' · suite de « ' + esc(t.suite_de) + ' »' : ''))}<section class="carte"><div class="gros-montant">${eur(t.montant)} <small>par ${rythme(t.periodicite)}</small></div>
@@ -682,7 +688,7 @@ const APP = {
     if (f) f.addEventListener('submit', async ev => {
       ev.preventDefault(); const b = f.querySelector('button'); b.disabled = true;
       const nParts = Number(f.querySelector('[name=parts]:checked')?.value || 1);
-      try { const id = await q(t.lot8 ? sb.rpc('sou_rejoindre3', { code_c: code, parts_c: nParts, reglement_c: true }) : nParts > 1 ? sb.rpc('sou_rejoindre2', { code_c: code, parts_c: nParts }) : sb.rpc('sou_rejoindre', { code_c: code }));
+      try { const id = await q(t.lot9 ? sb.rpc('sou_rejoindre4', { code_c: code, parts_c: nParts, reglement_c: true }) : t.lot8 ? sb.rpc('sou_rejoindre3', { code_c: code, parts_c: nParts, reglement_c: true }) : nParts > 1 ? sb.rpc('sou_rejoindre2', { code_c: code, parts_c: nParts }) : sb.rpc('sou_rejoindre', { code_c: code }));
         if (!id) { toast('Code inconnu : vérifiez-le auprès de l’organisateur.', true); b.disabled = false; return; }
         oublier(''); toast('Bienvenue dans le groupe !'); aller('#/t/' + id); } catch (err) { toast(erreur(err), true); b.disabled = false; }
     });

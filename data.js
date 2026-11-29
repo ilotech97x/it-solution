@@ -488,29 +488,133 @@ const CATEGORIES = [
     accroche: 'Un objet, un support, une pièce : on l’imprime en 3D.' }
 ];
 
-// Familles de la page Services (filtres « Tout voir », Informatique, Internet & réseaux…) : chaque service est dans UNE famille.
-// L'ordre de la liste « services » est l'ordre d'affichage. Un service absent de la liste n'apparaît pas : en ajouter un ici en créant un service.
+// Catalogue de la page Services : 9 catégories (cahier des charges du 28/11). Chaque service est dans UNE catégorie canonique (« services »).
+// « aussi » : liens croisés de navigation (le service apparaît aussi dans la recherche et le filtre de l'autre catégorie, sans doublon de prix ni de carte en « Tout voir »).
+// L'ordre de « services » est l'ordre d'affichage. Un service absent de la liste n'apparaît pas : en ajouter un ici en créant un service.
 const FAMILLES = [
-  { id: 'informatique', nom: 'Informatique', icon: 'monitor', couleur: '#2b8cff',
-    desc: 'Dépannage, réparation, installation, mobiles, jeux, cours : chez vous, en agence ou à distance.',
-    services: ['repair', 'boost', 'hwfixe', 'hwportable', 'install', 'printer', 'ups', 'reconditionne', 'mobile', 'recup', 'stockage', 'recyclage', 'console', 'emulation', 'gamer', 'cours', 'seniors', 'abonnement', 'impression3d'] },
-  { id: 'reseaux', nom: 'Internet & réseaux', icon: 'wifi', couleur: '#22d3ee',
-    desc: 'Starlink, Wi-Fi, réseau d’entreprise, téléphone fixe, TV et maison connectée.',
-    services: ['starlink', 'network', 'reseaupro', 'telephonie', 'multimedia', 'domotique'] },
-  { id: 'securite', nom: 'Sécurité', icon: 'shield', couleur: '#ef4444',
-    desc: 'Caméras, alarmes, antivirus, sauvegarde, cybersécurité, RGPD et plan cyclone.',
-    services: ['camera', 'alarme', 'antivirus', 'comptes', 'sauvegarde', 'cyberexpress', 'cyber', 'formation', 'rgpd', 'cyclone'] },
-  { id: 'web', nom: 'Web', icon: 'globe', couleur: '#6366f1',
-    desc: 'Sites, applications, référencement, réseaux sociaux, vidéo, drone et immobilier.',
-    services: ['siteweb', 'maintweb', 'sitepirate', 'appmobile', 'marketing', 'reseaux', 'contenuia', 'drone', 'immobilier'] },
-  { id: 'ia', nom: 'Automatisation & IA', icon: 'sparkles', couleur: '#a855f7',
-    desc: 'Intelligence artificielle, programmation sur mesure, tableaux de bord, logiciel de gestion.',
-    services: ['iapro', 'devsurmesure', 'data', 'erp', 'locsaison'] },
-  { id: 'pro', nom: 'Professionnels', icon: 'briefcase', couleur: '#8b5cf6',
-    desc: 'Maintenance, facturation électronique, emails pro, caisse, conseil et énergie pour les entreprises.',
-    services: ['maintenance', 'locationpc', 'efacture', 'cloudpro', 'pos', 'conseil', 'dsi', 'energie'] }
+  { id: 'informatique', court: 'Informatique', nom: 'Informatique & appareils', icon: 'monitor', couleur: '#2b8cff',
+    desc: 'Dépannage, réparation, installation, mobiles, jeux, fichiers, cours : chez vous, en agence ou à distance.',
+    services: ['repair', 'boost', 'hwfixe', 'hwportable', 'install', 'reconditionne', 'printer', 'mobile', 'console', 'emulation', 'gamer', 'stockage', 'recup', 'recyclage', 'cours', 'seniors', 'abonnement', 'impression3d'] },
+  { id: 'internet', court: 'Internet & Starlink', nom: 'Internet, Wi-Fi & Starlink', icon: 'wifi', couleur: '#22d3ee',
+    desc: 'Starlink, Wi-Fi dans toute la maison, réseau et câblage, téléphone fixe, TV et multimédia.',
+    services: ['starlink', 'network', 'reseaupro', 'telephonie', 'multimedia'] },
+  { id: 'maison', court: 'Sécurité & maison', nom: 'Sécurité & maison connectée', icon: 'camera', couleur: '#ef4444',
+    desc: 'Caméras, alarme et accès, domotique, gîtes connectés et suivi de l’énergie.',
+    services: ['camera', 'alarme', 'domotique', 'locsaison', 'energie'] },
+  { id: 'drone', court: 'Drone & immobilier', nom: 'Drone, photo & immobilier', icon: 'drone', couleur: '#38bdf8',
+    desc: 'Photos et vidéos aériennes, inspection de toiture, suivi de chantier, pack pour vendre ou louer un bien.',
+    services: ['drone', 'immobilier'] },
+  { id: 'web', court: 'Sites & logiciels', nom: 'Sites web, applications & logiciels', icon: 'globe', couleur: '#6366f1',
+    desc: 'Site, boutique en ligne, application mobile, programmation sur mesure et logiciel de gestion.',
+    services: ['siteweb', 'maintweb', 'sitepirate', 'appmobile', 'devsurmesure', 'erp'] },
+  { id: 'ia', court: 'IA & automatisation', nom: 'IA & automatisation', icon: 'sparkles', couleur: '#a855f7',
+    desc: 'Assistants, formation à l’IA, automatisation des tâches et liaison de vos outils.',
+    services: ['iapro'] },
+  { id: 'cyber', court: 'Cybersécurité & données', nom: 'Cybersécurité, données & continuité', icon: 'shield', couleur: '#f43f5e',
+    desc: 'Antivirus, comptes piratés, audit, sauvegardes, RGPD, plan cyclone et protection électrique.',
+    services: ['antivirus', 'comptes', 'cyberexpress', 'cyber', 'formation', 'rgpd', 'sauvegarde', 'cyclone', 'ups'] },
+  { id: 'pro', court: 'Professionnels', nom: 'Solutions pour professionnels', icon: 'briefcase', couleur: '#8b5cf6',
+    desc: 'Bureau, caisse, maintenance du parc, facture électronique, conseil, DSI à temps partagé et tableaux de bord.',
+    services: ['pos', 'maintenance', 'locationpc', 'cloudpro', 'efacture', 'conseil', 'dsi', 'data'] },
+  { id: 'marketing', court: 'Marketing', nom: 'Marketing & visibilité', icon: 'megaphone', couleur: '#84cc16',
+    desc: 'Visibilité locale, réseaux sociaux, publicité et vidéos créées avec l’IA.',
+    services: ['marketing', 'reseaux', 'contenuia'], agence: '/digital/' }
 ];
+// Liens croisés : id du service → autres catégories où on le retrouve (jamais de second prix ni de seconde carte en « Tout voir »)
+const AUSSI = {
+  starlink: ['cyber'], network: ['pro'], reseaupro: ['pro'], telephonie: ['pro'], multimedia: ['maison'],
+  cyclone: ['internet', 'pro'], ups: ['informatique', 'maison'], energie: ['internet'], locsaison: ['drone'],
+  recup: ['cyber'], sauvegarde: ['informatique', 'pro'], stockage: ['cyber'], antivirus: ['informatique'], comptes: ['informatique'],
+  immobilier: ['maison'], drone: ['pro'], siteweb: ['marketing'], marketing: ['web'], contenuia: ['ia'], reseaux: ['ia'],
+  devsurmesure: ['ia', 'pro'], erp: ['pro'], cloudpro: ['internet'], data: ['ia'], iapro: ['marketing', 'pro'], maintenance: ['informatique']
+};
 const famOf = id => FAMILLES.find(f => f.services.includes(id));
+// Sous-catégories du cahier (navigation et recherche seulement)
+const SOUS_CAT = {
+  repair: 'Dépannage PC', boost: 'Optimisation', hwfixe: 'Réparation PC fixe', hwportable: 'Réparation PC portable', install: 'Installation & logiciels',
+  reconditionne: 'PC reconditionnés', printer: 'Imprimantes & scanners', mobile: 'Smartphone & tablette', console: 'Gaming & consoles', emulation: 'Gaming & consoles',
+  gamer: 'Montage PC gamer', stockage: 'Stockage & transfert', recup: 'Récupération de données', recyclage: 'Reprise & recyclage', cours: 'Accompagnement & cours',
+  seniors: 'Assistance seniors', abonnement: 'Abonnement entretien informatique', impression3d: 'Impression 3D',
+  starlink: 'Starlink', network: 'Wi-Fi maison', reseaupro: 'Réseau & câblage', telephonie: 'Téléphonie / standard', multimedia: 'TV & multimédia',
+  camera: 'Vidéosurveillance', alarme: 'Alarmes & accès', domotique: 'Domotique', locsaison: 'Gîtes & locations connectées', energie: 'Énergie',
+  drone: 'Drone & prises de vues', immobilier: 'Pack immobilier',
+  siteweb: 'Création de site', maintweb: 'Maintenance web', sitepirate: 'Dépannage web', appmobile: 'Applications', devsurmesure: 'Développement sur mesure', erp: 'Logiciels de gestion',
+  iapro: 'Assistants IA, chatbots, automatisation',
+  antivirus: 'Sécurité PC & antivirus', comptes: 'Comptes & arnaques', cyberexpress: 'Audit cyber', cyber: 'Audit cyber', formation: 'Formation', rgpd: 'RGPD',
+  sauvegarde: 'Sauvegardes / NAS', cyclone: 'Cyclone & continuité', ups: 'Cyclone & continuité',
+  pos: 'Commerce & caisse', maintenance: 'Réseau & parc', locationpc: 'Équipement bureau', cloudpro: 'Équipement bureau', efacture: 'Facturation électronique',
+  conseil: 'Conseil & aides', dsi: 'DSI externalisée', data: 'Tableaux de bord',
+  marketing: 'Visibilité locale', reseaux: 'Réseaux sociaux', contenuia: 'Production de contenu'
+};
+// Services pensés pour les professionnels (mot-clé « professionnel » de la recherche ; ce n'est pas un filtre imposé)
+const SERVICES_PRO = ['reseaupro', 'telephonie', 'pos', 'maintenance', 'locationpc', 'cloudpro', 'efacture', 'erp', 'conseil', 'dsi', 'data', 'cyber', 'cyberexpress', 'formation', 'rgpd', 'marketing', 'reseaux', 'contenuia', 'iapro', 'devsurmesure', 'abonnement'];
+// Anciens liens #filtre=… (avant les 9 catégories) : ancien identifiant → nouveau
+const FILTRE_ANCIEN = { reseaux: 'internet', securite: 'maison' };
+
+// Recherche « Que souhaitez-vous faire ? » : suggestions cliquables et intentions (formulation courante → services).
+const SUGGESTIONS = ['Installer Starlink', 'Mon Wi-Fi ne marche pas', 'Réparer mon ordinateur', 'Installer des caméras', 'Créer mon site', 'Automatiser mon entreprise', 'Préparer ma maison aux cyclones', 'Récupérer mes fichiers'];
+// [formulations (sans accent ni apostrophe), services]. Une formulation est reconnue si ses mots figurent dans la phrase tapée.
+const INTENTIONS = [
+  [['pc lent', 'ordinateur lent', 'lent', 'lenteur', 'rame', 'ralenti', 'ralentit', 'optimiser', 'optimisation', 'accelerer', 'demarrage lent'], ['boost', 'repair']],
+  [['ne demarre', 'ne demarre plus', 'ne sallume', 'ecran noir', 'ecran bleu', 'plantage', 'plante', 'bloque', 'windows', 'reinstaller'], ['repair']],
+  [['reparer mon ordinateur', 'reparer ordinateur', 'reparer pc', 'reparer mon pc', 'ordinateur en panne', 'pc en panne', 'ordinateur casse', 'ordinateur', 'ordi', 'pc'], ['repair', 'hwfixe', 'hwportable', 'boost']],
+  [['portable', 'laptop', 'clavier', 'batterie', 'charniere'], ['hwportable']],
+  [['pc fixe', 'tour', 'alimentation', 'carte graphique', 'ventilateur', 'surchauffe', 'chauffe'], ['hwfixe']],
+  [['internet ne fonctionne', 'internet ne marche', 'plus dinternet', 'pas dinternet', 'internet coupe', 'internet lent', 'internet faible', 'connexion lente', 'connexion faible', 'box en panne'], ['network', 'starlink']],
+  [['wifi ne marche', 'wifi ne fonctionne', 'wifi faible', 'wifi lent', 'pas de wifi', 'coupure wifi', 'signal faible', 'mon wifi', 'wifi'], ['network', 'starlink', 'reseaupro']],
+  [['wifi maison', 'wifi partout', 'wifi etage', 'mesh', 'repeteur', 'borne wifi', 'couverture wifi', 'zone blanche', 'fibre', 'box'], ['network']],
+  [['starlink', 'antenne', 'satellite', 'mini bateau', 'bateau', 'morne', 'zone sans internet'], ['starlink']],
+  [['toiture', 'toit', 'tuile', 'inspection', 'vue du ciel', 'aerien', 'aerienne', 'drone', 'chantier', 'terrain'], ['drone']],
+  [['gite', 'gites', 'location saisonniere', 'saisonnier', 'airbnb', 'conciergerie', 'meuble de tourisme', 'locataire', 'serrure a code'], ['locsaison', 'alarme', 'immobilier']],
+  [['vendre mon bien', 'vendre ma maison', 'agent immobilier', 'agence immobiliere', 'annonce immobiliere', 'visite virtuelle', 'photo immobilier', 'immobilier'], ['immobilier', 'drone']],
+  [['caisse', 'encaisser', 'encaissement', 'ticket de caisse', 'commerce', 'boutique', 'magasin', 'restaurant', 'tpe', 'terminal cb', 'carte bancaire'], ['pos']],
+  [['email pirate', 'mail pirate', 'compte pirate', 'mot de passe', 'mots de passe', 'piratage', 'pirate', 'hack', 'hacke', '2fa', 'double authentification', 'facebook pirate', 'instagram pirate'], ['comptes', 'cyberexpress']],
+  [['arnaque', 'arnaques', 'phishing', 'hameconnage', 'faux mail', 'faux sms', 'sms frauduleux', 'escroquerie'], ['comptes', 'formation']],
+  [['virus', 'malware', 'publicites', 'pubs', 'ransomware', 'rancongiciel', 'antivirus', 'trojan', 'popup'], ['antivirus']],
+  [['facture', 'factures', 'facturation', 'facture electronique', 'facturation electronique', 'e facture', 'efacture', 'pdp', 'plateforme agreee'], ['efacture', 'erp']],
+  [['stock', 'stocks', 'inventaire', 'gestion de stock', 'devis', 'crm', 'clients', 'odoo', 'erp', 'gestion'], ['erp', 'pos']],
+  [['whatsapp', 'automatiser whatsapp', 'whatsapp business', 'repondre automatiquement', 'chatbot', 'robot', 'assistant virtuel'], ['iapro', 'telephonie']],
+  [['automatiser', 'automatisation', 'automatiser mon entreprise', 'automatique', 'gagner du temps', 'ia', 'intelligence artificielle', 'chatgpt', 'copilot', 'gemini', 'tache repetitive', 'taches repetitives'], ['iapro', 'devsurmesure']],
+  [['excel', 'sheets', 'google sheets', 'script', 'api', 'logiciel sur mesure', 'programmation', 'programmer', 'developpeur'], ['devsurmesure', 'erp']],
+  [['creer mon site', 'creer un site', 'creation de site', 'creation site', 'faire un site', 'site web', 'site internet', 'page web', 'boutique en ligne', 'e commerce', 'ecommerce', 'wordpress', 'nom de domaine', 'domaine', 'site'], ['siteweb', 'marketing']],
+  [['site pirate', 'site en panne', 'site hors ligne', 'site lent', 'site ne marche', 'site piratee', 'site bloque'], ['sitepirate', 'maintweb']],
+  [['application', 'application mobile', 'appli', 'app mobile', 'app'], ['appmobile']],
+  [['camera', 'cameras', 'videosurveillance', 'video surveillance', 'surveillance', 'surveiller', 'cctv', 'vol', 'cambriolage'], ['camera', 'alarme']],
+  [['alarme', 'serrure', 'serrure connectee', 'sonnette', 'visiophone', 'portail', 'garage', 'detecteur', 'fumee'], ['alarme']],
+  [['domotique', 'maison connectee', 'volets', 'lumiere connectee', 'assistant vocal', 'alexa', 'google home', 'scenario'], ['domotique']],
+  [['tele', 'television', 'tv', 'home cinema', 'barre de son', 'videoprojecteur', 'netflix', 'chromecast', 'canal', 'molotov'], ['multimedia']],
+  [['cyclone', 'cyclones', 'ouragan', 'tempete', 'coupure de courant', 'coupure', 'coupures', 'panne de courant', 'orage', 'foudre', 'surtension', 'onduleur', 'preparer ma maison'], ['cyclone', 'ups', 'sauvegarde']],
+  [['recuperer mes fichiers', 'recuperer', 'recuperation', 'fichiers', 'fichier perdu', 'photos perdues', 'supprime', 'efface', 'disque dur', 'cle usb', 'carte memoire', 'carte sd'], ['recup', 'stockage', 'sauvegarde']],
+  [['sauvegarde', 'sauvegarder', 'backup', 'nas', 'cloud', 'copie de securite'], ['sauvegarde']],
+  [['ssd', 'disque', 'cloner', 'clonage', 'transfert', 'transferer', 'stockage', 'espace disque'], ['stockage']],
+  [['telephone', 'smartphone', 'iphone', 'samsung', 'tablette', 'ipad', 'ecran casse', 'ecran de telephone', 'portable casse'], ['mobile']],
+  [['imprimante', 'imprimer', 'scanner', 'scanneur', 'numeriser'], ['printer']],
+  [['console', 'ps5', 'ps4', 'playstation', 'xbox', 'switch', 'nintendo', 'manette'], ['console']],
+  [['retro', 'emulateur', 'emulation', 'raspberry', 'steam deck', 'vieux jeux'], ['emulation']],
+  [['pc gamer', 'gaming', 'gamer', 'monter un pc', 'jeux video', 'config gamer'], ['gamer', 'console']],
+  [['nouveau pc', 'pc neuf', 'ordinateur neuf', 'mise en service', 'office', 'word', 'installer mon pc', 'installer un logiciel', 'logiciel', 'logiciels'], ['install']],
+  [['reconditionne', 'reconditionnes', 'occasion', 'pas cher'], ['reconditionne']],
+  [['senior', 'seniors', 'personne agee', 'parent', 'parents', 'grand mere', 'grand pere', 'mamie', 'papy', 'retraite'], ['seniors', 'cours']],
+  [['cours', 'apprendre', 'initiation', 'debutant', 'formation informatique', 'accompagnement'], ['cours', 'seniors']],
+  [['abonnement', 'entretien mensuel', 'suivi mensuel', 'entretien'], ['abonnement', 'maintenance']],
+  [['recycler', 'recyclage', 'vieux pc', 'effacement', 'effacer', 'reprise', 'donner mon pc'], ['recyclage']],
+  [['rgpd', 'donnees personnelles', 'cnil', 'cookies', 'mentions legales'], ['rgpd']],
+  [['audit', 'securite informatique', 'cybersecurite', 'vulnerabilite', 'spf', 'dmarc'], ['cyber', 'cyberexpress']],
+  [['former lequipe', 'former mon equipe', 'sensibilisation', 'sensibiliser', 'formation arnaques'], ['formation']],
+  [['reseau', 'cablage', 'rj45', 'baie', 'vpn', 'teletravail', 'serveur', 'reseau invite', 'wifi pro'], ['reseaupro', 'network']],
+  [['standard', 'standard telephonique', 'telephone fixe', 'voip', 'numero fixe', 'menu vocal', 'messagerie vocale'], ['telephonie']],
+  [['email pro', 'mail pro', 'adresse mail', 'adresse email', 'microsoft 365', 'm365', 'google workspace', 'office 365', 'messagerie'], ['cloudpro']],
+  [['bureau', 'equiper mon bureau', 'open space', 'coworking'], ['cloudpro', 'reseaupro', 'maintenance', 'locationpc']],
+  [['maintenance', 'parc informatique', 'infogerance', 'support informatique', 'assistance'], ['maintenance']],
+  [['location pc', 'louer un pc', 'location ordinateur', 'louer des ordinateurs'], ['locationpc']],
+  [['dsi', 'responsable informatique', 'directeur informatique', 'informaticien'], ['dsi']],
+  [['conseil', 'aide', 'aides', 'subvention', 'subventions', 'plan numerique', 'cahier des charges', 'transformation numerique', 'digitaliser'], ['conseil']],
+  [['tableau de bord', 'tableaux de bord', 'kpi', 'chiffres', 'statistiques', 'reporting', 'donnees'], ['data']],
+  [['energie', 'consommation', 'electricite', 'facture delectricite', 'compteur', 'clim', 'climatisation', 'solaire', 'economies'], ['energie']],
+  [['marketing', 'publicite', 'pub facebook', 'visibilite', 'google', 'fiche google', 'google maps', 'avis', 'referencement', 'seo', 'plus de clients', 'trouver des clients', 'campagne', 'emailing', 'newsletter'], ['marketing']],
+  [['reseaux sociaux', 'facebook', 'instagram', 'tiktok', 'community manager', 'reels', 'stories', 'publier'], ['reseaux']],
+  [['video ia', 'contenu ia', 'avatar', 'mascotte', 'video', 'videos', 'contenu', 'visuels'], ['contenuia', 'reseaux']]
+];
 
 // Annoncés sous les onglets (« Bientôt ») — retirez une ligne quand le service est lancé.
 // photos (illustrations) par onglet : img/photos/<nom>.jpg — affichées à la place du dessin quand elles existent

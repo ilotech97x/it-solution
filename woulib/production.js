@@ -93,7 +93,7 @@ document.addEventListener('change', async ev => {
   catch (err) { c.checked = !c.checked; toast(erreur(err), true); }
 });
 
-// ---------------------------------------------------------------- carte en direct (Mobility et Delivery) : seulement les personnes en ligne ayant accepté, point arrondi, masqué après 2 min
+// ---------------------------------------------------------------- carte en direct (Trajets et Colis) : seulement les personnes en ligne ayant accepté, point arrondi, masqué après 2 min
 const LIVE = { livreur: ['🛵', 'Livreur en ligne'], vtc: ['🚗', 'Chauffeur VTC'], taxi: ['🚕', 'Taxi'], covoiturage: ['🚙', 'Covoiturage'] };
 function carteLive(L, carte, terr, opt = {}) {
   if (!actif() || !L || !carte) return () => {};
@@ -198,8 +198,8 @@ APP.pages.covoiturage = async () => {
   const dessiner = async () => {
     const mes = await q(sb.from('covoiturages').select('*').eq('conducteur_id', moi.id).in('statut', ['ouvert', 'complet']).gt('heure', new Date(Date.now() - 3 * 36e5).toISOString()).order('heure'));
     const part = await blocPartage();
-    vue(`<div class="wrap" style="padding-top:22px;max-width:640px"><a href="#/bouger" class="petit">← Mobility</a><h1>Proposer un covoiturage</h1>
-      <p class="muted">Vous faites déjà le trajet : partagez les frais avec des voisins (jamais de bénéfice : participation plafonnée à 30 € par personne). Vos arrêts s’affichent sur la carte de Mobility.</p>
+    vue(`<div class="wrap" style="padding-top:22px;max-width:640px"><a href="#/bouger" class="petit">← Trajets</a><h1>Proposer un covoiturage</h1>
+      <p class="muted">Vous faites déjà le trajet : partagez les frais avec des voisins (jamais de bénéfice : participation plafonnée à 30 € par personne). Vos arrêts s’affichent sur la carte de Trajets.</p>
       <form class="f" id="fCv"><label>Arrêts, du départ à l’arrivée <span class="aide">(un par ligne, 2 à 6)</span><textarea name="arrets" required rows="4" placeholder="Parking du Carrefour, Le Lamentin&#10;Gare routière, Fort-de-France"></textarea></label>
         <div class="ligne2"><label>Départ<input name="heure" type="datetime-local" required></label><label>Places<input name="places" type="number" min="1" max="8" value="3" required></label></div>
         <label>Participation par personne (€) <span class="aide">(partage des frais d’essence et de péage)</span><input name="participation" type="number" min="0" max="30" step="0.5" value="3" required></label>

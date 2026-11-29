@@ -22,7 +22,7 @@ let minuterie = null, suiviGps = null;
 declarerUnivers('move', { routes: /^#\/(bouger|move|woulib|course|courses|chauffeur|livreur|covoiturage|livraison|partage|admin\/woulib|gps)\b/, zone: 'move', accueil: '#/bouger', appel: 'Réserver un trajet' });
 // quatre modes (vision du 09/11) ; seuls Taxi et VTC sont ouverts. « Je cherche un stop » et « Je prends en stop » relèvent de l'entraide
 // (gratuite), fermée comme le covoiturage jusqu'à l'avis juridique : leur onglet explique les règles prévues et propose une alerte.
-// alertes route (mêmes types que le GPS, gps.js) : montrées sur la carte de Mobility
+// alertes route (mêmes types que le GPS, gps.js) : montrées sur la carte de Trajets
 const ALERTES_ROUTE = { accident: ['💥', 'Accident'], bouchon: ['🚗', 'Bouchon'], travaux: ['🚧', 'Travaux'], danger: ['⚠️', 'Danger sur la route'],
   inondation: ['🌊', 'Route inondée'], eboulement: ['🪨', 'Éboulement'], route_coupee: ['⛔', 'Route coupée'] };
 // les deux côtés d'un service : celui qui demande et celui qui réalise (chauffeur, livreur)
@@ -50,7 +50,7 @@ APP.pages.bouger = async () => {
       ${code === 'entraide' ? `<div class="bandeau ok">${ICO.bouclier}<span><b>Gratuit, entre voisins.</b> Aucune somme ne pourra être demandée ni versée, même un pourboire.</span></div>` : ''}
       <div class="vide-etat"><span class="ico">${code === 'entraide' ? ICO.gens : ICO.taxi}</span><h3>${titre}</h3><p class="muted">${texte}</p>
         <div class="actions" style="justify-content:center">${univers(code) ? `<button type="button" class="btn btn-sec" data-alerte="${code}">Me prévenir à l’ouverture</button>` : ''}<button type="button" class="btn btn-p" data-mode="taxi">Voir Taxi/VTC</button></div></div></div>`;
-  vue(`<div class="wrap page-bouger"><h1>Mobility</h1>
+  vue(`<div class="wrap page-bouger"><h1>Trajets</h1>
     <div class="bouger-g"><div class="bouger-col">
     ${blocInstallation()}<div id="enCours"></div>
     <h2 class="sheet-t">Où allez-vous ?</h2>
@@ -246,6 +246,7 @@ APP.pages.course = async id => {
       ${c.note ? `<p class="petit">📝 ${esc(c.note)}</p>` : ''}
       ${ch ? `<div class="ligne-l" style="grid-template-columns:48px 1fr;margin-top:12px"><span style="font-size:34px">🧑‍✈️</span><div><b>${esc(ch.prenom || 'Votre chauffeur')}</b>${ch.note ? ` · ⭐ ${ch.note}` : ''} <span class="tag">${ch.type === 'taxi' ? 'Taxi' : 'VTC'}</span>
         <div class="muted petit">${esc(ch.vehicule)}${ch.couleur ? ' · ' + esc(ch.couleur) : ''} · <b>${esc(ch.immatriculation)}</b></div></div></div>` : !fini && c.statut === 'demande' ? '<p class="muted">🔎 Nous prévenons les chauffeurs disponibles près de vous…</p>' : ''}
+      <div class="preuve-bloc" data-preuve="course" data-id="${id}" data-role="${client ? 'client' : 'livreur'}" data-statut="${c.statut}"></div>
       <div class="actions">${!client && c.telephone ? `<a class="btn btn-s btn-wa" href="${wa(c.telephone, 'Bonjour, votre chauffeur Woulib ici.')}" target="_blank" rel="noopener">WhatsApp au client</a><a class="btn btn-s" href="tel:${esc(c.telephone)}">📞 Appeler</a>` : ''}
         ${client && ch?.telephone && ACTIVES.includes(c.statut) ? `<a class="btn btn-s btn-wa" href="${wa(ch.telephone, 'Bonjour, votre client Woulib ici.')}" target="_blank" rel="noopener">WhatsApp au chauffeur</a><a class="btn btn-s" href="tel:${esc(ch.telephone)}">📞 Appeler</a>` : ''}
         ${!client ? boutonsChauffeur(c) : ''}
@@ -398,6 +399,7 @@ APP.pages.livraison = async id => {
           <div class="actions" style="margin-top:6px">${gps(c.lat, c.lng) ? `<a class="btn btn-s btn-j" href="${lienGps(c.lat, c.lng, c.nom)}">🧭 GPS Woulib</a><a class="btn btn-s" href="${gps(c.lat, c.lng)}" target="_blank" rel="noopener">Google Maps</a>${PROD_V1 ? `<a class="btn btn-s" href="https://waze.com/ul?ll=${c.lat},${c.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>` : ''}` : adrC ? `<a class="btn btn-s" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adrC)}" target="_blank" rel="noopener">🧭 Itinéraire</a>` : ''}
             ${c.telephone ? `<a class="btn btn-s" href="tel:${esc(c.telephone)}">📞 Client</a><a class="btn btn-s btn-wa" href="${wa(c.telephone, 'Bonjour, votre livreur Woulib ici.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div></div>
           <p class="petit"><b>Articles :</b> ${(d.articles || []).map(a => `${a.quantite} × ${esc(a.nom)}`).join(', ')}</p>` : ''}
+        <div class="preuve-bloc" data-preuve="livraison" data-id="${id}" data-role="livreur" data-statut="${d.statut}"></div>
         <div class="actions">${{ acceptee: '<button class="btn btn-p" data-lv="au_restaurant">🍽️ Je suis au restaurant</button><button class="btn btn-s btn-ko" data-lv="recherche">Me désister</button>',
           au_restaurant: `<button class="btn btn-p" data-lv="recuperee">📦 J’ai la commande</button><button class="btn btn-s btn-ko" data-lv="recherche">Me désister</button>${d.commande_statut === 'acceptee' ? '<p class="muted petit" style="width:100%">Le restaurant n’a pas encore lancé la préparation.</p>' : ''}`,
           recuperee: `<form id="fCode" class="f" style="width:100%"><label>Code de remise donné par le client<input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="4 chiffres" style="font:700 26px var(--titres);letter-spacing:.3em;text-align:center"></label>

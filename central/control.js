@@ -288,7 +288,7 @@ APP.pages.utilisateurs = async () => {
 
 // ---------------------------------------------------------------- Finances et Commissions
 // audience de toutes les applis (commun/mesures.sql) : visites et clics, sans cookie ni donnée personnelle
-const NOMS_MESURE = { site: 'Site ilo-tech.com', woulib: 'Woulib', eventpass: 'EventPass', kaz: 'Kaz An Nou', nexora: 'NEXORA', studio: 'IloTech Studio' };
+const NOMS_MESURE = { site: 'Site ilo-tech.com', woulib: 'Woulib', eventpass: 'EventPass', kaz: 'Kaz An Nou', nexora: 'NEXORA', studio: 'IloTech Digital & Marketing' };
 APP.pages.audience = async () => {
   if (!garde('audience')) return;
   attente();

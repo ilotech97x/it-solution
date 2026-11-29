@@ -1,4 +1,4 @@
-/* Espace client IloTech Studio (ilo-tech.com/digital/espace/) : le client valide les publications préparées par l'agence, voit le calendrier,
+/* Espace client IloTech Digital & Marketing (ilo-tech.com/digital/espace/) : le client valide les publications préparées par l'agence, voit le calendrier,
    remplit son brief et suit ses chiffres. L'agence prépare, le client valide, le hub envoie : rien ne part sans réponse.
    Même compte et même base que les autres applis (commun/base.js). Base : commun/marketing2.sql (mk_espace, mk_avis, mk_brief_maj) :
    aucun accès direct aux tables. Tant que marketing2.sql n'est pas installé, l'appli affiche « ouverture bientôt ».
@@ -6,8 +6,8 @@
 'use strict';
 
 const APP = {
-  nom: 'Espace client', titre: 'Espace client — IloTech Studio', accueilConnecte: '#/', pourTel: 'que l’agence puisse vous joindre',
-  texteConnexion: 'Votre espace client IloTech Studio : le même compte que Woulib, EventPass et Kaz An Nou.',
+  nom: 'Espace client', titre: 'Espace client — IloTech Digital & Marketing', accueilConnecte: '#/', pourTel: 'que l’agence puisse vous joindre',
+  texteConnexion: 'Votre espace client IloTech Digital & Marketing : le même compte que Woulib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Espace client, accueil">Espace client</a>',
   menuBas: () => moi ? [['#/', APP.icones().accueil, 'Accueil', 0], ['#/calendrier', APP.icones().agenda, 'Calendrier'], ['#/brief', APP.icones().brief, 'Brief'],
@@ -73,7 +73,7 @@ const APP = {
     const c = monCompte(d);
     if (!c) {
       vue(`<div class="wrap esp"><div class="vide-etat"><h3>Aucun espace relié à votre compte</h3><p>Votre adresse ${esc(moi.email || '')} n’est pas encore reliée à un espace client. Écrivez-nous : nous la relions en quelques minutes.</p>
-        <a class="btn btn-wa" href="${esc(wa('', 'Bonjour, je voudrais accéder à mon espace client IloTech Studio avec l’adresse ' + (moi.email || '')))}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div></div>`);
+        <a class="btn btn-wa" href="${esc(wa('', 'Bonjour, je voudrais accéder à mon espace client IloTech Digital & Marketing avec l’adresse ' + (moi.email || '')))}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></div></div>`);
       return null;
     }
     compteId = c.id;

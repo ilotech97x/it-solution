@@ -578,6 +578,7 @@ APP.pages.suivi = async id => {
             ${tel ? `<div class="liv-b"><a class="btn btn-sec btn-s" href="tel:${esc(tel)}">Appeler</a><a class="btn btn-sec btn-s" href="${wa(tel, 'Bonjour, je suis le client de la commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woulib.')}" target="_blank" rel="noopener">Message</a></div>` : ''}`
             : '<div class="liv-t"><b>Nous cherchons un livreur près du restaurant…</b></div>'}</div>
           ${lv.code ? `<div class="code-c"><span>Code à donner au livreur à la remise</span><b class="code-remise">${esc(lv.code)}</b></div>` : ''}` : ''}
+        ${lv && !fini ? `<div class="preuve-bloc" data-preuve="livraison" data-id="${lv.id}" data-role="client" data-statut="${lv.statut}"></div>` : ''}
         <div class="panneau suivi-recap"><h2 class="px" style="margin:0 0 4px">Votre commande</h2>${c.commande_lignes.map(l => `<div class="ligne-panier"><span class="lp-t"><b>${l.quantite} × ${esc(l.nom)}</b>${l.options ? `<small>${esc(l.options)}</small>` : ''}<span class="lp-p">${eur(l.prix * l.quantite)}</span></span></div>`).join('')}
           ${Number(c.remise) ? `<div class="muted" style="display:flex;justify-content:space-between"><span>Code ${esc(c.code_promo)}</span><span>−${eur(c.remise)}</span></div>` : ''}
           ${c.frais > 0 ? `<div class="muted" style="display:flex;justify-content:space-between"><span>Livraison</span><span>${eur(c.frais)}</span></div>` : ''}

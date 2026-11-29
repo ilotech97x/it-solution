@@ -245,6 +245,43 @@ body:not([data-page=accueil]) .pied,body:not([data-page=accueil]) .eco{display:n
 @media print{body{background:#fff!important;padding:0!important}.haut,.pied,.bas,.no-print,.toast{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* Composants communs (commun/composants.js) : seulement ce que ds.css n'a pas déjà. Jetons de ds.css uniquement. */
+.ui-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ui-entete{display:flex;align-items:center;gap:10px;margin:8px 0 16px}
+.ui-entete h1{flex:1;min-width:0;margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.ui-entete-actions{display:flex;gap:8px}
+.ui-liste{display:grid;gap:10px}
+.ui-carte{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;background:var(--surface);border:1px solid var(--ligne);
+  border-radius:var(--r-carte);color:var(--encre);text-decoration:none}
+.ui-carte:hover{border-color:var(--bord-champ)}
+.ui-carte:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}
+.ui-carte img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--doux-fond)}
+.ui-carte:not(:has(img)){grid-template-columns:minmax(0,1fr) auto}
+.ui-carte-corps{display:grid;gap:4px;min-width:0}
+.ui-carte-corps strong{overflow-wrap:anywhere}
+.ui-carte .prix{font-weight:800;white-space:nowrap}
+.ui-etiquettes{display:flex;flex-wrap:wrap;gap:4px}
+.ui-champ{display:grid;gap:6px;margin-bottom:14px}
+.ui-champ label{font-weight:700}
+.ui-etapes{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ui-etapes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:0 0 16px;position:relative;color:var(--texte-2)}
+.ui-etapes li::before{content:'';position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--ligne)}
+.ui-etapes li:last-child::before{display:none}
+.ui-etapes li.faite,.ui-etapes li.courante{color:var(--encre)}
+.ui-etapes li.faite::before{background:var(--canne)}
+.ui-etapes li small{display:block}
+.ui-puce{width:28px;height:28px;border-radius:50%;border:2px solid var(--ligne);background:var(--surface);display:grid;place-items:center}
+.ui-etapes .faite .ui-puce{background:var(--canne);border-color:var(--canne);color:#fff}
+.ui-etapes .courante .ui-puce{border-color:var(--lagon);box-shadow:0 0 0 4px var(--lagon-doux)}
+.ui-pied{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;padding:24px var(--g);font-size:14px}
+.ui-pied a{color:var(--texte-2)}
+.ui-fermer{position:absolute;top:12px;right:12px}
+.ui-aide-preuve{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0 0}
+.ui-aide-preuve .ui-ico{width:16px;height:16px}
+.ui-preuve{display:grid;gap:8px;background:var(--surface);border:1px solid var(--ligne);border-radius:var(--r-carte);padding:12px}
+.ui-preuve img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:var(--doux-fond)}
+@media (prefers-reduced-motion:reduce){.ui-carte,.ui-etapes *{transition:none!important}}
+
 /* Woulib : écrans de l'appli, posés sur le design system commun (commun/ds.css). Maquettes : toile « Maquettes Woulib ».
    Une couleur par domaine, toujours avec une icône et un mot : Manger (corail), Bouger (lagon), Commerces (canne), Colis (soleil). */
 :root{--food:#A8331A;--food-doux:#FFE4DB;--move:#A8331A;--move-doux:#E8EFFD;--com:#1A7A4B;--com-doux:#E3F3EA;--colis:#A15C00;--colis-doux:#FFF1D1}
@@ -408,7 +445,7 @@ html[data-sens] #app>*{animation:none}
 .majeur-ok{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-btn);background:var(--soleil-doux);font-weight:600}
 .majeur-ok input{margin-top:2px}.majeur-ok small{display:block;color:var(--encre);font-weight:500}
 #alcoolHeure:empty{display:none}
-/* Delivery : objets interdits montrés avant l'envoi ; boutique : licence de vente d'alcool */
+/* Colis : objets interdits montrés avant l'envoi ; boutique : licence de vente d'alcool */
 .interdits-c ul{margin:4px 0 6px;padding-left:18px;display:grid;gap:2px}.interdits-c small{display:block;color:var(--texte-2)}
 .licence-f{min-width:0;margin:0;display:grid;gap:12px}.licence-f legend{padding:0 6px}
 .fermer-panier,.barre-panier,.voile-panier{display:none}
@@ -682,7 +719,7 @@ button,.btn,.bas a,.raccourci,.pastille-u,.seg button,.qte,.menu-l,.act,.article
   .gps{left:var(--rail);bottom:0}
 }
 
-/* Mobility (vision du 09/11) : sur téléphone, la carte d'abord, le formulaire dans une feuille qui la recouvre un peu ; bouton « ma position » sur la carte */
+/* Trajets (vision du 09/11) : sur téléphone, la carte d'abord, le formulaire dans une feuille qui la recouvre un peu ; bouton « ma position » sur la carte */
 .bouger-carte,.carte-move{position:relative;isolation:isolate}   /* les calques de la carte (z-index 400+) restent sous la barre du haut */
 .carte-loc{position:absolute;right:12px;bottom:12px;z-index:500;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--surface);color:var(--encre);box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}
 .carte-loc svg{width:22px;height:22px}
@@ -696,7 +733,7 @@ button,.btn,.bas a,.raccourci,.pastille-u,.seg button,.qte,.menu-l,.act,.article
   .page-bouger h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 
-/* rubriques (09/11, soir) : Mobility en premier (grande carte « Où allez-vous ? »), passager / chauffeur, vitrine « Envie de… », carte vivante */
+/* rubriques (09/11, soir) : Trajets en premier (grande carte « Où allez-vous ? »), passager / chauffeur, vitrine « Envie de… », carte vivante */
 .accueil .raccourci.t-move:first-child{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:84px;font-size:17px}
 .accueil .raccourci.t-move:first-child small{margin:0}
 .accueil .raccourci.t-move:first-child::after{content:"→";margin-left:auto;font-size:22px;font-weight:700}
@@ -864,7 +901,7 @@ button,.btn,.bas a,.raccourci,.pastille-u,.seg button,.qte,.menu-l,.act,.article
 .code-c{display:grid;justify-items:center;gap:6px;margin:0 0 12px;padding:16px;border-radius:16px;background:var(--action-doux);text-align:center}.code-c span{font-size:14px;font-weight:700}
 .code-remise{font-size:44px;letter-spacing:.3em;padding:4px 0 4px .3em;border:0;background:transparent;color:var(--action)}
 .suivi-recap{margin-bottom:12px}
-/* Mobility : carte plein écran et feuille du bas */
+/* Trajets : carte plein écran et feuille du bas */
 .sheet-t{margin:0 0 10px;font-size:20px}
 .cats-l{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;background:none;overflow:visible}
 .cat-l{position:relative;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;min-height:92px;padding:12px;border:1.5px solid var(--ligne);border-radius:16px;background:var(--surface)}
@@ -1026,3 +1063,10 @@ img[hidden]{display:none!important}
 .lc-chiffres small{font-size:11px;color:var(--texte-2);line-height:1.2}.lc-chiffres b{font-size:15px}.lc-chiffres .du{background:var(--soleil-doux)}
 .lv-regle{margin:2px 0 0}
 #lcTaux{display:flex;align-items:flex-end;gap:12px}#lcTaux label{display:grid;gap:4px;font-weight:700}#lcTaux input{width:96px}
+
+/* preuve d'arrivée (preuves.sql, 28/11) : photo + position, confirmée par le client ; rien tant que l'emplacement est vide */
+.preuve-bloc:empty { display: none }
+.preuve-bloc { margin: 12px 0; width: 100% }
+.preuve-bloc .ui-preuve .actions { margin-top: 4px }
+.preuve-bloc .ui-preuve .btn { width: 100% }
+.preuve-bloc .ui-preuve textarea { width: 100%; margin-top: 4px }
