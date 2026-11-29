@@ -184,6 +184,8 @@ const texteCreneaux = l => (l || []).map(([a, b]) => `${a}-${b}`).join(', ');
 
 // ouvert ou fermé selon les horaires de la semaine (heure du territoire) ; sans horaires, c'est l'interrupteur du restaurateur qui décide
 function etatOuverture(r, t = new Date()) {
+  // plats maison 24 h/24 (maison_h24.sql) : ni horaires, ni « Fermé pour le moment » ; seul le bouton « Pause » du cuisinier (statut pause : vacances, rupture) ferme la fiche
+  if (typeof MAISON24 !== 'undefined' && MAISON24 && estMaison(r)) return r.statut === 'pause' ? { ouvert: false, auto: false, texte: '', enPause: true } : { ouvert: true, auto: false, texte: '24 h/24', h24: true };
   // « Je ferme 30 min » : fermé jusqu'à l'heure dite ; on peut programmer pour après (espace_pro.sql)
   if (r.ouvert && r.pause_jusqu_a && new Date(r.pause_jusqu_a) > t) return { ouvert: false, auto: true, texte: `rouvre à ${hFr(utcVersLocal(r.pause_jusqu_a, fuseauDe(r.territoire)).split('T')[1].slice(0, 5))}`, pause: true };
   const h = r.horaires_sem;
@@ -325,7 +327,7 @@ APP.pages.commerce = async () => { if (await lancementPret() && !modOn('commerce
 // heure écrite à la française : « 22 h », « 11 h 30 », « minuit »
 const hFr = t => t === '24:00' || t === '00:00' ? 'minuit' : t.replace(/^0?(\d{1,2}):(\d{2})$/, (_, h, m) => `${h} h${m === '00' ? '' : ' ' + m}`);
 // carte d'un restaurant ou d'un commerce dans une liste (maquette 23/11) : photo 16:9 avec le badge « délai · frais » dessus, nom et note, puis « Ouvert · cuisine · ville »
-const etatTexte = (x, e = etatOuverture(x)) => e.ouvert ? `Ouvert${e.texte ? ' · ' + e.texte : ''}` : e.auto && e.texte ? `${e.texte[0].toUpperCase() + e.texte.slice(1)} · précommande possible` : 'Fermé pour le moment';
+const etatTexte = (x, e = etatOuverture(x)) => e.ouvert ? `Ouvert${e.texte ? ' · ' + e.texte : ''}` : e.auto && e.texte ? `${e.texte[0].toUpperCase() + e.texte.slice(1)} · précommande possible` : e.enPause ? 'En pause · reprend bientôt' : 'Fermé pour le moment';
 const badgeLivraison = x => `${x.delai_min} min · ${x.livraison ? (Number(x.frais_livraison) ? eur(x.frais_livraison) : 'Livraison offerte') : 'À emporter'}`;
 const carteResto = (x, n, prio, info) => { const e = etatOuverture(x), bq = estBoutique(x), k = bq ? 'sac' : UIF.cuisine(x.cuisine); return `<a class="carte-resto" href="#/resto/${x.id}"><span class="cr-img ph-w ${bq ? 't-com' : 't-food'}" data-ic="${k}">${UIF.img(x.photo, k, 640, 360, prio)}<span class="cr-badge">${esc(badgeLivraison(x))}</span></span>
   <span class="cr-corps"><span class="cr-l1"><b>${esc(x.nom)}</b>${n ? `<span class="cr-note">★ ${String(n.moyenne).replace('.', ',')} <span>(${n.nombre})</span></span>` : Date.now() - new Date(x.created_at) < 30 * 864e5 ? '<span class="etiquette">Nouveau</span>' : ''}</span>
@@ -358,7 +360,7 @@ APP.pages.resto = async id => {
   // « ★ note · délai · frais · Ouvert » (maquette 23/11), puis le minimum et le retrait
   const infos = [note && ['', `★ ${String(note.moyenne).replace('.', ',')} · ${note.nombre} avis vérifié${note.nombre > 1 ? 's' : ''}`], ['', `${r.delai_min} min`],
     r.livraison && ['', `Livraison ${Number(r.frais_livraison) ? eur(r.frais_livraison) : 'offerte'}`],
-    etat.ouvert ? ['ok', `Ouvert${etat.ferme ? ' jusqu’à ' + hFr(etat.ferme) : ''}`] : ['gris', programmable && etat.texte ? `Fermé · ${etat.texte}` : 'Fermé pour le moment'],
+    etat.ouvert ? ['ok', `Ouvert${etat.ferme ? ' jusqu’à ' + hFr(etat.ferme) : ''}`] : ['gris', programmable && etat.texte ? `Fermé · ${etat.texte}` : etat.enPause ? 'En pause : le cuisinier reprend bientôt' : 'Fermé pour le moment'],
     r.retrait_info && ['', r.retrait_info], Number(r.minimum) > 0 && ['', `Minimum ${eur(r.minimum)}`], r.emporter && ['', r.livraison ? 'Retrait possible' : 'À emporter seulement']].filter(Boolean);
   const iEtat = infos.findIndex(x => x[0] === 'ok' || /^Fermé/.test(x[1]));   // première rangée : jusqu'à l'état d'ouverture ; seconde : minimum et retrait
   // un plat : nom, description, allergènes, prix, stock ; la photo à droite avec le bouton +, le compteur apparaît ensuite
@@ -398,7 +400,7 @@ APP.pages.resto = async id => {
         <div id="alcoolHeure" role="status"></div><div id="totaux"></div>
         <p class="muted petit" style="margin:0">Allergènes : voir chaque ${bq ? 'article' : 'plat'} ; une question ? Contactez ${bq ? 'la boutique' : 'le restaurant'} avant de commander.</p>${PROD_V1 ? htmlPaiement('food', r.territoire, { virement: true, emporter: mode === 'emporter' }) : `<p class="muted petit" style="margin:0">${bq ? 'Paiement à la livraison ou au retrait (espèces ou carte, selon la boutique).' : 'Paiement au restaurant ou au livreur (espèces ou carte, selon le restaurant).'}</p>`}
         <p class="muted petit" style="margin:0">${bq ? 'Repas, glaces, produits frais et autres denrées périssables : pas de droit de rétractation (art. L221-28 du Code de la consommation). Autres articles : 14 jours, auprès de la boutique.' : 'Repas : pas de droit de rétractation (art. L221-28 du Code de la consommation).'} <a href="cgu.html" target="_blank" rel="noopener">Conditions</a></p>
-        <div class="pied-cmd"><p class="recap" id="recap"></p><p class="art-err" id="erreurCmd" role="alert" hidden></p><button class="btn btn-p" id="commander" ${commandable ? '' : 'disabled'}>${commandable ? (programmable ? 'Programmer ma commande' : 'Commander') : 'Restaurant fermé'}</button></div></form></div></aside></div>
+        <div class="pied-cmd"><p class="recap" id="recap"></p><p class="art-err" id="erreurCmd" role="alert" hidden></p><button class="btn btn-p" id="commander" ${commandable ? '' : 'disabled'}>${commandable ? (programmable ? 'Programmer ma commande' : 'Commander') : etat.enPause ? 'Cuisinier en pause' : 'Restaurant fermé'}</button></div></form></div></aside></div>
     <button type="button" class="barre-panier" id="barrePanier" hidden></button><div class="voile-panier" id="voilePanier"></div></div>`);
   const majAdresse = () => {
     document.querySelector('.pai')?.setAttribute('data-mode', mode); if (mode === 'emporter' && document.querySelector('.pai [value=carte_livreur]:checked')) document.querySelector('.pai [value=especes]').checked = true;

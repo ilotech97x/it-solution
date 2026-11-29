@@ -9,7 +9,7 @@ const MODULES = {};
 function declarerUnivers(code, m) { MODULES[code] = m; }
 // registre lu dans la base (statut, ouverture par territoire) ; repli si la base ne répond pas.
 // BASE_V2 : la base a reçu univers.sql, move.sql et food.sql à jour (sinon les fonctions qui en dépendent restent masquées)
-let REGISTRE = null, BASE_V2 = false, BOUTIQUES = false, PROD_V1 = false;   // PROD_V1 : production.sql installé (paiements, conditions acceptées, espace livreur, carte live)
+let REGISTRE = null, BASE_V2 = false, BOUTIQUES = false, PROD_V1 = false, PAY2 = false, MAISON24 = false;   // PROD_V1 : production.sql installé (paiements, conditions acceptées, espace livreur, carte live) ; PAY2 : paiement2.sql (carte réservée puis débitée à l'acceptation) ; MAISON24 : maison_h24.sql (plats maison 24 h/24)
 // LANC : mode lancement (lancement.sql, woulib_lancement()) : { maison, restaurants, courses, commerce, colis, mobility, maison_id }.
 // undefined = pas encore su ; null = lancement.sql pas installé (tout reste ouvert, comme avant). Gardé sur l'appareil pour que la barre du bas soit juste dès le premier écran.
 let LANC = (() => { try { const v = localStorage.getItem('wl-lanc'); return v === null ? undefined : JSON.parse(v); } catch (e) { return undefined; } })();
@@ -25,14 +25,14 @@ async function chargerRegistre() {
   if (REGISTRE) return REGISTRE;
   try {
     // les trois requêtes partent ensemble (pas de chaîne au démarrage) ; la dernière dit si boutique.sql est installé
-    const [u, t, bq, pv, lanc] = await Promise.all([q(sb.from('univers').select('*').order('ordre')), q(sb.from('univers_territoires').select('univers, territoire, actif, parametres')),
+    const [u, t, bq, pv, lanc, p2, m24] = await Promise.all([q(sb.from('univers').select('*').order('ordre')), q(sb.from('univers_territoires').select('univers, territoire, actif, parametres')),
       q(sb.from('restaurants').select('genre').limit(1)).then(() => true, () => false), q(sb.rpc('woulib_production_version')).then(() => true, () => false),
-      q(sb.rpc('woulib_lancement')).then(r => r || null, () => null)]);
+      q(sb.rpc('woulib_lancement')).then(r => r || null, () => null), q(sb.rpc('woulib_paiement2_version')).then(() => true, () => false), q(sb.rpc('woulib_maison_h24_version')).then(() => true, () => false)]);
     const avant = JSON.stringify(LANC); LANC = lanc; try { localStorage.setItem('wl-lanc', JSON.stringify(lanc)); } catch (e) { /* stockage plein ou bloqué */ }
     if (avant !== JSON.stringify(lanc) && typeof nav === 'function') nav();   // la barre du bas suit le réglage
     REGISTRE = u.filter(x => x.statut !== 'masque').map(x => ({ ...x, fermes: t.filter(y => y.univers === x.code && !y.actif).map(y => y.territoire),
       reglages: Object.fromEntries(t.filter(y => y.univers === x.code && y.parametres).map(y => [y.territoire, y.parametres])) })); BASE_V2 = true;
-    BOUTIQUES = bq; PROD_V1 = pv;
+    BOUTIQUES = bq; PROD_V1 = pv; PAY2 = pv && p2; MAISON24 = m24;
   } catch (e) { REGISTRE = REPLI; }
   return REGISTRE;
 }
@@ -105,7 +105,7 @@ const APP = {
     const t = territoireActif(); b.innerHTML = `${ICO.pin}<span>${esc(t)}</span>${ICO.bas}`; b.setAttribute('aria-label', `Choisir le territoire, actuellement ${t}`);
   },
   icones: () => ICO,
-  differes: { gps: 'gps.js?v=7', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=4', recherche: 'recherche.js?v=2', pro: 'pro.js?v=4' },   // chargés à la première ouverture
+  differes: { gps: 'gps.js?v=7', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=5', recherche: 'recherche.js?v=2', pro: 'pro.js?v=5' },   // chargés à la première ouverture
   // bouton retour d'une page ouverte directement (lien partagé) : l'accueil de son univers
   parent: h => Object.values(MODULES).find(m => m.routes.test(h.split('?')[0]))?.accueil || '#/',
   // à chaque changement de page : arrêter les rafraîchissements, couper le GPS hors des pages qui guident, couleurs de l'univers visité

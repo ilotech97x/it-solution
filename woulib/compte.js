@@ -74,13 +74,36 @@ async function pageFavoris() {
 }
 
 // ---------------------------------------------------------------- moyens de paiement : ce qui est vrai aujourd'hui
-function pagePaiement() {
+// « Ma carte » (paiement2.sql) : cachée tant que la base n'a pas paiement2.sql ET que le paiement en ligne n'est pas allumé pour un univers. Le numéro de carte se saisit
+// sur la page hébergée de Stripe : Woulib garde seulement la marque et les 4 derniers chiffres.
+const blocCarte = c => `<section class="panneau carte-bloc" style="margin-top:14px"><h2 style="margin:0 0 6px">Ma carte bancaire</h2>
+  ${c?.carte ? `<p style="margin:0 0 10px"><b>${esc((c.marque || 'Carte').replace(/^./, x => x.toUpperCase()))} •••• ${esc(c.last4)}</b><br><span class="muted petit">Expire ${String(c.exp_mois).padStart(2, '0')}/${String(c.exp_annee).slice(-2)}</span></p>${UI.bouton('Retirer ma carte', { type: 'secondaire', action: 'carte-retirer' })}`
+    : `<p class="muted" style="margin:0 0 10px">Aucune carte enregistrée.</p>${UI.bouton('Enregistrer ma carte', { type: 'principal', action: 'carte-ajouter' })}`}
+  <p class="muted petit" style="margin:10px 0 0">Votre carte est <b>réservée</b> quand vous envoyez une demande (repas, colis, trajet) et <b>débitée seulement si elle est acceptée</b>. Refus, annulation ou pas de réponse : rien n’est débité. Saisie sur la page sécurisée de Stripe.</p></section>`;
+async function pagePaiement() {
+  await chargerRegistre();
+  const terr = terrPrefere() || 'Martinique', carteOk = PAY2 && ['food', 'express', 'move'].some(u => reglage(u, terr, 'paiement_en_ligne') === true);
+  const carte = carteOk ? await q(sb.rpc('woulib_ma_carte')).catch(() => null) : null;
   vue(`<div class="wrap compte-s">${entete('Moyens de paiement')}
-    <div class="bandeau info">${ICO.info}<span>Pour l’instant, vous payez directement <b>le livreur, le chauffeur ou le commerçant</b> : en espèces, ou par carte quand il l’accepte. Woulib ne garde aucune carte bancaire.</span></div>
+    ${carteOk ? blocCarte(carte) : ''}
+    <div class="bandeau info" style="margin-top:14px">${ICO.info}<span>${carteOk ? 'Vous pouvez aussi payer' : 'Pour l’instant, vous payez directement'} <b>le livreur, le chauffeur ou le commerçant</b> : en espèces, ou par carte quand il l’accepte${carteOk ? ' (plafonné ; après une première commande réussie)' : ''}. ${carteOk ? '' : 'Woulib ne garde aucune carte bancaire.'}</span></div>
     <div class="liste-g" style="margin-top:14px">${[[ICO.manger, 'Repas et commerces', 'Au livreur à la livraison, ou sur place au retrait'], [ICO.taxi, 'Taxi et VTC', 'Au chauffeur, à la fin de la course'], [ICO.colis, 'Colis', 'Au livreur, selon ce qui est convenu à la commande']]
       .map(([i, t, d]) => `<div class="menu-l"><span class="ico-l">${i}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
-    <p class="muted petit" style="margin-top:12px">Le paiement en ligne arrivera plus tard, avec un prestataire agréé : vous serez prévenu dans l’appli.</p></div>`);
+    ${carteOk ? '' : '<p class="muted petit" style="margin-top:12px">Le paiement en ligne arrivera plus tard, avec un prestataire agréé : vous serez prévenu dans l’appli.</p>'}</div>`);
+  // retour de la page de Stripe : l'enregistrement arrive par le serveur, on revérifie une fois
+  if (carteOk && /[?&]carte=ok/.test(location.hash) && !carte?.carte) { toast('Merci ! Votre carte est en cours d’enregistrement.'); setTimeout(() => { if (location.hash.startsWith('#/compte/paiement')) pagePaiement(); }, 3500); }
 }
+(() => {
+  document.addEventListener('ui:carte-ajouter', async ev => {
+    const b = ev.detail.bouton; b.disabled = true;
+    try { await enregistrerCarte(); } catch (e) { toast(e.message && !/Failed to fetch|FunctionsFetch/.test(e.message) ? e.message : 'L’enregistrement de la carte n’est pas disponible pour le moment.', true); b.disabled = false; }
+  });
+  document.addEventListener('ui:carte-retirer', async ev => {
+    const b = ev.detail.bouton; if (!await UI.confirmer('Retirer votre carte enregistrée ? Vos demandes en cours restent réservées.', { oui: 'Retirer ma carte', danger: true })) return;
+    b.disabled = true;
+    try { await retirerCarte(); toast('Carte retirée.'); pagePaiement(); } catch (e) { toast(e.message || 'La carte n’a pas pu être retirée.', true); b.disabled = false; }
+  });
+})();
 
 // ---------------------------------------------------------------- profil
 async function pageProfil() {

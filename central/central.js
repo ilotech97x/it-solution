@@ -12,14 +12,13 @@ window.CENTRAL = (() => {
 
   // ------------------------------------------------------------ données du tableau de bord (chaque lecture échoue sans casser les autres)
   const charger = async () => {
-    const [tab, suivi, mesures, hub, abonnes, entreprise] = await Promise.all([
+    const [tab, suivi, mesures, abonnes, entreprise] = await Promise.all([
       q(sb.rpc('central_tableau', { p_jours: 7 })).catch(() => null),
       q(sb.rpc('as_suivi', { p_org: null })).catch(() => null),
       q(sb.rpc('mesures_resume', { jours: 7 })).catch(() => null),
-      q(sb.rpc('mk_etat_hub')).catch(() => null),
       q(sb.rpc('central_abonnes')).catch(() => null),
       mesEntreprises()]);
-    return { tab, suivi, mesures, hub, abonnes, entreprise };
+    return { tab, suivi, mesures, abonnes, entreprise };
   };
   // une entreprise NEXORA par marque (central_entreprises) : chiffres calculés en SQL (central_mes_entreprises), pour celles dont on est membre
   const MARQUES = ['IloTech', 'Woulib', 'EventPass', 'Kaz An Nou', 'NEXORA', 'Sousou', 'Tropik', 'Travay'];
@@ -30,24 +29,28 @@ window.CENTRAL = (() => {
   };
 
   // ------------------------------------------------------------ cartes
-  const kpis = (d, nbAValider) => {
+  const kpis = (d, nbAValider, res) => {
     const kpi = (titre, v, s, lien) => `<a class="ctl-kpi ce-kpi" href="${lien}"><span>${titre}</span><b>${v}</b><small>${s}</small></a>`;
     const visites = d.mesures ? nbFr(d.mesures.series.reduce((t, x) => t + Number(x.vues || 0), 0)) : '—';
-    const auj = ceJour0(), pub = d.hub ? nbFr((d.hub.prochaines || []).filter(p => p.quand && new Date(p.quand).toLocaleDateString('fr-CA', { timeZone: 'America/Martinique' }) === auj).length) : '—';
     const dem = d.suivi ? nbFr((d.suivi.nouvelles || []).length + Number(d.suivi.a_valider_total || 0)) : '—';
     return `<div class="ctl-kpis" id="ceKpis">${kpi('À valider', nbFr(nbAValider), 'partenaires en attente', '#/partenaires')}${kpi('Demandes clients', dem, 'nouvelles ou à valider', '#/assistant')}
-      ${kpi('Visites', visites, '7 derniers jours, toutes applis', '#/audience')}${kpi('Publications du jour', pub, 'prévues dans le hub', '#/reseaux')}</div>`;
+      ${kpi('Visites', visites, '7 derniers jours, toutes applis', '#/audience')}${kpi('Signalements', res ? nbFr(res.signalements) : '—', 'ouverts, toutes applis', '#/moderation')}</div>`;
   };
-  const aFaire = (d, nbAValider) => {
-    const l = [];
-    if (nbAValider) l.push(['att', `${nbFr(nbAValider)} partenaire${nbAValider > 1 ? 's' : ''} à valider`, 'Examiner', '#/partenaires']);
+  // en tête du tableau de bord : tout ce qui demande une action (à valider, signalements, preuves contestées, assistant, alertes des robots)
+  const aFaire = (d, nbAValider, res) => {
+    const l = [], pl = n => n > 1 ? 's' : '';
+    d = d || {};
+    if (nbAValider) l.push(['att', `${nbFr(nbAValider)} partenaire${pl(nbAValider)} à valider${res?.propres ? ` <span class="muted">(dont ${nbFr(res.propres)} de vous)</span>` : ''}`, 'Examiner', '#/partenaires']);
+    if (res?.signalements) l.push(['ko', `${nbFr(res.signalements)} signalement${pl(res.signalements)} ouvert${pl(res.signalements)}`, 'Traiter', '#/moderation']);
+    if (res?.preuves_contestees) l.push(['ko', `${nbFr(res.preuves_contestees)} preuve${pl(res.preuves_contestees)} de service contestée${pl(res.preuves_contestees)}`, 'Voir', '#/appli/woulib']);
     const nbDem = d.suivi ? Number(d.suivi.a_valider_total || 0) : 0, nbNouv = d.suivi ? (d.suivi.nouvelles || []).length : 0;
-    if (nbDem) l.push(['att', `${nbFr(nbDem)} devis ou facture${nbDem > 1 ? 's' : ''} préparé${nbDem > 1 ? 's' : ''} par l’assistant à valider`, 'Valider', '#/assistant']);
-    if (nbNouv) l.push(['info', `${nbFr(nbNouv)} nouvelle${nbNouv > 1 ? 's' : ''} demande${nbNouv > 1 ? 's' : ''} de client`, 'Ouvrir', '#/assistant']);
-    for (const a of (d.tab?.derniers || []).filter(x => x.type === 'alerte').slice(0, 4))
+    if (nbDem) l.push(['att', `${nbFr(nbDem)} devis ou facture${pl(nbDem)} préparé${pl(nbDem)} par l’assistant à valider`, 'Valider', '#/assistant']);
+    if (nbNouv) l.push(['info', `${nbFr(nbNouv)} nouvelle${pl(nbNouv)} demande${pl(nbNouv)} de client`, 'Ouvrir', '#/assistant']);
+    if (res?.alertes) l.push(['ko', `${nbFr(res.alertes)} alerte${pl(res.alertes)} des robots <span class="muted">(7 derniers jours)</span>`, 'Voir', '#/connexions']);
+    else if (!res) for (const a of (d.tab?.derniers || []).filter(x => x.type === 'alerte').slice(0, 4))
       l.push(['ko', `Alerte ${esc(a.cle)}${a.valeur != null ? ' : ' + nbFr(a.valeur) : ''} <span class="muted">(${esc(a.source)}, ${esc(ilYa(a.cree_le))})</span>`, 'Voir', '#/connexions']);
-    return carte('À faire aujourd’hui', l.length ? `<div class="ctl-liste">${l.map(([ton, txt, bt, h]) => `<div class="ctl-ligne"><span><span class="tag ${ton}" aria-hidden="true">●</span> ${txt}</span><a class="btn btn-s" href="${h}">${bt}</a></div>`).join('')}</div>`
-      : '<p class="muted">Rien d’urgent : aucune validation, aucune demande, aucune alerte.</p>', 'ce-afaire');
+    return carte('Ce qui demande une action', l.length ? `<div class="ctl-liste">${l.map(([ton, txt, bt, h]) => `<div class="ctl-ligne"><span><span class="tag ${ton}" aria-hidden="true">●</span> ${txt}</span><a class="btn btn-s" href="${h}">${bt}</a></div>`).join('')}</div>`
+      : '<p class="muted">Rien d’urgent : aucune validation, aucun signalement, aucune alerte.</p>', 'ce-afaire');
   };
   const lienNx = (h, t, org) => `<a class="btn btn-s" href="${GESTION}${h}" data-nxorg="${esc(org)}">${t}</a>`;
   const boutonCreer = e => e.manquantes.length ? `<div class="actions"><button type="button" class="btn btn-p btn-s" id="ceCreerEntreprises">Créer les entreprises de l’écosystème</button></div>

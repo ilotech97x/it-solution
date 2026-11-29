@@ -1,11 +1,13 @@
-/* Woulib « prête pour la production » : moyens de paiement, acceptation des conditions, espace livreur, carte en direct, covoiturage.
+/* Woulib « prête pour la production » : moyens de paiement (carte réservée puis débitée à l'acceptation : paiement2.sql), acceptation des conditions, espace livreur, carte en direct, covoiturage.
    Tout reste caché tant que production.sql n'est pas installé (PROD_V1, testé dans chargerRegistre d'app.js). Montants, statuts et gains : calculés en SQL.
    Fichier entouré d'une IIFE : tous les JS d'une appli partagent la même portée globale ; seuls les noms exposés à la fin sont globaux. */
 (() => {
 'use strict';
 const actif = () => typeof PROD_V1 !== 'undefined' && PROD_V1;
 const MODES_P = { especes: ['💶', 'Espèces'], carte_livreur: ['💳', 'Carte au livreur'], virement: ['🏦', 'Virement'], en_ligne: ['🔒', 'Payé en ligne'] };
-const enLigneOuvert = (u, terr) => reglage(u, terr, 'paiement_en_ligne') === true;   // interrupteur de l'administration, contrôlé aussi par la base
+// « Payer par carte » : cachée tant que paiement2.sql n'est pas installé (PAY2) ET que l'interrupteur de l'administration (contrôlé aussi par la base) n'est pas allumé ;
+// l'Edge Function woulib-paiement doit aussi être déployée (sinon la réservation échoue avec un message clair et la demande est annulée)
+const enLigneOuvert = (u, terr) => typeof PAY2 !== 'undefined' && PAY2 && reglage(u, terr, 'paiement_en_ligne') === true;
 
 // ---------------------------------------------------------------- choix du moyen de paiement + acceptation des CGV (dans les formulaires de commande)
 // opt : { virement, emporter } ; la carte au livreur disparaît si data-mode="emporter" (food.js change l'attribut)
@@ -15,41 +17,72 @@ function htmlPaiement(u, terr, opt = {}) {
   const o = [['especes', '💶', 'Espèces', opt.emporter ? 'À régler sur place' : `À régler ${lieu}`, ''],
     ['carte_livreur', '💳', `Carte bancaire au ${pro}`, `Terminal de paiement SumUp du ${pro}`, 'pai-liv'],
     ...opt.virement ? [['virement', '🏦', 'Virement', 'Le commerçant vous donne ses coordonnées ; préparé à réception', '']] : [],
-    ...enLigneOuvert(u, terr) ? [['en_ligne', '🔒', 'Payer en ligne maintenant', 'Carte bancaire sécurisée (Stripe)', '']] : []];
+    ...enLigneOuvert(u, terr) ? [['en_ligne', '🔒', 'Payer par carte, à l’acceptation', 'Carte réservée maintenant, débitée seulement quand la demande est acceptée', 'pai-carte']] : []];
   return `<fieldset class="pai" data-mode="${opt.emporter ? 'emporter' : 'livraison'}"><legend>Paiement</legend>
-    ${o.map(([k, i, t, s, c], n) => `<label class="pai-o ${c}"><input type="radio" name="paiement" value="${k}" ${n === 0 ? 'checked' : ''}><span class="pai-i" aria-hidden="true">${i}</span><span><b>${esc(t)}</b><small>${esc(s)}</small></span></label>`).join('')}
+    ${o.map(([k, i, t, s, c], n) => `<label class="pai-o ${c}"><input type="radio" name="paiement" value="${k}" ${n === 0 ? 'checked' : ''}><span class="pai-i" aria-hidden="true">${i}</span><span><b>${esc(t)}</b><small>${esc(s)}</small>${k === 'en_ligne' ? '<small class="carte-info" data-carte-info>Vérification de votre carte…</small>' : ''}</span></label>`).join('')}
     </fieldset>${htmlCgv(u === 'food')}`;
 }
 const htmlCgv = repas => `<label class="pai-cgv"><input type="checkbox" name="cgv" required><span>J’ai lu et j’accepte les <a href="cgv.html" target="_blank" rel="noopener">conditions de vente</a>${repas ? ' (repas : pas de droit de rétractation, art. L221-28)' : ''}.</span></label>`;
 
-// après la création de la commande / de la course / du colis : enregistre le moyen choisi et l'acceptation (horodatée en SQL) ; renvoie true si on part payer en ligne
+// après la création de la commande / de la course / du colis : enregistre le moyen choisi et l'acceptation (horodatée en SQL) ; renvoie true si on a quitté la page (3-D Secure, carte à enregistrer)
 async function appliquerPaiement(type, id, d) {
   if (!actif()) return false;
-  await q(sb.rpc('woulib_choisir_paiement', { typ: type, oid: id, mode_p: d.paiement || 'especes', cgv_ok: !!d.cgv }));
+  try { await q(sb.rpc('woulib_choisir_paiement', { typ: type, oid: id, mode_p: d.paiement || 'especes', cgv_ok: !!d.cgv })); }
+  catch (err) {   // refus du moyen choisi (carte absente, plafond en espèces…) : la demande est partie avec le moyen par défaut, on l'annule pour ne rien laisser traîner
+    await annulerDemande(type, id).catch(() => {}); throw err;
+  }
   return d.paiement === 'en_ligne' ? payerEnLigne(type, id) : false;
 }
+const annulerDemande = (type, id) => type === 'commande' ? q(sb.rpc('changer_commande', { cmd: id, nouveau: 'annulee' })) : type === 'colis' ? q(sb.rpc('annuler_colis', { cid: id })) : q(sb.rpc('avancer_course', { cid: id, nouveau: 'annulee' }));
+// appel de l'Edge Function (jeton du client ajouté par supabase-js) ; en cas d'erreur, le message et le code renvoyés par le serveur
+async function appelPaiement(body) {
+  const { data, error } = await sb.functions.invoke('woulib-paiement', { body });
+  if (!error) return data;
+  let d = null; try { d = await error.context.json(); } catch (e) { /* réponse illisible */ }
+  throw Object.assign(new Error(d?.erreur || 'Le paiement n’a pas pu démarrer'), { code: d?.code });
+}
+const urlBanque = u => typeof u === 'string' && /^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(u);
+// pose l'empreinte (réserve le montant, aucun débit) ; la carte n'est débitée qu'à l'acceptation, par le serveur
 async function payerEnLigne(type, id) {
   try {
-    const { data, error } = await sb.functions.invoke('woulib-paiement', { body: { type, id } });
-    if (error || !data?.url || !/^https:\/\/checkout\.stripe\.com\//.test(data.url)) throw error || new Error('pas d’adresse de paiement');
-    location.href = data.url; return true;
-  } catch (e) { toast('Le paiement en ligne n’a pas pu démarrer. Vous pourrez le relancer depuis votre commande.', true); return false; }
+    const d = await appelPaiement({ action: 'empreinte', type, id });
+    if (d?.statut === 'action' && urlBanque(d.url)) { location.href = d.url; return true; }   // authentification de la banque (3-D Secure)
+    toast('🔒 Carte réservée : vous serez débité seulement quand la demande sera acceptée.'); return false;
+  } catch (e) {
+    if (e.code === 'carte_requise') { toast('Enregistrez d’abord votre carte (Profil, Moyens de paiement).', true); aller('#/compte/paiement'); return true; }
+    toast(e.message && !/FunctionsFetch|Failed to fetch/.test(e.message) ? e.message : 'Le paiement par carte n’a pas pu démarrer. Vous pourrez le relancer depuis votre commande.', true); return false;
+  }
 }
+// carte enregistrée : saisie sur la page hébergée de Stripe, jamais chez nous
+async function enregistrerCarte() {
+  const d = await appelPaiement({ action: 'carte' });
+  if (!urlBanque(d?.url)) throw new Error('Adresse de paiement invalide');
+  location.href = d.url;
+}
+const retirerCarte = () => appelPaiement({ action: 'carte_retirer' });
+// sous « Payer par carte » du formulaire : la carte enregistrée, ou le moyen de l'enregistrer (l'option est grisée tant qu'il n'y en a pas)
+async function remplirCarte(el) {
+  const c = await q(sb.rpc('woulib_ma_carte')).catch(() => null), i = el.closest('label')?.querySelector('input');
+  if (c?.carte) el.textContent = `${(c.marque || 'Carte').replace(/^./, x => x.toUpperCase())} •••• ${c.last4}`;
+  else { el.innerHTML = '<a href="#/compte/paiement">Enregistrer ma carte d’abord</a>'; if (i) { i.disabled = true; i.checked = false; i.closest('fieldset')?.querySelector('input[value="especes"]')?.click(); } }
+}
+new MutationObserver(() => document.querySelectorAll('[data-carte-info]:not([data-pret])').forEach(el => { el.dataset.pret = '1'; remplirCarte(el); })).observe(document.documentElement, { childList: true, subtree: true });
 // phrase d'état d'un paiement (commande, colis ou course : mêmes colonnes)
 function libellePaiement(o, remise) {
   const m = MODES_P[o.paiement] || MODES_P.especes;
   if (o.paiement_statut === 'paye') return `✓ Payé · ${m[1].toLowerCase()}`;
+  if (o.paiement === 'en_ligne') return { autorise: '🔒 Carte réservée : débitée quand la demande est acceptée', libere: 'Rien n’a été débité (réservation annulée)', rembourse: '↩️ Remboursé' }[o.paiement_statut] || '🔒 Carte à réserver';
   return { especes: `💶 Espèces ${remise || 'à la remise'}`, carte_livreur: '💳 Carte bancaire au livreur, à la remise', virement: '🏦 Virement : en attente de réception par le commerçant', en_ligne: '🔒 Paiement en ligne : à régler' }[o.paiement] || m[1];
 }
-const puceP = o => `<span class="pai-puce ${o.paiement_statut === 'paye' ? 'ok' : 'due'}">${esc(libellePaiement(o))}</span>`;
+const puceP = o => `<span class="pai-puce ${['paye', 'autorise', 'libere', 'rembourse'].includes(o.paiement_statut) ? 'ok' : 'due'}">${esc(libellePaiement(o))}</span>`;
 // bouton « Payer maintenant » (suivi du client) quand le paiement en ligne n'est pas encore passé
-const boutonPayer = (type, o) => actif() && o.paiement === 'en_ligne' && o.paiement_statut !== 'paye' && !['annulee', 'refusee', 'annule', 'expiree'].includes(o.statut)
-  ? `<div class="panneau pai-payer"><b>🔒 Paiement en ligne en attente</b><button class="btn btn-p" data-payer="${type}:${o.id}">Payer ${eur(o.total ?? o.prix ?? o.prix_estime)} maintenant</button></div>` : '';
+const boutonPayer = (type, o) => actif() && o.paiement === 'en_ligne' && o.paiement_statut === 'a_encaisser' && !['annulee', 'refusee', 'annule', 'expiree'].includes(o.statut)
+  ? `<div class="panneau pai-payer"><b>🔒 Carte à réserver</b><small class="muted">Rien n’est débité maintenant : seulement quand la demande est acceptée.</small><button class="btn btn-p" data-payer="${type}:${o.id}">Réserver ${eur(o.total ?? o.prix ?? o.prix_estime)} sur ma carte</button></div>` : '';
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-payer]'); if (!b) return; const [type, id] = b.dataset.payer.split(':'); b.disabled = true;
   if (!await payerEnLigne(type, id)) b.disabled = false;
 });
-addEventListener('hashchange', () => { if (/[?&]paiement=ok/.test(location.hash)) toast('Merci ! Votre paiement est en cours de confirmation.'); });
+addEventListener('hashchange', () => { if (/[?&]paiement=ok/.test(location.hash)) toast('Merci ! Votre réservation est en cours de confirmation.'); });
 
 // ---------------------------------------------------------------- encaissement par le livreur / chauffeur
 const itineraires = (lat, lng, adr) => {
@@ -140,10 +173,12 @@ const etape = (lettre, titre, p) => `<div class="lv-etape"><i aria-hidden="true"
 // ce que gagne le livreur (calculé en SQL : lancement.sql) ; repas de Woulib Maison = commission sur les articles + 100 % des frais de livraison et du pourboire
 const pctL = x => String(Number(x)).replace('.', ',');
 const regleGain = m => m.maison && m.commission_pct != null ? `<p class="muted petit lv-regle">${pctL(m.commission_pct)} % des articles + ${eur(m.frais_part)} de livraison et pourboire</p>` : '';
+// bouton « Prendre la photo d'arrivée » directement dans la carte d'une mission en cours (preuves.js remplit l'emplacement ; rien si preuves.sql n'est pas installé)
+const blocPreuve = m => m.statut === 'recuperee' ? `<div class="preuve-bloc" data-preuve="${m.type === 'colis' ? 'colis' : 'livraison'}" data-id="${m.id}" data-role="livreur" data-statut="${m.type === 'colis' ? 'recupere' : 'recuperee'}"></div>` : '';
 function carteMission(m, avecEncaisser) {
   return `<article class="lv-c"><header><span class="lv-type">${m.type === 'colis' ? '📦 Colis' : '🍱 Repas'}</span>${tag(ST_M[m.statut] || ['gris', m.statut])}<b class="lv-gain">Vous gagnez ${eur(m.gain)}</b></header>${regleGain(m)}
     <h3>${esc(m.titre)}${m.articles > 1 ? ` <small>· ${m.articles} articles</small>` : ''}</h3>${m.distance_km != null ? `<p class="muted petit" style="margin:0 0 6px">Trajet ${String(m.distance_km).replace('.', ',')} km</p>` : ''}
-    ${htmlEncaissement(m, m.type === 'colis' ? 'colis' : 'livraison')}${etape('A', 'Retrait', m.de)}${m.vers ? etape('B', 'Livraison', m.vers) : ''}
+    ${htmlEncaissement(m, m.type === 'colis' ? 'colis' : 'livraison')}${blocPreuve(m)}${etape('A', 'Retrait', m.de)}${m.vers ? etape('B', 'Livraison', m.vers) : ''}
     <div class="actions"><a class="btn btn-p" href="${lienMission(m)}">Ouvrir la mission</a></div></article>`;
 }
 const carteDispo = m => `<article class="lv-c"><header><span class="lv-type">${m.type === 'colis' ? '📦 Colis' : '🍱 Repas'}</span><b class="lv-gain">Vous gagnez ${eur(m.gain)}</b></header>${regleGain(m)}
@@ -238,5 +273,5 @@ APP.pages.covoiturage = async () => {
 const accepterDocument = (doc, obj, id) => actif() ? q(sb.rpc('accepter_document', { doc, obj: obj || null, obj_id: id || null })).catch(() => {}) : Promise.resolve();
 const htmlCondPro = doc => `<label class="pai-cgv"><input type="checkbox" name="cond_pro" required><span>J’ai lu et j’accepte les <a href="${doc === 'livreurs' ? 'conditions-livreurs.html' : 'conditions-commercants.html'}" target="_blank" rel="noopener">conditions ${doc === 'livreurs' ? 'des livreurs et chauffeurs' : 'des commerçants et restaurants'}</a>.</span></label>`;
 
-Object.assign(window, { htmlEncaissement, htmlPaiement, htmlCgv, appliquerPaiement, payerEnLigne, libellePaiement, puceP, boutonPayer, blocMission, blocPartage, carteLive, accepterDocument, htmlCondPro, itineraires });
+Object.assign(window, { htmlEncaissement, htmlPaiement, htmlCgv, appliquerPaiement, payerEnLigne, enregistrerCarte, retirerCarte, libellePaiement, puceP, boutonPayer, blocMission, blocPartage, carteLive, accepterDocument, htmlCondPro, itineraires });
 })();

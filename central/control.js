@@ -9,15 +9,15 @@ const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" st
 const ICO = { retour: svg('M15 6l-6 6 6 6'), cloche: svg('M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4') };
 // code de la page, titre, ouvert aux modérateurs
 const MODULES = [['', 'Tableau de bord', true], ['activite', 'Activité'], ['audience', 'Audience'], ['finances', 'Finances'], ['commissions', 'Commissions'],
-  ['assistant', 'Demandes clients'], ['entreprises', 'Mes entreprises'], ['reseaux', 'Réseaux'],
+  ['assistant', 'Demandes clients'], ['entreprises', 'Mes entreprises'],
   ['applications', 'Applications'], ['abonnes', 'Abonnés NEXORA'], ['connexions', 'Connexions et robots'], ['territoires', 'Territoires'], ['configuration', 'Configuration'],
   ['partenaires', 'Partenaires', true], ['utilisateurs', 'Utilisateurs'], ['moderation', 'Modération', true], ['assistance', 'Assistance', true],
   ['securite', 'Sécurité']];
 // intertitres du menu (maquette) : le premier module de chaque groupe porte l'intertitre
 const GROUPES = { '': 'Pilotage', assistant: 'Mon entreprise', applications: 'Écosystème', partenaires: 'Communauté', securite: 'Compte' };
 let mesModerations = [], compteurs = {}, auth2 = null;   // auth2 : niveau de connexion (aal1, aal2) et suivant
-// 26/11 : outils internes venus du site public (pages à part, /central/outils/, réservées à l'administrateur par outils/garde.js)
-const OUTILS = [['./outils/prospection.html', '', 'Prospection', 0], ['./outils/rendez-vous.html', '', 'Rendez-vous', 0], ['./outils/visibilite.html', '', 'Être trouvé', 0]];
+// 29/11 : le marketing (Réseaux, Prospection, Rendez-vous, Être trouvé) est parti dans le hub marketing du PC : un seul lien (cahiers/MARKETING.md)
+const HUB = 'http://localhost:4010';
 const estAdmin = () => profil?.role === 'admin';
 const visibles = () => MODULES.filter(([k, , m]) => (estAdmin() || (m && mesModerations.length > 0)) && (k !== 'activite' || window.ACTIVITE?.dispo));   // « Activité » : seulement si commun/central_activite.sql est en base
 
@@ -25,11 +25,16 @@ const APP = {
   nom: 'ILO Central', titre: 'ILO Central', accueilConnecte: '#/', sansInscription: true,
   texteConnexion: 'Administration de l’écosystème IloTech : réservée à l’administrateur et aux modérateurs.',
   menu: () => [],
-  menuBas: () => (moi ? visibles() : []).flatMap(([k, t]) => [['#/' + k, '', t, compteurs[k] || 0], ...(k === 'entreprises' && estAdmin() ? [['./gestion/', '', 'Gestion', 0]] : []), ...(k === 'reseaux' && estAdmin() ? OUTILS : [])]),   // « Gestion » : la gestion privée (clients, devis, factures…) des entreprises de l'écosystème
+  // « Mes applis » (central_applis.sql) s'insère avant « Mon entreprise » (ou avant « Partenaires » pour un modérateur) ; « Gestion » : la gestion privée (clients, devis, factures…) des entreprises de l'écosystème
+  menuBas: () => { const v = moi ? visibles() : [], premier = v.find(([k]) => ['assistant', 'partenaires'].includes(k))?.[0];
+    return v.flatMap(([k, t]) => [...(k === premier ? APPLIS.menu() : []), ['#/' + k, '', t, compteurs[k] || 0],
+      ...(k === 'entreprises' && estAdmin() ? [['./gestion/', '', 'Gestion', 0], [HUB, '', 'Marketing (hub)<small>Ouvre le hub marketing sur ce PC</small>', 0]] : [])]); },
   enteteRail: () => '<a class="rail-logo" href="#/">ILO Central</a>',
   apresNav: () => {
     if (!moi) return;
     for (const [k, t] of Object.entries(GROUPES)) $(`#bas a[href="#/${k}"]`)?.insertAdjacentHTML('beforebegin', `<span class="rail-titre">${t}</span>`);
+    $('#bas a[href^="#/appli/"]')?.insertAdjacentHTML('beforebegin', '<span class="rail-titre">Mes applis</span>');
+    const hub = $(`#bas a[href="${HUB}"]`); if (hub) { hub.target = '_blank'; hub.rel = 'noopener'; hub.classList.add('rail-hub'); }
     $('#bas').insertAdjacentHTML('beforeend', `<div class="rail-pied"><span>Connecté : ${estAdmin() ? 'administrateur' : 'modérateur (' + esc(mesModerations.join(', ')) + ')'}${auth2 ? ` · double authentification ${auth2.currentLevel === 'aal2' ? 'active' : 'à activer'}` : ''}</span>
       <span><a href="../woulib/">Woulib</a> · <a href="../pass/">EventPass</a> · <a href="https://immo.ilo-tech.com/">Kaz An Nou</a> · <a href="../nexora/">NEXORA</a></span><a href="#/deconnexion">Se déconnecter</a></div>`);
   },
@@ -38,6 +43,7 @@ const APP = {
     mesModerations = (await q(sb.from('moderateurs_univers').select('univers').eq('user_id', moi.id)).catch(() => [])).map(x => x.univers);
     try { auth2 = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || null; } catch (e) { auth2 = null; }
     if (estAdmin() && window.ACTIVITE) await ACTIVITE.sonder();
+    await APPLIS.sonder();   // « Mes applis » : cachée tant que commun/central_applis.sql n'est pas en base
   },
   quitter: () => { const a = $('#app'); if (a) a.oninput = a.onsubmit = a.onclick = a.onchange = a.onpointermove = a.onpointerdown = a.onpointerleave = null; },
   pages: {}
@@ -145,24 +151,27 @@ APP.pages[''] = async () => {
   attente();
   const jours = Number(param().jours) || 30, admin = estAdmin();
   if (admin) sb.rpc('purger_donnees').then(() => {}, () => {});   // durées de conservation : au plus une fois par jour, décidé par la base
-  const [t, apps, file, sig, aide, journal, eco, cen] = await Promise.all([
+  const [t, apps, file, sig, aide, journal, eco, cen, res] = await Promise.all([
     admin ? q(sb.rpc('tableau_de_bord', { jours })).catch(() => null) : null,
     admin ? q(sb.rpc('controle_apps', { jours })).catch(() => null) : null,
-    q(sb.rpc('file_validation')).catch(() => null),
+    q(sb.rpc(APPLIS.dispo ? 'central_file' : 'file_validation')).catch(() => null),   // central_file : y compris votre propre demande
     q(sb.from('signalements').select('*').in('statut', ['ouvert', 'en_cours']).order('created_at', { ascending: false }).limit(50)).catch(() => []),
     q(sb.from('assistance').select('id').eq('statut', 'ouverte').limit(200)).catch(() => []),
     admin ? q(sb.from('journal_admin').select('*').order('created_at', { ascending: false }).limit(8)).catch(() => []) : [],
     admin ? q(sb.rpc('metriques_ecosysteme', { jours })).catch(() => null) : null,
-    admin ? CENTRAL.charger() : null]);
+    admin ? CENTRAL.charger() : null,
+    APPLIS.dispo ? q(sb.rpc('central_applis_resume')).catch(() => null) : null]);
   majCompteurs({ partenaires: file?.length || 0, moderation: sig.length, assistance: aide.length });
   const periode = jours === 365 ? '12 derniers mois' : jours + ' derniers jours';
   const kpi = (titre, v, s) => `<div class="ctl-kpi"><span>${titre}</span><b>${v}</b><small>${s}</small></div>`;
   vue(page('Tableau de bord', `${admin && auth2 && auth2.nextLevel === 'aal1' ? '<div class="ctl-carte" role="note"><b>🔐 Activez la double authentification</b> : <a href="#/securite">Sécurité</a>. Ensuite, chaque action d’administration demandera le code de votre téléphone.</div>' : ''}${file === null ? INSTALLER : ''}
-    ${cen ? CENTRAL.kpis(cen, file?.length || 0) : ''}
-    ${cen ? `<div class="ctl-2">${CENTRAL.aFaire(cen, file?.length || 0)}${CENTRAL.carteEntreprise(cen.entreprise)}</div>${CENTRAL.carteAbonnes(cen.abonnes)}` : ''}
+    ${cen || res ? CENTRAL.aFaire(cen, file?.length || 0, res) : ''}
+    ${res ? APPLIS.tuiles(res) : ''}
+    ${cen ? CENTRAL.kpis(cen, file?.length || 0, res) : ''}
+    ${cen ? `<div class="ctl-2">${CENTRAL.carteEntreprise(cen.entreprise)}${CENTRAL.carteAbonnes(cen.abonnes)}</div>` : ''}
     ${t ? `<div class="ctl-kpis">${kpi('Volume d’affaires', eurC(t.volume), 'commandes, courses, colis, billets, séjours')}${kpi('Commissions', eurC(t.commissions.periode), `dont ${eurC(t.commissions.dues)} à encaisser`)}
       ${kpi('Nouveaux comptes', nbFr(t.comptes.periode), `${nbFr(t.comptes.total)} comptes en tout`)}${kpi('Demandes des clients', nbFr(t.activite), 'toutes applis confondues')}</div>` : ''}
-    <div class="ctl-2">${carte(`À valider · ${file?.length || 0}`, file?.length ? `<div class="ctl-liste">${file.slice(0, 6).map(x => `<div class="ctl-ligne"><span><b>${esc(x.nom)}</b><small>${esc(x.genre)} · ${esc(APPLI_U[x.univers] || '')} · ${ilYa(x.depuis)}</small></span>
+    <div class="ctl-2">${carte(`À valider · ${file?.length || 0}`, file?.length ? `<div class="ctl-liste">${file.slice(0, 6).map(x => `<div class="ctl-ligne"><span><b>${esc(x.nom)}</b><small>${esc(x.genre)} · ${esc(APPLI_U[x.univers] || '')} · ${ilYa(x.depuis)}${x.propre ? ' · <b>votre propre demande</b>' : ''}</small></span>
         <a class="btn btn-p btn-s" href="#/partenaires?type=${x.type}">Examiner</a></div>`).join('')}</div>` : '<p class="muted">Rien à valider.</p>')}
       ${carte(`Signalements ouverts · ${sig.length}`, (sig.length ? `<div class="ctl-liste">${sig.slice(0, 5).map(x => `<div class="ctl-ligne"><span><b>${esc(MOTIFS[x.motif] || x.motif)}</b><small>${esc(x.univers)} · ${esc(x.objet_type)} · ${ilYa(x.created_at)}</small></span>
         <a class="btn btn-s" href="#/moderation">Traiter</a></div>`).join('')}</div>` : '<p class="muted">Aucun signalement ouvert.</p>') + '<p class="petit muted">Chaque décision est motivée et envoyée à la personne concernée (règlement européen sur les services numériques).</p>')}</div>
@@ -176,17 +185,17 @@ APP.pages[''] = async () => {
 
 // ---------------------------------------------------------------- Partenaires : une seule file pour valider tous les pros
 const TYPES_P = [['', 'Tout'], ['restaurant', 'Restaurants et commerces'], ['chauffeur', 'Chauffeurs et livreurs'], ['orga', 'Organisateurs (EventPass)'], ['evenement', 'Événements et expériences'], ['logement', 'Logements'], ['prestation', 'Prestations'], ['role', 'Hôtes et prestataires']];
-const cartePartenaire = x => `<article class="ctl-carte ctl-part" id="p-${esc(x.id)}">${x.photo ? `<img src="${esc(photo(x.photo))}" alt="" loading="lazy">` : ''}
-  <div class="ctl-part-c"><div class="ctl-part-t"><b>${esc(x.nom)}</b><span class="tag">${esc(x.genre)}</span><span class="muted petit">${esc(APPLI_U[x.univers] || '')} · ${esc([x.commune, x.territoire].filter(Boolean).join(', '))} · ${ilYa(x.depuis)}</span></div>
+const cartePartenaire = x => `<article class="ctl-carte ctl-part${x.propre ? ' ctl-propre' : ''}" id="p-${esc(x.id)}">${x.photo ? `<img src="${esc(photo(x.photo))}" alt="" loading="lazy">` : ''}
+  <div class="ctl-part-c">${x.propre ? '<p class="ap-propre"><span class="tag att">Votre propre demande</span> <span class="petit muted">Seul le propriétaire peut la décider, avec confirmation ; la décision est inscrite au journal.</span></p>' : ''}<div class="ctl-part-t"><b>${esc(x.nom)}</b><span class="tag">${esc(x.genre)}</span><span class="muted petit">${esc(APPLI_U[x.univers] || '')} · ${esc([x.commune, x.territoire].filter(Boolean).join(', '))} · ${ilYa(x.depuis)}</span></div>
     ${x.details ? `<p class="petit">${esc(x.details)}</p>` : ''}${x.carte ? `<p class="petit">Carte professionnelle : <b>${esc(x.carte)}</b></p>` : ''}
     <p class="petit">${esc(x.email || '')}${x.telephone ? ` · <a href="${wa(x.telephone, 'Bonjour, ici IloTech pour la vérification de votre compte.')}" target="_blank" rel="noopener">${esc(x.telephone)} (WhatsApp)</a>` : ''}${LIEN_FICHE[x.type] ? ` · <a href="${LIEN_FICHE[x.type](x.id)}" target="_blank" rel="noopener">Voir la fiche</a>` : ''}</p>
-    <form class="f ctl-decision" data-type="${x.type}" data-id="${esc(x.id)}"><label>Motif en cas de refus <span class="aide">(envoyé au pro)</span><input name="motif" maxlength="500" placeholder="Photos floues, carte professionnelle expirée…"></label>
+    <form class="f ctl-decision" data-type="${x.type}" data-id="${esc(x.id)}"${x.propre ? ' data-propre="1"' : ''}><label>Motif en cas de refus <span class="aide">(envoyé au pro)</span><input name="motif" maxlength="500" placeholder="Photos floues, carte professionnelle expirée…"></label>
       <div class="actions"><button class="btn btn-ok" value="valider">Valider</button><button class="btn btn-ko" value="refuser">Refuser</button></div></form></div></article>`;
 APP.pages.partenaires = async () => {
   if (!garde('partenaires')) return;
   attente();
   const f = param().type || '', voitChauffeurs = estAdmin() || mesModerations.includes('move');
-  const [l, chs] = await Promise.all([q(sb.rpc('file_validation_contacts')).catch(() => null),
+  const [l, chs] = await Promise.all([q(sb.rpc(APPLIS.dispo ? 'central_file' : 'file_validation_contacts')).catch(() => null),
     voitChauffeurs ? q(sb.from('chauffeurs').select('*').neq('statut', 'demande').order('created_at', { ascending: false }).limit(200)).catch(() => []) : []]);
   if (l === null) return vue(page('Partenaires', INSTALLER));
   majCompteurs({ partenaires: l.length });
@@ -204,6 +213,7 @@ APP.pages.partenaires = async () => {
     const fo = e.target.closest('form.ctl-decision'); if (!fo) return;
     e.preventDefault(); const decision = e.submitter?.value || 'valider', motif = fo.motif.value.trim();
     if (decision === 'refuser' && motif.length < 5) { fo.motif.setAttribute('aria-invalid', 'true'); fo.motif.focus(); return toast('Écrivez le motif du refus : il est envoyé au pro.', true); }
+    if (fo.dataset.propre) return APPLIS.deciderPropre(fo, decision, motif, () => APP.pages.partenaires());   // votre propre demande : confirmation, journal (central_applis.sql)
     fo.querySelectorAll('button').forEach(b => { b.disabled = true; });
     try { await q(sb.rpc('decider_partenaire', { type_p: fo.dataset.type, cible: fo.dataset.id, decision, motif: motif || null })); toast(decision === 'valider' ? 'Validé : le pro est prévenu.' : 'Refusé : le motif est envoyé au pro.'); APP.pages.partenaires(); }
     catch (err) { toast(erreur(err), true); fo.querySelectorAll('button').forEach(b => { b.disabled = false; }); }

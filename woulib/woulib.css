@@ -995,6 +995,7 @@ img[hidden]{display:none!important}
 .pai-o input{position:absolute;opacity:0;width:1px;height:1px}.pai-o:has(input:focus-visible){outline:3px solid var(--action);outline-offset:2px}
 .pai-i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--doux-fond);font-size:19px;flex:none}
 .pai-o b{display:block;font-size:15px;line-height:1.25}.pai-o small{display:block;color:var(--texte-2);font-size:13px;line-height:1.3}
+.pai-o:has(input:disabled){opacity:.7;cursor:default}.pai-o .carte-info a{color:var(--action);font-weight:800;text-decoration:underline}.carte-bloc .btn{margin-top:2px}
 .pai[data-mode=emporter] .pai-liv{display:none}
 .pai-cgv{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13.5px;line-height:1.4;font-weight:600}.pai-cgv input{width:22px;height:22px;flex:none;margin-top:1px}
 .pai-puce{display:inline-block;margin:4px 0;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;background:var(--colis-doux);color:var(--colis)}.pai-puce.ok{background:var(--com-doux);color:var(--com)}

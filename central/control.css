@@ -245,6 +245,43 @@ body:not([data-page=accueil]) .pied,body:not([data-page=accueil]) .eco{display:n
 @media print{body{background:#fff!important;padding:0!important}.haut,.pied,.bas,.no-print,.toast{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* Composants communs (commun/composants.js) : seulement ce que ds.css n'a pas déjà. Jetons de ds.css uniquement. */
+.ui-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ui-entete{display:flex;align-items:center;gap:10px;margin:8px 0 16px}
+.ui-entete h1{flex:1;min-width:0;margin:0;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
+.ui-entete-actions{display:flex;gap:8px}
+.ui-liste{display:grid;gap:10px}
+.ui-carte{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;background:var(--surface);border:1px solid var(--ligne);
+  border-radius:var(--r-carte);color:var(--encre);text-decoration:none}
+.ui-carte:hover{border-color:var(--bord-champ)}
+.ui-carte:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}
+.ui-carte img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--doux-fond)}
+.ui-carte:not(:has(img)){grid-template-columns:minmax(0,1fr) auto}
+.ui-carte-corps{display:grid;gap:4px;min-width:0}
+.ui-carte-corps strong{overflow-wrap:anywhere}
+.ui-carte .prix{font-weight:800;white-space:nowrap}
+.ui-etiquettes{display:flex;flex-wrap:wrap;gap:4px}
+.ui-champ{display:grid;gap:6px;margin-bottom:14px}
+.ui-champ label{font-weight:700}
+.ui-etapes{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ui-etapes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:0 0 16px;position:relative;color:var(--texte-2)}
+.ui-etapes li::before{content:'';position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--ligne)}
+.ui-etapes li:last-child::before{display:none}
+.ui-etapes li.faite,.ui-etapes li.courante{color:var(--encre)}
+.ui-etapes li.faite::before{background:var(--canne)}
+.ui-etapes li small{display:block}
+.ui-puce{width:28px;height:28px;border-radius:50%;border:2px solid var(--ligne);background:var(--surface);display:grid;place-items:center}
+.ui-etapes .faite .ui-puce{background:var(--canne);border-color:var(--canne);color:#fff}
+.ui-etapes .courante .ui-puce{border-color:var(--lagon);box-shadow:0 0 0 4px var(--lagon-doux)}
+.ui-pied{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;padding:24px var(--g);font-size:14px}
+.ui-pied a{color:var(--texte-2)}
+.ui-fermer{position:absolute;top:12px;right:12px}
+.ui-aide-preuve{display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0 0}
+.ui-aide-preuve .ui-ico{width:16px;height:16px}
+.ui-preuve{display:grid;gap:8px;background:var(--surface);border:1px solid var(--ligne);border-radius:var(--r-carte);padding:12px}
+.ui-preuve img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:var(--doux-fond)}
+@media (prefers-reduced-motion:reduce){.ui-carte,.ui-etapes *{transition:none!important}}
+
 /* ILO Central : outil interne, sobre et dense, fait d'abord pour l'ordinateur. Posé sur le design system commun (commun/ds.css).
    Maquette : « ILO Central : vue générale » (barre latérale sombre, fond gris clair, cartes blanches, accent bleu-vert).
    Contrastes : action #0E7490 sur blanc 5,4:1 ; texte secondaire #4B5563 sur blanc 7,6:1 ; menu #D1D5DB sur #15171C 12:1. */
@@ -394,3 +431,22 @@ a.ce-kpi{color:inherit;text-decoration:none}a.ce-kpi:hover{border-color:var(--ac
 .act-droite{display:grid;justify-items:end;gap:4px}.act-montant{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.act-montant.neg{color:var(--erreur)}
 .act-suite{justify-content:center;padding-top:8px}
 @media (max-width:759px){.act-ligne{grid-template-columns:36px minmax(0,1fr);padding:12px}.act-ico{width:36px;height:36px}.act-droite{grid-column:2;display:flex;justify-content:space-between;align-items:center;justify-items:unset}.act-kpi b{font-size:20px}.act-kpi{padding:12px}}
+
+/* « Mes applis » (29/11) : tuiles du tableau de bord, page d'une appli, lien du hub marketing, demande de l'administrateur lui-même */
+.ap-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.ap-tuile{display:grid;gap:2px;align-content:start;padding:12px 14px;border-radius:12px;border:1px solid var(--ligne);background:var(--surface);color:inherit;text-decoration:none;min-width:0}
+.ap-tuile:hover{border-color:var(--action)}.ap-tuile:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.ap-nom{font-size:13px;font-weight:700;color:var(--texte-2)}.ap-n{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.ap-tuile small{font-size:12px;color:var(--texte-2);overflow-wrap:anywhere}
+.ap-pastilles{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.ap-pastilles .tag{min-height:22px;padding:0 8px;font-size:12px}
+@media (max-width:759px){.ap-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ctl-droite{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ap-regl{display:grid;gap:12px;max-width:640px}
+.ap-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.ap-case{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ligne);border-radius:10px;background:var(--surface);cursor:pointer}
+.ap-case input{margin-top:4px;width:18px;height:18px;flex:none}.ap-case small{display:block;font-size:12px;color:var(--texte-2);font-weight:500}
+.ap-reglages .ctl-liste{margin-top:8px}
+.ctl-propre{border-color:var(--attention);box-shadow:0 0 0 2px var(--soleil-doux)}
+.ap-propre{margin:0 0 6px}
+.bas>a.rail-hub{flex-wrap:wrap;row-gap:0;padding-top:6px;padding-bottom:6px}.bas>a.rail-hub small{flex-basis:100%;font-size:11px;font-weight:500;opacity:.7;white-space:normal;line-height:1.3}
+@media (max-width:759px){.bas>a.rail-hub small{display:none}}
