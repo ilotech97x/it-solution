@@ -360,7 +360,7 @@ APP.pages.resto = async id => {
   // « ★ note · délai · frais · Ouvert » (maquette 23/11), puis le minimum et le retrait
   const infos = [note && ['', `★ ${String(note.moyenne).replace('.', ',')} · ${note.nombre} avis vérifié${note.nombre > 1 ? 's' : ''}`], ['', `${r.delai_min} min`],
     r.livraison && ['', `Livraison ${Number(r.frais_livraison) ? eur(r.frais_livraison) : 'offerte'}`],
-    etat.ouvert ? ['ok', `Ouvert${etat.ferme ? ' jusqu’à ' + hFr(etat.ferme) : ''}`] : ['gris', programmable && etat.texte ? `Fermé · ${etat.texte}` : etat.enPause ? 'En pause : le cuisinier reprend bientôt' : 'Fermé pour le moment'],
+    etat.ouvert ? ['ok', `Ouvert${etat.ferme ? ' jusqu’à ' + hFr(etat.ferme) : etat.h24 ? ' 24 h/24' : ''}`] : ['gris', programmable && etat.texte ? `Fermé · ${etat.texte}` : etat.enPause ? 'En pause : le cuisinier reprend bientôt' : 'Fermé pour le moment'],
     r.retrait_info && ['', r.retrait_info], Number(r.minimum) > 0 && ['', `Minimum ${eur(r.minimum)}`], r.emporter && ['', r.livraison ? 'Retrait possible' : 'À emporter seulement']].filter(Boolean);
   const iEtat = infos.findIndex(x => x[0] === 'ok' || /^Fermé/.test(x[1]));   // première rangée : jusqu'à l'état d'ouverture ; seconde : minimum et retrait
   // un plat : nom, description, allergènes, prix, stock ; la photo à droite avec le bouton +, le compteur apparaît ensuite
