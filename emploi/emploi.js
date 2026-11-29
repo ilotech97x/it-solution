@@ -5,7 +5,7 @@
 
 const APP = {
   nom: 'Travay', titre: 'Travay — offres d’emploi en Martinique et dans les outre-mer', accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que les entreprises puissent vous répondre',
-  texteConnexion: 'Un seul compte pour Travay, Woulib, EventPass, Sousou et Kaz An Nou.',
+  texteConnexion: 'Un seul compte pour Travay, Woolib, EventPass, Sousou et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/', '#/entreprises', '#/favoris', '#/candidatures'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Travay, accueil">Travay</a>',
   menuBas: () => [['#/', APP.icones().offres, 'Offres'], ['#/entreprises', APP.icones().entreprises, 'Entreprises'], ['#/favoris', APP.icones().coeur, 'Favoris'],
@@ -278,7 +278,7 @@ const APP = {
   async function compte() {
     if (!moi) return aller('#/connexion');
     vue(`<div class="wrap emp"><h1>Profil</h1><section class="carte profil-l"><div style="display:flex;gap:12px;align-items:center"><span class="pastille" aria-hidden="true">${esc(initiale(profil?.prenom))}</span><div><b>${esc(((profil?.prenom || '') + ' ' + (profil?.nom || '')).trim() || 'Mon compte')}</b><br><span class="muted petit">${esc(moi.email || '')}</span></div></div>
-      <p class="petit muted" style="margin:0">Votre compte est le même pour Travay, Woulib, EventPass, Sousou et Kaz An Nou : nom, téléphone et mot de passe se changent dans le compte commun.</p><a class="btn btn-sec btn-plein" href="https://ilo-tech.com/pass/#/compte">Gérer mon compte commun</a></section>
+      <p class="petit muted" style="margin:0">Votre compte est le même pour Travay, Woolib, EventPass, Sousou et Kaz An Nou : nom, téléphone et mot de passe se changent dans le compte commun.</p><a class="btn btn-sec btn-plein" href="https://ilo-tech.com/pass/#/compte">Gérer mon compte commun</a></section>
       <section class="carte"><h2>Mes données (RGPD)</h2><p class="muted petit" style="margin:0 0 10px">Vous pouvez à tout moment télécharger tout ce que Travay garde sur vous, ou supprimer vos candidatures.</p><div class="actions-r"><button class="btn btn-sec" id="export">Télécharger mes données</button><a class="btn btn-sec" href="#/candidatures">Mes candidatures</a></div></section>
       <section class="carte"><h2>Vous recrutez ?</h2><a class="btn btn-sec btn-plein" href="../nexora/#/recrutement">Publier des offres avec NEXORA</a></section>
       <section class="carte"><ul class="menu-liens"><li><a href="#/notifs">Notifications <span aria-hidden="true">›</span></a></li><li><a href="cgu.html">Conditions d’utilisation <span aria-hidden="true">›</span></a></li><li><a href="confidentialite.html">Confidentialité <span aria-hidden="true">›</span></a></li></ul></section>

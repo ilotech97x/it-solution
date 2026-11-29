@@ -1,4 +1,4 @@
-/* Woulib Food : restaurants, livraison, à emporter, précommande. APP et registre des univers : app.js ; base commune : commun/base.js.
+/* Woolib Food : restaurants, livraison, à emporter, précommande. APP et registre des univers : app.js ; base commune : commun/base.js.
    Prix, totaux et étapes de commande contrôlés par la base (food.sql). */
 'use strict';
 // Maquette validée (23/11) : icônes au trait à la place des emoji des catégories et des vignettes ; une photo qui ne charge pas retombe sur le fond et
@@ -315,7 +315,7 @@ const pageMarche = async marche => {
 };
 APP.pages.manger = async () => {   // anciennes adresses « #/manger?vue=commerces… » : la rubrique Commerce, sans étape dans l'historique
   const p = param(); if (p.vue === 'commerces') { const u = new URLSearchParams(Object.entries(p).filter(([k, v]) => v && k !== 'vue')); return rediriger('#/commerce' + (u.toString() ? '?' + u : '')); }
-  // mode lancement (lancement.sql) : la partie fermée montre « Bientôt sur Woulib » ; sans « restaurants », Food s'ouvre sur la cuisine de Woulib Maison
+  // mode lancement (lancement.sql) : la partie fermée montre « Bientôt sur Woolib » ; sans « restaurants », Food s'ouvre sur la cuisine de Woolib Maison
   if (await lancementPret()) {
     if (p.rub === 'courses' && !modOn('courses')) return pageBientot('courses');
     if (p.rub === 'restaurant' && !modOn('restaurants')) return pageBientot('restaurants');
@@ -353,7 +353,7 @@ APP.pages.resto = async id => {
   const parCat0 = [...Object.keys(CATS), ...Object.keys(LIB_CAT).filter(k => !CATS[k])].map(c => [c, plats.filter(p => p.categorie === c && !jour.includes(p))]).filter(([, l]) => l.length);
   const parCat = jour.length ? [['jour', jour], ...parCat0] : parCat0;
   const horairesSem = r.horaires_sem && Object.keys(r.horaires_sem).length;
-  document.title = `${r.nom} — Woulib`;
+  document.title = `${r.nom} — Woolib`;
   const nomCat = c => c === 'jour' ? 'Plat du jour' : (CATS[c] || LIB_CAT[c] || '').replace(/^\S+\s/, '');   // l'emoji du rayon reste dans l'administration
   const note = n[0];
   const icR = bq ? 'sac' : UIF.cuisine(r.cuisine);
@@ -577,7 +577,7 @@ APP.pages.suivi = async id => {
             <ol class="frise" aria-label="Étapes de la commande">${FRISE.map(([, t], i) => `<li class="${i < iF || (i === iF && iF === 3) ? 'faite' : i === iF ? 'actuelle' : ''}" ${i === iF ? 'aria-current="step"' : ''}><span class="f-pt">${i < iF || (i === iF && iF === 3) ? '✓' : ''}</span><span class="f-t">${t}</span></li>`).join('')}</ol>`}
         ${lv && !fini && lv.statut !== 'livree' ? `<div class="livreur-c">
           ${lv.livreur ? `<span class="liv-av" aria-hidden="true">${esc((lv.livreur.prenom || 'L')[0].toUpperCase())}</span><div class="liv-t"><b>${esc(lv.livreur.prenom || 'Votre livreur')}</b><small>${esc(lv.livreur.vehicule)}${lv.livreur.couleur ? ' ' + esc(lv.livreur.couleur) : ''} · ${{ acceptee: 'part chercher votre commande', au_restaurant: 'est au restaurant', recuperee: 'est en route vers vous' }[lv.statut] || ''}${lvActive && lv.livreur.lat == null ? ' · position pas encore partagée' : ''}</small></div>
-            ${tel ? `<div class="liv-b"><a class="btn btn-sec btn-s" href="tel:${esc(tel)}">Appeler</a><a class="btn btn-sec btn-s" href="${wa(tel, 'Bonjour, je suis le client de la commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woulib.')}" target="_blank" rel="noopener">Message</a></div>` : ''}`
+            ${tel ? `<div class="liv-b"><a class="btn btn-sec btn-s" href="tel:${esc(tel)}">Appeler</a><a class="btn btn-sec btn-s" href="${wa(tel, 'Bonjour, je suis le client de la commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woolib.')}" target="_blank" rel="noopener">Message</a></div>` : ''}`
             : '<div class="liv-t"><b>Nous cherchons un livreur près du restaurant…</b></div>'}</div>
           ${lv.code ? `<div class="code-c"><span>Code à donner au livreur à la remise</span><b class="code-remise">${esc(lv.code)}</b></div>` : ''}` : ''}
         ${lv && !fini ? `<div class="preuve-bloc" data-preuve="livraison" data-id="${lv.id}" data-role="client" data-statut="${lv.statut}"></div>` : ''}
@@ -587,7 +587,7 @@ APP.pages.suivi = async id => {
           ${Number(c.pourboire) ? `<div class="muted" style="display:flex;justify-content:space-between"><span>Pourboire du livreur</span><span>${eur(c.pourboire)}</span></div>` : ''}
           ${c.pour_heure ? `<p class="petit"><b>Programmée pour ${esc(jourHeure(c.pour_heure))}</b></p>` : ''}${c.majeur ? '<p class="petit"><b>Pièce d’identité demandée à la remise.</b></p>' : ''}<div class="total-p">Total ${eur(c.total)}</div>
           <p class="muted petit">${liv ? `Livraison : ${esc(c.adresse)}, ${esc(c.commune)}` : `À retirer : ${esc(c.restaurants?.adresse || c.restaurants?.commune || '')}`} · ${PROD_V1 ? esc(libellePaiement(c, liv ? 'à la livraison' : 'sur place')) + ` (${eur(c.total)})` : lv ? `paiement au livreur à la livraison (${eur(c.total)})` : 'paiement sur place'}</p>${PROD_V1 ? boutonPayer('commande', c) : ''}</div>
-        <div class="actions">${c.restaurants?.telephone ? `<a class="btn btn-sec btn-wa" href="${wa(c.restaurants.telephone, 'Bonjour, à propos de ma commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woulib.')}" target="_blank" rel="noopener">WhatsApp au restaurant</a>` : ''}
+        <div class="actions">${c.restaurants?.telephone ? `<a class="btn btn-sec btn-wa" href="${wa(c.restaurants.telephone, 'Bonjour, à propos de ma commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woolib.')}" target="_blank" rel="noopener">WhatsApp au restaurant</a>` : ''}
           ${c.statut === 'envoyee' ? '<button class="btn btn-s btn-ko" id="annuler">Annuler</button>' : ''}
           <a class="btn btn-s" href="#/assistance?sujet=commande&id=${c.id}">Un problème ?</a><button type="button" class="btn btn-s" data-signaler="commande" data-id="${c.id}" data-univers="food" data-nom="cette commande">Signaler</button></div>
       ${['livree', 'retiree'].includes(c.statut) && !avis.length ? `<form class="f panneau" id="fAvis" style="margin-top:18px"><h2 style="margin:0">C’était bon ?</h2><label>Note<select name="note">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</option>`).join('')}</select></label>

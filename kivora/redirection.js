@@ -1,1 +1,1 @@
-location.replace('../woulib/' + location.hash);
+location.replace('../woolib/' + location.hash);

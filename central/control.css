@@ -1,5 +1,5 @@
-/* Design system des applis IloTech (Woulib d'abord) : une seule feuille de base, puis un petit thème par appli.
-   Valeurs et contrastes : sites/AUDIT-RESTRUCTURATION.md, partie 4.6, et la toile « Maquettes Woulib ».
+/* Design system des applis IloTech (Woolib d'abord) : une seule feuille de base, puis un petit thème par appli.
+   Valeurs et contrastes : sites/AUDIT-RESTRUCTURATION.md, partie 4.6, et la toile « Maquettes Woolib ».
    Le corail vif (--marque) ne porte jamais de texte : il manque de contraste. Les actions utilisent --action (4,95:1 sur blanc).
    Polices hébergées avec l'appli : Nunito pour tout, Fredoka seulement pour le logo. */
 @font-face{font-family:'Fredoka';src:url(fonts/fredoka.woff2) format('woff2');font-weight:500 700;font-display:swap}
@@ -358,7 +358,7 @@ h1{font-size:26px}h2{font-size:16px}
 .ctl-qr{display:grid;gap:10px;justify-items:start}.ctl-qr img{background:#fff;border:1px solid var(--ligne);border-radius:8px}.ctl-qr code{word-break:break-all;font-size:12px}
 .aide-l{gap:6px}.aide-l p{margin:0}.aide-t{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .reponse{padding:10px 12px;border-radius:8px;background:var(--doux-fond)}.reponse p{margin:4px 0 0}
-/* courbes (les mêmes que l'ancien tableau de bord de Woulib) */
+/* courbes (les mêmes que l'ancien tableau de bord de Woolib) */
 .courbes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .courbe{margin:0;background:var(--surface);border:1px solid var(--ligne);border-radius:12px;padding:14px}
 .courbe figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}.courbe figcaption span{color:var(--texte-2);font-size:13px;font-weight:600}

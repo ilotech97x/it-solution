@@ -1,8 +1,8 @@
-/* Woulib — recherche universelle (#/recherche), chargée à la première ouverture.
+/* Woolib — recherche universelle (#/recherche), chargée à la première ouverture.
    1. La phrase est comprise dans le navigateur, par des règles simples (sans IA) : « pizza », « épicerie », « aller au Lamentin »,
       « envoyer un colis », « taxi »… donnent d'abord des actions (AUDIT-RESTRUCTURATION.md, partie 4.3).
    2. La base cherche ensuite les restaurants, les plats et les commerces, sans tenir compte des accents ni des petites fautes
-      (recherche_woulib, woulib/recherche.sql). Sans cette fonction, la recherche se fait comme avant, par le nom. */
+      (recherche_woulib, woolib/recherche.sql). Sans cette fonction, la recherche se fait comme avant, par le nom. */
 'use strict';
 
 const norm = t => sansAccent(t).replace(/[-'’.,!?]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -66,8 +66,8 @@ async function chercherEnBase(texte, terr) {
 APP.pages.recherche = async () => {
   await chargerRegistre();
   const terr = territoireActif(), depart = param().q || '';
-  vue(`<div class="wrap page-recherche"><h1 class="cache-visuel">Rechercher dans Woulib</h1>
-    <form class="rch-champ" id="fRecherche" role="search"><label for="q" class="cache-visuel">Rechercher dans Woulib</label>${ICO.recherche}
+  vue(`<div class="wrap page-recherche"><h1 class="cache-visuel">Rechercher dans Woolib</h1>
+    <form class="rch-champ" id="fRecherche" role="search"><label for="q" class="cache-visuel">Rechercher dans Woolib</label>${ICO.recherche}
       <input id="q" name="q" type="search" value="${esc(depart)}" placeholder="Pizza, épicerie, aller au Lamentin…" autocomplete="off" enterkeyhint="search" maxlength="80">
       <button type="button" class="rch-effacer" id="effacer" aria-label="Effacer la recherche" ${depart ? '' : 'hidden'}>${ICO.croix}</button></form>
     <p class="cache-visuel" id="annonce" aria-live="polite"></p><div id="resultats"></div></div>`);

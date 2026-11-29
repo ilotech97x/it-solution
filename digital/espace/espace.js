@@ -7,7 +7,7 @@
 
 const APP = {
   nom: 'Espace client', titre: 'Espace client — IloTech Digital & Marketing', accueilConnecte: '#/', pourTel: 'que l’agence puisse vous joindre',
-  texteConnexion: 'Votre espace client IloTech Digital & Marketing : le même compte que Woulib, EventPass et Kaz An Nou.',
+  texteConnexion: 'Votre espace client IloTech Digital & Marketing : le même compte que Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Espace client, accueil">Espace client</a>',
   menuBas: () => moi ? [['#/', APP.icones().accueil, 'Accueil', 0], ['#/calendrier', APP.icones().agenda, 'Calendrier'], ['#/brief', APP.icones().brief, 'Brief'],

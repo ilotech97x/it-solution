@@ -1,5 +1,5 @@
-/* Design system des applis IloTech (Woulib d'abord) : une seule feuille de base, puis un petit thème par appli.
-   Valeurs et contrastes : sites/AUDIT-RESTRUCTURATION.md, partie 4.6, et la toile « Maquettes Woulib ».
+/* Design system des applis IloTech (Woolib d'abord) : une seule feuille de base, puis un petit thème par appli.
+   Valeurs et contrastes : sites/AUDIT-RESTRUCTURATION.md, partie 4.6, et la toile « Maquettes Woolib ».
    Le corail vif (--marque) ne porte jamais de texte : il manque de contraste. Les actions utilisent --action (4,95:1 sur blanc).
    Polices hébergées avec l'appli : Nunito pour tout, Fredoka seulement pour le logo. */
 @font-face{font-family:'Fredoka';src:url(fonts/fredoka.woff2) format('woff2');font-weight:500 700;font-display:swap}

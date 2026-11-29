@@ -1,4 +1,4 @@
-/* Woulib « prête pour la production » : moyens de paiement (carte réservée puis débitée à l'acceptation : paiement2.sql), acceptation des conditions, espace livreur, carte en direct, covoiturage.
+/* Woolib « prête pour la production » : moyens de paiement (carte réservée puis débitée à l'acceptation : paiement2.sql), acceptation des conditions, espace livreur, carte en direct, covoiturage.
    Tout reste caché tant que production.sql n'est pas installé (PROD_V1, testé dans chargerRegistre d'app.js). Montants, statuts et gains : calculés en SQL.
    Fichier entouré d'une IIFE : tous les JS d'une appli partagent la même portée globale ; seuls les noms exposés à la fin sont globaux. */
 (() => {
@@ -170,7 +170,7 @@ let ongletLv = 'dispo', minLv = null;
 const lienMission = m => (m.type === 'colis' ? '#/colis/' : '#/livraison/') + m.id;
 const etape = (lettre, titre, p) => `<div class="lv-etape"><i aria-hidden="true">${lettre}</i><div><b>${esc(titre)}</b>${p.nom ? ` · ${esc(p.nom)}` : ''}<div class="petit">${esc([p.adresse, p.commune].filter(Boolean).join(', ') || 'Adresse non précisée')}${p.note ? `<br>📝 ${esc(p.note)}` : ''}</div>
   <div class="actions">${itineraires(p.lat, p.lng, [p.adresse, p.commune].filter(Boolean).join(', '))}${p.telephone ? `<a class="btn btn-s" href="tel:${esc(p.telephone)}">📞 ${esc(p.telephone)}</a>` : ''}</div></div></div>`;
-// ce que gagne le livreur (calculé en SQL : lancement.sql) ; repas de Woulib Maison = commission sur les articles + 100 % des frais de livraison et du pourboire
+// ce que gagne le livreur (calculé en SQL : lancement.sql) ; repas de Woolib Maison = commission sur les articles + 100 % des frais de livraison et du pourboire
 const pctL = x => String(Number(x)).replace('.', ',');
 const regleGain = m => m.maison && m.commission_pct != null ? `<p class="muted petit lv-regle">${pctL(m.commission_pct)} % des articles + ${eur(m.frais_part)} de livraison et pourboire</p>` : '';
 // bouton « Prendre la photo d'arrivée » directement dans la carte d'une mission en cours (preuves.js remplit l'emplacement ; rien si preuves.sql n'est pas installé)
@@ -207,7 +207,7 @@ APP.pages.livreur = async () => {
       ${t.a_reverser?.length ? `<div class="panneau lv-rev"><b>💶 À remettre aux restaurants</b>${t.a_reverser.map(x => `<div><span>${esc(x.nom)}</span><b>${eur(x.montant)}</b></div>`).join('')}</div>` : ''}
       <div class="lv-onglets" role="tablist">${onglets.map(([k, n, c]) => `<button role="tab" aria-selected="${k === ongletLv}" data-lv-onglet="${k}">${n}${c ? `<i>${c}</i>` : ''}</button>`).join('')}</div>
       <div class="lv-liste">${liste}</div>
-      <p class="muted petit">${t.taux_commission != null ? `<b>Votre rémunération</b> : sur les repas de Woulib Maison, ${pctL(t.taux_commission)} % du montant des articles, plus 100 % des frais de livraison et des pourboires. Le taux est montré sur chaque course avant d’accepter, puis figé à la livraison. Vous êtes indépendant : vous gérez vos charges. ` : 'Gains calculés par Woulib (frais de livraison, colis). '}<a href="#/chauffeur">Espace chauffeur complet</a> · <a href="conditions-livreurs.html" target="_blank" rel="noopener">Conditions livreurs</a></p></div>`);
+      <p class="muted petit">${t.taux_commission != null ? `<b>Votre rémunération</b> : sur les repas de Woolib Maison, ${pctL(t.taux_commission)} % du montant des articles, plus 100 % des frais de livraison et des pourboires. Le taux est montré sur chaque course avant d’accepter, puis figé à la livraison. Vous êtes indépendant : vous gérez vos charges. ` : 'Gains calculés par Woolib (frais de livraison, colis). '}<a href="#/chauffeur">Espace chauffeur complet</a> · <a href="conditions-livreurs.html" target="_blank" rel="noopener">Conditions livreurs</a></p></div>`);
   };
   await dessiner();
   $('#app').onclick = async ev => {

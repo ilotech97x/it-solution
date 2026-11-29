@@ -34,7 +34,7 @@ NX.publiques[''] = async () => {
 };
 
 function formAuth(id, titre, champs, bouton, bas) {
-  pub(`${hautPublic()}<div class="carte-auth"><div class="carte"><h1>${titre}</h1><p class="muted">Un seul compte IloTech pour NEXORA, Woulib, EventPass et Kaz An Nou.</p>
+  pub(`${hautPublic()}<div class="carte-auth"><div class="carte"><h1>${titre}</h1><p class="muted">Un seul compte IloTech pour NEXORA, Woolib, EventPass et Kaz An Nou.</p>
     <form class="f" id="${id}">${champs}<button class="btn btn-p">${bouton}</button></form>${bas}</div></div>`);
 }
 const apresConnexion = async () => {

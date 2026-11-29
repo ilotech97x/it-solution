@@ -40,7 +40,7 @@ window.ACTIVITE = (() => {
       case 'nx_devis': return `./gestion/#/devis/${id}`;
       case 'nx_facture': return `./gestion/#/factures/${id}`;
       case 'assistant': return '#/assistant';
-      case 'woulib': return '../woulib/';
+      case 'woolib': return '../woolib/';
       case 'tropik': return '../tropik/';
       case 'eventpass': return `../pass/#/evenement/${id}`;
       case 'kaz': return `https://immo.ilo-tech.com/#/logement/${id}`;

@@ -1,4 +1,4 @@
-// Woulib : preuve d'arrivée (photo + position GPS) du livreur ou du chauffeur, confirmée ou contestée par le client (preuves.sql).
+// Woolib : preuve d'arrivée (photo + position GPS) du livreur ou du chauffeur, confirmée ou contestée par le client (preuves.sql).
 // Tout est caché tant que woulib_preuves_version() n'existe pas. Les pages (express.js, move.js, food.js) posent seulement un
 // emplacement <div class="preuve-bloc" data-preuve data-id data-role data-statut> ; ce fichier le remplit (même après chaque redessin).
 (() => {
@@ -95,7 +95,7 @@
     const { bouton, type, id } = ev.detail, motif = (bouton.closest('.preuve-bloc')?.querySelector('.preuve-motif')?.value || '').trim();
     if (motif.length < 3) return toast('Dites en quelques mots ce qui ne va pas.', true);
     bouton.disabled = true;
-    try { await q(sb.rpc('confirmer_preuve', { typ: type, oid: id, ok: false, motif_s: motif })); saisie.delete(type + ':' + id); toast('Signalement envoyé : l’équipe Woulib va l’examiner.'); await rafraichir(type, id); }
+    try { await q(sb.rpc('confirmer_preuve', { typ: type, oid: id, ok: false, motif_s: motif })); saisie.delete(type + ':' + id); toast('Signalement envoyé : l’équipe Woolib va l’examiner.'); await rafraichir(type, id); }
     catch (e) { toast(erreur(e), true); bouton.disabled = false; }
   });
 })();

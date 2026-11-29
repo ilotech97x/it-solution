@@ -1,4 +1,4 @@
-/* Woulib — l'appli du quotidien, en univers : Food (food.js), Move (move.js), GPS (gps.js)… un seul compte.
+/* Woolib — l'appli du quotidien, en univers : Food (food.js), Move (move.js), GPS (gps.js)… un seul compte.
    Ce fichier : APP, registre des univers, accueil, espace pro, compte, administration. Base commune : commun/base.js.
    Ajouter un univers : sa ligne dans univers.sql, son fichier .sql (règles, statuts, droits), son fichier .js qui appelle
    declarerUnivers(), ses tests. Voir docs/ARCHITECTURE.md. */
@@ -13,13 +13,13 @@ let REGISTRE = null, BASE_V2 = false, BOUTIQUES = false, PROD_V1 = false, PAY2 =
 // LANC : mode lancement (lancement.sql, woulib_lancement()) : { maison, restaurants, courses, commerce, colis, mobility, maison_id }.
 // undefined = pas encore su ; null = lancement.sql pas installé (tout reste ouvert, comme avant). Gardé sur l'appareil pour que la barre du bas soit juste dès le premier écran.
 let LANC = (() => { try { const v = localStorage.getItem('wl-lanc'); return v === null ? undefined : JSON.parse(v); } catch (e) { return undefined; } })();
-const modOn = m => !LANC || LANC[m] !== false;   // un module éteint n'est pas supprimé : sa page montre « Bientôt sur Woulib »
+const modOn = m => !LANC || LANC[m] !== false;   // un module éteint n'est pas supprimé : sa page montre « Bientôt sur Woolib »
 const lancementPret = async () => { await chargerRegistre(); return LANC; };   // le cache sert à la barre du bas ; une page attend toujours le réglage à jour (une fois par ouverture de l'appli)
 let _unused_prod = null;   // BOUTIQUES : boutique.sql installé
 // « market » et « daily » (doublons de la rubrique Commerce) sont masqués dans la base (univers.sql) et absents d'ici
-const REPLI = [['food', '🍛', 'Woulib Food', 'actif'], ['move', '🚗', 'Woulib Move', 'actif'], ['express', '📦', 'Woulib Express', 'actif'],
-  ['services', '🔧', 'Woulib Services', 'externe', 'https://immo.ilo-tech.com/#/services'], ['experiences', '🌴', 'Woulib Experiences', 'externe', '../pass/#/?genre=experience'], ['events', '🎟️', 'Woulib Events', 'externe', '../pass/'],
-  ['rental', '🚙', 'Woulib Rental', 'bientot'], ['living', '🏡', 'Woulib Living', 'externe', 'https://immo.ilo-tech.com/'], ['ai', '🤖', 'Woulib AI', 'bientot']]
+const REPLI = [['food', '🍛', 'Woolib Food', 'actif'], ['move', '🚗', 'Woolib Move', 'actif'], ['express', '📦', 'Woolib Express', 'actif'],
+  ['services', '🔧', 'Woolib Services', 'externe', 'https://immo.ilo-tech.com/#/services'], ['experiences', '🌴', 'Woolib Experiences', 'externe', '../pass/#/?genre=experience'], ['events', '🎟️', 'Woolib Events', 'externe', '../pass/'],
+  ['rental', '🚙', 'Woolib Rental', 'bientot'], ['living', '🏡', 'Woolib Living', 'externe', 'https://immo.ilo-tech.com/'], ['ai', '🤖', 'Woolib AI', 'bientot']]
   .map(([code, icone, nom, statut, lien], i) => ({ code, icone, nom, statut, lien, description: '', ordre: i, fermes: [], reglages: {} }));
 async function chargerRegistre() {
   if (REGISTRE) return REGISTRE;
@@ -87,9 +87,9 @@ function rubriqueDe(h) {
 }
 const BIENTOT_ONGLETS = ['commerce', 'colis', 'mobility'], ONGLET_MODULE = { '#/commerce': 'commerce', '#/express': 'colis', '#/bouger': 'mobility' };
 const APP = {
-  nom: 'Woulib', titre: 'Woulib — repas livrés, VTC, taxis et GPS', accueilConnecte: '#/', apresInscription: '#/bienvenue', pourTel: 'que le restaurant, le chauffeur ou le livreur puisse vous joindre',
+  nom: 'Woolib', titre: 'Woolib — repas livrés, VTC, taxis et GPS', accueilConnecte: '#/', apresInscription: '#/bienvenue', pourTel: 'que le restaurant, le chauffeur ou le livreur puisse vous joindre',
   menu: () => [],
-  // cinq rubriques, toujours les mêmes (vision Woulib du 09/11), Food en premier et par défaut (maquette validée 23/11) : pas d'onglet « Accueil »
+  // cinq rubriques, toujours les mêmes (vision Woolib du 09/11), Food en premier et par défaut (maquette validée 23/11) : pas d'onglet « Accueil »
   // Au lancement (lancement.sql) : Food, un seul onglet « Bientôt » qui regroupe ce qui n'est pas encore ouvert (Commerce, Colis, Trajets), puis Profil.
   menuBas: () => [['#/manger', ICO.manger, 'Food'], ...[['#/commerce', ICO.commerce, 'Commerce', 'commerce'], ['#/express', ICO.colis, 'Colis', 'colis'], ['#/bouger', ICO.bouger, 'Trajets', 'mobility']].filter(x => modOn(x[3])).map(x => x.slice(0, 3)),
     ...BIENTOT_ONGLETS.some(m => !modOn(m)) ? [['#/bientot', ICO.bientot, 'Bientôt']] : [], [moi ? '#/compte' : '#/connexion', ICO.compte, 'Profil']],
@@ -98,7 +98,7 @@ const APP = {
     if (o && ONGLET_MODULE[o] && !modOn(ONGLET_MODULE[o])) return /^#\/(chauffeur|livreur)(\/|\?|$)/.test(h) ? (moi ? '#/compte' : '#/connexion') : '#/bientot';
     return /^#\/bientot(\/|\?|$)/.test(h) ? '#/bientot' : o; }, racines: ['#/'],
   // ordinateur : le rail latéral porte aussi le logo et l'espace pro (ce ne sont pas des onglets du téléphone)
-  enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Woulib, accueil">Woulib</a>',
+  enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Woolib, accueil">Woolib</a>',
   menuRail: () => [['#/espace-pro', ICO.pro, 'Espace pro']],
   apresNav: () => {
     const b = $('#terrApp'); if (!b) return;
@@ -129,7 +129,7 @@ async function blocCommission() {
   if (!BASE_V2) return '';
   const c = await q(sb.rpc('mes_commissions')).catch(() => null);
   if (!c || !c.lignes.length) return '';
-  return `<details class="panneau commission"><summary><b>💶 Commission Woulib</b> · à régler : <b>${eur(c.due)}</b> <span class="muted petit">· ventes du mois ${eur(c.ventes_mois)}</span></summary>
+  return `<details class="panneau commission"><summary><b>💶 Commission Woolib</b> · à régler : <b>${eur(c.due)}</b> <span class="muted petit">· ventes du mois ${eur(c.ventes_mois)}</span></summary>
     <p class="petit muted">Vos clients vous paient directement ; la commission de la plateforme est réglée une fois par mois (relevé envoyé sur WhatsApp ou par email).</p>
     ${c.lignes.map(x => `<div class="ligne-panier"><span>${SOURCES_CM[x.source] || x.source} · ${esc(jourHeure(x.created_at))}<small>${eur(x.base)} × ${Number(x.taux)} %</small></span><b style="${x.statut === 'annulee' ? 'text-decoration:line-through;opacity:.5' : ''}">${eur(x.montant)}${x.statut === 'payee' ? ' ✓' : ''}</b></div>`).join('')}</details>`;
 }
@@ -140,7 +140,7 @@ const tauxPro = (code, cle = 'commission_pct') => Number(univers(code)?.parametr
 // territoire : feuille du bas ouverte depuis la barre du haut ; le choix est gardé sur l'appareil
 function choisirTerritoire() {
   const d = document.createElement('dialog'), t = territoireActif(); d.className = 'feuille'; d.setAttribute('aria-labelledby', 'tTerr');
-  d.innerHTML = `<h2 id="tTerr">Où êtes-vous ?</h2><p class="muted petit">Woulib vous montre les restaurants, les commerces et les chauffeurs de ce territoire.</p>
+  d.innerHTML = `<h2 id="tTerr">Où êtes-vous ?</h2><p class="muted petit">Woolib vous montre les restaurants, les commerces et les chauffeurs de ce territoire.</p>
     <div class="choix-l">${NOMS_TERRITOIRES.filter(x => x !== 'Autre pays').map(x => `<button type="button" data-terr="${esc(x)}" aria-pressed="${x === t}">${ICO.pin}<span>${esc(x)}</span>${x === t ? ICO.coche : ''}</button>`).join('')}</div>
     <button type="button" class="btn btn-plein" data-fermer style="margin-top:14px">Fermer</button>`;
   document.body.append(d); d.showModal();
@@ -153,14 +153,14 @@ function choisirTerritoire() {
 }
 document.addEventListener('click', e => { if (e.target.closest('#terrApp')) choisirTerritoire(); });
 
-// accessibilité et réseau (Woulib seul) : titre d'onglet par page, focus ramené sur le contenu après un changement de page,
+// accessibilité et réseau (Woolib seul) : titre d'onglet par page, focus ramené sur le contenu après un changement de page,
 // bandeau « hors ligne », page d'erreur avec « Réessayer »
 (() => {
   const t = document.getElementById('titreApp'), a = document.getElementById('app');
   if (t && a) {
     a.tabIndex = -1;
     new MutationObserver(() => {
-      const n = t.textContent.trim(); document.title = n ? `${n} — Woulib` : APP.titre;
+      const n = t.textContent.trim(); document.title = n ? `${n} — Woolib` : APP.titre;
       const f = document.activeElement;
       if (f && f !== document.body && (!f.isConnected || f.closest('.bas, .nav, .haut, .rail'))) a.focus({ preventScroll: true });
     }).observe(t, { childList: true, characterData: true, subtree: true });
@@ -214,13 +214,13 @@ const PROFILS = () => [[ICO.accueil, 'Commander et me déplacer', 'Repas, course
 const cartesProfils = l => `<div class="profils liste-g">${l.map(([i, t, d, h, c]) => `<a class="profil-c" href="${h}"><span class="ico-t">${i}</span><div><b>${t}</b><small>${d}</small>${c ? `<em>${c} · inscription gratuite</em>` : ''}</div>${ICO.droite}</a>`).join('')}</div>`;
 APP.pages.bienvenue = async () => {
   await chargerRegistre();
-  vue(`<div class="wrap bienvenue"><h1>Bienvenue${profil?.prenom ? ' ' + esc(profil.prenom) : ''} !</h1><p class="muted">Que voulez-vous faire avec Woulib ? Tout se fait avec le même compte, et vous pourrez en faire plusieurs.</p>${cartesProfils(PROFILS())}</div>`);
+  vue(`<div class="wrap bienvenue"><h1>Bienvenue${profil?.prenom ? ' ' + esc(profil.prenom) : ''} !</h1><p class="muted">Que voulez-vous faire avec Woolib ? Tout se fait avec le même compte, et vous pourrez en faire plusieurs.</p>${cartesProfils(PROFILS())}</div>`);
 };
 APP.pages.pros = async () => {
   await chargerRegistre();
-  vue(`<div class="wrap bienvenue"><h1>Gagnez avec Woulib</h1><p class="muted">Inscription gratuite. Vos clients vous paient directement ; Woulib prend seulement une petite commission sur ce que vous vendez, réglée une fois par mois. Chaque pro est vérifié avant sa mise en ligne.</p>
+  vue(`<div class="wrap bienvenue"><h1>Gagnez avec Woolib</h1><p class="muted">Inscription gratuite. Vos clients vous paient directement ; Woolib prend seulement une petite commission sur ce que vous vendez, réglée une fois par mois. Chaque pro est vérifié avant sa mise en ligne.</p>
     ${cartesProfils(PROFILS().slice(1))}
-    <section class="section"><h2>Pourquoi les pros choisissent Woulib</h2><div class="pourquoi">${[['Une commission juste', 'De 5 à 10 % selon l’activité, contre souvent 25 à 30 % sur les grandes plateformes. Pas d’abonnement, pas de frais d’inscription.'],
+    <section class="section"><h2>Pourquoi les pros choisissent Woolib</h2><div class="pourquoi">${[['Une commission juste', 'De 5 à 10 % selon l’activité, contre souvent 25 à 30 % sur les grandes plateformes. Pas d’abonnement, pas de frais d’inscription.'],
       ['Votre argent tout de suite', 'Le client vous paie directement. Vous réglez la commission une fois par mois.'],
       ['Tout depuis le téléphone', 'Commandes et courses en direct, carte, horaires, codes promo, chiffres du mois.'],
       ['Local et proche', 'Une équipe en Martinique, joignable sur WhatsApp.']].map(([t, d]) => `<div><b>${t}</b><small>${d}</small></div>`).join('')}</div></section></div>`);
@@ -251,13 +251,13 @@ APP.pages.compte = async sous => {
       ['#/compte/securite', ICO.bouclier, 'Sécurité', 'Mot de passe, appareils connectés']])}
     ${groupe('Espace pro', [...resto.length ? [['#/pro', bq ? ICO.commerce : ICO.manger, bq ? 'Ma boutique' : 'Mon restaurant', 'Carte, articles, stock, commandes en direct']] : [],
       ...ch.length ? [['#/chauffeur', ch[0].type === 'livreur' ? ICO.colis : ICO.taxi, 'Espace chauffeur et livreur', 'Courses, livraisons, colis, gains']] : [], ['#/pros', ICO.pro, 'Devenir partenaire', 'Restaurant, commerce, chauffeur, livreur']])}
-    ${groupe('Aide et sécurité', [['#/assistance', ICO.aide, 'Assistance', 'Une question, un problème, mes signalements'], [wa(WA, 'Bonjour, j’ai une question sur Woulib.'), ICO.telephone, 'Aide sur WhatsApp', '0696 48 26 78'],
+    ${groupe('Aide et sécurité', [['#/assistance', ICO.aide, 'Assistance', 'Une question, un problème, mes signalements'], [wa(WA, 'Bonjour, j’ai une question sur Woolib.'), ICO.telephone, 'Aide sur WhatsApp', '0696 48 26 78'],
       ['cgu.html', ICO.document, 'Conditions d’utilisation', ''], ['cgv.html', ICO.document, 'Conditions de vente', 'Repas, courses, colis'], ['confidentialite.html', ICO.document, 'Politique de confidentialité', ''],
       ['mentions-legales.html', ICO.document, 'Mentions légales', ''], ['conditions-livreurs.html', ICO.document, 'Conditions livreurs et chauffeurs', ''], ['conditions-commercants.html', ICO.document, 'Conditions commerçants et restaurants', '']])}
     ${groupe('Plus', [['#/compte/favoris', ICO.coeur, 'Favoris', 'Restaurants et commerces'], ['#/projets', ICO.calendrier, 'Mes projets', 'Anniversaire, mariage, séjour…'], ['#/gps', ICO.gps, 'GPS et alertes route', 'Itinéraire, guidage à la voix, accidents et routes coupées'],
       ['../pass/', ICO.billet, 'Événements et billets', 'Sur EventPass, même compte'], ['https://immo.ilo-tech.com/', ICO.maison, 'Logements et séjours', 'Sur Kaz An Nou, même compte'],
       ...profil?.role === 'admin' || mesModerations.length ? [['../central/', ICO.bouclier, 'Administration (ILO Central)', 'Validations, modération, assistance, chiffres']] : [],
-      ...profil?.role === 'admin' && LANC ? [['#/lancement', ICO.bientot, 'Lancement et livreurs', 'Modules ouverts, Woulib Maison, commission, relevé']] : []])}
+      ...profil?.role === 'admin' && LANC ? [['#/lancement', ICO.bientot, 'Lancement et livreurs', 'Modules ouverts, Woolib Maison, commission, relevé']] : []])}
     <div class="menu-g" style="margin-top:14px">${ligne(['#/deconnexion', ICO.sortie, 'Se déconnecter', '', 'ko'])}</div></div>`);
 };
 // bouton « Signaler » d'un restaurant, d'une commande, d'une course… (data-signaler = type, data-id, data-univers, data-nom)
@@ -267,7 +267,7 @@ document.addEventListener('click', async e => {
   try { await chargerCompte(); APP.signaler(b.dataset); } catch (err) { toast(erreur(err), true); }
 });
 
-// activité : tout ce qui est en cours puis l'historique, toutes les applis de Woulib mélangées (comme l'onglet « Activité » d'une appli)
+// activité : tout ce qui est en cours puis l'historique, toutes les applis de Woolib mélangées (comme l'onglet « Activité » d'une appli)
 APP.pages.activite = async () => {
   if (!exigeCompte()) return;
   attente(); await chargerRegistre();

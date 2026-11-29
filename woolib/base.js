@@ -1,4 +1,4 @@
-/* Base commune des applications IloTech (Woulib) : connexion, outils, notifications, carte.
+/* Base commune des applications IloTech (Woolib) : connexion, outils, notifications, carte.
    Même compte et même base Supabase que Kaz An Nou et EventPass. Chaque appli définit APP (nom, pages, menu). */
 'use strict';
 if (window.top !== window.self) { try { window.top.location = window.location.href; } catch (e) { document.documentElement.style.display = 'none'; } }
@@ -169,7 +169,7 @@ function nav() {
 // et l'on retrouve l'endroit où l'on était ; entre onglets du bas, simple fondu. Les pages restent des fonctions qui appellent vue().
 let rang = 0, pageEnCours = null, premierRendu = null, aRestaurer = null, recul = false;
 const defilements = {};
-// pages « racine » : les onglets du bas, plus celles que l'appli déclare (Woulib : l'écran d'entrée, qui n'a pas d'onglet à lui)
+// pages « racine » : les onglets du bas, plus celles que l'appli déclare (Woolib : l'écran d'entrée, qui n'a pas d'onglet à lui)
 const onglets = () => [...APP.menuBas().map(([h]) => h.split('?')[0]), ...(APP.racines || [])];
 const estOnglet = h => onglets().includes(h);
 function sensNavigation(prec, h) {

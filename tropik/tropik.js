@@ -6,7 +6,7 @@
 
 const APP = {
   nom: 'Tropik', titre: 'Tropik — la boutique des vendeurs des Antilles', accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que le vendeur puisse vous joindre pour votre commande',
-  texteConnexion: 'Un seul compte pour Tropik, Woulib, EventPass et Kaz An Nou.',
+  texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
   menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/rayons', APP.icones().rayons, 'Rayons'], ['#/recherche', APP.icones().loupe, 'Recherche'],

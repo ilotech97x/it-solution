@@ -6,7 +6,7 @@
 
 const APP = {
   nom: 'Sousou', titre: 'Sousou — la tontine entre proches', accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que les membres de votre groupe puissent vous joindre',
-  texteConnexion: 'Un seul compte pour Sousou, Woulib, EventPass et Kaz An Nou.',
+  texteConnexion: 'Un seul compte pour Sousou, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Sousou, accueil">Sousou</a>',   // ordinateur : le logo est en haut du rail
   menuBas: () => [['#/', APP.icones().accueil, 'Mes tontines'], ['#/creer', APP.icones().plus, 'Créer'], ['#/avis', APP.icones().cloche, 'Avis', nbNotifs || 0],
@@ -727,7 +727,7 @@ const APP = {
     const enc = sp && sp.en_cours || [], prep = sp && sp.preparation || [];
     const sup = !sp ? '<p class="petit muted">Impossible de vérifier pour l’instant : réessayez dans un moment.</p>'
       : enc.length ? `<div class="avert"><b>Suppression impossible pour l’instant.</b> Vous participez à une tontine en cours : ${enc.map(x => `« ${esc(x.nom)} » (${pluriel(x.a_verser, 'cotisation à verser', 'cotisations à verser')}, ${pluriel(x.tours_a_venir, 'tour à recevoir', 'tours à recevoir')}, d’autres à venir)`).join(', ')}. Chacun reste engagé envers le groupe jusqu’au dernier tour : terminez-la ou faites-vous remplacer, puis revenez ici.</div>`
-      : `<ul class="petit"><li>Votre nom, vos messages et vos attestations sont effacés ; les montants et les dates des tontines terminées restent, sans votre nom.</li>${prep.length ? `<li>${prep.filter(x => x.organisateur).length ? 'Les tontines que vous organisez et qui n’ont pas démarré sont annulées ; ' : ''}vous quittez les autres tontines en préparation.</li>` : ''}<li>Le compte est commun à Sousou, Woulib, EventPass et Kaz An Nou : tout est effacé partout. <b>C’est définitif.</b></li></ul>
+      : `<ul class="petit"><li>Votre nom, vos messages et vos attestations sont effacés ; les montants et les dates des tontines terminées restent, sans votre nom.</li>${prep.length ? `<li>${prep.filter(x => x.organisateur).length ? 'Les tontines que vous organisez et qui n’ont pas démarré sont annulées ; ' : ''}vous quittez les autres tontines en préparation.</li>` : ''}<li>Le compte est commun à Sousou, Woolib, EventPass et Kaz An Nou : tout est effacé partout. <b>C’est définitif.</b></li></ul>
         <label class="champ-l">Pourquoi partez-vous ? <span class="aide">(facultatif)</span><textarea class="champ" id="supMotif" maxlength="500" rows="2"></textarea></label><button type="button" class="btn btn-sec btn-plein" data-act="supprimer">Supprimer mon compte</button>`;
     return `<section class="carte" id="rgpd"><h2>Mes données</h2><p class="petit muted" style="margin:0 0 8px">Récupérez tout ce que Sousou garde sur vous, dans un fichier lisible (JSON). <a href="confidentialite.html">Voir la politique de confidentialité</a>.</p>
       <button type="button" class="btn btn-sec btn-plein" data-act="export">Télécharger mes données</button>
@@ -737,7 +737,7 @@ const APP = {
     if (!moi) return aller('#/connexion');
     const avec8 = await lot8Pret(), sp = avec8 ? await q(sb.rpc('sou_suppression_possible')).catch(() => null) : null;   // données personnelles (sousou8.sql) : cachées tant que la base n'a pas le lot 8
     vue(`<div class="wrap sou"><h1>Profil</h1><section class="carte profil-l"><div style="display:flex;gap:12px;align-items:center"><span class="pastille" aria-hidden="true">${esc(ini(profil?.prenom))}</span><div><b>${esc(((profil?.prenom || '') + ' ' + (profil?.nom || '')).trim() || 'Votre compte')}</b><br><span class="muted petit">${esc(moi.phone ? telLisible(moi.phone) : moi.email || '')}</span></div></div>
-      <p class="petit muted" style="margin:0">Votre compte est le même pour Sousou, Woulib, EventPass et Kaz An Nou : nom, téléphone et mot de passe se changent dans le compte commun.</p>
+      <p class="petit muted" style="margin:0">Votre compte est le même pour Sousou, Woolib, EventPass et Kaz An Nou : nom, téléphone et mot de passe se changent dans le compte commun.</p>
       <a class="btn btn-sec btn-plein" href="https://ilo-tech.com/pass/#/compte">Gérer mon compte commun</a></section>
       <section class="carte"><h2>Mon nom dans les groupes</h2><form class="f" id="fNomP"><label>Prénom<input class="champ" name="prenom" required maxlength="60" autocomplete="given-name" value="${esc(profil?.prenom || '')}"></label>
         <label>Nom <span class="aide">(facultatif : seule l’initiale est montrée)</span><input class="champ" name="nom" maxlength="60" autocomplete="family-name" value="${esc(profil?.nom || '')}"></label><button class="btn btn-sec">Enregistrer</button></form></section>

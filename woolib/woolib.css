@@ -1,5 +1,5 @@
-/* Design system des applis IloTech (Woulib d'abord) : une seule feuille de base, puis un petit thème par appli.
-   Valeurs et contrastes : sites/AUDIT-RESTRUCTURATION.md, partie 4.6, et la toile « Maquettes Woulib ».
+/* Design system des applis IloTech (Woolib d'abord) : une seule feuille de base, puis un petit thème par appli.
+   Valeurs et contrastes : sites/AUDIT-RESTRUCTURATION.md, partie 4.6, et la toile « Maquettes Woolib ».
    Le corail vif (--marque) ne porte jamais de texte : il manque de contraste. Les actions utilisent --action (4,95:1 sur blanc).
    Polices hébergées avec l'appli : Nunito pour tout, Fredoka seulement pour le logo. */
 @font-face{font-family:'Fredoka';src:url(fonts/fredoka.woff2) format('woff2');font-weight:500 700;font-display:swap}
@@ -282,7 +282,7 @@ body:not([data-page=accueil]) .pied,body:not([data-page=accueil]) .eco{display:n
 .ui-preuve img{width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:var(--doux-fond)}
 @media (prefers-reduced-motion:reduce){.ui-carte,.ui-etapes *{transition:none!important}}
 
-/* Woulib : écrans de l'appli, posés sur le design system commun (commun/ds.css). Maquettes : toile « Maquettes Woulib ».
+/* Woolib : écrans de l'appli, posés sur le design system commun (commun/ds.css). Maquettes : toile « Maquettes Woolib ».
    Une couleur par domaine, toujours avec une icône et un mot : Manger (corail), Bouger (lagon), Commerces (canne), Colis (soleil). */
 :root{--food:#A8331A;--food-doux:#FFE4DB;--move:#A8331A;--move-doux:#E8EFFD;--com:#1A7A4B;--com-doux:#E3F3EA;--colis:#A15C00;--colis-doux:#FFF1D1}
 .t-food{background:var(--food-doux);color:var(--food)}.t-move{background:var(--move-doux);color:var(--move)}.t-com{background:var(--com-doux);color:var(--com)}.t-colis{background:var(--colis-doux);color:var(--colis)}
@@ -746,7 +746,7 @@ button,.btn,.bas a,.raccourci,.pastille-u,.seg button,.qte,.menu-l,.act,.article
 .carte-legende{position:absolute;left:12px;top:12px;z-index:500;display:flex;flex-wrap:wrap;gap:6px;margin:0;max-width:calc(100% - 80px);pointer-events:none}
 .carte-legende span{padding:5px 10px;border-radius:999px;background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:12.5px;font-weight:700;color:var(--encre)}
 
-/* Woulib plus joyeuse (12/11, inspiration des applis de La Réunion) : une couleur vive par rubrique, des formes rondes, de petits rebonds.
+/* Woolib plus joyeuse (12/11, inspiration des applis de La Réunion) : une couleur vive par rubrique, des formes rondes, de petits rebonds.
    Textes foncés sur fonds pastel : contraste d'au moins 4,5. Les animations s'arrêtent si l'appareil demande moins de mouvement. */
 :root{--r-carte:20px;--r-btn:999px}
 .bas a:nth-child(1){--c:#0B5E58;--cd:#D7F5F2}.bas a:nth-child(2){--c:#A8331A;--cd:#FFE4DB}.bas a:nth-child(3){--c:#155E3B;--cd:#DDF3E6}
@@ -773,7 +773,7 @@ button,.btn,.bas a,.raccourci,.pastille-u,.seg button,.qte,.menu-l,.act,.article
 .vit-resto{font-size:12px!important}
 @media (prefers-reduced-motion:reduce){.vit-img img{transition:none}}
 
-/* ================================================================ Refonte Woulib (maquette validée le 23/11 : « ok maquette Woulib 1 2 3 »)
+/* ================================================================ Refonte Woolib (maquette validée le 23/11 : « ok maquette Woolib 1 2 3 »)
    Règles : trois boutons (principal brique plein, secondaire contour, discret souligné) ; vert seulement pour « ouvert » et « confirmé » ; plus de bleu ;
    échelle de texte 28 titre / 20 section / 16 nom et prix / 14 texte / 12 légende ; icônes au trait ; cibles d'au moins 44 px ; un seul état actif d'onglet. */
 :root{--lagon:#C9401F;--lagon-fonce:#A8331A;--lagon-doux:#FFE4DB;--ciel:#C9401F;--move:#3A1408;--move-doux:#F6EEE9;--com:#3A1408;--com-doux:#F6EEE9;--r-btn:999px}
@@ -1025,7 +1025,7 @@ img[hidden]{display:none!important}
 .legende-carte,p.carte-legende{margin:0}
 .lv-fin>b{white-space:nowrap}
 
-/* ---- mode lancement (lancement.js) : « Bientôt sur Woulib », Food avec Woulib Maison, réglages de l'administration */
+/* ---- mode lancement (lancement.js) : « Bientôt sur Woolib », Food avec Woolib Maison, réglages de l'administration */
 .bas a[href="#/bientot"]{--c:#7A4A00;--cd:#FFF1C9}.bas a[href="#/compte"],.bas a[href="#/connexion"]{--c:#4C2DB3;--cd:#ECE6FF}
 .rubs a{position:relative}
 .rubs a.bientot-p{color:var(--texte-2);border-style:dashed;background:transparent}

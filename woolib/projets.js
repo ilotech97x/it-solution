@@ -1,4 +1,4 @@
-/* Woulib : organiser un projet (anniversaire, mariage, séjour, déménagement…). Un plan d'étapes qui envoie vers le bon service
+/* Woolib : organiser un projet (anniversaire, mariage, séjour, déménagement…). Un plan d'étapes qui envoie vers le bon service
    de l'écosystème (repas, transport, lieu, prestataires, invitations, excursions), avec budget et avancement. Données : projets.sql. */
 'use strict';
 // où trouver chaque type d'étape dans l'écosystème
@@ -24,7 +24,7 @@ APP.pages.projets = async sous => {
   await chargerRegistre();
   if (sous === 'nouveau') return nouveauProjet();
   const l = await q(sb.from('projets').select('*').order('date_prevue', { ascending: true, nullsFirst: false }));
-  vue(`<div class="wrap bienvenue"><h1>🗂️ Mes projets</h1><p class="muted">Anniversaire, mariage, séjour, déménagement : Woulib prépare la liste des étapes et vous envoie vers les bons services, au même endroit.</p>
+  vue(`<div class="wrap bienvenue"><h1>🗂️ Mes projets</h1><p class="muted">Anniversaire, mariage, séjour, déménagement : Woolib prépare la liste des étapes et vous envoie vers les bons services, au même endroit.</p>
     <form class="recherche-unique" id="fIdee"><div class="rch"><span aria-hidden="true">✨</span><input name="idee" placeholder="Décrivez votre projet : « les 40 ans de Paul en juillet, 50 personnes »" autocomplete="off"><button class="btn btn-p">Préparer</button></div></form>
     <div class="profils" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))">${Object.entries(MODELES).map(([k, [i, t, e]]) => `<a class="profil-c" href="#/projets/nouveau?modele=${k}"><span>${i}</span><div><b>${t}</b><small>${e.length ? e.length + ' étapes prêtes' : 'Vos propres étapes'}</small></div><i>›</i></a>`).join('')}</div>
     ${l.length ? `<h2>En cours</h2><div class="profils">${l.map(p => { const f = p.etapes.filter(e => e.fait).length, tot = p.etapes.reduce((t, e) => t + Number(e.montant || 0), 0);

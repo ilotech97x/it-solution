@@ -1,4 +1,4 @@
-/* Woulib GPS (univers Move) : guidage vocal pas à pas et alertes route partagées par les conducteurs, façon Waze.
+/* Woolib GPS (univers Move) : guidage vocal pas à pas et alertes route partagées par les conducteurs, façon Waze.
    Itinéraire : OSRM (serveur public de démonstration, à remplacer par un serveur à nous avant un gros trafic, voir A-FAIRE).
    Alertes : signaler_route / signalements_proches / voter_signalement (move.sql). Pas d'alerte « police ». */
 'use strict';

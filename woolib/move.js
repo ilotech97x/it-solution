@@ -1,4 +1,4 @@
-/* Woulib Move : VTC, taxis, transferts (chauffeurs professionnels vérifiés) et espace des livreurs. APP et registre : app.js ; base commune : commun/base.js.
+/* Woolib Move : VTC, taxis, transferts (chauffeurs professionnels vérifiés) et espace des livreurs. APP et registre : app.js ; base commune : commun/base.js.
    Prix estimé, attribution des courses et étapes contrôlés par la base (move.sql). Paiement direct au chauffeur. */
 'use strict';
 const CATS = { eco: ['🚗', 'Éco', '4 places'], berline: ['🚘', 'Berline', '4 places, confort'], van: ['🚐', 'Van', '5 à 8 places'], pmr: ['♿', 'Accessible', 'fauteuil roulant'] };
@@ -7,7 +7,7 @@ const ST_COURSE = { demande: ['att', 'Recherche'], acceptee: ['ok', 'Acceptée']
   terminee: ['gris', 'Terminée'], annulee: ['ko', 'Annulée'], expiree: ['gris', 'Expirée'] };
 const ST_CH = { demande: ['att', 'En vérification'], valide: ['ok', 'Validé'], refuse: ['ko', 'Refusé'], suspendu: ['ko', 'Suspendu'] };
 const ACTIVES = ['acceptee', 'en_route', 'arrivee', 'a_bord'];
-// lien vers le GPS de Woulib (gps.js, chargé à la demande) pour aller à un point
+// lien vers le GPS de Woolib (gps.js, chargé à la demande) pour aller à un point
 const lienGps = (lat, lng, nom) => lat == null ? '' : `#/gps?${new URLSearchParams({ lat, lng, nom: nom || '', retour: location.hash })}`;
 // raccourcis aéroports (coordonnées de l'aérogare)
 const AEROPORTS = { Martinique: ['Aéroport Aimé Césaire, Le Lamentin', 14.591, -60.9966], Guadeloupe: ['Aéroport Pôle Caraïbes, Les Abymes', 16.2653, -61.5272],
@@ -18,7 +18,7 @@ let minuterie = null, suiviGps = null;
 
 // ---------------------------------------------------------------- Bouger : un seul formulaire, trois modes séparés (AUDIT partie 2.4)
 // Taxi et VTC passent par le moteur de courses actuel (move.sql). Covoiturage et entraide ne sont pas ouverts : leur onglet le dit
-// et propose d'être prévenu (univers « bientôt », woulib/bouger.sql), sans aucun faux trajet ni faux conducteur.
+// et propose d'être prévenu (univers « bientôt », woolib/bouger.sql), sans aucun faux trajet ni faux conducteur.
 declarerUnivers('move', { routes: /^#\/(bouger|move|woulib|course|courses|chauffeur|livreur|covoiturage|livraison|partage|admin\/woulib|gps)\b/, zone: 'move', accueil: '#/bouger', appel: 'Réserver un trajet' });
 // quatre modes (vision du 09/11) ; seuls Taxi et VTC sont ouverts. « Je cherche un stop » et « Je prends en stop » relèvent de l'entraide
 // (gratuite), fermée comme le covoiturage jusqu'à l'avis juridique : leur onglet explique les règles prévues et propose une alerte.
@@ -73,7 +73,7 @@ APP.pages.bouger = async () => {
           <label>Territoire<select name="territoire" id="terr">${optsTerritoires(terr).replace(/<option[^>]*>Autre pays<\/option>/, '')}</select></label></details>
         ${PROD_V1 ? htmlPaiement('move', terr, {}) : ''}
         <button class="btn btn-p btn-g btn-plein" id="reserver">Commander</button>
-        <p class="muted petit" style="margin:0">Prix estimé par Woulib selon la distance, réglé directement au chauffeur (péages, longue attente ou détour en plus). Chauffeurs professionnels vérifiés : carte VTC ou licence de taxi.</p></div>
+        <p class="muted petit" style="margin:0">Prix estimé par Woolib selon la distance, réglé directement au chauffeur (péages, longue attente ou détour en plus). Chauffeurs professionnels vérifiés : carte VTC ou licence de taxi.</p></div>
       ${pasOuvert('covoiturage', 'Le covoiturage n’est pas encore ouvert', 'Rejoindre un conducteur qui fait déjà ce trajet pour lui, en partageant seulement les frais.')}
       ${pasOuvert('stop', '« Je cherche un stop » n’est pas encore ouvert', 'Vous activerez votre disponibilité quand vous le voulez : le reste du temps, personne ne vous voit. Avant l’accord des deux personnes, la carte ne montre qu’une position approximative.', 'entraide')}
       ${pasOuvert('prendre', '« Je prends en stop » n’est pas encore ouvert', 'Les conducteurs vérifiés un par un activent leur disponibilité pour un trajet. Le lieu exact du rendez-vous n’est donné qu’après l’accord des deux personnes.', 'entraide')}
@@ -247,8 +247,8 @@ APP.pages.course = async id => {
       ${ch ? `<div class="ligne-l" style="grid-template-columns:48px 1fr;margin-top:12px"><span style="font-size:34px">🧑‍✈️</span><div><b>${esc(ch.prenom || 'Votre chauffeur')}</b>${ch.note ? ` · ⭐ ${ch.note}` : ''} <span class="tag">${ch.type === 'taxi' ? 'Taxi' : 'VTC'}</span>
         <div class="muted petit">${esc(ch.vehicule)}${ch.couleur ? ' · ' + esc(ch.couleur) : ''} · <b>${esc(ch.immatriculation)}</b></div></div></div>` : !fini && c.statut === 'demande' ? '<p class="muted">🔎 Nous prévenons les chauffeurs disponibles près de vous…</p>' : ''}
       <div class="preuve-bloc" data-preuve="course" data-id="${id}" data-role="${client ? 'client' : 'livreur'}" data-statut="${c.statut}"></div>
-      <div class="actions">${!client && c.telephone ? `<a class="btn btn-s btn-wa" href="${wa(c.telephone, 'Bonjour, votre chauffeur Woulib ici.')}" target="_blank" rel="noopener">WhatsApp au client</a><a class="btn btn-s" href="tel:${esc(c.telephone)}">📞 Appeler</a>` : ''}
-        ${client && ch?.telephone && ACTIVES.includes(c.statut) ? `<a class="btn btn-s btn-wa" href="${wa(ch.telephone, 'Bonjour, votre client Woulib ici.')}" target="_blank" rel="noopener">WhatsApp au chauffeur</a><a class="btn btn-s" href="tel:${esc(ch.telephone)}">📞 Appeler</a>` : ''}
+      <div class="actions">${!client && c.telephone ? `<a class="btn btn-s btn-wa" href="${wa(c.telephone, 'Bonjour, votre chauffeur Woolib ici.')}" target="_blank" rel="noopener">WhatsApp au client</a><a class="btn btn-s" href="tel:${esc(c.telephone)}">📞 Appeler</a>` : ''}
+        ${client && ch?.telephone && ACTIVES.includes(c.statut) ? `<a class="btn btn-s btn-wa" href="${wa(ch.telephone, 'Bonjour, votre client Woolib ici.')}" target="_blank" rel="noopener">WhatsApp au chauffeur</a><a class="btn btn-s" href="tel:${esc(ch.telephone)}">📞 Appeler</a>` : ''}
         ${!client ? boutonsChauffeur(c) : ''}
         ${!client && ACTIVES.includes(c.statut) ? (c.statut === 'a_bord' ? `<a class="btn btn-s btn-j" href="${lienGps(c.arrivee_lat, c.arrivee_lng, c.arrivee_txt)}">🧭 GPS vers l’arrivée</a>` : `<a class="btn btn-s btn-j" href="${lienGps(c.depart_lat, c.depart_lng, c.depart_txt)}">🧭 GPS vers le client</a>`) : ''}
         ${client && ['demande', 'acceptee', 'en_route'].includes(c.statut) ? '<button class="btn btn-s btn-ko" data-av="annulee">Annuler</button>' : ''}
@@ -272,8 +272,8 @@ APP.pages.course = async id => {
   const lienPartage = async () => { const j = await q(sb.rpc('partager_course', { cid: id })); return `${location.origin}${location.pathname}#/partage/${j}`; };
   $('#app').onclick = async ev => {
     if (ev.target.id === 'partager') {
-      try { const u = await lienPartage(), txt = 'Suis mon trajet Woulib en direct : ' + u;
-        if (navigator.share) await navigator.share({ title: 'Mon trajet Woulib', text: txt }).catch(() => {}); else { await navigator.clipboard?.writeText(u).catch(() => {}); window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
+      try { const u = await lienPartage(), txt = 'Suis mon trajet Woolib en direct : ' + u;
+        if (navigator.share) await navigator.share({ title: 'Mon trajet Woolib', text: txt }).catch(() => {}); else { await navigator.clipboard?.writeText(u).catch(() => {}); window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
       } catch (err) { toast(erreur(err), true); } return;
     }
     if (ev.target.id === 'sos') {
@@ -306,7 +306,7 @@ function partagerPosition(actif) {
 async function blocBoutique() {
   await chargerRegistre(); if (!BOUTIQUES || !modOn('commerce')) return '';   // mode lancement : pas de boutiques tierces
   const b = (await q(sb.from('restaurants').select('id, nom, statut, ouvert').eq('owner', moi.id).eq('genre', 'boutique').limit(1)).catch(() => null))?.[0];
-  if (b === undefined) return `<a class="appel-boutique" href="#/pro/boutique/nouveau"><span>🛒</span><div><b>Vendez des boissons et du dépannage</b><small>Votre boutique dans Woulib : les clients remplissent leur panier, vous livrez ou ils passent prendre. Vous gérez vos prix et votre stock.</small></div><i>›</i></a>`;
+  if (b === undefined) return `<a class="appel-boutique" href="#/pro/boutique/nouveau"><span>🛒</span><div><b>Vendez des boissons et du dépannage</b><small>Votre boutique dans Woolib : les clients remplissent leur panier, vous livrez ou ils passent prendre. Vous gérez vos prix et votre stock.</small></div><i>›</i></a>`;
   if (!b) return '';
   const n = b.statut === 'publie' ? (await q(sb.from('commandes').select('id').eq('restaurant_id', b.id).in('statut', ['envoyee', 'acceptee', 'en_preparation', 'prete', 'en_livraison'])).catch(() => [])).length : 0;
   return `<div class="panneau ma-boutique"><div><b>🛒 ${esc(b.nom)}</b> ${tag(ST_RESTO[b.statut])}${b.statut === 'publie' ? ` <span class="petit">${b.ouvert ? '🟢 ouverte' : '⚪ fermée'}</span>` : ''}
@@ -315,7 +315,7 @@ async function blocBoutique() {
 }
 APP.pages.chauffeur = async sous => {
   if (!moi) return vue(`<section class="hero"><div class="wrap"><div class="press">🧑‍✈️ Chauffeurs et livreurs</div><h1>Des courses et des livraisons, <em>vous gardez l’essentiel</em>.</h1>
-    <p>VTC ou taxi avec carte professionnelle, ou livreur à scooter, à vélo ou en voiture : recevez des missions près de vous, acceptez celles qui vous arrangent. Le client vous paie directement ; Woulib prend seulement 10 % (les pourboires restent à 100 % pour vous).</p>
+    <p>VTC ou taxi avec carte professionnelle, ou livreur à scooter, à vélo ou en voiture : recevez des missions près de vous, acceptez celles qui vous arrangent. Le client vous paie directement ; Woolib prend seulement 10 % (les pourboires restent à 100 % pour vous).</p>
     <div class="actions"><a class="btn btn-p" href="#/inscription?retour=%23%2Fchauffeur">Devenir chauffeur ou livreur</a><a class="btn" href="#/connexion?retour=%23%2Fchauffeur">J’ai déjà un compte</a></div></div></section>`);
   const [ch] = await Promise.all([q(sb.from('chauffeurs').select('*').eq('id', moi.id).maybeSingle()), chargerRegistre()]);
   if (!ch || sous === 'profil') return formChauffeur(ch);
@@ -323,7 +323,7 @@ APP.pages.chauffeur = async sous => {
   if (ch.statut !== 'valide') {
     return vue(`<div class="wrap"><div class="carte-f"><h1>Espace ${livreur ? 'livreur' : 'chauffeur'}</h1>${tag(ST_CH[ch.statut])}
       <p>${ch.statut === 'demande' ? `Nous vérifions ${livreur ? 'votre identité, votre statut (SIRET) et votre assurance' : 'votre carte professionnelle et votre véhicule'}. Vous recevrez une notification dès la validation (généralement sous 48 h). Nous pouvons vous demander vos documents sur WhatsApp.` : 'Votre compte n’est pas actif. Contactez-nous sur WhatsApp pour en savoir plus.'}</p>
-      <div class="actions"><a class="btn" href="#/chauffeur/profil">Modifier mes informations</a><a class="btn btn-wa" href="${wa(WA, 'Bonjour, à propos de mon compte Woulib.')}" target="_blank" rel="noopener">WhatsApp IloTech</a></div></div></div>`);
+      <div class="actions"><a class="btn" href="#/chauffeur/profil">Modifier mes informations</a><a class="btn btn-wa" href="${wa(WA, 'Bonjour, à propos de mon compte Woolib.')}" target="_blank" rel="noopener">WhatsApp IloTech</a></div></div></div>`);
   }
   const dessiner = async () => {
     const [moiCh, enCours, dispo, lvDispo, mesLv, gains] = await Promise.all([q(sb.from('chauffeurs').select('disponible, livraisons').eq('id', moi.id).single()),
@@ -394,10 +394,10 @@ APP.pages.livraison = async id => {
         <div style="font:700 22px var(--titres)">${eur(d.gain)} pour vous</div>
         ${PROD_V1 ? enc + `<p class="petit">Dont ${eur(d.part_restaurant)} à remettre au restaurant (hors frais de livraison et pourboire).</p>` : `<p class="petit">💶 À encaisser chez le client : <b>${eur(d.a_encaisser)}</b> (dont ${eur(d.part_restaurant)} à remettre au restaurant)</p>`}
         <div class="panneau" style="padding:10px;margin:10px 0"><b>🍽️ Retrait</b> · ${esc(r.nom)}<div class="petit">${esc(adrR)}</div>
-          <div class="actions" style="margin-top:6px">${gps(r.lat, r.lng) ? `<a class="btn btn-s btn-j" href="${lienGps(r.lat, r.lng, r.nom)}">🧭 GPS Woulib</a><a class="btn btn-s" href="${gps(r.lat, r.lng)}" target="_blank" rel="noopener">Google Maps</a>${PROD_V1 ? `<a class="btn btn-s" href="https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>` : ''}` : ''}${r.telephone ? `<a class="btn btn-s" href="tel:${esc(r.telephone)}">📞 Restaurant</a>` : ''}</div></div>
+          <div class="actions" style="margin-top:6px">${gps(r.lat, r.lng) ? `<a class="btn btn-s btn-j" href="${lienGps(r.lat, r.lng, r.nom)}">🧭 GPS Woolib</a><a class="btn btn-s" href="${gps(r.lat, r.lng)}" target="_blank" rel="noopener">Google Maps</a>${PROD_V1 ? `<a class="btn btn-s" href="https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>` : ''}` : ''}${r.telephone ? `<a class="btn btn-s" href="tel:${esc(r.telephone)}">📞 Restaurant</a>` : ''}</div></div>
         ${!fini ? `<div class="panneau" style="padding:10px;margin:10px 0"><b>🏠 Client</b> · ${esc(c.nom)}<div class="petit">${esc(adrC)}${c.note ? `<br>📝 ${esc(c.note)}` : ''}</div>
-          <div class="actions" style="margin-top:6px">${gps(c.lat, c.lng) ? `<a class="btn btn-s btn-j" href="${lienGps(c.lat, c.lng, c.nom)}">🧭 GPS Woulib</a><a class="btn btn-s" href="${gps(c.lat, c.lng)}" target="_blank" rel="noopener">Google Maps</a>${PROD_V1 ? `<a class="btn btn-s" href="https://waze.com/ul?ll=${c.lat},${c.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>` : ''}` : adrC ? `<a class="btn btn-s" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adrC)}" target="_blank" rel="noopener">🧭 Itinéraire</a>` : ''}
-            ${c.telephone ? `<a class="btn btn-s" href="tel:${esc(c.telephone)}">📞 Client</a><a class="btn btn-s btn-wa" href="${wa(c.telephone, 'Bonjour, votre livreur Woulib ici.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div></div>
+          <div class="actions" style="margin-top:6px">${gps(c.lat, c.lng) ? `<a class="btn btn-s btn-j" href="${lienGps(c.lat, c.lng, c.nom)}">🧭 GPS Woolib</a><a class="btn btn-s" href="${gps(c.lat, c.lng)}" target="_blank" rel="noopener">Google Maps</a>${PROD_V1 ? `<a class="btn btn-s" href="https://waze.com/ul?ll=${c.lat},${c.lng}&navigate=yes" target="_blank" rel="noopener">Waze</a>` : ''}` : adrC ? `<a class="btn btn-s" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adrC)}" target="_blank" rel="noopener">🧭 Itinéraire</a>` : ''}
+            ${c.telephone ? `<a class="btn btn-s" href="tel:${esc(c.telephone)}">📞 Client</a><a class="btn btn-s btn-wa" href="${wa(c.telephone, 'Bonjour, votre livreur Woolib ici.')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div></div>
           <p class="petit"><b>Articles :</b> ${(d.articles || []).map(a => `${a.quantite} × ${esc(a.nom)}`).join(', ')}</p>` : ''}
         <div class="preuve-bloc" data-preuve="livraison" data-id="${id}" data-role="livreur" data-statut="${d.statut}"></div>
         <div class="actions">${{ acceptee: '<button class="btn btn-p" data-lv="au_restaurant">🍽️ Je suis au restaurant</button><button class="btn btn-s btn-ko" data-lv="recherche">Me désister</button>',
@@ -474,7 +474,7 @@ APP.pages.partage = async jeton => {
         <span class="muted petit"> · mis à jour ${esc(heure(c.maj_at))}</span></p>
       ${ch ? `<p>🧑‍✈️ ${esc(ch.prenom || 'Chauffeur')} · ${esc(ch.vehicule)}${ch.couleur ? ' ' + esc(ch.couleur) : ''} · <b>${esc(ch.immatriculation || '')}</b></p>` : ''}
       <div id="carteP" style="height:360px;border-radius:20px;background:var(--rose-doux)"></div>
-      <p class="muted petit">Lien valable pendant le trajet et 1 heure après. Woulib ne montre ni téléphone ni adresse exacte du passager.</p></div></div>`);
+      <p class="muted petit">Lien valable pendant le trajet et 1 heure après. Woolib ne montre ni téléphone ni adresse exacte du passager.</p></div></div>`);
     try {
       L = L || await chargerCarte();
       const pts = [[c.depart_pos, '🟢', 'Départ'], [c.arrivee_pos, '🏁', 'Arrivée'], [ch?.lat != null ? [ch.lat, ch.lng] : null, '🚗', 'Chauffeur']].filter(([p]) => p && p[0] != null)
@@ -483,7 +483,7 @@ APP.pages.partage = async jeton => {
     } catch (e) { /* carte facultative */ }
     if (fini) { clearInterval(minuterie); minuterie = null; }
   };
-  try { await dessiner(); } catch (err) { return vue(`<div class="wrap vide-etat" style="margin-top:30px"><h1>${esc(erreur(err))}</h1><a class="btn" href="#/">Découvrir Woulib</a></div>`); }
+  try { await dessiner(); } catch (err) { return vue(`<div class="wrap vide-etat" style="margin-top:30px"><h1>${esc(erreur(err))}</h1><a class="btn" href="#/">Découvrir Woolib</a></div>`); }
   clearInterval(minuterie); minuterie = setInterval(() => { if (location.hash.startsWith('#/partage/') && !document.hidden && !enSaisie()) dessiner().catch(() => {}); }, 10000);
 };
 

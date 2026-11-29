@@ -36,7 +36,7 @@ const APP = {
     $('#bas a[href^="#/appli/"]')?.insertAdjacentHTML('beforebegin', '<span class="rail-titre">Mes applis</span>');
     const hub = $(`#bas a[href="${HUB}"]`); if (hub) { hub.target = '_blank'; hub.rel = 'noopener'; hub.classList.add('rail-hub'); }
     $('#bas').insertAdjacentHTML('beforeend', `<div class="rail-pied"><span>Connecté : ${estAdmin() ? 'administrateur' : 'modérateur (' + esc(mesModerations.join(', ')) + ')'}${auth2 ? ` · double authentification ${auth2.currentLevel === 'aal2' ? 'active' : 'à activer'}` : ''}</span>
-      <span><a href="../woulib/">Woulib</a> · <a href="../pass/">EventPass</a> · <a href="https://immo.ilo-tech.com/">Kaz An Nou</a> · <a href="../nexora/">NEXORA</a></span><a href="#/deconnexion">Se déconnecter</a></div>`);
+      <span><a href="../woolib/">Woolib</a> · <a href="../pass/">EventPass</a> · <a href="https://immo.ilo-tech.com/">Kaz An Nou</a> · <a href="../nexora/">NEXORA</a></span><a href="#/deconnexion">Se déconnecter</a></div>`);
   },
   icones: () => ICO,
   apresConnexion: async () => {
@@ -50,8 +50,8 @@ const APP = {
 };
 
 // ---------------------------------------------------------------- outils d'affichage
-const APPLI_U = { food: 'Woulib', move: 'Woulib', express: 'Woulib', events: 'EventPass', experiences: 'EventPass', living: 'Kaz An Nou', services: 'Kaz An Nou' };
-const LIEN_FICHE = { restaurant: id => '../woulib/#/resto/' + id, evenement: id => '../pass/#/evenement/' + id, logement: id => 'https://immo.ilo-tech.com/#/logement/' + id, prestation: id => 'https://immo.ilo-tech.com/#/prestation/' + id };
+const APPLI_U = { food: 'Woolib', move: 'Woolib', express: 'Woolib', events: 'EventPass', experiences: 'EventPass', living: 'Kaz An Nou', services: 'Kaz An Nou' };
+const LIEN_FICHE = { restaurant: id => '../woolib/#/resto/' + id, evenement: id => '../pass/#/evenement/' + id, logement: id => 'https://immo.ilo-tech.com/#/logement/' + id, prestation: id => 'https://immo.ilo-tech.com/#/prestation/' + id };
 const MOTIFS = { arnaque: 'Arnaque ou prix trompeur', faux: 'Fausse information ou faux profil', danger: 'Danger ou conduite à risque', harcelement: 'Insulte, harcèlement ou menace',
   illegal: 'Vente ou contenu illégal', choquant: 'Contenu choquant', droits: 'Photo ou texte copié sans droit', autre: 'Autre chose' };
 const SUJETS = { commande: 'Une commande', course: 'Une course', colis: 'Un colis', compte: 'Mon compte', donnees: 'Mes données personnelles', pro: 'Mon espace pro', autre: 'Autre chose' };
@@ -75,7 +75,7 @@ const tableActivite = m => `<div class="tableau"><table class="t ctl-t"><thead><
   <tbody>${m.apps.map(x => `<tr><th scope="row">${esc(x.nom || x.app)}${x.demo ? ` <span class="tag gris">dont ${nbFr(x.demo)} en démonstration</span>` : ''}</th><td class="num">${nbFr(x.operations)}</td><td class="num">${eurC(x.volume)}</td><td class="num">${eurC(x.commission)}</td></tr>`).join('')
     || '<tr><td colspan="4" class="muted">Aucune opération sur la période.</td></tr>'}</tbody>
   <tfoot><tr><th scope="row">Total</th><td class="num">${nbFr(m.total.operations)}</td><td class="num">${eurC(m.total.volume)}</td><td class="num">${eurC(m.total.commission)}</td></tr></tfoot></table></div>`;
-// registre des applications (table `applications`), regroupé par marque : Woulib = 5 services, une adresse
+// registre des applications (table `applications`), regroupé par marque : Woolib = 5 services, une adresse
 const ETATS_APP = { en_ligne: ['En ligne', 'ok'], en_test: ['En test', 'att'], en_projet: ['En projet', 'gris'], en_pause: ['En pause', 'ko'] };
 const listeApplications = registre => {
   const marques = [];
@@ -96,7 +96,7 @@ const majCompteurs = c => { Object.assign(compteurs, c); nav(); };
 function garde(code) {
   if (!moi) { aller('#/connexion?retour=' + encodeURIComponent(location.hash || '#/')); return false; }
   if (!estAdmin() && !mesModerations.length) {
-    vue(page('Accès réservé', '<div class="vide-etat"><h3>ILO Central est réservé à l’administration</h3><p class="muted">Il sert à l’administrateur et aux modérateurs de l’écosystème.</p><a class="btn btn-p" href="../woulib/">Aller sur Woulib</a></div>'));
+    vue(page('Accès réservé', '<div class="vide-etat"><h3>ILO Central est réservé à l’administration</h3><p class="muted">Il sert à l’administrateur et aux modérateurs de l’écosystème.</p><a class="btn btn-p" href="../woolib/">Aller sur Woolib</a></div>'));
     return false;
   }
   if (auth2 && auth2.nextLevel === 'aal2' && auth2.currentLevel !== 'aal2') { codeDouble(); return false; }
@@ -202,7 +202,7 @@ APP.pages.partenaires = async () => {
   const ids = chs.map(x => x.id);
   const [pr, ct] = ids.length ? await Promise.all([q(sb.from('profiles').select('id, prenom, nom').in('id', ids)).catch(() => []), q(sb.from('contacts').select('*').in('id', ids)).catch(() => [])]) : [[], []];
   const n = k => l.filter(x => !k || x.type === k).length, liste = l.filter(x => !f || x.type === f);
-  vue(page('Partenaires', `<p class="muted">Une seule file pour Woulib, EventPass et Kaz An Nou. Appelez le pro au moindre doute ; un refus est toujours motivé, et le motif lui est envoyé.</p>
+  vue(page('Partenaires', `<p class="muted">Une seule file pour Woolib, EventPass et Kaz An Nou. Appelez le pro au moindre doute ; un refus est toujours motivé, et le motif lui est envoyé.</p>
     <div class="puces" role="group" aria-label="Type">${TYPES_P.filter(([k]) => !k || n(k) || k === f).map(([k, t]) => `<a href="#/partenaires${k ? '?type=' + k : ''}" class="${f === k ? 'on' : ''}" ${f === k ? 'aria-current="true"' : ''}>${t} (${n(k)})</a>`).join('')}</div>
     ${liste.length ? `<div class="ctl-file">${liste.map(cartePartenaire).join('')}</div>` : '<div class="vide-etat"><h3>Rien à valider</h3><p class="muted">Les nouvelles demandes apparaîtront ici.</p></div>'}
     ${chs.length && (!f || f === 'chauffeur') ? carte(`Chauffeurs et livreurs déjà vérifiés (${chs.length})`, `<div class="ctl-liste">${chs.map(x => { const p = pr.find(y => y.id === x.id), c = ct.find(y => y.id === x.id);
@@ -298,7 +298,7 @@ APP.pages.utilisateurs = async () => {
 
 // ---------------------------------------------------------------- Finances et Commissions
 // audience de toutes les applis (commun/mesures.sql) : visites et clics, sans cookie ni donnée personnelle
-const NOMS_MESURE = { site: 'Site ilo-tech.com', woulib: 'Woulib', eventpass: 'EventPass', kaz: 'Kaz An Nou', nexora: 'NEXORA', studio: 'IloTech Digital & Marketing' };
+const NOMS_MESURE = { site: 'Site ilo-tech.com', woulib: 'Woolib', eventpass: 'EventPass', kaz: 'Kaz An Nou', nexora: 'NEXORA', studio: 'IloTech Digital & Marketing' };
 APP.pages.audience = async () => {
   if (!garde('audience')) return;
   attente();

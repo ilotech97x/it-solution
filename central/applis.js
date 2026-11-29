@@ -5,9 +5,9 @@
 window.APPLIS = (() => {
   'use strict';
   // code (celui de la mesure d'audience), nom, adresse de l'appli
-  const LISTE = [['woulib', 'Woulib', '../woulib/'], ['eventpass', 'EventPass', '../pass/'], ['kaz', 'Kaz An Nou', 'https://immo.ilo-tech.com/'], ['sousou', 'Sousou', '../sousou/'],
+  const LISTE = [['woolib', 'Woolib', '../woolib/'], ['eventpass', 'EventPass', '../pass/'], ['kaz', 'Kaz An Nou', 'https://immo.ilo-tech.com/'], ['sousou', 'Sousou', '../sousou/'],
     ['nexora', 'NEXORA', '../nexora/'], ['emploi', 'Travay', '../emploi/'], ['tropik', 'Tropik', '../tropik/'], ['site', 'Site IloTech', '../']];
-  const UNIVERS_APPLI = { food: 'woulib', move: 'woulib', express: 'woulib', events: 'eventpass', experiences: 'eventpass', living: 'kaz', services: 'kaz', tropik: 'tropik' };
+  const UNIVERS_APPLI = { food: 'woolib', move: 'woolib', express: 'woolib', events: 'eventpass', experiences: 'eventpass', living: 'kaz', services: 'kaz', tropik: 'tropik' };
   const MODULES_W = [['maison', 'Plats maison'], ['restaurants', 'Restaurants'], ['courses', 'Courses'], ['commerce', 'Commerce'], ['colis', 'Colis'], ['mobility', 'Trajets']];
   const ETAT_APPLI = { en_ligne: ['ok', 'En ligne'], en_test: ['att', 'En test'], en_projet: ['gris', 'En projet'], en_pause: ['ko', 'En pause'] };
   const ST_UNIVERS = { actif: ['ok', 'Actif'], bientot: ['att', 'Bientôt'], externe: ['info', 'Appli externe'], masque: ['gris', 'Masqué'] };
@@ -55,12 +55,12 @@ window.APPLIS = (() => {
     : c.genre === 'stock' ? kpi(c.libelle, nbFr(c.total), 'en ce moment') : kpi(c.libelle, nbFr(c.periode), `${jours} jours · aujourd’hui : ${nbFr(c.jour)}`);
   const ligneSignal = x => `<div class="ctl-ligne"><span><b>${esc(MOTIFS[x.motif] || x.motif)}</b><small>${esc(x.univers)} · ${esc(x.objet_type)} · ${ilYa(x.created_at)}${x.details ? ' · ' + esc(x.details) : ''}</small></span>
     <a class="btn btn-s" href="#/moderation">Traiter</a></div>`;
-  const reglagesWoulib = w => {
-    if (!w?.installe) return UI.vide('Pas encore installé', 'Le mode lancement de Woulib (woulib/lancement.sql) n’est pas dans la base : les interrupteurs apparaîtront après son installation.');
-    return `<form class="f ap-regl" id="apWoulib"><p class="muted petit">Ce qui est ouvert aux clients de Woulib. Chaque changement est inscrit au journal de l’administration.</p>
+  const reglagesWoolib = w => {
+    if (!w?.installe) return UI.vide('Pas encore installé', 'Le mode lancement de Woolib (woolib/lancement.sql) n’est pas dans la base : les interrupteurs apparaîtront après son installation.');
+    return `<form class="f ap-regl" id="apWoolib"><p class="muted petit">Ce qui est ouvert aux clients de Woolib. Chaque changement est inscrit au journal de l’administration.</p>
       <div class="ap-cases">${MODULES_W.map(([k, t]) => `<label class="ap-case"><input type="checkbox" name="${k}" ${w[k] ? 'checked' : ''}> <span><b>${esc(t)}</b>
         <small>${w[k] ? 'Ouvert' : 'Fermé'}${!w[k] && w.interets?.[k] ? ` · ${nbFr(w.interets[k])} personne${w.interets[k] > 1 ? 's attendent' : ' attend'} l’ouverture` : ''}</small></span></label>`).join('')}</div>
-      <div class="actions"><button class="btn btn-p" id="apEnregistrer">Enregistrer</button><a class="btn" href="../woulib/#/lancement">Lancement et livreurs (dans Woulib)</a></div></form>`;
+      <div class="actions"><button class="btn btn-p" id="apEnregistrer">Enregistrer</button><a class="btn" href="../woolib/#/lancement">Lancement et livreurs (dans Woolib)</a></div></form>`;
   };
   const reglagesEtat = rg => `${rg.applications?.length ? `<div class="ctl-liste">${rg.applications.map(a => { const e = ETAT_APPLI[a.etat] || ['gris', a.etat];
       return `<div class="ctl-ligne"><span><b>${esc(a.nom)}</b></span><span><span class="tag ${e[0]}">${esc(e[1])}</span>${a.adresse ? ` <a class="btn btn-s" href="${esc(a.adresse)}" target="_blank" rel="noopener">Ouvrir</a>` : ''}</span></div>`; }).join('')}</div>` : ''}
@@ -87,25 +87,25 @@ window.APPLIS = (() => {
     const aud = r.audience?.installe ? kpi('Visites', nbFr(r.audience.vues), `${jours} jours · aujourd’hui : ${nbFr(r.audience.vues_jour)} · ${nbFr(r.audience.clics)} clics`) : kpi('Visites', '—', 'pas encore installé');
     const preuves = r.preuves ? carte('Preuves de service', r.preuves.installe
       ? `<p><b>${nbFr(r.preuves.contestees)}</b> contestée${r.preuves.contestees > 1 ? 's' : ''} · ${nbFr(r.preuves.a_confirmer)} en attente de confirmation du client.</p><p class="petit muted">Photo, position et échange avec le client : écran à venir.</p>`
-      : '<p class="muted">Pas encore installé (woulib/preuves.sql).</p>') : '';
+      : '<p class="muted">Pas encore installé (woolib/preuves.sql).</p>') : '';
     vue(page(def[1], `${admin ? `<div class="ctl-kpis" id="apChiffres">${aud}${r.chiffres.map(c => chiffre(c, jours)).join('')}</div>
       <div class="courbes" id="apCourbes">${courbe(r.serie, 'vues', 'Visites par jour', nbFr, '#0E7490')}${r.titre_courbe ? courbe(r.serie, 'activite', r.titre_courbe + ' par jour', nbFr, '#0E7490') : ''}</div>` : '<p class="muted">Vous voyez ici seulement la file et les signalements de votre univers.</p>'}
       ${carte(`À valider · ${aValider.length}`, aValider.length ? `<div class="ctl-file" id="apFile">${aValider.map(cartePartenaire).join('')}</div>` : UI.vide('Rien à valider', `Les nouvelles demandes de ${def[1]} apparaîtront ici.`), 'ap-valider')}
-      ${r.signalements.length || ['woulib', 'eventpass', 'kaz', 'nexora'].includes(code) ? carte(`Signalements · ${r.signalements.length}`, r.signalements.length ? `<div class="ctl-liste" id="apSignal">${r.signalements.map(ligneSignal).join('')}</div>` : '<p class="muted">Aucun signalement ouvert.</p>') : ''}
+      ${r.signalements.length || ['woolib', 'eventpass', 'kaz', 'nexora'].includes(code) ? carte(`Signalements · ${r.signalements.length}`, r.signalements.length ? `<div class="ctl-liste" id="apSignal">${r.signalements.map(ligneSignal).join('')}</div>` : '<p class="muted">Aucun signalement ouvert.</p>') : ''}
       ${preuves}
-      ${admin ? carte('Réglages', code === 'woulib' ? reglagesWoulib(r.reglages?.woulib) + reglagesEtat(r.reglages || {}) : reglagesEtat(r.reglages || {}), 'ap-reglages') : ''}`,
+      ${admin ? carte('Réglages', code === 'woolib' ? reglagesWoolib(r.reglages?.woulib) + reglagesEtat(r.reglages || {}) : reglagesEtat(r.reglages || {}), 'ap-reglages') : ''}`,
       `<div class="ctl-droite">${admin ? periodes(jours, '#/appli/' + code) : ''}${haut}</div>`));
     if (admin) brancherCourbes();
     $('#app').onsubmit = async e => {
-      const fo = e.target.closest('form.ctl-decision, #apWoulib'); if (!fo) return;
+      const fo = e.target.closest('form.ctl-decision, #apWoolib'); if (!fo) return;
       e.preventDefault();
-      if (fo.id === 'apWoulib') {
+      if (fo.id === 'apWoolib') {
         const modules = Object.fromEntries(MODULES_W.map(([k]) => [k, fo.elements[k].checked])), avant = r.reglages.woulib;
         const fermes = MODULES_W.filter(([k]) => avant[k] && !modules[k]).map(([, t]) => t);
         if (!MODULES_W.some(([k]) => avant[k] !== modules[k])) return toast('Rien n’a changé.');
-        if (fermes.length && !await UI.confirmer(`Fermer ${fermes.join(', ')} ? Les clients de Woulib ne pourront plus l’utiliser tout de suite.`, { titre: 'Fermer un module', oui: 'Fermer', non: 'Garder ouvert', danger: true })) return;
+        if (fermes.length && !await UI.confirmer(`Fermer ${fermes.join(', ')} ? Les clients de Woolib ne pourront plus l’utiliser tout de suite.`, { titre: 'Fermer un module', oui: 'Fermer', non: 'Garder ouvert', danger: true })) return;
         fo.querySelectorAll('button').forEach(b => { b.disabled = true; });
-        try { await q(sb.rpc('central_woulib_regler', { p_modules: modules })); toast('Réglages de Woulib enregistrés (inscrits au journal).'); APP.pages.appli(code); }
+        try { await q(sb.rpc('central_woulib_regler', { p_modules: modules })); toast('Réglages de Woolib enregistrés (inscrits au journal).'); APP.pages.appli(code); }
         catch (err) { toast(erreur(err), true); fo.querySelectorAll('button').forEach(b => { b.disabled = false; }); }
         return;
       }

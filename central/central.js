@@ -21,7 +21,7 @@ window.CENTRAL = (() => {
     return { tab, suivi, mesures, abonnes, entreprise };
   };
   // une entreprise NEXORA par marque (central_entreprises) : chiffres calculés en SQL (central_mes_entreprises), pour celles dont on est membre
-  const MARQUES = ['IloTech', 'Woulib', 'EventPass', 'Kaz An Nou', 'NEXORA', 'Sousou', 'Tropik', 'Travay'];
+  const MARQUES = ['IloTech', 'Woolib', 'EventPass', 'Kaz An Nou', 'NEXORA', 'Sousou', 'Tropik', 'Travay'];
   const mesEntreprises = async () => {
     const [mes, liste] = await Promise.all([q(sb.rpc('central_mes_entreprises')).catch(() => null), q(sb.rpc('central_entreprises_liste')).catch(() => null)]);
     const reliees = new Set((liste || []).map(x => x.marque));

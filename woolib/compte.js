@@ -1,4 +1,4 @@
-/* Woulib — compte et droits, chargé à la première ouverture : profil, adresses, favoris, paiement, sécurité, confidentialité
+/* Woolib — compte et droits, chargé à la première ouverture : profil, adresses, favoris, paiement, sécurité, confidentialité
    (télécharger mes données, supprimer mon compte), assistance, bouton « Signaler ». Leur suivi : ILO Central (control/control.js).
    Base : commun/compte.sql, commun/signalements.sql, commun/assistance.sql. Tant qu'ils ne sont pas installés,
    les demandes passent par l'email ou WhatsApp. */
@@ -75,7 +75,7 @@ async function pageFavoris() {
 
 // ---------------------------------------------------------------- moyens de paiement : ce qui est vrai aujourd'hui
 // « Ma carte » (paiement2.sql) : cachée tant que la base n'a pas paiement2.sql ET que le paiement en ligne n'est pas allumé pour un univers. Le numéro de carte se saisit
-// sur la page hébergée de Stripe : Woulib garde seulement la marque et les 4 derniers chiffres.
+// sur la page hébergée de Stripe : Woolib garde seulement la marque et les 4 derniers chiffres.
 const blocCarte = c => `<section class="panneau carte-bloc" style="margin-top:14px"><h2 style="margin:0 0 6px">Ma carte bancaire</h2>
   ${c?.carte ? `<p style="margin:0 0 10px"><b>${esc((c.marque || 'Carte').replace(/^./, x => x.toUpperCase()))} •••• ${esc(c.last4)}</b><br><span class="muted petit">Expire ${String(c.exp_mois).padStart(2, '0')}/${String(c.exp_annee).slice(-2)}</span></p>${UI.bouton('Retirer ma carte', { type: 'secondaire', action: 'carte-retirer' })}`
     : `<p class="muted" style="margin:0 0 10px">Aucune carte enregistrée.</p>${UI.bouton('Enregistrer ma carte', { type: 'principal', action: 'carte-ajouter' })}`}
@@ -86,7 +86,7 @@ async function pagePaiement() {
   const carte = carteOk ? await q(sb.rpc('woulib_ma_carte')).catch(() => null) : null;
   vue(`<div class="wrap compte-s">${entete('Moyens de paiement')}
     ${carteOk ? blocCarte(carte) : ''}
-    <div class="bandeau info" style="margin-top:14px">${ICO.info}<span>${carteOk ? 'Vous pouvez aussi payer' : 'Pour l’instant, vous payez directement'} <b>le livreur, le chauffeur ou le commerçant</b> : en espèces, ou par carte quand il l’accepte${carteOk ? ' (plafonné ; après une première commande réussie)' : ''}. ${carteOk ? '' : 'Woulib ne garde aucune carte bancaire.'}</span></div>
+    <div class="bandeau info" style="margin-top:14px">${ICO.info}<span>${carteOk ? 'Vous pouvez aussi payer' : 'Pour l’instant, vous payez directement'} <b>le livreur, le chauffeur ou le commerçant</b> : en espèces, ou par carte quand il l’accepte${carteOk ? ' (plafonné ; après une première commande réussie)' : ''}. ${carteOk ? '' : 'Woolib ne garde aucune carte bancaire.'}</span></div>
     <div class="liste-g" style="margin-top:14px">${[[ICO.manger, 'Repas et commerces', 'Au livreur à la livraison, ou sur place au retrait'], [ICO.taxi, 'Taxi et VTC', 'Au chauffeur, à la fin de la course'], [ICO.colis, 'Colis', 'Au livreur, selon ce qui est convenu à la commande']]
       .map(([i, t, d]) => `<div class="menu-l"><span class="ico-l">${i}</span><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>
     ${carteOk ? '' : '<p class="muted petit" style="margin-top:12px">Le paiement en ligne arrivera plus tard, avec un prestataire agréé : vous serez prévenu dans l’appli.</p>'}</div>`);
@@ -183,7 +183,7 @@ async function pageConfidentialite() {
     b.disabled = false;
   });
   $('#supEquipe')?.addEventListener('click', async () => {
-    try { await q(sb.rpc('demander_aide', { app: 'woulib', sujet_a: 'donnees', objet: null, texte: `Je demande la suppression de mon compte (activité professionnelle : ${s.pro}).` })); toast('Demande envoyée : la réponse arrive dans l’assistance.'); aller('#/assistance'); }
+    try { await q(sb.rpc('demander_aide', { app: 'woolib', sujet_a: 'donnees', objet: null, texte: `Je demande la suppression de mon compte (activité professionnelle : ${s.pro}).` })); toast('Demande envoyée : la réponse arrive dans l’assistance.'); aller('#/assistance'); }
     catch (err) { toast(erreur(err), true); }
   });
   // deux temps : le premier appui demande la confirmation, le second supprime
@@ -196,7 +196,7 @@ async function pageConfidentialite() {
       try { await sb.auth.signOut(); } catch (x) { /* la session est déjà fermée côté serveur */ }
       await chargerMoi(); nav();
       vue(`<div class="wrap"><div class="vide-etat" style="margin-top:30px"><h1>Votre compte est supprimé</h1>
-        <p class="muted">${r === 'faite' ? 'Vos informations personnelles sont effacées.' : 'Vos informations sont effacées ; l’équipe termine l’effacement de votre email sous un mois au plus.'} Merci d’avoir utilisé Woulib.</p>
+        <p class="muted">${r === 'faite' ? 'Vos informations personnelles sont effacées.' : 'Vos informations sont effacées ; l’équipe termine l’effacement de votre email sous un mois au plus.'} Merci d’avoir utilisé Woolib.</p>
         <a class="btn btn-p" href="#/">Accueil</a></div></div>`);
     } catch (err) { toast(sansCode(err), true); b.disabled = false; delete b.dataset.confirme; b.textContent = 'Supprimer mon compte'; }
   });
@@ -207,9 +207,9 @@ APP.pages.assistance = async () => {
   if (!exigeCompte()) return;
   attente();
   const p = param(), ok = await droitsInstalles();
-  const autres = `<p class="muted petit">Vous pouvez aussi écrire sur <a href="${wa(WA, 'Bonjour, j’ai une question sur Woulib.')}" target="_blank" rel="noopener">WhatsApp</a> ou à <b>${EMAIL_IT}</b>. En cas de danger, appelez le 17 ou le 112.</p>`;
+  const autres = `<p class="muted petit">Vous pouvez aussi écrire sur <a href="${wa(WA, 'Bonjour, j’ai une question sur Woolib.')}" target="_blank" rel="noopener">WhatsApp</a> ou à <b>${EMAIL_IT}</b>. En cas de danger, appelez le 17 ou le 112.</p>`;
   if (!ok) return vue(`<div class="wrap compte-s">${entete('Assistance')}<div class="panneau"><p>Écrivez-nous, nous répondons au plus vite :</p>
-    <div class="actions"><a class="btn btn-wa" href="${wa(WA, 'Bonjour, j’ai une question sur Woulib.')}" target="_blank" rel="noopener">WhatsApp</a></div><p>Email : <b>${EMAIL_IT}</b></p></div></div>`);
+    <div class="actions"><a class="btn btn-wa" href="${wa(WA, 'Bonjour, j’ai une question sur Woolib.')}" target="_blank" rel="noopener">WhatsApp</a></div><p>Email : <b>${EMAIL_IT}</b></p></div></div>`);
   const [mes, sig] = await Promise.all([
     q(sb.from('assistance').select('*').eq('auteur', moi.id).order('created_at', { ascending: false }).limit(20)),
     q(sb.from('signalements').select('*').eq('auteur', moi.id).order('created_at', { ascending: false }).limit(20))]);
@@ -228,7 +228,7 @@ APP.pages.assistance = async () => {
       <p class="muted petit" style="margin:2px 0 0">${esc(jourHeure(x.created_at))}</p>${x.decision ? `<div class="reponse"><b>Décision</b><p style="margin:4px 0 0">${esc(x.decision)}</p></div>` : ''}</div>`).join('')}</div>` : ''}</div>`);
   $('#fAide').addEventListener('submit', async e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), b = e.target.querySelector('button'); b.disabled = true;
-    try { await q(sb.rpc('demander_aide', { app: 'woulib', sujet_a: d.sujet, objet: objet || null, texte: d.message.trim() })); toast('Demande envoyée : la réponse arrive ici et dans vos notifications.'); rendre(); }
+    try { await q(sb.rpc('demander_aide', { app: 'woolib', sujet_a: d.sujet, objet: objet || null, texte: d.message.trim() })); toast('Demande envoyée : la réponse arrive ici et dans vos notifications.'); rendre(); }
     catch (err) { toast(erreur(err), true); b.disabled = false; }
   });
 };
@@ -243,14 +243,14 @@ APP.signaler = async d => {
       <fieldset class="opt-g"><legend><b>Que se passe-t-il ?</b></legend>${MOTIFS.map(([k, t]) => `<label class="opt-c"><input type="radio" name="motif" value="${k}" required><span>${t}</span></label>`).join('')}</fieldset>
       <label>Précisions <span class="aide">(facultatif)</span><textarea name="details" maxlength="1000" style="min-height:70px"></textarea></label>
       <button class="btn btn-p">Envoyer le signalement</button>`
-    : `<p>Écrivez-nous en précisant ce qui ne va pas : <a href="${wa(WA, `Bonjour, je souhaite signaler ${d.nom || 'un contenu'} sur Woulib.`)}" target="_blank" rel="noopener">WhatsApp</a> ou <b>${EMAIL_IT}</b>. En cas de danger immédiat, appelez le 17 ou le 112.</p>`}</form>`;
+    : `<p>Écrivez-nous en précisant ce qui ne va pas : <a href="${wa(WA, `Bonjour, je souhaite signaler ${d.nom || 'un contenu'} sur Woolib.`)}" target="_blank" rel="noopener">WhatsApp</a> ou <b>${EMAIL_IT}</b>. En cas de danger immédiat, appelez le 17 ou le 112.</p>`}</form>`;
   document.body.append(g); g.showModal();
   g.addEventListener('close', () => g.remove());
   g.addEventListener('click', e => { if (e.target.closest('[data-fermer]') || e.target === g) g.close(); });
   g.querySelector('#fSig').addEventListener('submit', async e => {
     e.preventDefault(); if (!ok) return; const f = Object.fromEntries(new FormData(e.target)), b = e.target.querySelector('.btn-p'); b.disabled = true;
     try {
-      await q(sb.rpc('signaler', { app: 'woulib', univ: d.univers || 'autre', type_objet: d.signaler || 'autre', objet: UUID.test(d.id || '') ? d.id : null, motif_s: f.motif, texte: (f.details || '').trim() }));
+      await q(sb.rpc('signaler', { app: 'woolib', univ: d.univers || 'autre', type_objet: d.signaler || 'autre', objet: UUID.test(d.id || '') ? d.id : null, motif_s: f.motif, texte: (f.details || '').trim() }));
       g.close(); toast('Merci : le signalement est envoyé. La décision arrivera dans vos notifications.');
     } catch (err) { toast(erreur(err), true); b.disabled = false; }
   });

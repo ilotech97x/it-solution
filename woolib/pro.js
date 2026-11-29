@@ -1,4 +1,4 @@
-/* Woulib — espace restaurateur et commerçant (#/pro), chargé à la première ouverture : le démarrage de l'appli reste léger pour les clients.
+/* Woolib — espace restaurateur et commerçant (#/pro), chargé à la première ouverture : le démarrage de l'appli reste léger pour les clients.
    Utilise ce que food.js définit (états, catégories, etatOuverture, suivi). Prix, étapes et pause contrôlés par la base (food.sql, espace_pro.sql). */
 'use strict';
 // ---------------------------------------------------------------- espace restaurateur
@@ -42,13 +42,13 @@ async function formResto(id, genre) {
   let ph = r.photo; const bq = estBoutique(r), maison = genre === 'maison' || estMaison(r);
   const types = Object.entries(CUISINES).filter(([k]) => bq ? TYPES_BOUTIQUE.includes(k) : !['boissons', 'epicerie'].includes(k) || k === r.cuisine);
   vue(`<div class="wrap page-pro" style="max-width:960px">${id ? enteteResto(r, 'horaires') : '<a href="#/pro" class="retour-l" style="display:inline-flex">Espace pro</a>'}<h1>${bq ? (id ? 'Ma boutique : horaires et infos' : 'Ouvrir ma boutique') : id ? 'Horaires et infos' : maison ? 'Proposer mes plats maison' : 'Inscrire mon restaurant'}</h1>
-    ${bq && !id ? '<p class="muted">Boissons fraîches, glaçons, apéro, petite épicerie, dépannage : les clients remplissent leur panier dans Woulib, vous livrez (ou ils passent prendre). Vous gérez vos articles, vos prix et votre stock.</p>' : ''}
+    ${bq && !id ? '<p class="muted">Boissons fraîches, glaçons, apéro, petite épicerie, dépannage : les clients remplissent leur panier dans Woolib, vous livrez (ou ils passent prendre). Vous gérez vos articles, vos prix et votre stock.</p>' : ''}
     <form class="f" id="fR"><div class="ligne2"><label>Nom<input name="nom" required minlength="2" maxlength="80" value="${esc(r.nom)}"></label><label>${bq ? 'Type' : 'Cuisine'}<select name="cuisine">${types.map(([k, [i, t]]) => `<option value="${k}" ${k === r.cuisine ? 'selected' : ''}>${i} ${esc(t)}</option>`).join('')}</select></label></div>
       ${maison ? `<div class="ligne2"><label>Votre nom de cuisinier<input name="cuisinier" maxlength="60" required value="${esc(r.cuisinier || '')}" placeholder="Man Ninotte"></label><label>Retrait et livraison<input name="retrait_info" maxlength="200" value="${esc(r.retrait_info || '')}" placeholder="Retrait de 11 h 30 à 13 h 30"></label></div>` : ''}
       <label>Présentation<textarea name="description" maxlength="1500" placeholder="${bq ? 'Boissons bien fraîches, glaçons, apéro… livrés en 30 minutes' : 'Votre histoire, vos spécialités, vos produits…'}">${esc(r.description)}</textarea></label>
       <div class="ligne3"><label>Territoire<select name="territoire" data-villes="villesR">${optsTerritoires(r.territoire)}</select></label><label>Ville<input name="commune" required maxlength="60" list="villesR" value="${esc(r.commune)}">${listeVilles('villesR', r.territoire)}</label><label>Adresse<input name="adresse" maxlength="200" value="${esc(r.adresse || '')}"></label></div>
       <label>Téléphone du restaurant<input name="telephone" type="tel" pattern="[0-9 +]{6,20}" value="${esc(r.telephone || '')}"></label>
-      ${MAISON24 && maison ? '<div class="panneau" style="padding:14px"><b>🕒 Ouvert 24 h/24</b><p class="aide" style="margin:4px 0 0">Vos plats se commandent à toute heure, tant qu’il vous reste du stock : pas d’horaires à remplir. Pour vos vacances ou une rupture, utilisez le bouton « Pause » de votre espace pro.</p></div>' : BASE_V2 ? `      <div class="panneau" style="padding:14px"><b>🕒 Horaires d’ouverture</b><p class="aide" style="margin:4px 0 10px">Exemple : « 11:00-14:00, 18:00-22:00 ». Vide = fermé ce jour-là. Woulib ouvre et ferme vos commandes tout seul ;
+      ${MAISON24 && maison ? '<div class="panneau" style="padding:14px"><b>🕒 Ouvert 24 h/24</b><p class="aide" style="margin:4px 0 0">Vos plats se commandent à toute heure, tant qu’il vous reste du stock : pas d’horaires à remplir. Pour vos vacances ou une rupture, utilisez le bouton « Pause » de votre espace pro.</p></div>' : BASE_V2 ? `      <div class="panneau" style="padding:14px"><b>🕒 Horaires d’ouverture</b><p class="aide" style="margin:4px 0 10px">Exemple : « 11:00-14:00, 18:00-22:00 ». Vide = fermé ce jour-là. Woolib ouvre et ferme vos commandes tout seul ;
         en dehors des horaires, vos clients peuvent programmer leur commande. Laissez tout vide pour ouvrir et fermer vous-même.</p>
         <div class="horaires-g">${SEMAINE.map(j => `<label>${JOURS[j]}<input name="h${j}" value="${esc(texteCreneaux(r.horaires_sem?.[j]))}" placeholder="Fermé" autocomplete="off"></label>`).join('')}</div>
         <button type="button" class="btn btn-s" id="copierH" style="margin-top:10px">Copier le lundi sur toute la semaine</button></div>` : `<label>Horaires<input name="horaires" maxlength="200" value="${esc(r.horaires || '')}" placeholder="Lun–Sam 11 h–14 h, 18 h–22 h"></label>`}
@@ -56,12 +56,12 @@ async function formResto(id, genre) {
       <div class="ligne3"><label>Frais de livraison (€)<input name="frais_livraison" type="number" min="0" max="100" step="0.5" value="${r.frais_livraison}"></label><label>Commande minimum (€)<input name="minimum" type="number" min="0" max="500" value="${r.minimum}"></label>
         <label>Villes livrées <span class="aide">(virgules ; vide = toutes)</span><input name="villes" maxlength="400" value="${esc(r.communes_livrees.join(', '))}"></label></div>
       <div class="panneau" style="padding:14px"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:800"><input type="checkbox" name="livreurs_kivora" ${r.livreurs_kivora ? 'checked' : ''} style="width:auto;margin-top:4px">
-        <span>🛵 Mes livraisons sont faites par les livreurs Woulib<br><span class="aide" style="font-weight:600">Pas de livreur à embaucher : dès que vous acceptez une commande, les livreurs vérifiés les plus proches sont prévenus. Le client paie le livreur à la livraison ;
-        les frais de livraison (2 € minimum) reviennent au livreur, qui vous remet le prix du repas. Woulib tient le compte de ce qu’il vous doit, et vous confirmez la réception.</span></span></label></div>
+        <span>🛵 Mes livraisons sont faites par les livreurs Woolib<br><span class="aide" style="font-weight:600">Pas de livreur à embaucher : dès que vous acceptez une commande, les livreurs vérifiés les plus proches sont prévenus. Le client paie le livreur à la livraison ;
+        les frais de livraison (2 € minimum) reviennent au livreur, qui vous remet le prix du repas. Woolib tient le compte de ce qu’il vous doit, et vous confirmez la réception.</span></span></label></div>
       ${bq && alcoolV2() ? `<fieldset class="panneau licence-f"><legend><b>🔞 Vente d’alcool</b> <span class="aide">(seulement si vous en vendez)</span></legend>
         <label>N° de licence de vente à emporter <span class="aide">(récépissé de déclaration de la mairie : obligatoire pour mettre de l’alcool en vente)</span><input name="licence_alcool" minlength="3" maxlength="40" pattern=".*[0-9].*" title="Le numéro contient au moins un chiffre" value="${esc(r.licence_alcool || '')}" autocomplete="off" placeholder="Ex. 97213-2026-014"></label>
         <label>N° de permis de vente de nuit <span class="aide">(facultatif : sans lui, l’alcool n’est vendu que ${textePlage(r.territoire)})</span><input name="permis_nuit" minlength="3" maxlength="40" pattern=".*[0-9].*" title="Le numéro contient au moins un chiffre" value="${esc(r.permis_nuit || '')}" autocomplete="off"></label>
-        <p class="aide" style="margin:0">Le tabac, les cigarettes électroniques et les produits à la nicotine sont interdits sur Woulib (vente à distance interdite).</p></fieldset>` : ''}
+        <p class="aide" style="margin:0">Le tabac, les cigarettes électroniques et les produits à la nicotine sont interdits sur Woolib (vente à distance interdite).</p></fieldset>` : ''}
       <div><b>Photo</b><div id="apercu" style="max-width:240px;margin:8px 0"></div><input type="file" id="ph" accept="image/*"></div>
       <label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" required style="width:auto"> ${bq ? 'Mon activité est déclarée (SIRET) ; si je vends de l’alcool, ma licence est valide, je respecte les heures de vente et je ne vends jamais à un mineur (pièce d’identité à la remise) ; je ne vends ni tabac ni produit à la nicotine ; les prix affichés sont les vrais prix.' : 'Mon activité est déclarée (SIRET) et respecte les règles d’hygiène ; les prix affichés sont les vrais prix.'}</label>
       ${PROD_V1 && !id ? htmlCondPro('commercants') : ''}
@@ -73,7 +73,7 @@ async function formResto(id, genre) {
   $('#fR').addEventListener('submit', async ev => {
     ev.preventDefault(); const f = ev.target, d = Object.fromEntries(new FormData(f)), envoi = ev.submitter?.value || 'en_attente';
     if (!d.livraison && !d.emporter) return toast('Choisissez livraison, à emporter ou les deux.', true);
-    if (d.livreurs_kivora && d.livraison && (+d.frais_livraison || 0) < 2) return toast('Avec les livreurs Woulib, les frais de livraison doivent être d’au moins 2 € (ils paient le livreur).', true);
+    if (d.livreurs_kivora && d.livraison && (+d.frais_livraison || 0) < 2) return toast('Avec les livreurs Woolib, les frais de livraison doivent être d’au moins 2 € (ils paient le livreur).', true);
     if (d.permis_nuit?.trim() && !d.licence_alcool?.trim()) return toast('Indiquez d’abord le numéro de votre licence de vente à emporter : le permis de nuit la complète.', true);
     const sem = {};
     for (const j of BASE_V2 && !(MAISON24 && maison) ? SEMAINE : []) {
@@ -139,7 +139,7 @@ async function pageMenu(rid, edite) {
       ${maison ? `<label>Quantité du jour <span class="aide">(facultatif : vide = non limitée ; chaque commande la fait baisser, à 0 le plat est épuisé)</span><input name="stock" type="number" min="0" max="9999" value="${p0.stock ?? ''}"></label>
         <label class="coche"><input type="checkbox" name="plat_du_jour" ${p0.plat_du_jour ? 'checked' : ''}> C’est mon plat du jour (en vitrine de « Plats maison », un seul à la fois)</label>` : ''}
       ${bq ? `<label>Stock <span class="aide">(facultatif : vide = pas de suivi ; à 0, l’article s’affiche épuisé)</span><input name="stock" type="number" min="0" max="9999" value="${p0.stock ?? ''}"></label><p class="aide" style="margin:0">🔞 Les articles du rayon « Bières et alcools » sont réservés aux majeurs : âge contrôlé à la remise.${licence ? '' : ` Pour en vendre, indiquez d’abord votre numéro de licence dans ${lienLicence}.`}
-        Interdits sur Woulib : tabac, cigarettes (y compris électroniques), produits à la nicotine.</p>` : ''}
+        Interdits sur Woolib : tabac, cigarettes (y compris électroniques), produits à la nicotine.</p>` : ''}
       ${BOUTIQUES ? `<fieldset class="allerg-f"><legend><b>Allergènes présents</b> <span class="aide">(obligatoire pour vendre à distance : les 14 allergènes majeurs)</span></legend>
         <div class="puces-c">${Object.entries(ALLERGENES).map(([k, t]) => `<label><input type="checkbox" name="al_${k}" ${p0.allergenes?.includes(k) ? 'checked' : ''}> ${t}</label>`).join('')}</div>
         <label class="aucun"><input type="checkbox" name="al_aucun" ${Array.isArray(p0.allergenes) && !p0.allergenes.length ? 'checked' : ''}> Aucun des 14 allergènes</label></fieldset>` : ''}
@@ -264,10 +264,10 @@ function bip(n = 2) {
   } catch (e) { /* son indisponible : la vibration et le message restent */ }
 }
 // étapes proposées au restaurateur (la base n'accepte que celles-ci : changer_commande)
-const ACTIONS_CMD = (c, bq, livreurWoulib) => ({
+const ACTIONS_CMD = (c, bq, livreurWoolib) => ({
   envoyee: [['acceptee', 'Accepter', 'btn-p'], ['refusee', 'Refuser', '']], acceptee: [['en_preparation', bq ? 'Je prépare' : 'En cuisine', 'btn-n'], ['annulee', 'Annuler', 'btn-ko']],
-  en_preparation: [['prete', 'Marquer prête', 'btn-n']], prete: c.mode === 'emporter' ? [['retiree', 'Remise au client', 'btn-n']] : livreurWoulib ? [] : [['en_livraison', 'Partie en livraison', 'btn-n']],
-  en_livraison: livreurWoulib ? [] : [['livree', 'Livrée', 'btn-n']] }[c.statut] || []);
+  en_preparation: [['prete', 'Marquer prête', 'btn-n']], prete: c.mode === 'emporter' ? [['retiree', 'Remise au client', 'btn-n']] : livreurWoolib ? [] : [['en_livraison', 'Partie en livraison', 'btn-n']],
+  en_livraison: livreurWoolib ? [] : [['livree', 'Livrée', 'btn-n']] }[c.statut] || []);
 async function pageCommandesPro(rid) {
   const mes = await q(sb.from('restaurants').select('*').eq('owner', moi.id).order('created_at'));
   if (!mes.length) return aller('#/pro');
@@ -283,14 +283,14 @@ async function pageCommandesPro(rid) {
     connues = new Set(l.map(c => c.id));
     const bqDe = c => estBoutique(mes.find(x => x.id === c.restaurant_id));
     const infoLv = v => !v ? '' : v.livreur ? `<span class="petit">Livreur : <b>${esc(v.livreur)}</b> (${esc(v.vehicule)}) · ${{ acceptee: 'en route vers vous', au_restaurant: 'est au restaurant', recuperee: 'en livraison', livree: 'livrée' }[v.statut] || ''}${v.telephone ? ` · <a href="tel:${esc(v.telephone)}">${esc(v.telephone)}</a>` : ''}</span>`
-      : '<span class="petit">Recherche d’un livreur Woulib…</span>';
+      : '<span class="petit">Recherche d’un livreur Woolib…</span>';
     const carteC = c => { const v = lvDe(c), bq = bqDe(c), actions = ACTIONS_CMD(c, bq, !!v); return `<article class="kb-carte ${c.statut === 'envoyee' ? 'nouvelle' : ''}">
       <div class="kb-t"><b>n° ${esc(c.id.slice(0, 6).toUpperCase())} · ${esc(c.client_nom)}</b><span>${esc(heure(c.created_at))}</span></div>
       ${c.statut === 'acceptee' ? tag(ST_CMD.acceptee) : ''}${c.pour_heure ? `<span class="tag att">⏰ Pour ${esc(jourHeure(c.pour_heure))}</span>` : ''}${c.majeur ? '<span class="tag ko">18+ : contrôlez une pièce d’identité à la remise</span>' : ''}
       <ul class="kb-l">${c.commande_lignes.map(x => `<li><b>${x.quantite} ×</b> ${esc(x.nom)}${x.options ? ` <span class="muted">· ${esc(x.options)}</span>` : ''}${x.note ? ` <i>(${esc(x.note)})</i>` : ''}</li>`).join('')}</ul>${c.note ? `<p class="petit">Note : ${esc(c.note)}</p>` : ''}
       <div class="kb-m"><span class="kb-mode ${c.mode === 'livraison' ? 'liv' : 'emp'}">${c.mode === 'livraison' ? 'Livraison' : 'À emporter'}</span><b>${eur(c.total)}</b></div>
       ${PROD_V1 ? `<div class="kb-pai">${puceP(c)}${c.paiement_statut !== 'paye' && (c.paiement === 'virement' || c.mode === 'emporter' && ['especes', 'carte_livreur'].includes(c.paiement)) && !['refusee', 'annulee'].includes(c.statut) ? `<button type="button" class="btn btn-s btn-ok" data-paye="${c.id}">Paiement reçu</button>` : ''}</div>` : ''}
-      <span class="petit muted">${c.mode === 'livraison' ? `${esc(c.adresse)}, ${esc(c.commune)}` : 'À retirer sur place'} · <a href="${wa(c.telephone, 'Bonjour, ici le restaurant pour votre commande ' + c.id.slice(0, 6).toUpperCase() + ' (Woulib).')}" target="_blank" rel="noopener">${esc(c.telephone)}</a>
+      <span class="petit muted">${c.mode === 'livraison' ? `${esc(c.adresse)}, ${esc(c.commune)}` : 'À retirer sur place'} · <a href="${wa(c.telephone, 'Bonjour, ici le restaurant pour votre commande ' + c.id.slice(0, 6).toUpperCase() + ' (Woolib).')}" target="_blank" rel="noopener">${esc(c.telephone)}</a>
         ${Number(c.remise) ? ` · code ${esc(c.code_promo)} −${eur(c.remise)}` : ''}${Number(c.pourboire) ? ` · dont ${eur(c.pourboire)} de pourboire livreur` : ''}</span>
       ${infoLv(v)}${actions.length ? `<div class="kb-actions">${actions.map(([s, t, cl]) => `<button type="button" class="btn btn-s ${cl}" data-cmd="${c.id}" data-st="${s}">${t}</button>`).join('')}</div>` : ''}</article>`; };
     const col = (titre, liste, vide) => `<section class="kb-col" aria-label="${titre}"><h2>${titre} <span>${liste.length}</span></h2>${liste.length ? liste.map(carteC).join('') : `<p class="kb-vide">${vide}</p>`}</section>`;
