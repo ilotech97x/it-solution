@@ -70,7 +70,7 @@
       <div id="cfgNav"></div>
     </div>`;
 
-  function mount() { $('cfgApp').innerHTML = SKELETON; }
+  function mount() { $('cfgApp').innerHTML = SKELETON; suivreNav(); }
 
   /* ---------- calcul ---------- */
   function calc() {
@@ -131,6 +131,28 @@
       : '<span class="cfg-resume-l">Cochez un service ou une formule : il s’affiche ici avec son prix.</span>'}
       <ul class="cfg-garanties"><li>Devis gratuit et sans engagement</li><li>Offres mensuelles résiliables à tout moment</li><li>Réponse rapide, par WhatsApp ou par email</li></ul>`;
     $('cfgApercu').innerHTML = apercu && r.n ? devisDoc(r, 'APERÇU', {}) : '';
+    majBarre(r);
+  }
+
+  /* ---------- barre collante (téléphone) : le total reste visible pendant qu'on coche, « Continuer » mène à la suite ---------- */
+  const barre = document.createElement('div');
+  barre.className = 'cfg-barre'; barre.id = 'cfgBarre'; barre.hidden = true;
+  document.body.appendChild(barre);
+  let dansCfg = false, navVisible = false, suivreNav = () => {};
+  function majBarre(r) {
+    r = r || calc();
+    barre.innerHTML = `<span class="cfg-barre-t"><small>${r.n ? 'Ma sélection (' + r.n + ')' : 'Rien de choisi'}</small><b>${esc(r.n ? priceText(r) : 'Cochez un service')}</b></span>
+      <button type="button" class="cfg-btn cfg-btn-p" data-barre="1" ${r.n ? '' : 'disabled'}>Continuer</button>`;
+    barre.hidden = !(dansCfg && !navVisible && $('cfgKind'));
+  }
+  barre.addEventListener('click', e => {
+    if (!e.target.closest('[data-barre]')) return;
+    $('cfgResume').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { es.forEach(x => { dansCfg = x.isIntersecting; }); majBarre(); }).observe($('cfgApp'));
+    const obsNav = new IntersectionObserver(es => { es.forEach(x => { navVisible = x.isIntersecting; }); majBarre(); });
+    suivreNav = () => { const n = $('cfgNav'); if (n) obsNav.observe(n); };
   }
 
   function renderKind() {
@@ -303,6 +325,7 @@
         <p class="cfg-centre"><button type="button" class="cfg-lien" data-nav="reset">Faire une nouvelle demande</button></p>
       </div>`;
     }
+    navVisible = false; barre.hidden = true;
     $('cfgApp').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

@@ -232,8 +232,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .cfg-devis-accord{display:flex;justify-content:space-between;gap:16px;margin-top:20px;padding-top:16px;border-top:1px dashed #cbd5e1}
 .cfg-devis-accord span{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.06em}
 .cfg-devis-accord small{display:block;color:#64748b;font-size:11.5px}
+.cfg-barre{display:none}
+@media (max-width:900px){.cfg-barre:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;padding:10px 12px 10px 16px;border-radius:16px;background:color-mix(in srgb,var(--carte) 92%,#000);border:1px solid var(--ligne);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.cfg-barre-t{display:grid;line-height:1.2}.cfg-barre-t small{color:var(--doux);font-size:12.5px;font-weight:700}.cfg-barre-t b{font-size:17px}
+.cfg-barre .cfg-btn-p{flex:none;min-height:44px}
+.cfg-carte{grid-template-columns:1fr auto;grid-template-areas:"t c" "d d";padding:14px 16px;gap:6px 12px}.cfg-carte-t{grid-area:t}.cfg-carte-d{grid-area:d;font-size:13.5px}.cfg-carte .cfg-coche{grid-area:c}
+.cfg-formules{grid-template-columns:1fr}.cfg-formule{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px}.cfg-formule-note{flex-basis:100%}.cfg-formule .cfg-coche-txt{margin:0 0 0 auto}}
 @media (max-width:900px){.cfg{grid-template-columns:1fr}.cfg-formules{grid-template-columns:1fr}.cfg-kind{grid-template-columns:1fr}}
-@media (max-width:520px){.cfg-carte{grid-template-columns:1fr auto}.cfg-carte-d{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -396,6 +401,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </footer>
   <script>try { if (window.top !== window.self) window.top.location = window.location.href; } catch (e) { document.documentElement.style.display = 'none'; }</script>
   <script src="/appli.js?v=2" defer></script>
-  <script src="devis.js?v=3" defer></script>
+  <script src="devis.js?v=4" defer></script>
 </body>
 </html>

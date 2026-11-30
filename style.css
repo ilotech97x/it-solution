@@ -1383,3 +1383,13 @@ body.grand .g5{grid-template-columns:repeat(3,minmax(0,1fr))}
 .f-digital .link{font-weight:700;display:inline-flex;align-items:center;min-height:44px}
 
 @media (prefers-reduced-motion:reduce){.filter{transition:none}}
+
+/* 30/11 : précisions facultatives repliées (étape 2 unique : devis/rendez-vous + coordonnées) */
+.precisions{margin:18px 0 6px;border:1px solid var(--line, rgba(148,163,184,.25));border-radius:14px;padding:4px 14px}
+.precisions>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.precisions>summary::-webkit-details-marker{display:none}
+.precisions>summary::after{content:"+";font-weight:800;font-size:20px;opacity:.7}
+.precisions[open]>summary::after{content:"−"}
+.precisions>summary h3{margin:10px 0}
+.precisions[open]>.form{padding-bottom:12px}
+.sec-coords{margin-top:22px}

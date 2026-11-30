@@ -23,11 +23,12 @@ const packStyle = p => { const t = packTheme(p); return `--t:${t.c};--tg:${t.bg}
 /* =====================================================================
    ÉTAT
    ===================================================================== */
-// le choix « devis ou rendez-vous » se fait en haut de l'étape 2 (kind vide tant que le client n'a pas choisi)
+// 30/11 : deux étapes seulement. L'étape 2 réunit le choix « devis ou rendez-vous », le lieu, la date ET les coordonnées
+// (plus d'écran « Coordonnées » séparé : un clic et un chargement de moins, comme le configurateur Digital)
 const STEPS = {
-  '':    ['Choix', 'Devis ou RDV', 'Coordonnées'],
-  rdv:   ['Choix', 'Rendez-vous', 'Coordonnées'],
-  devis: ['Choix', 'Devis', 'Coordonnées']
+  '':    ['Choix', 'Devis ou RDV'],
+  rdv:   ['Choix', 'Rendez-vous'],
+  devis: ['Choix', 'Devis']
 };
 const DEFAULT = {
   step: 1, kind: '', tab: 'services', cat: 'ordi', pack: null, symptoms: [], sel: [], opt: {},
@@ -53,7 +54,7 @@ function load() {
     if (saved && saved.d) {
       const base = structuredClone(DEFAULT);
       const st = { ...base, ...saved, d: { ...base.d, ...saved.d, consent: false, website: '' } };
-      if (typeof st.step === 'number' && st.step > 3) st.step = 1;
+      if (typeof st.step === 'number' && st.step > 2) st.step = 2;
       if (!STEPS[st.kind]) st.kind = '';
       if (!st.kind && st.step > 2) st.step = 2;
       if (st.kind === 'rdv' && st.step > 2 && (!st.d.date || !CRENEAUX[st.d.creneau] || st.d.date < premierJour())) st.step = 2;
@@ -362,10 +363,11 @@ function manque(n) {
   if (n === 2) {
     if (!state.kind) return 'Choisissez : connaître le prix ou prendre rendez-vous.';
     if (d.mode === 'site' && !d.commune) return 'Choisissez votre commune.';
-    if (state.kind !== 'rdv') return '';
+    if (state.kind === 'rdv') {
     if (!d.date) return 'Choisissez une date.';
     if (d.date < premierJour()) return 'Les rendez-vous se prennent à partir de demain. Pour une urgence aujourd’hui, appelez-nous.';
-    return creneauxFor(d.date).some(([k, why]) => k === d.creneau && !why) ? '' : 'Choisissez un créneau disponible.';
+    if (!creneauxFor(d.date).some(([k, why]) => k === d.creneau && !why)) return 'Choisissez un créneau disponible.';
+    }
   }
   if (!d.name.trim() || !d.phone.trim()) return 'Indiquez votre nom et votre téléphone.';
   if (digits(d.phone).length < 10) return "Le numéro de téléphone n'est pas valide.";
@@ -708,7 +710,8 @@ const VIEWS = {
       })()}
 `;
   },
-  2() {
+  2() { return VIEWS.choix() + (state.kind ? VIEWS.coords() : ''); },
+  choix() {
     const { d } = state;
     const allowed = allowedModes();
     const c = commune(d.commune);
@@ -762,12 +765,12 @@ const VIEWS = {
     }
     return h;
   },
-  3() {
+  coords() {
     const { d } = state;
     const r = calc();
     const rdv = state.kind === 'rdv';
     const opts = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`).join('');
-    return `<h2 id="stepTitle">Vos coordonnées</h2><p class="lead">${rdv ? `L'agence ${AGENCES[agenceKey()].de} vous recontacte pour confirmer le rendez-vous.` : 'Votre devis s’affiche juste après, et l’agence en reçoit une copie.'}</p><div class="form">
+    return `<h3 class="sec sec-coords" id="coords">${ico('phone')} Vos coordonnées</h3><p class="lead">${rdv ? `L'agence ${AGENCES[agenceKey()].de} vous recontacte pour confirmer le rendez-vous.` : 'Votre devis s’affiche juste après, et l’agence en reçoit une copie.'}</p><div class="form">
       <div class="field"><label for="name">Nom et prénom <span class="req">*</span></label><input id="name" value="${esc(d.name)}" autocomplete="name" required oninput="setD('name',this.value,true)"></div>
       <div class="field"><label for="phone">Téléphone <span class="req">*</span></label><input id="phone" type="tel" value="${esc(d.phone)}" autocomplete="tel" placeholder="0696 00 00 00" required oninput="setD('phone',this.value,true)"></div>
       <div class="field"><label for="email">Email <span class="muted">(facultatif : pour recevoir le récapitulatif)</span></label><input id="email" type="email" value="${esc(d.email)}" autocomplete="email" oninput="setD('email',this.value,true)"></div>
@@ -775,13 +778,13 @@ const VIEWS = {
       ${d.mode === 'site' ? `<div class="field full"><label for="address">Adresse ou quartier</label><input id="address" value="${esc(d.address)}" autocomplete="street-address" placeholder="Quartier, rue… (${esc(d.commune)})" oninput="setD('address',this.value,true)"></div>` : ''}
       <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" oninput="setD('website',this.value,true)">
       </div>
-      <h3>${ico('help')} Quelques précisions <span class="muted">facultatif : vous pouvez laisser vide</span></h3><div class="form">
+      <details class="precisions" ${state.precis || d.desc || d.appareil || photo || d.type !== 'individual' ? 'open' : ''} ontoggle="state.precis=this.open"><summary><h3>${ico('help')} Ajouter des précisions <span class="muted">facultatif : marque, photo, explication</span></h3></summary><div class="form">
       <div class="field"><label for="type">Vous êtes</label><select id="type" onchange="setD('type',this.value)">${opts(TYPES, d.type)}</select></div>
       ${needsAppareil() ? `<div class="field"><label for="appType">Type d'appareil</label><select id="appType" onchange="setD('appType',this.value,true)"><option value="">Choisir…</option>${opts(APPAREILS, d.appType)}</select></div>
       <div class="field"><label for="appareil">Marque et modèle <span class="muted">(si vous savez)</span></label><input id="appareil" value="${esc(d.appareil)}" placeholder="Exemple : HP Pavilion 15, Windows 11" oninput="setD('appareil',this.value,true)"></div>` : ''}
       <div class="field full"><label for="desc">Expliquez avec vos mots</label><textarea id="desc" placeholder="Exemple : mon ordinateur est très lent depuis une mise à jour." oninput="setD('desc',this.value,true)">${esc(d.desc)}</textarea></div>
       <div class="field full"><label for="photo">Photo du problème <span class="muted">(message d'erreur, matériel…)</span></label>
-        <div class="photo-row"><input id="photo" type="file" accept="image/*" onchange="addPhoto(this.files[0])">${photo ? `<img src="${photo.url}" alt="Aperçu de votre photo" class="thumb"><button type="button" class="link" onclick="removePhoto()">Retirer</button>` : ''}</div></div></div>
+        <div class="photo-row"><input id="photo" type="file" accept="image/*" onchange="addPhoto(this.files[0])">${photo ? `<img src="${photo.url}" alt="Aperçu de votre photo" class="thumb"><button type="button" class="link" onclick="removePhoto()">Retirer</button>` : ''}</div></div></div></details>
       ${d.type !== 'individual' ? `<label class="check"><input type="checkbox" ${d.contrat ? 'checked' : ''} onchange="setD('contrat',this.checked,true)"><span><b>Je souhaite des informations sur le ${CONTRAT_PRO}</b><br><span class="muted">Interventions prioritaires, déplacements inclus, suivi des sauvegardes.</span></span></label>` : ''}
       <label class="check consent"><input type="checkbox" ${d.consent ? 'checked' : ''} onchange="setD('consent',this.checked,true)"><span>J'accepte que mes informations soient utilisées par IloTech pour traiter ma demande et me recontacter (<a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>). <span class="req">*</span></span></label>
       <div class="estimate">${rdv ? `Rendez-vous : <b>${frDate(d.date)}, ${CRENEAUX[d.creneau]?.label.toLowerCase() || ''}</b> · ` : ''}Estimation : <b>${priceText(r)}</b></div>`;
@@ -1003,7 +1006,7 @@ function guessAppType() {
   return '';
 }
 function goTo(step) {
-  if (step === 3 && !state.d.appType) state.d.appType = guessAppType();
+  if (step === 2 && !state.d.appType) state.d.appType = guessAppType();
   state.step = step;
   render();
   $('app').scrollTop = 0;
