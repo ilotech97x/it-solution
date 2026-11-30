@@ -1,20 +1,20 @@
 /* =====================================================================
-   IloTech Digital & Marketing — configurateur (choisir ses services →
-   devis ou rendez-vous → coordonnées). Autonome : données, état, rendu
-   et envoi inclus. Même logique que le configurateur des Services
-   d'ilo-tech.com, mais pour l'agence digitale (services mensuels).
+   IloTech Digital & Marketing — configurateur en un seul écran : choisir
+   ses services (total en direct) → devis ou rendez-vous → coordonnées.
+   Même logique que le configurateur des Services d'ilo-tech.com, version
+   agence digitale (services mensuels).
    ===================================================================== */
 (() => {
   'use strict';
 
   /* ---------- configuration (mêmes canaux que le site principal) ---------- */
   const CFG = {
-    email: 'ilotech.contact@gmail.com',          // adresse affichée / réponse
-    emailReception: 'ilotech.contact@gmail.com', // reçoit chaque demande (FormSubmit)
+    email: 'ilotech.contact@gmail.com',
+    emailReception: 'ilotech.contact@gmail.com',
     emailCopie: 'nolan.bourt@gmail.com',
-    endpoint: '',                                 // moteur Google optionnel (tableau + planning) — laissé vide : envoi par email + WhatsApp
+    endpoint: '',
     tel: '0696 48 26 78',
-    telIntl: '596696482678',                      // numéro WhatsApp (sans +)
+    telIntl: '596696482678',
     mentionPrix: 'TVA non applicable, art. 293 B du CGI',
     validiteDevis: 30
   };
@@ -32,7 +32,7 @@
 
   /* ---------- les services de l'agence (mensuels) ---------- */
   const SERVICES = [
-    { id: 'reseaux', nom: 'Réseaux sociaux', prix: 149, desc: 'Instagram, Facebook, TikTok, YouTube Shorts, LinkedIn et fiche Google : un calendrier, plusieurs comptes ou marques, un bilan chaque mois.' },
+    { id: 'reseaux', nom: 'Réseaux sociaux', prix: 149, desc: 'Instagram, Facebook, TikTok, YouTube Shorts, LinkedIn et fiche Google : un calendrier, plusieurs comptes, un bilan chaque mois.' },
     { id: 'contenus', nom: 'Contenus créés avec l’IA', prix: 199, desc: 'Vidéos courtes avec voix, musique et sous-titres, carrousels et visuels. 8 vidéos + 8 visuels par mois.' },
     { id: 'publication', nom: 'Publication automatique', prix: 0, inclus: true, desc: 'Les contenus partent tout seuls sur tous vos comptes, chaque vidéo aussi en story. Inclus avec une offre mensuelle.' },
     { id: 'automatisation', nom: 'Automatisation CRM, devis, factures', prix: 149, des: true, desc: 'CRM rempli tout seul, brouillons de devis, relances de factures, rappels WhatsApp. Chiffré selon vos outils.' },
@@ -45,13 +45,30 @@
   ];
   const CRENEAUX = { matin: { label: 'Matin', heures: '8 h – 12 h' }, aprem: { label: 'Après-midi', heures: '13 h – 17 h' } };
   const CONTACT_PREF = { whatsapp: 'WhatsApp', email: 'Email', appel: 'Un appel' };
-  const STEPS = ['Vos services', 'Devis ou rendez-vous', 'Vos coordonnées'];
 
-  const DEFAUT = { step: 1, kind: '', sel: [], pack: null, date: '', creneau: '', name: '', phone: '', email: '', pref: 'whatsapp', msg: '', consent: false };
+  const DEFAUT = { kind: 'devis', sel: [], pack: null, date: '', creneau: '', name: '', phone: '', email: '', pref: 'whatsapp', msg: '', consent: false };
   let state = structuredClone(DEFAUT);
   let sending = false;
 
   const $ = id => document.getElementById(id);
+
+  /* squelette (deux colonnes) : services à gauche, choix + coordonnées à droite */
+  const SKELETON = `<div class="cfg-g">
+      <h3 class="cfg-titre">1 · Vos services</h3>
+      <div id="cfgCartes"></div>
+    </div>
+    <div class="cfg-d">
+      <div class="cfg-resume" id="cfgResume"></div>
+      <h3 class="cfg-titre">2 · Devis ou rendez-vous</h3>
+      <div id="cfgKind"></div>
+      <div id="cfgRdv"></div>
+      <h3 class="cfg-titre">3 · Vos coordonnées</h3>
+      <div id="cfgForm"></div>
+      <div class="cfg-err" id="cfgErr" role="alert" hidden></div>
+      <div id="cfgNav"></div>
+    </div>`;
+
+  function mount() { $('cfgApp').innerHTML = SKELETON; }
 
   /* ---------- calcul ---------- */
   function calc() {
@@ -64,7 +81,7 @@
     }
     SERVICES.forEach(s => {
       if (!state.sel.includes(s.id)) return;
-      if (pack && pack.services.includes(s.id)) return; // déjà compris dans la formule
+      if (pack && pack.services.includes(s.id)) return;
       lines.push({ label: s.nom, prix: s.prix, des: !!s.des, inclus: !!s.inclus });
       if (!s.inclus && !s.des) total += s.prix;
     });
@@ -78,24 +95,7 @@
     return 'Inclus avec une offre mensuelle';
   };
 
-  /* ---------- rendu ---------- */
-  function renderSteps() {
-    $('cfgSteps').innerHTML = STEPS.map((s, i) => {
-      const n = i + 1, cur = state.step === n, done = state.step > n;
-      return `<li class="${cur ? 'on' : ''}${done ? ' done' : ''}"><span class="n">${done ? '✓' : n}</span><span class="t">${esc(s)}</span></li>`;
-    }).join('');
-  }
-
-  function summary() {
-    const r = calc();
-    const labels = r.lines.map(l => l.label).join(', ');
-    return `<div class="cfg-resume">
-      <div><span class="cfg-resume-n">${r.n ? r.n + ' sélection' + (r.n > 1 ? 's' : '') : 'Rien de choisi'}</span>
-        ${r.n ? `<span class="cfg-resume-l">${esc(labels)}</span>` : ''}</div>
-      <b>${esc(priceText(r))}</b>
-    </div>`;
-  }
-
+  /* ---------- rendu des zones (indépendant : la saisie n'est jamais perdue) ---------- */
   function carteService(s) {
     const on = state.sel.includes(s.id);
     const prix = s.inclus ? 'Inclus' : (s.des ? 'dès ' : '') + eur(s.prix) + '/mois';
@@ -105,7 +105,6 @@
       <span class="cfg-coche">${on ? '✓' : '+'}</span>
     </button>`;
   }
-
   function carteFormule(f) {
     const on = state.pack === f.id;
     const prix = (f.des ? 'dès ' : '') + eur(f.prix) + '/mois';
@@ -117,123 +116,74 @@
     </button>`;
   }
 
-  function step1() {
-    return `<div class="cfg-bloc">
-      ${summary()}
-      <h3>1 · Que voulez-vous nous confier ?</h3>
-      <p class="cfg-sous">Cochez un ou plusieurs services. Tout est mensuel et sans engagement.</p>
-      <div class="cfg-cartes">${SERVICES.map(carteService).join('')}</div>
-      <h3 class="cfg-ou">Ou choisissez une formule</h3>
-      <div class="cfg-formules">${FORMULES.map(carteFormule).join('')}</div>
-    </div>`;
+  function renderCartes() {
+    $('cfgCartes').innerHTML = SERVICES.map(carteService).join('') + '<h3 class="cfg-ou">Ou une formule</h3><div class="cfg-formules">' + FORMULES.map(carteFormule).join('') + '</div>';
   }
 
-  function kindTiles() {
+  function renderResume() {
+    const r = calc();
+    const labels = r.lines.map(l => l.label).join(', ');
+    $('cfgResume').innerHTML = `<div><span class="cfg-resume-n">${r.n ? r.n + ' sélection' + (r.n > 1 ? 's' : '') : 'Rien de choisi'}</span>
+        ${r.n ? `<span class="cfg-resume-l">${esc(labels)}</span>` : ''}</div>
+      <b>${esc(priceText(r))}</b>`;
+  }
+
+  function renderKind() {
     const k = state.kind;
-    return `<div class="cfg-kind">
-      <button type="button" class="cfg-kind-a${k === 'devis' ? ' on' : ''}" data-kind="devis" aria-pressed="${k === 'devis'}">
+    $('cfgKind').innerHTML = `<button type="button" class="cfg-kind-a${k === 'devis' ? ' on' : ''}" data-kind="devis" aria-pressed="${k === 'devis'}">
         <b>Connaître le prix</b><span>Devis estimatif affiché tout de suite, sans engagement</span></button>
       <button type="button" class="cfg-kind-a${k === 'rdv' ? ' on' : ''}" data-kind="rdv" aria-pressed="${k === 'rdv'}">
-        <b>Prendre rendez-vous</b><span>Un échange par téléphone ou visio pour parler de votre projet</span></button>
-    </div>`;
+        <b>Prendre rendez-vous</b><span>Un échange par téléphone ou visio pour parler de votre projet</span></button>`;
   }
 
-  function step2() {
-    const isRdv = state.kind === 'rdv';
-    const min = addDays(todayISO(), 1);
-    let extra = '';
-    if (isRdv) {
-      extra = `<div class="cfg-rdv">
+  function renderRdv() {
+    $('cfgRdv').innerHTML = state.kind === 'rdv' ? `<div class="cfg-rdv">
         <label class="cfg-champ"><span>Quand souhaitez-vous l’échange ?</span>
-          <input id="cfgDate" type="date" min="${min}" value="${esc(state.date)}"></label>
+          <input id="cfgDate" type="date" min="${addDays(todayISO(), 1)}" value="${esc(state.date)}"></label>
         <label class="cfg-champ"><span>Plage horaire</span>
           <span class="cfg-creneaux">${Object.entries(CRENEAUX).map(([k, c]) => `<button type="button" class="cfg-cren${state.creneau === k ? ' on' : ''}" data-creneau="${k}">${c.label}<small>${c.heures}</small></button>`).join('')}</span></label>
-      </div>`;
-    }
-    return `<div class="cfg-bloc">
-      ${summary()}
-      <h3>2 · Devis ou rendez-vous ?</h3>
-      <p class="cfg-sous">${state.kind === 'devis' ? 'Le devis s’affiche dès la fin, sans engagement.' : 'Nous vous rappelons à l’heure qui vous arrange.'}</p>
-      ${kindTiles()}
-      ${extra}
-      <label class="cfg-champ"><span>Votre projet en quelques mots <em class="muted">(facultatif)</em></span>
-        <textarea id="cfgMsg" rows="3" placeholder="Votre activité, vos objectifs, vos réseaux…">${esc(state.msg)}</textarea></label>
-    </div>`;
+      </div>` : '';
   }
 
-  function step3() {
-    return `<div class="cfg-bloc">
-      ${summary()}
-      <h3>3 · Comment vous joindre ?</h3>
-      <div class="cfg-form">
+  function renderForm() {
+    $('cfgForm').innerHTML = `<div class="cfg-form">
         <label class="cfg-champ"><span>Votre nom <em class="req">*</em></span><input id="cfgName" type="text" autocomplete="name" value="${esc(state.name)}"></label>
         <label class="cfg-champ"><span>Téléphone <em class="req">*</em></span><input id="cfgPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0696 00 00 00" value="${esc(state.phone)}"></label>
         <label class="cfg-champ"><span>Email <em class="muted">(pour recevoir votre devis)</em></span><input id="cfgEmail" type="email" autocomplete="email" value="${esc(state.email)}"></label>
+        <label class="cfg-champ"><span>Votre projet en quelques mots <em class="muted">(facultatif)</em></span><textarea id="cfgMsg" rows="2" placeholder="Votre activité, vos objectifs, vos réseaux…">${esc(state.msg)}</textarea></label>
         <label class="cfg-champ"><span>Vous recontacter par</span>
           <span class="cfg-creneaux">${Object.entries(CONTACT_PREF).map(([k, l]) => `<button type="button" class="cfg-cren${state.pref === k ? ' on' : ''}" data-pref="${k}">${esc(l)}</button>`).join('')}</span></label>
         <label class="cfg-consent"><input id="cfgConsent" type="checkbox" ${state.consent ? 'checked' : ''}><span>J’accepte d’être recontacté au sujet de ma demande. <em class="muted">Données utilisées uniquement pour y répondre.</em></span></label>
-      </div>
-    </div>`;
+      </div>`;
   }
 
   function renderNav() {
     const r = calc();
-    const back = state.step > 1 ? `<button type="button" class="cfg-btn" data-nav="back">← Retour</button>` : '';
-    const fwd = state.step < 3
-      ? `<button type="button" class="cfg-btn cfg-btn-p" data-nav="next" ${state.step === 1 && !r.n ? 'disabled' : ''}>${state.step === 1 ? 'Continuer : devis ou rendez-vous' : 'Continuer : vos coordonnées'}</button>`
-      : `<button type="button" class="cfg-btn cfg-btn-p" data-nav="send" ${sending ? 'disabled' : ''}>${sending ? 'Envoi en cours…' : state.kind === 'devis' ? 'Voir mon devis' : 'Réserver mon rendez-vous'}</button>`;
-    $('cfgNav').innerHTML = `<div class="cfg-nav">${back}${fwd}</div>`;
+    $('cfgNav').innerHTML = `<div class="cfg-nav"><button type="button" class="cfg-btn cfg-btn-p" data-nav="send" ${sending || !r.n ? 'disabled' : ''}>${sending ? 'Envoi en cours…' : state.kind === 'devis' ? 'Voir mon devis' : 'Réserver mon rendez-vous'}</button></div>`;
   }
 
-  function render() {
-    renderSteps();
-    $('cfgErr').hidden = true;
-    $('cfgApp').innerHTML = state.step === 1 ? step1() : state.step === 2 ? step2() : step3();
-    renderNav();
-  }
+  function render() { renderCartes(); renderResume(); renderKind(); renderRdv(); renderForm(); renderNav(); }
 
   function error(msg) { const e = $('cfgErr'); e.textContent = msg; e.hidden = false; }
 
-  /* ---------- navigation ---------- */
-  function next() {
-    if (state.step === 1) {
-      if (!calc().n) return error('Choisissez au moins un service ou une formule.');
-      if (state.pack) state.sel = []; // une formule : on vide la sélection individuelle (elle est comprise)
-      state.step = 2;
-    } else if (state.step === 2) {
-      if (!state.kind) return error('Choisissez : connaître le prix ou prendre rendez-vous.');
-      if (state.kind === 'rdv') {
-        state.date = $('cfgDate').value;
-        if (!state.date) return error('Choisissez une date pour l’échange.');
-        if (state.date < addDays(todayISO(), 1)) return error('Les rendez-vous se prennent à partir de demain. Pour aujourd’hui, appelez-nous.');
-        if (!state.creneau) return error('Choisissez une plage horaire (matin ou après-midi).');
-      }
-      state.msg = $('cfgMsg').value;
-      state.step = 3;
-    }
-    render();
-  }
-
-  function back() { if (state.step > 1) { state.step--; render(); } }
-
   /* ---------- devis document ---------- */
-  function devisDoc(r, ref, client, apercu) {
+  function devisDoc(r, ref, client) {
     const val = l => (l.inclus ? 'Inclus' : (l.des ? 'dès ' : '') + eur(l.prix) + '/mois');
     const rows = r.lines.map(l => `<tr><td>${esc(l.label)}${l.inclus ? '<small>Compris dans une offre mensuelle</small>' : ''}</td><td>${val(l)}</td></tr>`).join('');
     const total = (r.des ? 'dès ' : '') + eur(r.total) + '/mois';
     return `<article class="cfg-devis" id="cfgDevisDoc">
       <header class="cfg-devis-head">
         <div><b>IloTech Digital &amp; Marketing</b><small>Agence marketing et IA · Martinique · ${esc(CFG.tel)}</small><small>Erwan Labiche, Entrepreneur individuel (EI) · SIRET 104 702 436 00015</small></div>
-        <div class="cfg-devis-meta"><b>${apercu ? 'APERÇU DU DEVIS' : 'DEVIS ESTIMATIF'}</b><span>N° ${esc(ref)}</span><span>Émis le ${new Date().toLocaleDateString('fr-FR')}</span><span>Valable ${CFG.validiteDevis} jours</span></div>
+        <div class="cfg-devis-meta"><b>DEVIS ESTIMATIF</b><span>N° ${esc(ref)}</span><span>Émis le ${new Date().toLocaleDateString('fr-FR')}</span><span>Valable ${CFG.validiteDevis} jours</span></div>
       </header>
-      <div class="cfg-devis-client"><span>CLIENT</span>${client.nom ? `<b>${esc(client.nom)}</b><span>${esc(client.contact)}</span>` : '<span class="muted">À compléter : vos coordonnées sont demandées pour recevoir le devis officiel.</span>'}</div>
+      <div class="cfg-devis-client"><span>CLIENT</span>${client.nom ? `<b>${esc(client.nom)}</b><span>${esc(client.contact)}</span>` : '<span class="muted">À compléter</span>'}</div>
       <table class="cfg-devis-table"><thead><tr><th>Service</th><th>Tarif mensuel</th></tr></thead><tbody>${rows}</tbody>
         <tfoot><tr><td>Total estimé par mois</td><td>${total}</td></tr></tfoot></table>
       <ul class="cfg-devis-cond">
         <li>${esc(CFG.mentionPrix)}. Offres mensuelles sans engagement, résiliables à tout moment.</li>
         <li>Devis gratuit et sans engagement. L’« automatisation » et l’« assistant IA » sont chiffrés précisément après étude de vos outils.</li>
       </ul>
-      ${apercu ? '' : '<div class="cfg-devis-accord"><div><span>BON POUR ACCORD</span><small>Date et signature du client</small></div><div><span>IloTech Digital &amp; Marketing</span><small>Martinique</small></div></div>'}
+      <div class="cfg-devis-accord"><div><span>BON POUR ACCORD</span><small>Date et signature du client</small></div><div><span>IloTech Digital &amp; Marketing</span><small>Martinique</small></div></div>
     </article>`;
   }
 
@@ -299,25 +249,30 @@
 
   async function send() {
     if (sending) return;
+    const r = calc();
     state.name = $('cfgName').value.trim();
     state.phone = $('cfgPhone').value.trim();
     state.email = $('cfgEmail').value.trim();
+    state.msg = $('cfgMsg').value.trim();
     state.consent = $('cfgConsent').checked;
+    if (state.kind === 'rdv') state.date = $('cfgDate') ? $('cfgDate').value : '';
+
     if (!state.name || !state.phone) return error('Merci d’indiquer votre nom et votre téléphone.');
     if (state.email && !/^\S+@\S+\.\S+$/.test(state.email)) return error('L’adresse email n’est pas valide (vous pouvez aussi la laisser vide).');
     if (state.pref === 'email' && !state.email) return error('Indiquez votre email, ou choisissez WhatsApp ou un appel.');
     if (digits(state.phone).length < 10) return error('Le numéro de téléphone n’est pas valide.');
+    if (state.kind === 'rdv') {
+      if (!state.date) return error('Choisissez une date pour l’échange.');
+      if (state.date < addDays(todayISO(), 1)) return error('Les rendez-vous se prennent à partir de demain. Pour aujourd’hui, appelez-nous.');
+      if (!state.creneau) return error('Choisissez une plage horaire (matin ou après-midi).');
+    }
     if (!state.consent) return error('Merci de cocher la case d’accord pour être recontacté.');
 
-    const { lead, r, ref } = buildLead();
+    const { lead, ref } = buildLead();
     sending = true; renderNav();
     const mailed = CFG.emailReception ? await sendByEmail(lead, r) : false;
     sending = false;
     const received = mailed;
-
-    $('cfgSteps').innerHTML = STEPS.map((s, i) => `<li class="done"><span class="n">0${i + 1}</span><span class="t">${esc(s)}</span></li>`).join('');
-    $('cfgNav').innerHTML = '';
-    $('cfgApp').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     if (state.kind === 'devis') {
       $('cfgApp').innerHTML = `<div class="cfg-succes">
@@ -327,7 +282,7 @@
           <a class="cfg-btn cfg-btn-wa" href="${waUrl(lead.recap)}" target="_blank" rel="noopener">${received ? 'Discuter' : 'Envoyer'} sur WhatsApp</a>
           <button type="button" class="cfg-btn" data-nav="print">Imprimer / PDF</button>
         </div>
-        ${devisDoc(r, ref, { nom: lead.name, contact: [lead.phone, lead.email].filter(Boolean).join(' · ') }, false)}
+        ${devisDoc(r, ref, { nom: lead.name, contact: [lead.phone, lead.email].filter(Boolean).join(' · ') })}
         <p class="cfg-centre"><button type="button" class="cfg-lien" data-nav="reset">Faire une nouvelle demande</button></p>
       </div>`;
     } else {
@@ -344,9 +299,14 @@
         <p class="cfg-centre"><button type="button" class="cfg-lien" data-nav="reset">Faire une nouvelle demande</button></p>
       </div>`;
     }
+    $('cfgApp').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function reset() { state = structuredClone(DEFAUT); render(); }
+  function reset() {
+    state = structuredClone(DEFAUT);
+    mount();
+    render();
+  }
 
   /* ---------- événements (délégation, aucun onclick en ligne) ---------- */
   $('cfgApp').addEventListener('click', e => {
@@ -355,25 +315,23 @@
     if (t.dataset.sel) {
       const id = t.dataset.sel;
       state.sel = state.sel.includes(id) ? state.sel.filter(x => x !== id) : state.sel.concat(id);
-      render();
+      renderCartes(); renderResume(); renderNav();
     } else if (t.dataset.pack) {
       state.pack = state.pack === t.dataset.pack ? null : t.dataset.pack;
-      render();
+      renderCartes(); renderResume(); renderNav();
     } else if (t.dataset.kind) {
       state.kind = t.dataset.kind;
-      render();
+      renderKind(); renderRdv(); renderNav();
     } else if (t.dataset.creneau) {
       state.creneau = t.dataset.creneau;
-      render();
+      renderRdv();
     } else if (t.dataset.pref) {
       state.pref = t.dataset.pref;
-      render();
+      renderForm();
     }
   });
 
-  $('cfgApp').addEventListener('change', e => {
-    if (e.target.id === 'cfgConsent') state.consent = e.target.checked;
-  });
+  $('cfgApp').addEventListener('change', e => { if (e.target.id === 'cfgConsent') state.consent = e.target.checked; });
 
   // persiste les champs texte à la frappe (le re-rendu ne perd pas la saisie)
   $('cfgApp').addEventListener('input', e => {
@@ -386,16 +344,23 @@
   });
 
   function onNav(a) {
-    if (a === 'next') next();
-    else if (a === 'back') back();
-    else if (a === 'send') send();
-    else if (a === 'rdv') { state.kind = 'rdv'; state.step = 2; render(); }
+    if (a === 'send') send();
+    else if (a === 'rdv') { state.kind = 'rdv'; renderKind(); renderRdv(); renderNav(); $('cfgApp').scrollIntoView({ behavior: 'smooth' }); }
     else if (a === 'print') window.print();
     else if (a === 'reset') reset();
   }
-  // actions data-nav : dans la barre du bas ET dans les écrans de résultat (devis / confirmation)
-  $('cfgNav').addEventListener('click', e => { const t = e.target.closest('[data-nav]'); if (t) onNav(t.dataset.nav); });
+  // cfgApp contient aussi cfgNav (la barre du bas) et les écrans de résultat : une seule délégation suffit
   $('cfgApp').addEventListener('click', e => { const t = e.target.closest('[data-nav]'); if (t) onNav(t.dataset.nav); });
 
+  // pré-sélection depuis les vitrines / formules de la page (data-cfg-sel / data-cfg-pack)
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-cfg-sel],[data-cfg-pack]');
+    if (!a) return;
+    if (a.dataset.cfgSel) { const id = a.dataset.cfgSel; if (!state.sel.includes(id)) state.sel.push(id); state.pack = null; }
+    else if (a.dataset.cfgPack) { state.pack = a.dataset.cfgPack; }
+    renderCartes(); renderResume(); renderNav();
+  });
+
+  mount();
   render();
 })();

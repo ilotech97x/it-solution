@@ -138,18 +138,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 </style>
   <link rel="manifest" href="/manifest.webmanifest">
   <style>/* configurateur : choisir ses services → devis ou rendez-vous → coordonnées (même logique que le site principal) */
-.cfg{max-width:860px;margin:0 auto}
-.cfg-steps{list-style:none;margin:0 0 22px;padding:0;display:flex;gap:8px;counter-reset:none}
-.cfg-steps li{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--carte);border:1px solid var(--ligne);color:var(--doux);font-size:14px;font-weight:700}
-.cfg-steps li .n{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--doux) 18%,transparent);font-weight:800}
-.cfg-steps li.on{border-color:var(--a);color:var(--texte);box-shadow:0 0 0 1px var(--a)}
-.cfg-steps li.on .n{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
-.cfg-steps li.done .n{background:var(--canne,#1A7A4B);color:#fff}
-.cfg-err{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,#f87171 16%,transparent);border:1px solid #f87171;color:#fca5a5;font-weight:700;font-size:14.5px}
-.cfg-bloc{display:grid;gap:14px}
-.cfg-bloc h3{font-size:22px;margin:4px 0 0}
-.cfg-sous{color:var(--doux);margin:0 0 4px}
-.cfg-resume{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 12%,var(--carte)),var(--carte));border:1px solid var(--ligne)}
+.cfg{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.08fr .92fr;gap:20px;align-items:start}
+.cfg-titre{font-size:17px;margin:0 0 10px}
+.cfg-g,.cfg-d{display:grid;gap:14px;align-content:start}
+.cfg-err{margin:0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,#f87171 16%,transparent);border:1px solid #f87171;color:#fca5a5;font-weight:700;font-size:14.5px}
+.cfg-resume{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 12%,var(--carte)),var(--carte));border:1px solid var(--ligne);position:sticky;top:80px;z-index:5}
 .cfg-resume-n{font-weight:800;font-size:14px}
 .cfg-resume-l{display:block;color:var(--doux);font-size:13px;margin-top:2px}
 .cfg-resume> b{font-size:20px;white-space:nowrap}
@@ -163,40 +156,42 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .cfg-carte-d{color:var(--doux);font-size:14px;line-height:1.45}
 .cfg-coche{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--ligne);font-weight:900;font-size:16px;color:var(--doux)}
 .cfg-carte.on .cfg-coche{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent;color:#fff}
-.cfg-ou{margin:18px 0 0;text-align:center;font-size:15px;color:var(--doux)}
-.cfg-formules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.cfg-formule{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;padding:18px;border-radius:16px;background:var(--carte);border:1.5px solid var(--ligne);color:var(--texte);cursor:pointer;transition:border-color .16s;font:inherit}
+.cfg-ou{margin:16px 0 0;text-align:center;font-size:14px;color:var(--doux)}
+.cfg-formules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cfg-formule{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border-radius:16px;background:var(--carte);border:1.5px solid var(--ligne);color:var(--texte);cursor:pointer;transition:border-color .16s;font:inherit}
 .cfg-formule:hover{border-color:var(--a)}
 .cfg-formule.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 9%,var(--carte))}
 .cfg-formule.vedette{border-color:var(--a2)}
-.cfg-formule-note{font-size:12px;color:var(--doux);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
-.cfg-formule b{font-size:16.5px}
-.cfg-formule em{font-style:normal;font-weight:800;color:var(--a2)}
+.cfg-formule-note{font-size:11.5px;color:var(--doux);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.cfg-formule b{font-size:16px}
+.cfg-formule em{font-style:normal;font-weight:800;color:var(--a2);font-size:14px}
 .cfg-formule .cfg-coche{margin-top:8px;align-self:flex-start}
-.cfg-kind{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cfg-kind-a{display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px;border-radius:16px;background:var(--carte);border:1.5px solid var(--ligne);color:var(--texte);cursor:pointer;transition:border-color .16s;font:inherit}
+.cfg-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cfg-kind-a{display:flex;flex-direction:column;gap:6px;text-align:left;padding:18px;border-radius:16px;background:var(--carte);border:1.5px solid var(--ligne);color:var(--texte);cursor:pointer;transition:border-color .16s;font:inherit}
 .cfg-kind-a:hover{border-color:var(--a)}
 .cfg-kind-a.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 9%,var(--carte))}
-.cfg-kind-a b{font-size:17px}
-.cfg-kind-a span{color:var(--doux);font-size:14px;line-height:1.4}
+.cfg-kind-a b{font-size:16px}
+.cfg-kind-a span{color:var(--doux);font-size:13.5px;line-height:1.4}
+.cfg-rdv{display:grid;gap:12px;padding:16px;border-radius:16px;background:var(--bg2);border:1px solid var(--ligne)}
 .cfg-champ{display:grid;gap:6px}
-.cfg-champ> span{font-weight:700;font-size:14.5px}
+.cfg-champ> span{font-weight:700;font-size:14px}
 .cfg-champ .req{color:#f87171;font-style:normal}
 .cfg-champ .muted{color:var(--doux);font-style:normal;font-weight:600}
-.cfg-champ input[type=text],.cfg-champ input[type=tel],.cfg-champ input[type=email],.cfg-champ input[type=date],.cfg-champ textarea{width:100%;padding:13px 15px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--bg2);color:var(--texte);font:inherit;color-scheme:dark}
+.cfg-champ input[type=text],.cfg-champ input[type=tel],.cfg-champ input[type=email],.cfg-champ input[type=date],.cfg-champ textarea{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--bg2);color:var(--texte);font:inherit;color-scheme:dark}
 .cfg-champ input:focus,.cfg-champ textarea:focus{border-color:var(--a);outline:none}
+.cfg-form{display:grid;gap:12px}
 .cfg-creneaux{display:flex;gap:8px;flex-wrap:wrap}
-.cfg-cren{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--carte);color:var(--texte);cursor:pointer;font:inherit;font-weight:700}
+.cfg-cren{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 16px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--carte);color:var(--texte);cursor:pointer;font:inherit;font-weight:700}
 .cfg-cren small{color:var(--doux);font-size:12px}
 .cfg-cren.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,var(--carte))}
 .cfg-consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--doux);cursor:pointer}
 .cfg-consent input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--a)}
 .cfg-consent .muted{font-style:normal}
-.cfg-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.cfg-nav{display:flex;gap:10px}
 .cfg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--carte);color:var(--texte);font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
 .cfg-btn:hover{border-color:var(--a)}
 .cfg-btn:disabled{opacity:.45;cursor:not-allowed}
-.cfg-btn-p{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent;color:#fff}
+.cfg-btn-p{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent;color:#fff;flex:1}
 .cfg-btn-p:hover{filter:brightness(1.06)}
 .cfg-btn-wa{background:#16a34a;border-color:#16a34a;color:#fff}
 .cfg-succes{display:grid;gap:16px;text-align:center}
@@ -229,8 +224,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .cfg-devis-accord{display:flex;justify-content:space-between;gap:16px;margin-top:20px;padding-top:16px;border-top:1px dashed #cbd5e1}
 .cfg-devis-accord span{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.06em}
 .cfg-devis-accord small{display:block;color:#64748b;font-size:11.5px}
-@media (max-width:900px){.cfg-formules{grid-template-columns:1fr}.cfg-kind{grid-template-columns:1fr}}
-@media (max-width:520px){.cfg-carte{grid-template-columns:1fr auto}.cfg-carte-d{grid-column:1/-1}.cfg-resume{flex-direction:column;align-items:flex-start}.cfg-resume> b{align-self:flex-end}.cfg-steps li{flex-direction:column;gap:4px;text-align:center;padding:10px 6px;font-size:12px}}
+@media (max-width:900px){.cfg{grid-template-columns:1fr}.cfg-formules{grid-template-columns:1fr}.cfg-kind{grid-template-columns:1fr}.cfg-resume{position:static}}
+@media (max-width:520px){.cfg-carte{grid-template-columns:1fr auto}.cfg-carte-d{grid-column:1/-1}.cfg-resume{flex-direction:column;align-items:flex-start}.cfg-resume> b{align-self:flex-end}}
 </style>
 </head>
 <body>
@@ -283,6 +278,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div class="hero-vis"><img src="img/studio.jpg" alt="Studio de création de contenus (illustration)" width="410" height="464"><span class="chip" style="top:18px;left:-14px"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Publication chaque jour</span><span class="chip" style="top:44%;right:-14px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Créé avec l’IA</span><span class="chip" style="bottom:22px;left:18px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Validé par un humain</span></div>
     </div></section>
 
+    <section id="contact"><div class="wrap">
+  <h2>Composez votre projet</h2>
+  <p class="intro">Cochez vos services, choisissez devis ou rendez-vous, laissez vos coordonnées. Le total se met à jour tout de suite — devis gratuit, sans engagement.</p>
+  <div class="cfg" id="cfgApp"></div>
+  <p class="note" style="text-align:center;margin-top:20px">Ou écrivez-nous directement : <a href="https://wa.me/596696482678">WhatsApp</a> · <a href="mailto:ilotech.contact@gmail.com">Email</a></p>
+</div></section>
+
     <section id="offres"><div class="wrap">
       <h2>Ce que nous faisons pour vous</h2><p class="intro">Un seul interlocuteur pour votre visibilité, vos contenus et l’automatisation de votre entreprise.</p>
       <article class="vt" id="reseaux" style="--c:#2b8cff">
@@ -293,7 +295,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <p class="vt-l">Ce que vous obtenez</p>
         <ul class="vt-o"><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Calendrier mensuel</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></span>Tous vos réseaux</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 4a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6"/></svg></span>Plusieurs comptes</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Bilan mensuel</li></ul>
         <div class="vt-p"><div class="p2">Compte ou marque en plus · 79 €/mois</div><div class="p1"><small>À partir de</small><b>149 €</b><em>/mois</em></div></div>
-        <a class="vt-cta" href="#contact">Lancer mes réseaux <span aria-hidden="true">↗</span></a>
+        <a class="vt-cta" href="#contact" data-cfg-sel="reseaux">Lancer mes réseaux <span aria-hidden="true">↗</span></a>
       </div>
       <div class="vt-r"><div class="vt-pan"><span class="puce p0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Lun · Reel</span><span class="puce p1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Mer · Carrousel</span><span class="puce p2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Ven · Story</span><div class="mq"><div class="mq-barre"><i></i><i></i><i></i> Calendrier de publication</div><div class="mq-corps">
            <div class="mq-ligne"><span>Lun 08:00 · Reel « Astuce Wi-Fi »</span><span class="tag">Instagram</span></div>
@@ -309,7 +311,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <p class="vt-l">Ce que vous obtenez</p>
         <ul class="vt-o"><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span>8 vidéos courtes</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></svg></span>8 visuels</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l7 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></span>Voix et musique</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>Faits vérifiés</li></ul>
         <div class="vt-p"><div class="p2">Version créole ou anglaise · +49 €/mois</div><div class="p1"><small>À partir de</small><b>199 €</b><em>/mois</em></div></div>
-        <a class="vt-cta" href="#contact">Créer mes contenus <span aria-hidden="true">↗</span></a>
+        <a class="vt-cta" href="#contact" data-cfg-sel="contenus">Créer mes contenus <span aria-hidden="true">↗</span></a>
       </div>
       <div class="vt-r"><div class="vt-pan"><span class="puce p0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>♪ Musique libre</span><span class="puce p1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Sous-titres</span><span class="puce p2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Format 9:16</span><div class="tel"><div style="position:absolute;inset:0;background:linear-gradient(160deg,#2b8cff,#f59e0b);display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:#fff">
            <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px"><i style="flex:1;height:3px;background:#fff;border-radius:2px"></i><i style="flex:1;height:3px;background:rgba(255,255,255,.4);border-radius:2px"></i><i style="flex:1;height:3px;background:rgba(255,255,255,.4);border-radius:2px"></i></div>
@@ -322,7 +324,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <p class="vt-l">Ce que vous obtenez</p>
         <ul class="vt-o"><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Programmé à l’avance</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg></span>Tous les réseaux</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></span>Story automatique</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>Aucun oubli</li></ul>
         <div class="vt-p"><div class="p2">Avec les offres mensuelles</div><div class="p1"><small>Publication</small><b>Inclus</b></div></div>
-        <a class="vt-cta" href="#contact">Automatiser mes publications <span aria-hidden="true">↗</span></a>
+        <a class="vt-cta" href="#contact" data-cfg-sel="publication">Automatiser mes publications <span aria-hidden="true">↗</span></a>
       </div>
       <div class="vt-r"><div class="vt-pan"><span class="puce p0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Instagram ✓</span><span class="puce p1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>TikTok ✓</span><span class="puce p2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>YouTube ✓</span><div class="mq"><div class="mq-barre"><i></i><i></i><i></i> File de publication</div><div class="mq-corps">
            <div class="mq-ligne"><span>Aujourd’hui 08:00</span><span class="ok">✓</span></div>
@@ -338,7 +340,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <p class="vt-l">Ce que vous obtenez</p>
         <ul class="vt-o"><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 4a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6"/></svg></span>CRM rempli tout seul</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/></svg></span>Devis préparés</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span>Relances automatiques</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Rappels WhatsApp</li></ul>
         <div class="vt-p"><div class="p2">Chiffré avant, selon vos outils</div><div class="p1"><small>À partir de</small><b>dès 149 €</b></div></div>
-        <a class="vt-cta" href="#contact">Automatiser mon entreprise <span aria-hidden="true">↗</span></a>
+        <a class="vt-cta" href="#contact" data-cfg-sel="automatisation">Automatiser mon entreprise <span aria-hidden="true">↗</span></a>
       </div>
       <div class="vt-r"><div class="vt-pan"><span class="puce p0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Demande reçue</span><span class="puce p1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Devis prêt</span><span class="puce p2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Facture relancée</span><div class="mq"><div class="mq-barre"><i></i><i></i><i></i> Suivi des clients</div><div class="mq-corps kanban">
            <div><b>Nouveau</b><p>Snack Bèlè</p><p>Gîte Anse Noire</p></div><div><b>Devis</b><p>Garage Lamentin</p><p>Cabinet Ducos</p></div><div><b>Gagné</b><p>Boutique Robert</p></div></div></div></div><p class="vt-leg">Exemple illustratif</p></div>
@@ -350,7 +352,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <p class="vt-l">Ce que vous obtenez</p>
         <ul class="vt-o"><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Réponses 7 j/7</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/></svg></span>Vos informations</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 4a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6"/></svg></span>Main à l’humain</li><li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Données protégées</li></ul>
         <div class="vt-p"><div class="p2">Option du service IA · 390 €</div><div class="p1"><small>À partir de</small><b>dès 149 €</b></div></div>
-        <a class="vt-cta" href="#contact">Créer mon assistant <span aria-hidden="true">↗</span></a>
+        <a class="vt-cta" href="#contact" data-cfg-sel="assistant">Créer mon assistant <span aria-hidden="true">↗</span></a>
       </div>
       <div class="vt-r"><div class="vt-pan"><span class="puce p0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Réponse en 3 s</span><span class="puce p1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Horaires</span><span class="puce p2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Prise de rendez-vous</span><div class="mq"><div class="mq-barre"><i></i><i></i><i></i> Assistant · votre site</div><div class="mq-corps">
            <div class="bulle c">Bonjour, vous êtes ouverts samedi ?</div><div class="bulle ia">Oui, samedi de 8 h à 12 h. Voulez-vous réserver un créneau ?</div>
@@ -378,17 +380,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <section id="pour-qui"><div class="wrap"><h2>Pour qui ?</h2><div class="grille"><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg></div><h3>Commerces et restaurants</h3><p>Être vu tous les jours par les clients du quartier.</p></div><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H5z"/><path d="M10 20v-6h4v6"/></svg></div><h3>Gîtes et locations</h3><p>Remplir le calendrier grâce aux réseaux.</p></div><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 4a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6"/></svg></div><h3>Artisans et indépendants</h3><p>Montrer son travail sans y passer ses soirées.</p></div><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div><h3>PME et associations</h3><p>Une communication régulière et professionnelle.</p></div></div></div></section>
     <section><div class="wrap"><h2>Comment ça se passe</h2><div class="etapes"><div><b>On fait connaissance</b><p>Votre activité, vos clients, votre ton, vos réseaux. 30 minutes, gratuit.</p></div><div><b>Le cerveau de votre marque</b><p>Vos offres, vos photos et vos règles : la base de travail de l’équipe IA.</p></div><div><b>Calendrier validé</b><p>Chaque mois, vous recevez le calendrier. Vous corrigez si besoin.</p></div><div><b>Publication et bilan</b><p>Tout part tout seul, sur tous vos comptes. Bilan chaque mois.</p></div></div></div></section>
     <section id="faq" class="faq"><div class="wrap"><h2>Questions fréquentes</h2><details><summary>Les contenus sont-ils faits par une IA ?</summary><p>Ils sont préparés par des agents d’intelligence artificielle spécialisés, puis relus, corrigés et validés par un humain avant chaque publication.</p></details><details><summary>Sur quels réseaux publiez-vous ?</summary><p>Instagram (posts, reels et stories), Facebook, TikTok, YouTube Shorts, LinkedIn et votre fiche Google, sur un ou plusieurs comptes.</p></details><details><summary>Les stories partent-elles aussi ?</summary><p>Oui : chaque vidéo a sa version story, avec une musique libre de droits intégrée, publiée en même temps.</p></details><details><summary>Y a-t-il un engagement ?</summary><p>Non, les offres mensuelles sont sans engagement.</p></details><details><summary>Pouvez-vous automatiser mon CRM, mes devis et mes factures ?</summary><p>Oui : nous relions vos outils et automatisons les tâches répétitives, avec l’IA là où elle est utile. Chaque automatisation est chiffrée avant.</p></details><details><summary>Travaillez-vous hors de Martinique ?</summary><p>Oui, tout se fait à distance : Guadeloupe, Guyane, Saint-Martin, Saint-Barthélemy et ailleurs.</p></details></div></section>
-    <section id="contact"><div class="wrap">
-  <h2>Composez votre projet</h2>
-  <p class="intro">Choisissez vos services, puis dites-nous si vous voulez un devis ou un rendez-vous. C'est gratuit et sans engagement.</p>
-  <div class="cfg">
-    <ol class="cfg-steps" id="cfgSteps" aria-label="Étapes du devis"></ol>
-    <div class="cfg-err" id="cfgErr" role="alert" hidden></div>
-    <div class="cfg-app" id="cfgApp"></div>
-    <div class="cfg-nav" id="cfgNav"></div>
-  </div>
-  <p class="note" style="text-align:center;margin-top:20px">Ou écrivez-nous directement : <a href="https://wa.me/596696482678">WhatsApp</a> · <a href="mailto:ilotech.contact@gmail.com">Email</a></p>
-</div></section>
   </main>
   <footer><div class="wrap">
     <span>IloTech Digital &amp; Marketing — l’agence marketing d’IloTech · <a href="https://ilo-tech.com/">IloTech</a> · Ducos · Le Robert · Martinique</span>
@@ -399,6 +390,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <script src="/appli.js?v=2" defer></script>
   <script src="espace/config.js" defer></script>
   <script src="espace-lien.js" defer></script>
-  <script src="devis.js?v=1" defer></script>
+  <script src="devis.js?v=2" defer></script>
 </body>
 </html>
