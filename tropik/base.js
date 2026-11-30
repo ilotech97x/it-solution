@@ -199,7 +199,10 @@ function titreBarre() {
     guetteTitre.observe(h1);
   }
 }
-const chargerScript = src => new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+// charge un script (ou une liste, dans l'ordre) à la demande ; saute ceux déjà présents dans la page
+const chargerScript = src => Array.isArray(src)
+  ? src.reduce((p, s) => p.then(() => chargerScript(s)), Promise.resolve())
+  : new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
 // ancienne adresse remplacée par une autre : sans laisser d'étape dans l'historique (le retour ne ramène pas ici)
 const rediriger = h => location.replace(h);
 function revenir() { if ((history.state?.rang || 1) > 1) history.back(); else aller(APP.parent ? APP.parent(location.hash) : '#/'); }

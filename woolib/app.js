@@ -7,9 +7,18 @@
 // univers déclarés par leur fichier .js : code → { routes, zone, accueil, pro }
 const MODULES = {};
 function declarerUnivers(code, m) { MODULES[code] = m; }
+// routes et zone des univers, connues avant le chargement de leur fichier (chargement différé : la zone et l'accueil restent justes dès le premier écran)
+const UNIVERS = [
+  ['food', /^#\/(manger|commerce|resto|suivi|commandes|pro)\b/, 'food', '#/manger'],
+  ['move', /^#\/(bouger|move|woulib|course|courses|chauffeur|livreur|covoiturage|livraison|partage|admin\/woulib|gps)\b/, 'move', '#/bouger'],
+  ['express', /^#\/(express|colis)\b/, 'move', '#/express']
+];
+const universDe = h => UNIVERS.find(([, r]) => r.test(h));
 // registre lu dans la base (statut, ouverture par territoire) ; repli si la base ne répond pas.
 // BASE_V2 : la base a reçu univers.sql, move.sql et food.sql à jour (sinon les fonctions qui en dépendent restent masquées)
 let REGISTRE = null, BASE_V2 = false, BOUTIQUES = false, PROD_V1 = false, PAY2 = false, MAISON24 = false;   // PROD_V1 : production.sql installé (paiements, conditions acceptées, espace livreur, carte live) ; PAY2 : paiement2.sql (carte réservée puis débitée à l'acceptation) ; MAISON24 : maison_h24.sql (plats maison 24 h/24)
+// minuteries partagées entre les univers, déclarées ici pour rester accessibles avant le chargement différé de food.js et move.js (quitter() les arrête)
+let suivi = null, minuterie = null, suiviGps = null;
 // LANC : mode lancement (lancement.sql, woulib_lancement()) : { maison, restaurants, courses, commerce, colis, mobility, maison_id }.
 // undefined = pas encore su ; null = lancement.sql pas installé (tout reste ouvert, comme avant). Gardé sur l'appareil pour que la barre du bas soit juste dès le premier écran.
 let LANC = (() => { try { const v = localStorage.getItem('wl-lanc'); return v === null ? undefined : JSON.parse(v); } catch (e) { return undefined; } })();
@@ -86,6 +95,12 @@ function rubriqueDe(h) {
   return o || (/^#\/(resto|suivi|recherche)\b/.test(p) ? derniereRubrique : null);
 }
 const BIENTOT_ONGLETS = ['commerce', 'colis', 'mobility'], ONGLET_MODULE = { '#/commerce': 'commerce', '#/express': 'colis', '#/bouger': 'mobility' };
+// fichiers chargés à la première ouverture (différés) : chaque univers charge d'abord ses dépendances communes (lancement, production, preuves), puis son code, dans l'ordre.
+const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=4', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=24', DF_MOVE = 'move.js?v=23', DF_EXPRESS = 'express.js?v=15';
+const MOD_FOOD = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD];
+const MOD_MOVE = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE];
+const MOD_EXPRESS = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE, DF_EXPRESS];   // Express réutilise roles() et lienGps() de Move
+const MOD_TOUT = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD, DF_MOVE, DF_EXPRESS];   // Activité : les statuts des trois univers
 const APP = {
   nom: 'Woolib', titre: 'Woolib — repas livrés, VTC, taxis et GPS', accueilConnecte: '#/', apresInscription: '#/bienvenue', pourTel: 'que le restaurant, le chauffeur ou le livreur puisse vous joindre',
   menu: () => [],
@@ -105,9 +120,18 @@ const APP = {
     const t = territoireActif(); b.innerHTML = `${ICO.pin}<span>${esc(t)}</span>${ICO.bas}`; b.setAttribute('aria-label', `Choisir le territoire, actuellement ${t}`);
   },
   icones: () => ICO,
-  differes: { gps: 'gps.js?v=7', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=5', recherche: 'recherche.js?v=2', pro: 'pro.js?v=5' },   // chargés à la première ouverture
+  differes: {
+    // univers chargés à la première ouverture de leurs pages (dépendances communes déjà dans la liste)
+    manger: MOD_FOOD, commerce: MOD_FOOD, resto: MOD_FOOD, suivi: MOD_FOOD, commandes: MOD_FOOD,
+    bouger: MOD_MOVE, move: MOD_MOVE, woulib: MOD_MOVE, course: MOD_MOVE, courses: MOD_MOVE, chauffeur: MOD_MOVE, livraison: MOD_MOVE, partage: MOD_MOVE,
+    livreur: MOD_MOVE, covoiturage: MOD_MOVE,
+    express: MOD_EXPRESS, colis: MOD_EXPRESS,
+    bientot: [DF_LAN], lancement: [DF_LAN],
+    pro: [...MOD_FOOD, 'pro.js?v=5'], recherche: [...MOD_FOOD, 'recherche.js?v=2'],
+    gps: 'gps.js?v=7', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=5'
+  },   // chargés à la première ouverture (l'activité, page d'app.js, charge elle-même les trois univers)
   // bouton retour d'une page ouverte directement (lien partagé) : l'accueil de son univers
-  parent: h => Object.values(MODULES).find(m => m.routes.test(h.split('?')[0]))?.accueil || '#/',
+  parent: h => universDe(h.split('?')[0])?.[3] || '#/',
   // à chaque changement de page : arrêter les rafraîchissements, couper le GPS hors des pages qui guident, couleurs de l'univers visité
   quitter: h => {
     clearInterval(suivi); suivi = null; clearInterval(minuterie); minuterie = null;
@@ -115,8 +139,8 @@ const APP = {
     const a = document.getElementById('app'); if (a) a.oninput = a.onsubmit = a.onclick = a.onchange = null;   // réactions propres à une page
     if (h !== '#/chauffeur' && !h.startsWith('#/livraison/') && suiviGps !== null) { navigator.geolocation.clearWatch(suiviGps); suiviGps = null; }
     if (!h.startsWith('#/gps') && typeof arreterGuidage === 'function') arreterGuidage();
-    const m = Object.values(MODULES).find(x => x.routes.test(h));
-    document.body.dataset.zone = m?.zone || 'accueil';
+    const m = universDe(h);
+    document.body.dataset.zone = m?.[2] || 'accueil';
     document.body.dataset.page = h.split('?')[0].split('/')[1] || 'accueil';   // téléphone : pied de page seulement sur l'accueil
   },
   pages: {}
@@ -270,7 +294,7 @@ document.addEventListener('click', async e => {
 // activité : tout ce qui est en cours puis l'historique, toutes les applis de Woolib mélangées (comme l'onglet « Activité » d'une appli)
 APP.pages.activite = async () => {
   if (!exigeCompte()) return;
-  attente(); await chargerRegistre();
+  attente(); await chargerRegistre(); await chargerScript(MOD_TOUT);   // les statuts des trois univers (commandes, trajets, colis), chargés ici car la page vit dans app.js
   const [cmd, crs, cls] = await Promise.all([
     q(sb.from('commandes').select('id, statut, total, created_at, mode, restaurant_id, restaurants(*)').eq('client_id', moi.id).order('created_at', { ascending: false }).limit(30)).catch(() => []),
     q(sb.from('courses').select('id, statut, prix_estime, created_at, depart_txt, arrivee_txt').eq('client_id', moi.id).order('created_at', { ascending: false }).limit(30)).catch(() => []),

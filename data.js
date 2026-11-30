@@ -45,8 +45,8 @@ const ENTREPRISE = {
 const HORAIRES = { 1: [8, 17], 2: [8, 17], 3: [8, 17], 4: [8, 17], 5: [8, 17], 6: [8, 12] };
 
 const AGENCES = {
-  ducos:  { nom: 'Ducos',     de: 'de Ducos',  detail: 'Sud et Centre',      tel: '0696 48 26 78' },
-  robert: { nom: 'Le Robert', de: 'du Robert', detail: 'Atlantique et Nord', tel: '0696 48 26 78' }
+  ducos:  { nom: 'Ducos',     de: 'de Ducos',  detail: 'Sud et Centre',      tel: '0696 48 26 78', lat: 14.5754, lng: -60.9772 },
+  robert: { nom: 'Le Robert', de: 'du Robert', detail: 'Atlantique et Nord', tel: '0696 48 26 78', lat: 14.6775, lng: -60.9408 }
 };
 
 // Frais de déplacement par zone (aller-retour, par intervention)
@@ -57,21 +57,21 @@ const ZONES = {
   nord:   { nom: 'Nord',             prix: 25, delai: 'Sous 48 à 72 h' }
 };
 
-// [commune, zone, agence la plus proche]
+// [commune, zone, agence la plus proche, latitude, longitude] — coordonnées du centre-ville, pour estimer les distances
 const COMMUNES = [
-  ['Ducos', 'agence', 'ducos'], ['Le Robert', 'agence', 'robert'],
-  ['Fort-de-France', 'centre', 'ducos'], ['Le Lamentin', 'centre', 'ducos'], ['Schœlcher', 'centre', 'ducos'],
-  ['Saint-Joseph', 'centre', 'robert'], ['Le François', 'centre', 'robert'], ['Rivière-Salée', 'centre', 'ducos'],
-  ['Saint-Esprit', 'centre', 'ducos'],
-  ['Les Trois-Îlets', 'sud', 'ducos'], ["Les Anses-d'Arlet", 'sud', 'ducos'], ['Le Diamant', 'sud', 'ducos'],
-  ['Sainte-Luce', 'sud', 'ducos'], ['Rivière-Pilote', 'sud', 'ducos'], ['Le Marin', 'sud', 'ducos'],
-  ['Sainte-Anne', 'sud', 'ducos'], ['Le Vauclin', 'sud', 'robert'],
-  ['La Trinité', 'nord', 'robert'], ['Le Gros-Morne', 'nord', 'robert'], ['Sainte-Marie', 'nord', 'robert'],
-  ['Le Marigot', 'nord', 'robert'], ['Le Lorrain', 'nord', 'robert'], ['Basse-Pointe', 'nord', 'robert'],
-  ['Ajoupa-Bouillon', 'nord', 'robert'], ['Macouba', 'nord', 'robert'], ["Grand'Rivière", 'nord', 'robert'],
-  ['Le Morne-Rouge', 'nord', 'robert'], ['Saint-Pierre', 'nord', 'ducos'], ['Le Prêcheur', 'nord', 'ducos'],
-  ['Le Carbet', 'nord', 'ducos'], ['Bellefontaine', 'nord', 'ducos'], ['Case-Pilote', 'nord', 'ducos'],
-  ['Le Morne-Vert', 'nord', 'ducos'], ['Fonds-Saint-Denis', 'nord', 'ducos']
+  ['Ducos', 'agence', 'ducos', 14.5754, -60.9772], ['Le Robert', 'agence', 'robert', 14.6775, -60.9408],
+  ['Fort-de-France', 'centre', 'ducos', 14.6160, -61.0580], ['Le Lamentin', 'centre', 'ducos', 14.6150, -60.9960], ['Schœlcher', 'centre', 'ducos', 14.6170, -61.1000],
+  ['Saint-Joseph', 'centre', 'robert', 14.6660, -61.0340], ['Le François', 'centre', 'robert', 14.6150, -60.9020], ['Rivière-Salée', 'centre', 'ducos', 14.5270, -60.9780],
+  ['Saint-Esprit', 'centre', 'ducos', 14.5620, -60.9360],
+  ['Les Trois-Îlets', 'sud', 'ducos', 14.5380, -61.0340], ["Les Anses-d'Arlet", 'sud', 'ducos', 14.4900, -61.0800], ['Le Diamant', 'sud', 'ducos', 14.4800, -61.0260],
+  ['Sainte-Luce', 'sud', 'ducos', 14.4680, -60.9210], ['Rivière-Pilote', 'sud', 'ducos', 14.4870, -60.9030], ['Le Marin', 'sud', 'ducos', 14.4710, -60.8680],
+  ['Sainte-Anne', 'sud', 'ducos', 14.4350, -60.8780], ['Le Vauclin', 'sud', 'robert', 14.5450, -60.8380],
+  ['La Trinité', 'nord', 'robert', 14.7360, -60.9630], ['Le Gros-Morne', 'nord', 'robert', 14.7070, -61.0030], ['Sainte-Marie', 'nord', 'robert', 14.7830, -60.9960],
+  ['Le Marigot', 'nord', 'robert', 14.8220, -61.0290], ['Le Lorrain', 'nord', 'robert', 14.8330, -61.0550], ['Basse-Pointe', 'nord', 'robert', 14.8690, -61.1210],
+  ['Ajoupa-Bouillon', 'nord', 'robert', 14.8140, -61.1250], ['Macouba', 'nord', 'robert', 14.8770, -61.1400], ["Grand'Rivière", 'nord', 'robert', 14.8740, -61.1770],
+  ['Le Morne-Rouge', 'nord', 'robert', 14.7760, -61.1350], ['Saint-Pierre', 'nord', 'ducos', 14.7430, -61.1750], ['Le Prêcheur', 'nord', 'ducos', 14.8010, -61.2240],
+  ['Le Carbet', 'nord', 'ducos', 14.7130, -61.1810], ['Bellefontaine', 'nord', 'ducos', 14.6740, -61.1610], ['Case-Pilote', 'nord', 'ducos', 14.6420, -61.1390],
+  ['Le Morne-Vert', 'nord', 'ducos', 14.7060, -61.1460], ['Fonds-Saint-Denis', 'nord', 'ducos', 14.7320, -61.1320]
 ];
 
 // modes : où le service peut être réalisé (site = chez le client, atelier = dépôt en agence, distance = télé-assistance)

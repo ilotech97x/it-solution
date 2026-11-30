@@ -1373,6 +1373,12 @@ body.grand .g5{grid-template-columns:repeat(3,minmax(0,1fr))}
 .aff-groupe{display:flex;flex-wrap:wrap;gap:6px}
 .aff-choix{min-height:44px;padding:0 14px;border:1.5px solid var(--line-2);border-radius:999px;background:transparent;color:var(--text);font:600 13.5px var(--sans);cursor:pointer}
 .aff-choix[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.aff-select{min-height:44px;padding:0 12px;border:1.5px solid var(--line-2);border-radius:12px;background:var(--surface-3);color:var(--text);font:600 14px var(--sans);cursor:pointer}
+.aff-select:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.aff-pos{display:inline-flex;align-items:center;gap:6px}
+.aff-pos .ico{width:18px;height:18px}
+.carte-dist{display:flex;align-items:center;gap:6px;margin:0 0 4px;color:var(--muted);font:600 12px/1.4 var(--sans)}
+.carte-dist::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--t,var(--primary))}
 .f-digital{margin:0;font-size:13.5px}
 .f-digital .link{font-weight:700;display:inline-flex;align-items:center;min-height:44px}
 

@@ -170,7 +170,7 @@ const ETAPES = [['envoyee', '📨', 'Envoyée'], ['acceptee', '👍', 'Acceptée
 const ST_CMD = { envoyee: ['att', 'Envoyée'], acceptee: ['ok', 'Acceptée'], refusee: ['ko', 'Refusée'], en_preparation: ['ok', 'En cuisine'], prete: ['ok', 'Prête'], en_livraison: ['ok', 'En route'],
   livree: ['gris', 'Livrée'], retiree: ['gris', 'Retirée'], annulee: ['ko', 'Annulée'] };
 const ST_RESTO = { brouillon: ['gris', 'Brouillon'], en_attente: ['att', 'En validation'], publie: ['ok', 'En ligne'], refuse: ['ko', 'Refusé'], pause: ['gris', 'En pause'] };
-let suivi = null;   // minuterie de rafraîchissement (suivi de commande, tableau du restaurateur)
+// suivi : minuterie de rafraîchissement (suivi de commande, tableau du restaurateur), déclarée dans app.js pour rester accessible avant le chargement différé
 
 // panier : gardé sur l'appareil, un par restaurant
 const panier = { lire: r => { try { return JSON.parse(localStorage.getItem('kvPanier-' + r)) || {}; } catch (e) { return {}; } }, ecrire: (r, p) => { try { localStorage.setItem('kvPanier-' + r, JSON.stringify(p)); if (Object.keys(p).length) localStorage.setItem('kvPanierDernier', r); } catch (e) { /* stockage indisponible */ } } };

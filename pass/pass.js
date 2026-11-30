@@ -112,6 +112,11 @@ async function envoyerPhoto(f) {
   const chemin = `${moi.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
   await q(sb.storage.from('photos').upload(chemin, await reduire(f), { contentType: 'image/jpeg' })); return chemin;
 }
+// bibliothèque QR code (lib/qrcode.js), chargée seulement quand un billet s'affiche (Mes billets, impression, invitation)
+function chargerQRCode() {
+  if (window.qrcode) return Promise.resolve(window.qrcode);
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'lib/qrcode.js?v=1.4.4'; s.onload = () => ok(window.qrcode); s.onerror = ko; document.head.appendChild(s); });
+}
 const qrSvg = code => { const qr = window.qrcode(0, 'M'); qr.addData(code); qr.make(); return qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); };
 const ICO_DRAPEAU = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
 // base v3 (pass/eventpass3.sql : activités encadrées, annulation motivée) installée ? Sans elle, les écrans gardent l'ancienne façon de faire.
@@ -399,6 +404,7 @@ function telechargerIcs(e) {
 // La liste s'affiche d'abord depuis la copie de cet appareil (aussitôt, même sans réseau à l'entrée), puis la version du serveur la remplace
 // et devient la nouvelle copie. Hors connexion, la copie reste, avec ses QR codes ; annuler et le PDF attendent le réseau.
 async function pageBillets() {
+  await chargerQRCode();   // le QR code n'est chargé qu'ici (et à l'impression), pas au démarrage
   const local = billetsLocaux(), copie = local && (!moi || local.uid === moi.id) ? local : null;
   if (copie) dessinerBillets(copie.b, copie.quand, !moi);
   if (!PRET || !moi) { if (!copie) exigeCompte(); return; }
@@ -863,6 +869,7 @@ async function pageNotifs() {
 // ---------------------------------------------------------------- billet imprimable (PDF)
 async function pageImprimer(id) {
   if (!exigeCompte()) return;
+  await chargerQRCode();
   const x = await q(sb.from('billets').select('*, billets_types(nom), evenements(*)').eq('id', id).maybeSingle());
   if (!x) return vue('<div class="wrap vide-etat" style="margin-top:30px"><h3>Billet introuvable</h3></div>');
   const e = x.evenements;
@@ -924,6 +931,7 @@ async function pagePromo(id) {
   $('#fInv').addEventListener('submit', async ev => {
     ev.preventDefault(); const d = Object.fromEntries(new FormData(ev.target));
     try {
+      await chargerQRCode();
       const [b] = await q(sb.rpc('inviter', { evt: id, nom_invite: d.nom, adresse: d.email || null }));
       $('#invite').innerHTML = `<div class="billet"><div class="qr">${qrSvg(b.code)}</div><div><h3>Invitation · ${esc(b.titulaire)}</h3><div class="code">${esc(b.code)}</div>
         <p class="muted">${b.acheteur === moi.id ? 'L’invité n’a pas de compte : faites une capture de ce billet et envoyez-la-lui.' : 'Billet envoyé dans « Mes billets » de l’invité.'}</p></div></div>`;

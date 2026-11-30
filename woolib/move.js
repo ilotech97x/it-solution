@@ -13,7 +13,8 @@ const lienGps = (lat, lng, nom) => lat == null ? '' : `#/gps?${new URLSearchPara
 const AEROPORTS = { Martinique: ['Aéroport Aimé Césaire, Le Lamentin', 14.591, -60.9966], Guadeloupe: ['Aéroport Pôle Caraïbes, Les Abymes', 16.2653, -61.5272],
   Guyane: ['Aéroport Félix Éboué, Matoury', 4.8198, -52.3604], 'Saint-Martin': ['Aéroport de Grand-Case', 18.1006, -63.0475], 'Saint-Barthélemy': ['Aéroport Rémy de Haenen, Saint-Jean', 17.9044, -62.8436],
   'La Réunion': ['Aéroport Roland Garros, Sainte-Marie', -20.8871, 55.5103], Mayotte: ['Aéroport de Dzaoudzi-Pamandzi', -12.8047, 45.2811] };
-let minuterie = null, suiviGps = null;
+// minuterie et suiviGps : déclarés dans app.js pour rester accessibles avant le chargement différé (quitter() les arrête)
+
 
 
 // ---------------------------------------------------------------- Bouger : un seul formulaire, trois modes séparés (AUDIT partie 2.4)

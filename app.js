@@ -34,7 +34,7 @@ const DEFAULT = {
   d: { appType: '', mode: 'site', commune: '', agence: 'ducos', creneau: '', date: '', type: 'individual', budget: 'medium', appareil: '', desc: '', contrat: false, name: '', email: '', phone: '', address: '', pref: 'whatsapp', consent: false, website: '', chatMsg: MESSAGES_WA[0][1], chatCommune: '' }
 };
 let state = load();
-state.filtre = 'all'; state.q = ''; state.pub = ''; state.mode = ''; state.aff = false;   // le filtre vient de l'adresse (#filtre=web), jamais du brouillon
+state.filtre = 'all'; state.q = ''; state.pub = ''; state.mode = ''; state.domicile = ''; state.rayon = ''; state.aff = false;   // le filtre vient de l'adresse (#filtre=web), jamais du brouillon
 // hauteur de l'en-tête : l'outil occupe exactement le reste du premier écran
 const hautEntete = () => { try { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--haut-entete', h.offsetHeight + 'px'); } catch (e) {} };
 window.addEventListener('resize', hautEntete); setTimeout(hautEntete, 0);
@@ -443,10 +443,26 @@ const MOTS_VIDES = new Set('mon ma mes ton ta le la les un une des du de d l je 
 const racineMot = t => { const r = t.replace(/(ations?|ions?|ant|er|ez|es|s|e|x)$/, ''); return t.length > 5 && r.length >= 4 ? r : t; };
 const publie = id => CATEGORIES.some(c => !c.bientot && c.services.includes(id));
 const idsFamille = f => f.services.filter(publie);
-// filtres facultatifs « Affiner » : public (particulier / professionnel) et lieu (domicile / distance / agence) ; jamais obligatoires
+// filtres facultatifs « Affiner » : public (particulier / professionnel), lieu (domicile / distance / agence) et distance autour d'une commune ; jamais obligatoires
 const publicOk = id => !state.pub || (state.pub === 'pro' ? !PUBLIC_PART_SEUL.includes(id) : !PUBLIC_PRO_SEUL.includes(id));
 const modeOk = id => !state.mode || ((svc(id) || {}).modes || []).includes(state.mode);
-const affinerOk = id => publicOk(id) && modeOk(id);
+// distance (km) entre deux points [lat, lng] — formule de Haversine (estimation, à vol d'oiseau)
+const distKm = (a, b) => {
+  const rad = x => x * Math.PI / 180, dLat = rad(b[0] - a[0]), dLng = rad(b[1] - a[1]);
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+};
+const domCommune = () => (state.domicile ? commune(state.domicile) : null);
+// distance entre le client et son service : à distance = 0 km (partout) ; sur place / en agence = trajet entre la commune et l'agence qui la dessert
+const distOf = id => {
+  const c = domCommune(); if (!c) return null;
+  if (((svc(id) || {}).modes || []).includes('distance')) return 0;
+  const ag = AGENCES[c[2]] || AGENCES.ducos;
+  return Math.round(distKm([c[3], c[4]], [ag.lat, ag.lng]));
+};
+const RAYONS = [['', 'Toute l’île'], ['10', '≤ 10 km'], ['20', '≤ 20 km'], ['30', '≤ 30 km']];
+const distanceOk = id => { const c = domCommune(); if (!c || !state.rayon) return true; const d = distOf(id); return d === null || d <= +state.rayon; };
+const affinerOk = id => publicOk(id) && modeOk(id) && distanceOk(id);
 const dansCatalogue = id => FAMILLES.some(f => f.services.includes(id));
 const idsAussi = f => SERVICES.map(s => s.id).filter(id => publie(id) && (AUSSI[id] || []).includes(f.id));
 let INDEX_RECH = null, INTENT_N = null;
@@ -500,14 +516,19 @@ function texteCompte(nb) {
   if (state.filtre !== 'all') { const f = FAMILLES.find(x => x.id === state.filtre); return pluriel(nb[state.filtre], 'service', 'services') + (f ? ` dans « ${esc(f.nom)} »` : '') + pour; }
   return pluriel(nb.all, 'service', 'services') + ' et ' + pluriel(q ? nb.packs : PACKS.length, 'formule', 'formules') + pour;
 }
-const filtreActif = () => state.q.trim() !== '' || state.filtre !== 'all' || !!state.pub || !!state.mode;
+const filtreActif = () => state.q.trim() !== '' || state.filtre !== 'all' || !!state.pub || !!state.mode || !!state.domicile || !!state.rayon;
 function barreFiltres() {
   const nb = comptes();
   const bouton = (id, nom, n, t, icone, titre) => `<button type="button" id="filtre-${id}" class="filter ${state.filtre === id ? 'selected' : ''}" data-filter="${id}" aria-pressed="${state.filtre === id}" style="--t:${t}"${titre ? ` title="${esc(titre)}"` : ''}><em class="f-nb" aria-label="résultats">${n}</em>${ico(icone)}<span class="f-nom">${esc(nom)}</span></button>`;
   const choix = (att, val, lib) => `<button type="button" class="aff-choix" data-${att}="${val}" aria-pressed="${state[att === 'pub' ? 'pub' : 'mode'] === val}">${lib}</button>`;
-  const blocAffiner = `<details class="affiner" id="affiner" ${state.aff || state.pub || state.mode ? 'open' : ''}><summary>Affiner <span class="muted">(facultatif)</span>${state.pub || state.mode ? ' <em class="aff-actif">actif</em>' : ''}</summary>
+  const blocAffiner = `<details class="affiner" id="affiner" ${state.aff || state.pub || state.mode || state.domicile || state.rayon ? 'open' : ''}><summary>Affiner <span class="muted">(facultatif)</span>${state.pub || state.mode || state.domicile || state.rayon ? ' <em class="aff-actif">actif</em>' : ''}</summary>
       <div class="aff-corps"><div class="aff-groupe" role="group" aria-label="Pour qui">${choix('pub', 'part', 'Particulier')}${choix('pub', 'pro', 'Professionnel')}</div>
-      <div class="aff-groupe" role="group" aria-label="Où a lieu le service">${Object.entries(MODES).map(([k, m]) => choix('mode', k, k === 'site' ? 'À domicile' : m.label)).join('')}</div></div></details>`;
+      <div class="aff-groupe" role="group" aria-label="Où a lieu le service">${Object.entries(MODES).map(([k, m]) => choix('mode', k, k === 'site' ? 'À domicile' : m.label)).join('')}</div>
+      <div class="aff-groupe aff-lieu" role="group" aria-label="Où êtes-vous"><label class="sr-only" for="f-domicile">Votre commune</label>
+        <select id="f-domicile" class="aff-select" data-domicile aria-label="Votre commune"><option value="">Ma commune — toute l’île</option>${COMMUNES.map(c => `<option value="${esc(c[0])}" ${c[0] === state.domicile ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select>
+        <label class="sr-only" for="f-rayon">Rayon autour de la commune</label>
+        <select id="f-rayon" class="aff-select" data-rayon aria-label="Rayon autour de la commune">${RAYONS.map(([v, l]) => `<option value="${v}" ${String(state.rayon) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <button type="button" class="aff-choix aff-pos" data-act="maposition">${ico('pin')} Ma position</button></div></div></details>`;
   return `<div class="filtres-row" id="filtres-row">
     <div class="f-recherche"><label class="sr-only" for="svc-q">Rechercher un service ou décrire votre besoin</label>
       <div class="f-champ">${ico('search')}<input type="search" id="svc-q" value="${esc(state.q)}" placeholder="Que souhaitez-vous faire ? Wi-Fi, PC lent, caméras…" autocomplete="off" enterkeyhint="search" aria-describedby="svc-compte"></div></div>
@@ -527,7 +548,7 @@ const vuePacks = list => `<p class="fam-desc">Formules tout compris à prix fixe
     <p class="pack-liens"><span>Services inclus :</span> ${Object.keys(p.items).filter(id => svc(id)).map(id => `<button type="button" class="link" data-voir="${id}">${esc(svc(id).nom)}</button>`).join('')}</p></div>`).join('')}</div>`;
 function aucunResultat() {
   const pk = state.filtre === 'packs';
-  if (!state.q.trim() && (state.pub || state.mode)) return `<div class="notice f-vide"><p><b>Aucun service ne correspond à ce choix.</b> Retirez un choix « Affiner » pour voir plus de services.</p>
+  if (!state.q.trim() && (state.pub || state.mode || state.domicile || state.rayon)) return `<div class="notice f-vide"><p><b>Aucun service ne correspond à ce choix.</b> Retirez un choix « Affiner » pour voir plus de services.</p>
     <div class="f-vide-actions"><button type="button" class="link" data-act="raz-filtres">Tout afficher</button></div></div>`;
   return `<div class="notice f-vide"><p><b>${pk ? 'Aucune formule' : 'Aucun service'} ne correspond à « ${esc(state.q)} ».</b> Essayez un mot plus simple (Wi-Fi, PC, caméra, site…), ou dites-nous votre besoin : devis gratuit, réponse rapide.</p>
     <div class="f-vide-actions"><button type="button" class="btn btn-wa" data-act="chat">${ico('chat')}<span>Écrire sur WhatsApp</span></button>
@@ -535,7 +556,7 @@ function aucunResultat() {
     <button type="button" class="link" data-act="raz-filtres">Tout afficher</button></div></div>`;
 }
 function listeServices() {
-  const r = rechercher(state.q), tri = ids => { ids = ids.filter(affinerOk); return r ? ids.filter(id => r.sc[id] > 0).sort((a, b) => r.sc[b] - r.sc[a]) : ids; };
+  const r = rechercher(state.q), tri = ids => { ids = ids.filter(affinerOk); if (r) return ids.filter(id => r.sc[id] > 0).sort((a, b) => r.sc[b] - r.sc[a]); if (domCommune()) return ids.sort((a, b) => (distOf(a) ?? 1e9) - (distOf(b) ?? 1e9)); return ids; };
   const packsOk = PACKS.filter(p => !r || r.packs[p.id]);
   if (state.filtre === 'packs') return packsOk.length ? vuePacks(packsOk) : aucunResultat();
   if (state.filtre === 'all') {
@@ -595,12 +616,14 @@ function voirService(id) {
 // carte d'un service : image à gauche (photo de la catégorie pour le 1er service, sinon illustration), texte à droite
 function carteService(x, c, on, inPack) {
   const t = themeOf(x.id);
+  const dc = domCommune(), dist = dc ? distOf(x.id) : null;
+  const distLabel = dist === null ? '' : `<span class="carte-dist">${dist === 0 ? 'À distance · partout' : `≈ ${dist} km · agence ${esc(AGENCES[dc[2]].nom)}`}</span>`;
   const media = PHOTOS_SVC[x.id] ? `<img class="illu photo carte-photo" src="img/photos/svc-${x.id}-s.webp" alt="${esc(x.nom)} (illustration)" width="246" height="278" loading="lazy" decoding="async">`
     : c.services[0] === x.id && photoCat(c) ? photoCat(c, 'carte-photo') : illustration({ id: 's-' + x.id, icon: x.icon, badge: c.badge, couleur: t }, 'bande');
   return `<label class="tile service carte ${on ? 'on' : ''} ${inPack ? 'included' : ''} ${x.id === dernierAjout ? 'vient' : ''}" id="svc-${x.id}" style="--t:${t}">
     <input type="checkbox" name="svc" value="${x.id}" ${on ? 'checked' : ''} ${inPack ? 'disabled' : ''} onchange="toggle('${x.id}')">
     <span class="carte-media">${media}</span>
-    <span class="carte-corps"><b>${esc(x.nom)}</b><span class="carte-desc">${inPack ? '✓ Inclus dans votre formule' : esc(x.desc)}</span>
+    <span class="carte-corps"><b>${esc(x.nom)}</b>${distLabel}<span class="carte-desc">${inPack ? '✓ Inclus dans votre formule' : esc(x.desc)}</span>
       ${inPack ? '' : `<span class="price-row"><span class="mono">${x.base ? 'À partir de ' + fromPrice(x).replace(/^dès /, '') : 'Gratuit'}</span></span>
       <span class="carte-actions"><a class="voir" href="services.html#${x.id}" aria-label="Voir le détail : ${esc(x.nom)}">Voir</a><span class="add">${on ? '✓ Ajouté au devis' : '+ Ajouter au devis'}</span></span>`}</span></label>`;
 }
@@ -853,6 +876,27 @@ function affiner(champ, val) {
   sansSaut(() => { state[champ] = state[champ] === val ? '' : val; state.aff = true; render(); document.querySelector(`[data-${champ}="${val}"]`)?.focus({ preventScroll: true }); });
 }
 document.addEventListener('toggle', e => { if (e.target.id === 'affiner') state.aff = e.target.open; }, true);
+// « Où êtes-vous ? » : commune + rayon pour filtrer et trier par distance ; « Ma position » trouve la commune la plus proche (géolocalisation)
+function setDomicile(v) { sansSaut(() => { state.domicile = v; state.aff = true; render(); document.querySelector('[data-domicile]')?.focus({ preventScroll: true }); }); }
+function setRayon(v) { sansSaut(() => { state.rayon = v; state.aff = true; render(); document.querySelector('[data-rayon]')?.focus({ preventScroll: true }); }); }
+function maPosition() {
+  if (!navigator.geolocation) return error('La géolocalisation n’est pas disponible sur cet appareil. Choisissez votre commune dans la liste.');
+  toast('Localisation en cours…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude: la, longitude: lo } = pos.coords;
+    let best = null, bestD = Infinity;
+    COMMUNES.forEach(c => { const d = distKm([la, lo], [c[3], c[4]]); if (d < bestD) { bestD = d; best = c; } });
+    if (!best) return error('Position introuvable. Choisissez votre commune dans la liste.');
+    state.domicile = best[0]; state.aff = true; stat('position', best[0]);
+    render();
+  }, () => error('Position introuvable. Choisissez votre commune dans la liste.'), { timeout: 8000, maximumAge: 300000 });
+}
+// sélecteurs « Où êtes-vous ? » : écoutés au changement (aucun onclick en ligne, CSP stricte)
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-domicile],[data-rayon]');
+  if (!s) return;
+  if ('domicile' in s.dataset) setDomicile(s.value); else setRayon(s.value);
+});
 function choisirFiltre(id, gardeRecherche) { sansSaut(() => { if (!gardeRecherche) state.q = ''; setFiltre(id); render(); document.getElementById('filtre-' + state.filtre)?.focus({ preventScroll: true }); }); }
 // anciens liens : un pôle (menu, ?pole=) ou une catégorie (carrousel, ?cat=) ouvre la famille de son premier service
 function setUniv(u) { const c = CATEGORIES.find(x => x.univers === u && !x.bientot); if (c) { choisirFiltre(filtreDe(c.services[0])); stat('pole', u); } }
@@ -870,7 +914,8 @@ function setCat(c) { const x = CATEGORIES.find(y => y.id === c && !y.bientot); i
     if (b.dataset.menuUniv) { $('menuSite').close(); setUniv(b.dataset.menuUniv); return scrollTo({ top: 0, behavior: 'smooth' }); }
     e.preventDefault();
     const a = b.dataset.act;
-    if (a === 'raz-filtres') { state.pub = ''; state.mode = ''; choisirFiltre('all'); }
+    if (a === 'raz-filtres') { state.pub = ''; state.mode = ''; state.domicile = ''; state.rayon = ''; choisirFiltre('all'); }
+    else if (a === 'maposition') maPosition();
     else if (a === 'home') home();
     else if (a === 'chat') openChat();
     else if (a === 'symptomes') setTab('symptomes');
