@@ -49,18 +49,20 @@
   const DEFAUT = { kind: 'devis', sel: [], pack: null, date: '', creneau: '', name: '', phone: '', email: '', pref: 'whatsapp', msg: '', consent: false };
   let state = structuredClone(DEFAUT);
   let sending = false;
+  let apercu = false;   // aperçu du devis sans coordonnées
 
   const $ = id => document.getElementById(id);
 
   /* squelette (deux colonnes) : services à gauche, choix + coordonnées à droite */
   const SKELETON = `<div class="cfg-g">
       <h3 class="cfg-titre">1 · Vos services</h3>
-      <div id="cfgCartes"></div>
+      <div class="cfg-cartes" id="cfgCartes"></div>
     </div>
     <div class="cfg-d">
       <div class="cfg-resume" id="cfgResume"></div>
+      <div id="cfgApercu"></div>
       <h3 class="cfg-titre">2 · Devis ou rendez-vous</h3>
-      <div id="cfgKind"></div>
+      <div class="cfg-kind" id="cfgKind"></div>
       <div id="cfgRdv"></div>
       <h3 class="cfg-titre">3 · Vos coordonnées</h3>
       <div id="cfgForm"></div>
@@ -77,13 +79,13 @@
     let total = 0;
     if (pack) {
       lines.push({ label: 'Formule « ' + pack.nom + ' »', prix: pack.prix, des: !!pack.des, inclus: false });
-      if (!pack.des) total += pack.prix;
+      total += pack.prix;
     }
     SERVICES.forEach(s => {
       if (!state.sel.includes(s.id)) return;
       if (pack && pack.services.includes(s.id)) return;
       lines.push({ label: s.nom, prix: s.prix, des: !!s.des, inclus: !!s.inclus });
-      if (!s.inclus && !s.des) total += s.prix;
+      if (!s.inclus) total += s.prix;
     });
     const des = lines.some(l => l.des);
     return { lines, total, des, n: lines.length };
@@ -112,7 +114,7 @@
       <span class="cfg-formule-note">${esc(f.note)}</span>
       <b>${esc(f.nom)}</b>
       <em>${esc(prix)}</em>
-      <span class="cfg-coche">${on ? '✓' : 'Choisir'}</span>
+      <span class="cfg-coche cfg-coche-txt">${on ? '✓ Choisi' : 'Choisir'}</span>
     </button>`;
   }
 
@@ -120,12 +122,15 @@
     $('cfgCartes').innerHTML = SERVICES.map(carteService).join('') + '<h3 class="cfg-ou">Ou une formule</h3><div class="cfg-formules">' + FORMULES.map(carteFormule).join('') + '</div>';
   }
 
+  const ligneVal = l => l.inclus ? 'Inclus' : (l.des ? 'dès ' : '') + eur(l.prix) + '/mois';
   function renderResume() {
     const r = calc();
-    const labels = r.lines.map(l => l.label).join(', ');
-    $('cfgResume').innerHTML = `<div><span class="cfg-resume-n">${r.n ? r.n + ' sélection' + (r.n > 1 ? 's' : '') : 'Rien de choisi'}</span>
-        ${r.n ? `<span class="cfg-resume-l">${esc(labels)}</span>` : ''}</div>
-      <b>${esc(priceText(r))}</b>`;
+    $('cfgResume').innerHTML = `<div class="cfg-resume-h"><span class="cfg-resume-n">${r.n ? 'Votre sélection' : 'Rien de choisi pour l’instant'}</span><b>${esc(priceText(r))}</b></div>
+      ${r.n ? `<ul class="cfg-resume-ls">${r.lines.map(l => `<li><span>${esc(l.label)}</span><span>${esc(ligneVal(l))}</span></li>`).join('')}</ul>
+        <button type="button" class="cfg-lien" data-nav="apercu">${apercu ? 'Masquer l’aperçu' : 'Voir mon devis tout de suite'}</button>`
+      : '<span class="cfg-resume-l">Cochez un service ou une formule : il s’affiche ici avec son prix.</span>'}
+      <ul class="cfg-garanties"><li>Devis gratuit et sans engagement</li><li>Offres mensuelles résiliables à tout moment</li><li>Réponse rapide, par WhatsApp ou par email</li></ul>`;
+    $('cfgApercu').innerHTML = apercu && r.n ? devisDoc(r, 'APERÇU', {}) : '';
   }
 
   function renderKind() {
@@ -168,13 +173,12 @@
 
   /* ---------- devis document ---------- */
   function devisDoc(r, ref, client) {
-    const val = l => (l.inclus ? 'Inclus' : (l.des ? 'dès ' : '') + eur(l.prix) + '/mois');
-    const rows = r.lines.map(l => `<tr><td>${esc(l.label)}${l.inclus ? '<small>Compris dans une offre mensuelle</small>' : ''}</td><td>${val(l)}</td></tr>`).join('');
+    const rows = r.lines.map(l => `<tr><td>${esc(l.label)}${l.inclus ? '<small>Compris dans une offre mensuelle</small>' : ''}</td><td>${ligneVal(l)}</td></tr>`).join('');
     const total = (r.des ? 'dès ' : '') + eur(r.total) + '/mois';
     return `<article class="cfg-devis" id="cfgDevisDoc">
       <header class="cfg-devis-head">
         <div><b>IloTech Digital &amp; Marketing</b><small>Agence marketing et IA · Martinique · ${esc(CFG.tel)}</small><small>Erwan Labiche, Entrepreneur individuel (EI) · SIRET 104 702 436 00015</small></div>
-        <div class="cfg-devis-meta"><b>DEVIS ESTIMATIF</b><span>N° ${esc(ref)}</span><span>Émis le ${new Date().toLocaleDateString('fr-FR')}</span><span>Valable ${CFG.validiteDevis} jours</span></div>
+        <div class="cfg-devis-meta"><b>${ref === 'APERÇU' ? 'APERÇU DU DEVIS' : 'DEVIS ESTIMATIF'}</b>${ref === 'APERÇU' ? '' : `<span>N° ${esc(ref)}</span>`}<span>Émis le ${new Date().toLocaleDateString('fr-FR')}</span><span>Valable ${CFG.validiteDevis} jours</span></div>
       </header>
       <div class="cfg-devis-client"><span>CLIENT</span>${client.nom ? `<b>${esc(client.nom)}</b><span>${esc(client.contact)}</span>` : '<span class="muted">À compléter</span>'}</div>
       <table class="cfg-devis-table"><thead><tr><th>Service</th><th>Tarif mensuel</th></tr></thead><tbody>${rows}</tbody>
@@ -304,6 +308,7 @@
 
   function reset() {
     state = structuredClone(DEFAUT);
+    apercu = false;
     mount();
     render();
   }
@@ -345,7 +350,8 @@
 
   function onNav(a) {
     if (a === 'send') send();
-    else if (a === 'rdv') { state.kind = 'rdv'; renderKind(); renderRdv(); renderNav(); $('cfgApp').scrollIntoView({ behavior: 'smooth' }); }
+    else if (a === 'rdv') { state.kind = 'rdv'; mount(); render(); $('cfgApp').scrollIntoView({ behavior: 'smooth' }); }
+    else if (a === 'apercu') { apercu = !apercu; renderResume(); }
     else if (a === 'print') window.print();
     else if (a === 'reset') reset();
   }
@@ -361,6 +367,11 @@
     renderCartes(); renderResume(); renderNav();
   });
 
+  const offre = new URLSearchParams(location.search).get('offre');
+  if (offre && SERVICES.some(x => x.id === offre)) state.sel.push(offre);
+  else if (offre && FORMULES.some(x => x.id === offre)) state.pack = offre;
+
   mount();
   render();
+  if (offre && (state.sel.length || state.pack)) $('cfgApp').scrollIntoView({ block: 'start' });
 })();
