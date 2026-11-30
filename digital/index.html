@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ilo-tech.com; connect-src 'self' https://*.supabase.co; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ilo-tech.com; connect-src 'self' https://*.supabase.co https://formsubmit.co; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="google-site-verification" content="ri9KXFOI63E6awmfpb_6r0VXlEF12sMn3t8WI2xOZtA">
@@ -137,6 +137,101 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 @media (max-width:900px){.hero .wrap,.vt{grid-template-columns:minmax(0,1fr)}.vt{padding:22px}.vt-r{order:-1}.vt-o{grid-template-columns:repeat(2,minmax(0,1fr))}nav.menu{display:none}.hero{padding-top:36px}.hero-vis .flottant{left:8px;width:70%}.puce.p1{right:6px}}
 </style>
   <link rel="manifest" href="/manifest.webmanifest">
+  <style>/* configurateur : choisir ses services → devis ou rendez-vous → coordonnées (même logique que le site principal) */
+.cfg{max-width:860px;margin:0 auto}
+.cfg-steps{list-style:none;margin:0 0 22px;padding:0;display:flex;gap:8px;counter-reset:none}
+.cfg-steps li{flex:1;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--carte);border:1px solid var(--ligne);color:var(--doux);font-size:14px;font-weight:700}
+.cfg-steps li .n{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--doux) 18%,transparent);font-weight:800}
+.cfg-steps li.on{border-color:var(--a);color:var(--texte);box-shadow:0 0 0 1px var(--a)}
+.cfg-steps li.on .n{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+.cfg-steps li.done .n{background:var(--canne,#1A7A4B);color:#fff}
+.cfg-err{margin:0 0 14px;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,#f87171 16%,transparent);border:1px solid #f87171;color:#fca5a5;font-weight:700;font-size:14.5px}
+.cfg-bloc{display:grid;gap:14px}
+.cfg-bloc h3{font-size:22px;margin:4px 0 0}
+.cfg-sous{color:var(--doux);margin:0 0 4px}
+.cfg-resume{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 12%,var(--carte)),var(--carte));border:1px solid var(--ligne)}
+.cfg-resume-n{font-weight:800;font-size:14px}
+.cfg-resume-l{display:block;color:var(--doux);font-size:13px;margin-top:2px}
+.cfg-resume> b{font-size:20px;white-space:nowrap}
+.cfg-cartes{display:grid;gap:10px}
+.cfg-carte{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:16px 18px;border-radius:16px;background:var(--carte);border:1.5px solid var(--ligne);color:var(--texte);cursor:pointer;transition:border-color .16s,transform .08s;font:inherit}
+.cfg-carte:hover{border-color:var(--a)}
+.cfg-carte.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 9%,var(--carte))}
+.cfg-carte-t{display:flex;flex-direction:column;gap:2px}
+.cfg-carte-t b{font-size:16.5px}
+.cfg-carte-t em{font-style:normal;font-weight:800;color:var(--a2);font-size:15px}
+.cfg-carte-d{color:var(--doux);font-size:14px;line-height:1.45}
+.cfg-coche{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid var(--ligne);font-weight:900;font-size:16px;color:var(--doux)}
+.cfg-carte.on .cfg-coche{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent;color:#fff}
+.cfg-ou{margin:18px 0 0;text-align:center;font-size:15px;color:var(--doux)}
+.cfg-formules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cfg-formule{position:relative;display:flex;flex-direction:column;gap:4px;text-align:left;padding:18px;border-radius:16px;background:var(--carte);border:1.5px solid var(--ligne);color:var(--texte);cursor:pointer;transition:border-color .16s;font:inherit}
+.cfg-formule:hover{border-color:var(--a)}
+.cfg-formule.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 9%,var(--carte))}
+.cfg-formule.vedette{border-color:var(--a2)}
+.cfg-formule-note{font-size:12px;color:var(--doux);text-transform:uppercase;letter-spacing:.08em;font-weight:800}
+.cfg-formule b{font-size:16.5px}
+.cfg-formule em{font-style:normal;font-weight:800;color:var(--a2)}
+.cfg-formule .cfg-coche{margin-top:8px;align-self:flex-start}
+.cfg-kind{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cfg-kind-a{display:flex;flex-direction:column;gap:6px;text-align:left;padding:20px;border-radius:16px;background:var(--carte);border:1.5px solid var(--ligne);color:var(--texte);cursor:pointer;transition:border-color .16s;font:inherit}
+.cfg-kind-a:hover{border-color:var(--a)}
+.cfg-kind-a.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 9%,var(--carte))}
+.cfg-kind-a b{font-size:17px}
+.cfg-kind-a span{color:var(--doux);font-size:14px;line-height:1.4}
+.cfg-champ{display:grid;gap:6px}
+.cfg-champ> span{font-weight:700;font-size:14.5px}
+.cfg-champ .req{color:#f87171;font-style:normal}
+.cfg-champ .muted{color:var(--doux);font-style:normal;font-weight:600}
+.cfg-champ input[type=text],.cfg-champ input[type=tel],.cfg-champ input[type=email],.cfg-champ input[type=date],.cfg-champ textarea{width:100%;padding:13px 15px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--bg2);color:var(--texte);font:inherit;color-scheme:dark}
+.cfg-champ input:focus,.cfg-champ textarea:focus{border-color:var(--a);outline:none}
+.cfg-creneaux{display:flex;gap:8px;flex-wrap:wrap}
+.cfg-cren{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--carte);color:var(--texte);cursor:pointer;font:inherit;font-weight:700}
+.cfg-cren small{color:var(--doux);font-size:12px}
+.cfg-cren.on{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,var(--carte))}
+.cfg-consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--doux);cursor:pointer}
+.cfg-consent input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--a)}
+.cfg-consent .muted{font-style:normal}
+.cfg-nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.cfg-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;border:1.5px solid var(--ligne);background:var(--carte);color:var(--texte);font:inherit;font-weight:800;cursor:pointer;text-decoration:none}
+.cfg-btn:hover{border-color:var(--a)}
+.cfg-btn:disabled{opacity:.45;cursor:not-allowed}
+.cfg-btn-p{background:linear-gradient(135deg,var(--a),var(--a2));border-color:transparent;color:#fff}
+.cfg-btn-p:hover{filter:brightness(1.06)}
+.cfg-btn-wa{background:#16a34a;border-color:#16a34a;color:#fff}
+.cfg-succes{display:grid;gap:16px;text-align:center}
+.cfg-status{padding:14px 18px;border-radius:14px;border:1.5px solid var(--ligne);background:var(--carte);color:var(--doux);font-size:15px}
+.cfg-status.ok{border-color:#22c55e;color:#4ade80;background:color-mix(in srgb,#22c55e 10%,transparent)}
+.cfg-okmark{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:900;background:color-mix(in srgb,#22c55e 16%,transparent);color:#4ade80;border:2px solid #22c55e}
+.cfg-okmark.warn{background:color-mix(in srgb,#f59e0b 16%,transparent);color:#fbbf24;border-color:#f59e0b}
+.cfg-ref{font:700 13px ui-monospace,Consolas,monospace;color:var(--doux);letter-spacing:.06em}
+.cfg-recap{text-align:left;background:var(--bg2);border:1px solid var(--ligne);border-radius:12px;padding:16px;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;color:var(--doux);margin:0}
+.cfg-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cfg-centre{text-align:center}
+.cfg-lien{background:none;border:0;color:var(--a2);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.cfg-devis{background:#fff;color:#0f172a;border-radius:18px;padding:26px;font-size:14px;text-align:left}
+.cfg-devis-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid #e2e8f0;padding-bottom:14px}
+.cfg-devis-head b{font-size:18px;display:block}
+.cfg-devis-head small{display:block;color:#64748b;font-size:12.5px}
+.cfg-devis-meta{text-align:right}
+.cfg-devis-meta b{font-size:13px;letter-spacing:.04em}
+.cfg-devis-meta span{display:block;color:#64748b;font-size:12px}
+.cfg-devis-client{margin:14px 0;display:grid;gap:2px}
+.cfg-devis-client> span:first-child{font:700 11px ui-monospace,Consolas,monospace;color:#64748b;letter-spacing:.12em}
+.cfg-devis-client b{font-size:15px}
+.cfg-devis-client .muted{color:#64748b}
+.cfg-devis-table{width:100%;border-collapse:collapse;margin:10px 0}
+.cfg-devis-table th,.cfg-devis-table td{text-align:left;padding:9px 10px;border-bottom:1px solid #eef2f7;font-size:13.5px}
+.cfg-devis-table th{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#64748b;text-transform:uppercase}
+.cfg-devis-table td small{display:block;color:#64748b;font-size:12px}
+.cfg-devis-table tfoot td{font-weight:800;font-size:15px;border-bottom:0;border-top:2px solid #e2e8f0}
+.cfg-devis-cond{margin:12px 0 0;padding-left:18px;color:#64748b;font-size:12.5px;line-height:1.5}
+.cfg-devis-accord{display:flex;justify-content:space-between;gap:16px;margin-top:20px;padding-top:16px;border-top:1px dashed #cbd5e1}
+.cfg-devis-accord span{display:block;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.cfg-devis-accord small{display:block;color:#64748b;font-size:11.5px}
+@media (max-width:900px){.cfg-formules{grid-template-columns:1fr}.cfg-kind{grid-template-columns:1fr}}
+@media (max-width:520px){.cfg-carte{grid-template-columns:1fr auto}.cfg-carte-d{grid-column:1/-1}.cfg-resume{flex-direction:column;align-items:flex-start}.cfg-resume> b{align-self:flex-end}.cfg-steps li{flex-direction:column;gap:4px;text-align:center;padding:10px 6px;font-size:12px}}
+</style>
 </head>
 <body>
 <!--tn--><style>
@@ -283,12 +378,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <section id="pour-qui"><div class="wrap"><h2>Pour qui ?</h2><div class="grille"><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg></div><h3>Commerces et restaurants</h3><p>Être vu tous les jours par les clients du quartier.</p></div><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9H5z"/><path d="M10 20v-6h4v6"/></svg></div><h3>Gîtes et locations</h3><p>Remplir le calendrier grâce aux réseaux.</p></div><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M17 4a3.5 3.5 0 0 1 0 7M22 20a6 6 0 0 0-4-5.6"/></svg></div><h3>Artisans et indépendants</h3><p>Montrer son travail sans y passer ses soirées.</p></div><div class="carte"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div><h3>PME et associations</h3><p>Une communication régulière et professionnelle.</p></div></div></div></section>
     <section><div class="wrap"><h2>Comment ça se passe</h2><div class="etapes"><div><b>On fait connaissance</b><p>Votre activité, vos clients, votre ton, vos réseaux. 30 minutes, gratuit.</p></div><div><b>Le cerveau de votre marque</b><p>Vos offres, vos photos et vos règles : la base de travail de l’équipe IA.</p></div><div><b>Calendrier validé</b><p>Chaque mois, vous recevez le calendrier. Vous corrigez si besoin.</p></div><div><b>Publication et bilan</b><p>Tout part tout seul, sur tous vos comptes. Bilan chaque mois.</p></div></div></div></section>
     <section id="faq" class="faq"><div class="wrap"><h2>Questions fréquentes</h2><details><summary>Les contenus sont-ils faits par une IA ?</summary><p>Ils sont préparés par des agents d’intelligence artificielle spécialisés, puis relus, corrigés et validés par un humain avant chaque publication.</p></details><details><summary>Sur quels réseaux publiez-vous ?</summary><p>Instagram (posts, reels et stories), Facebook, TikTok, YouTube Shorts, LinkedIn et votre fiche Google, sur un ou plusieurs comptes.</p></details><details><summary>Les stories partent-elles aussi ?</summary><p>Oui : chaque vidéo a sa version story, avec une musique libre de droits intégrée, publiée en même temps.</p></details><details><summary>Y a-t-il un engagement ?</summary><p>Non, les offres mensuelles sont sans engagement.</p></details><details><summary>Pouvez-vous automatiser mon CRM, mes devis et mes factures ?</summary><p>Oui : nous relions vos outils et automatisons les tâches répétitives, avec l’IA là où elle est utile. Chaque automatisation est chiffrée avant.</p></details><details><summary>Travaillez-vous hors de Martinique ?</summary><p>Oui, tout se fait à distance : Guadeloupe, Guyane, Saint-Martin, Saint-Barthélemy et ailleurs.</p></details></div></section>
-    <section id="contact"><div class="wrap"><div class="cta">
-      <h2>Parlons de votre marque</h2>
-      <p class="intro" style="margin:0 auto 22px">30 minutes pour comprendre votre activité et vous proposer un plan. Devis gratuit, sans engagement.</p>
-      <div class="actions" style="justify-content:center"><a class="btn btn-wa" href="https://wa.me/596696482678?text=Bonjour%20IloTech%20Digital%20&%20Marketing,%20je%20voudrais%20parler%20de%20mes%20réseaux%20sociaux." target="_blank" rel="noopener">Écrire sur WhatsApp</a>
-        <a class="btn" href="https://ilo-tech.com/?cat=marketing">Prendre rendez-vous</a><a class="btn" href="mailto:ilotech.contact@gmail.com?subject=IloTech%20Digital%20&%20Marketing">Envoyer un email</a></div>
-    </div></div></section>
+    <section id="contact"><div class="wrap">
+  <h2>Composez votre projet</h2>
+  <p class="intro">Choisissez vos services, puis dites-nous si vous voulez un devis ou un rendez-vous. C'est gratuit et sans engagement.</p>
+  <div class="cfg">
+    <ol class="cfg-steps" id="cfgSteps" aria-label="Étapes du devis"></ol>
+    <div class="cfg-err" id="cfgErr" role="alert" hidden></div>
+    <div class="cfg-app" id="cfgApp"></div>
+    <div class="cfg-nav" id="cfgNav"></div>
+  </div>
+  <p class="note" style="text-align:center;margin-top:20px">Ou écrivez-nous directement : <a href="https://wa.me/596696482678">WhatsApp</a> · <a href="mailto:ilotech.contact@gmail.com">Email</a></p>
+</div></section>
   </main>
   <footer><div class="wrap">
     <span>IloTech Digital &amp; Marketing — l’agence marketing d’IloTech · <a href="https://ilo-tech.com/">IloTech</a> · Ducos · Le Robert · Martinique</span>
@@ -299,5 +399,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <script src="/appli.js?v=2" defer></script>
   <script src="espace/config.js" defer></script>
   <script src="espace-lien.js" defer></script>
+  <script src="devis.js?v=1" defer></script>
 </body>
 </html>
