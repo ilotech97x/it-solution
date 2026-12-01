@@ -1,6 +1,6 @@
 /* ILO Central — « Mes applis » (29/11/2026) : une page par appli (#/appli/<code>), les tuiles du tableau de bord, la décision sur sa propre demande.
    Base : commun/central_applis.sql (central_appli, central_applis_resume, central_file, central_decider_propre, central_woulib_regler). Tout est calculé en SQL ;
-   ici on affiche. Cachée tant que central_applis_version() manque en base (APPLIS.dispo). Chargé après control.js et central.js : en partage la portée
+   ici on affiche. Cachée tant que central_applis_version() manque en base (APPLIS.dispo). Chargé après pilotage.js et central.js : en partage la portée
    (page, carte, courbe, esc, nbFr, cartePartenaire…) ; tout le code neuf est dans cette IIFE. Composants communs : UI (commun/composants.js). */
 window.APPLIS = (() => {
   'use strict';

@@ -1,6 +1,6 @@
 /* ILO Central — tableau de bord enrichi, « Mes entreprises » (une par marque), Abonnés NEXORA, Connexions et robots (25/11/2026).
    Base : commun/central.sql (central_tableau, central_abonnes, central_creer_source, central_regenerer_jeton, central_activer_source) et NEXORA
-   (nx_tableau : les totaux sont calculés en SQL, ici on les affiche). Chargé après control.js : en partage la portée (page, carte, esc, nbFr…).
+   (nx_tableau : les totaux sont calculés en SQL, ici on les affiche). Chargé après pilotage.js : en partage la portée (page, carte, esc, nbFr…).
    Tout est réservé à l'administrateur. Le jeton d'une source n'est montré qu'une fois : il n'est gardé nulle part. */
 window.CENTRAL = (() => {
   const ST_ABO = { active: ['ok', 'Active'], annulee: ['att', 'Annulée'], expiree: ['ko', 'Expirée'], aucune: ['gris', 'Aucune'] };

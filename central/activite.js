@@ -1,7 +1,7 @@
 /* ILO Central — « Activité » (27/11/2026) : tous les devis, factures, paiements, rendez-vous, demandes, commandes, réservations et billets de
    l'écosystème dans un seul fil, en lecture seule, réservé à l'administrateur. Base : commun/central_activite.sql (central_activite : tout est
    calculé et filtré en SQL ; ici on affiche). Si la fonction n'est pas encore en base, l'entrée du menu reste cachée (sonder) et l'adresse
-   #/activite montre le message d'installation. Chargé après control.js : en partage la portée (page, vue, esc, q, sb…) ; tout est dans une IIFE. */
+   #/activite montre le message d'installation. Chargé après pilotage.js : en partage la portée (page, vue, esc, q, sb…) ; tout est dans une IIFE. */
 window.ACTIVITE = (() => {
   const CLE = 'ctlActiviteFiltres', PAS = 30, AUTO_MS = 60000, FUSEAU = 'America/Martinique';
   // type de la base → [étiquette, famille de filtre, icône SVG (tracé 24×24)]
@@ -112,7 +112,7 @@ window.ACTIVITE = (() => {
     minuteur = setInterval(() => { if (!$('#actListe')) return clearInterval(minuteur); if (!document.hidden) actualiser(true, true); }, AUTO_MS);
   };
 
-  // l'entrée du menu n'existe que si la base a la fonction (sondé à la connexion, par control.js)
+  // l'entrée du menu n'existe que si la base a la fonction (sondé à la connexion, par pilotage.js)
   const sonder = async () => {
     try { await q(sb.rpc('central_activite_version')); dispo = true; } catch (e) { dispo = false; }
     return dispo;

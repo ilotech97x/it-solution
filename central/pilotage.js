@@ -28,7 +28,7 @@ const APP = {
   // « Mes applis » (central_applis.sql) s'insère avant « Mon entreprise » (ou avant « Partenaires » pour un modérateur) ; « Gestion » : la gestion privée (clients, devis, factures…) des entreprises de l'écosystème
   menuBas: () => { const v = moi ? visibles() : [], premier = v.find(([k]) => ['assistant', 'partenaires'].includes(k))?.[0];
     return v.flatMap(([k, t]) => [...(k === premier ? APPLIS.menu() : []), ['#/' + k, '', t, compteurs[k] || 0],
-      ...(k === 'entreprises' && estAdmin() ? [['./gestion/', '', 'Gestion', 0], [HUB, '', 'Marketing (hub)<small>Ouvre le hub marketing sur ce PC</small>', 0]] : [])]); },
+      ...(k === 'entreprises' && estAdmin() ? [['./gestion/', '', 'Gestion', 0], [HUB, '', 'Studio<small>Ouvre le Studio (vidéos et publications) sur ce PC</small>', 0]] : [])]); },
   enteteRail: () => '<a class="rail-logo" href="#/">ILO Central</a>',
   apresNav: () => {
     if (!moi) return;
