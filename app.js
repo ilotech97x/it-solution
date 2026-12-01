@@ -30,12 +30,18 @@ const STEPS = {
   rdv:   ['Choix', 'Rendez-vous'],
   devis: ['Choix', 'Devis']
 };
+// 30/11 : le pôle Digital (sites, applis, IA, réseaux) a son configurateur (/digital/) : plus dans le catalogue Services, trouvable par la recherche (carte « Voir »)
+const estDigital = id => POLE_DIGITAL.services.includes(id);
+const FAMS = FAMILLES.filter(f => !POLE_DIGITAL.familles.includes(f.id));          // familles affichées dans Services
+const PACKS_SVC = PACKS.filter(p => !Object.keys(p.items).every(estDigital));      // formules qui ne sont pas 100 % Digital
+const urlDigital = id => POLE_DIGITAL.lien + (id ? '?offre=' + encodeURIComponent(id) : '');
+const symptomeDigital = x => { const it = x.pack ? ((PACKS.find(p => p.id === x.pack) || {}).items || {}) : (x.items || {}), ids = Object.keys(it); return ids.length > 0 && ids.every(estDigital); };
 const DEFAULT = {
   step: 1, kind: '', tab: 'services', cat: 'ordi', pack: null, symptoms: [], sel: [], opt: {},
   d: { appType: '', mode: 'site', commune: '', agence: 'ducos', creneau: '', date: '', type: 'individual', budget: 'medium', appareil: '', desc: '', contrat: false, name: '', email: '', phone: '', address: '', pref: 'whatsapp', consent: false, website: '', chatMsg: MESSAGES_WA[0][1], chatCommune: '' }
 };
 let state = load();
-state.filtre = 'all'; state.q = ''; state.pub = ''; state.mode = ''; state.domicile = ''; state.rayon = ''; state.aff = false;   // le filtre vient de l'adresse (#filtre=web), jamais du brouillon
+state.filtre = 'all'; state.sous = ''; state.q = ''; state.pub = ''; state.mode = ''; state.domicile = ''; state.rayon = ''; state.aff = false;   // le filtre vient de l'adresse (#filtre=web), jamais du brouillon
 // hauteur de l'en-tête : l'outil occupe exactement le reste du premier écran
 const hautEntete = () => { try { const h = document.querySelector('header.top'); if (h) document.documentElement.style.setProperty('--haut-entete', h.offsetHeight + 'px'); } catch (e) {} };
 window.addEventListener('resize', hautEntete); setTimeout(hautEntete, 0);
@@ -59,8 +65,10 @@ function load() {
       if (!st.kind && st.step > 2) st.step = 2;
       if (st.kind === 'rdv' && st.step > 2 && (!st.d.date || !CRENEAUX[st.d.creneau] || st.d.date < premierJour())) st.step = 2;
       if ((typeof st.step !== 'number' && st.step !== 'chat') || st.step < 1) st.step = 1;
-      if (!CATEGORIES.find(c => c.id === st.cat && !c.bientot)) st.cat = 'ordi';
-      st.sel = st.sel.filter(id => svc(id)); if (st.pack && !PACKS.find(x => x.id === st.pack)) st.pack = null;
+      if (!CATEGORIES.find(c => c.id === st.cat && !c.bientot && !c.services.every(estDigital))) st.cat = 'ordi';
+      st.sel = st.sel.filter(id => svc(id) && !estDigital(id)); if (st.pack && !PACKS_SVC.find(x => x.id === st.pack)) st.pack = null;
+      Object.keys(st.opt || {}).forEach(id => { if (estDigital(id)) delete st.opt[id]; });   // 30/11 : un service Digital d'un ancien brouillon est retiré de la sélection
+      st.symptoms = (st.symptoms || []).filter(sid => { const x = SYMPTOMES.find(y => y.id === sid); return x && !symptomeDigital(x); });
       return st;
     }
   } catch (e) {}
@@ -444,7 +452,7 @@ const normRech = t => sansAccent(t).replace(/[^a-z0-9]+/g, ' ').trim();
 const MOTS_VIDES = new Set('mon ma mes ton ta le la les un une des du de d l je j veux voudrais souhaite besoin pour sur a au aux et ou en ne pas qui que quoi est ce cette jai comment svp'.split(' '));
 const racineMot = t => { const r = t.replace(/(ations?|ions?|ant|er|ez|es|s|e|x)$/, ''); return t.length > 5 && r.length >= 4 ? r : t; };
 const publie = id => CATEGORIES.some(c => !c.bientot && c.services.includes(id));
-const idsFamille = f => f.services.filter(publie);
+const idsFamille = f => f.services.filter(id => publie(id) && !estDigital(id));
 // filtres facultatifs « Affiner » : public (particulier / professionnel), lieu (domicile / distance / agence) et distance autour d'une commune ; jamais obligatoires
 const publicOk = id => !state.pub || (state.pub === 'pro' ? !PUBLIC_PART_SEUL.includes(id) : !PUBLIC_PRO_SEUL.includes(id));
 const modeOk = id => !state.mode || ((svc(id) || {}).modes || []).includes(state.mode);
@@ -466,7 +474,7 @@ const RAYONS = [['', 'Toute l’île'], ['10', '≤ 10 km'], ['20', '≤ 20 km']
 const distanceOk = id => { const c = domCommune(); if (!c || !state.rayon) return true; const d = distOf(id); return d === null || d <= +state.rayon; };
 const affinerOk = id => publicOk(id) && modeOk(id) && distanceOk(id);
 const dansCatalogue = id => FAMILLES.some(f => f.services.includes(id));
-const idsAussi = f => SERVICES.map(s => s.id).filter(id => publie(id) && (AUSSI[id] || []).includes(f.id));
+const idsAussi = f => SERVICES.map(s => s.id).filter(id => publie(id) && !estDigital(id) && (AUSSI[id] || []).includes(f.id));
 let INDEX_RECH = null, INTENT_N = null;
 // index de recherche : nom, description, catégories, sous-catégorie, noms des options, contenu, lieux d'intervention, type de client
 function indexRech() {
@@ -478,7 +486,7 @@ function indexRech() {
     const f = famOf(x.id), c = catOf(x.id), aussi = (AUSSI[x.id] || []).map(i => (FAMILLES.find(g => g.id === i) || {}).nom);
     const texte = normRech([x.nom, x.desc, SOUS_CAT[x.id], f && f.nom, ...aussi, c.nom, c.accroche, (x.options || []).map(o => o[1]).join(' '), (x.compris || []).join(' '),
       (x.modes || []).map(m => lieux[m]).join(' '), SERVICES_PRO.includes(x.id) ? 'professionnel entreprise' : 'particulier',
-      MARKETING_HORS.ids.includes(x.id) ? 'marketing reseaux sociaux publicite visibilite digital agence' : ''].join(' '));
+      estDigital(x.id) ? 'digital marketing reseaux sociaux publicite visibilite agence' : ''].join(' '));
     INDEX_RECH[x.id] = { nom: normRech(x.nom), texte };
   });
   PACKS.forEach(p => { INDEX_RECH['pack:' + p.id] = { texte: normRech([p.nom, p.pour, p.inclus.join(' '), 'pack formule prix fixe'].join(' ')) }; });
@@ -506,9 +514,10 @@ function rechercher(brut) {
 }
 function comptes() {
   const r = rechercher(state.q), ok = id => affinerOk(id) && (!r || r.sc[id] > 0), nb = {};
-  FAMILLES.forEach(f => { nb[f.id] = [...idsFamille(f), ...idsAussi(f)].filter(ok).length; });
-  nb.all = SERVICES.filter(s => publie(s.id) && ok(s.id) && (r || dansCatalogue(s.id))).length;   // sans recherche : seulement le catalogue (le marketing se trouve en cherchant)
-  nb.packs = PACKS.filter(p => !r || r.packs[p.id]).length;
+  FAMS.forEach(f => { nb[f.id] = [...idsFamille(f), ...idsAussi(f)].filter(ok).length; });
+  nb.all = SERVICES.filter(s => publie(s.id) && !estDigital(s.id) && ok(s.id) && (r || dansCatalogue(s.id))).length;   // Digital : jamais compté ici, voir nb.digital
+  nb.digital = r ? SERVICES.filter(s => publie(s.id) && estDigital(s.id) && ok(s.id)).length : 0;   // résultats de recherche renvoyés vers /digital/
+  nb.packs = PACKS_SVC.filter(p => !r || r.packs[p.id]).length;
   return nb;
 }
 const pluriel = (n, un, plus) => n + ' ' + (n > 1 ? plus : un);
@@ -516,8 +525,10 @@ function texteCompte(nb) {
   const q = state.q.trim(), pour = q ? ` pour « ${esc(q)} »` : '';
   if (state.filtre === 'packs') return pluriel(nb.packs, 'formule', 'formules') + pour;
   if (state.filtre !== 'all') { const f = FAMILLES.find(x => x.id === state.filtre); return pluriel(nb[state.filtre], 'service', 'services') + (f ? ` dans « ${esc(f.nom)} »` : '') + pour; }
-  return pluriel(nb.all, 'service', 'services') + ' et ' + pluriel(q ? nb.packs : PACKS.length, 'formule', 'formules') + pour;
+  if (seulDigital(nb)) return `Aucun service technique${pour} : ${pluriel(nb.digital, 'résultat', 'résultats')} dans Digital &amp; Marketing ci-dessous`;
+  return pluriel(nb.all, 'service', 'services') + ' et ' + pluriel(q ? nb.packs : PACKS_SVC.length, 'formule', 'formules') + pour + (nb.digital ? ` (+ ${nb.digital} dans Digital &amp; Marketing)` : '');
 }
+const seulDigital = nb => !!state.q.trim() && state.filtre === 'all' && !nb.all && !nb.packs && nb.digital > 0;
 const filtreActif = () => state.q.trim() !== '' || state.filtre !== 'all' || !!state.pub || !!state.mode || !!state.domicile || !!state.rayon;
 function barreFiltres() {
   const nb = comptes();
@@ -531,15 +542,40 @@ function barreFiltres() {
         <label class="sr-only" for="f-rayon">Rayon autour de la commune</label>
         <select id="f-rayon" class="aff-select" data-rayon aria-label="Rayon autour de la commune">${RAYONS.map(([v, l]) => `<option value="${v}" ${String(state.rayon) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
         <button type="button" class="aff-choix aff-pos" data-act="maposition">${ico('pin')} Ma position</button></div></div></details>`;
-  return `<div class="filtres-row" id="filtres-row">
+  return `<div class="filtres-row${seulDigital(comptes()) ? ' seul-digital' : ''}" id="filtres-row">
     <div class="f-recherche"><label class="sr-only" for="svc-q">Rechercher un service ou décrire votre besoin</label>
       <div class="f-champ">${ico('search')}<input type="search" id="svc-q" value="${esc(state.q)}" placeholder="Que souhaitez-vous faire ? Wi-Fi, PC lent, caméras…" autocomplete="off" enterkeyhint="search" aria-describedby="svc-compte"></div></div>
     <div class="f-sugg" role="group" aria-label="Suggestions de recherche">${SUGGESTIONS.map(s => `<button type="button" class="sugg" data-sugg="${esc(s)}">${esc(s)}</button>`).join('')}</div>
     <p class="f-compte" id="svc-compte" role="status"><span id="svc-compte-t">${texteCompte(nb)}</span> <button type="button" class="link f-effacer" data-act="raz-filtres" ${filtreActif() ? '' : 'hidden'}>Effacer</button></p>
-    <div class="filtres" id="service-filters" role="group" aria-label="Catégories de services">${bouton('all', 'Tout voir', nb.all, 'var(--primary)', 'grid')}${bouton('packs', 'Packs', nb.packs, '#d97706', 'box', 'Formules tout compris à prix fixe')}${FAMILLES.map(f => bouton(f.id, f.court || f.nom, nb[f.id], f.couleur, f.icon, f.nom)).join('')}</div>
+    <div class="filtres" id="service-filters" role="group" aria-label="Catégories de services">${bouton('all', 'Tout voir', nb.all, 'var(--primary)', 'grid')}${bouton('packs', 'Packs', nb.packs, '#d97706', 'box', 'Formules tout compris à prix fixe')}${FAMS.map(f => bouton(f.id, f.court || f.nom, nb[f.id], f.couleur, f.icon, f.nom)).join('')}</div>
+    <div id="svc-sous" class="sous-zone">${barreSous()}</div>
     ${blocAffiner}
-    <p class="f-digital"><a class="link" href="${MARKETING_HORS.lien}">${esc(MARKETING_HORS.nom)} → voir IloTech Digital</a></p></div>`;
+    <p class="f-digital"><a class="f-digital-lien" href="${urlDigital()}">${ico('globe')}<span>Sites, réseaux sociaux, IA : voir Digital &amp; Marketing</span><b aria-hidden="true">→</b></a></p></div>`;
 }
+// sous-catégories d'une famille (SOUS_FAMILLES) : [[nom, ids]] ; un service oublié va dans « Autres » ; rien si la famille n'a qu'un groupe (Gaming, Drone)
+function sousDe(f) {
+  const l = (SOUS_FAMILLES[f.id] || []).map(([nom, ids]) => [nom, ids.filter(id => f.services.includes(id) && publie(id) && !estDigital(id))]).filter(g => g[1].length);
+  const vus = l.flatMap(g => g[1]), reste = idsFamille(f).filter(id => !vus.includes(id));
+  if (reste.length && l.length) l.push(['Autres', reste]);
+  return l.length > 1 ? l : [];
+}
+// rangée de puces « Tout · sous-cat 1 · … » avec compteurs (recherche et « Affiner » comprises) ; défile à l'horizontale sur téléphone
+function barreSous() {
+  const f = FAMS.find(x => x.id === state.filtre), gr = f ? sousDe(f) : [];
+  if (!gr.length) return '';
+  const r = rechercher(state.q), n = ids => ids.filter(id => affinerOk(id) && (!r || r.sc[id] > 0)).length;
+  const puce = (val, nb) => `<button type="button" class="sous-puce ${state.sous === val ? 'selected' : ''}" data-sous="${esc(val)}" aria-pressed="${state.sous === val}"${nb || !val ? '' : ' disabled'}><span>${esc(val || 'Tout')}</span><em class="f-nb">${nb}</em></button>`;
+  return `<div class="sous-row" role="group" aria-label="Sous-catégories : ${esc(f.nom)}" style="--t:${f.couleur}">${puce('', n(idsFamille(f)))}${gr.map(([nom, ids]) => puce(nom, n(ids))).join('')}</div>`;
+}
+function choisirSous(v) {
+  sansSaut(() => { state.sous = state.sous === v ? '' : v; render(); const b = [...document.querySelectorAll('[data-sous]')].find(x => x.dataset.sous === state.sous); if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
+}
+// résultat de recherche qui appartient au pôle Digital : petite carte qui renvoie vers /digital/ (pas d'ajout au devis Services)
+const carteDigital = x => `<a class="digi-carte" id="digi-${x.id}" href="${urlDigital(x.id)}" style="--t:${themeOf(x.id)}" aria-label="${esc(x.nom)} : voir dans Digital et Marketing">
+  <span class="digi-ico">${ico(x.icon)}</span><span class="digi-corps"><b>${esc(x.nom)}</b><span class="digi-desc">${esc(x.desc)}</span>
+  <span class="digi-note">Ce service fait partie de Digital &amp; Marketing</span></span><span class="digi-voir">Voir <span aria-hidden="true">→</span></span></a>`;
+const blocDigital = ids => `<section class="digi-res" aria-label="Résultats dans Digital et Marketing"><h3 class="sec fam-aussi">${ico('globe')} Dans Digital &amp; Marketing</h3>
+  <div class="digi-liste">${ids.map(id => carteDigital(svc(id))).join('')}</div></section>`;
 const grilleIds = ids => `<div class="grid services svc-grid">${ids.map(id => {
   const x = svc(id), inPack = packValid() && pack(state.pack).items[id];
   return carteService(x, catOf(id), !inPack && state.sel.includes(id), inPack);
@@ -547,7 +583,7 @@ const grilleIds = ids => `<div class="grid services svc-grid">${ids.map(id => {
 // packs : porte d'entrée vers les services (le prix de la formule reste celui de la fiche, rien n'est recalculé ici)
 const vuePacks = list => `<p class="fam-desc">Formules tout compris à prix fixe. Chaque formule renvoie vers les services qu’elle contient : touchez-en un pour le voir dans son catalogue.</p>
   <div class="grid g3 packs">${list.map(p => `<div class="pack-cell">${packCard(p, state.pack === p.id && packValid(), `selectPack('${p.id}')`)}
-    <p class="pack-liens"><span>Services inclus :</span> ${Object.keys(p.items).filter(id => svc(id)).map(id => `<button type="button" class="link" data-voir="${id}">${esc(svc(id).nom)}</button>`).join('')}</p></div>`).join('')}</div>`;
+    <p class="pack-liens"><span>Services inclus :</span> ${Object.keys(p.items).filter(id => svc(id)).map(id => estDigital(id) ? `<a class="link" href="${urlDigital(id)}">${esc(svc(id).nom)} (Digital)</a>` : `<button type="button" class="link" data-voir="${id}">${esc(svc(id).nom)}</button>`).join('')}</p></div>`).join('')}</div>`;
 function aucunResultat() {
   const pk = state.filtre === 'packs';
   if (!state.q.trim() && (state.pub || state.mode || state.domicile || state.rayon)) return `<div class="notice f-vide"><p><b>Aucun service ne correspond à ce choix.</b> Retirez un choix « Affiner » pour voir plus de services.</p>
@@ -559,23 +595,26 @@ function aucunResultat() {
 }
 function listeServices() {
   const r = rechercher(state.q), tri = ids => { ids = ids.filter(affinerOk); if (r) return ids.filter(id => r.sc[id] > 0).sort((a, b) => r.sc[b] - r.sc[a]); if (domCommune()) return ids.sort((a, b) => (distOf(a) ?? 1e9) - (distOf(b) ?? 1e9)); return ids; };
-  const packsOk = PACKS.filter(p => !r || r.packs[p.id]);
+  const packsOk = PACKS_SVC.filter(p => !r || r.packs[p.id]);
   if (state.filtre === 'packs') return packsOk.length ? vuePacks(packsOk) : aucunResultat();
   if (state.filtre === 'all') {
     if (r) {
-      const ids = tri(SERVICES.map(s => s.id).filter(publie));   // la recherche couvre aussi le marketing
-      if (!ids.length && !packsOk.length) return aucunResultat();
-      return (ids.length ? grilleIds(ids) : '') + (packsOk.length ? `<h3 class="sec fam-aussi">Formules à prix fixe</h3>` + vuePacks(packsOk) : '');
+      const tous = tri(SERVICES.map(s => s.id).filter(publie)), ids = tous.filter(id => !estDigital(id)), dig = tous.filter(estDigital);   // la recherche couvre aussi Digital (cartes « Voir »)
+      if (!ids.length && !dig.length && !packsOk.length) return aucunResultat();
+      return (ids.length ? grilleIds(ids) : '') + (dig.length ? blocDigital(dig) : '') + (packsOk.length ? `<h3 class="sec fam-aussi">Formules à prix fixe</h3>` + vuePacks(packsOk) : '');
     }
-    const parties = FAMILLES.map(f => ({ f, ids: tri(idsFamille(f)) })).filter(x => x.ids.length);
+    const parties = FAMS.map(f => ({ f, ids: tri(idsFamille(f)) })).filter(x => x.ids.length);
     if (!parties.length) return aucunResultat();
     return parties.map(({ f, ids }) => `<section class="fam" id="fam-${f.id}" style="--t:${f.couleur}" aria-labelledby="fam-t-${f.id}">
       <h3 class="fam-titre" id="fam-t-${f.id}"><span class="fam-ico">${ico(f.icon)}</span><span class="fam-nom">${esc(f.nom)}</span> <em class="f-nb">${ids.length}</em></h3>
       <p class="fam-desc">${esc(f.desc)}</p>${grilleIds(ids)}</section>`).join('');
   }
-  const f = FAMILLES.find(x => x.id === state.filtre), propres = tri(idsFamille(f)), aussi = tri(idsAussi(f));
+  const f = FAMS.find(x => x.id === state.filtre), gr = sousDe(f), choisie = gr.find(g => g[0] === state.sous);
+  if (choisie) { const ids = tri(choisie[1]); return vitrineFamille(f) + (ids.length ? grilleIds(ids) : aucunResultat()); }   // une sous-catégorie : ses cartes seulement
+  const propres = tri(idsFamille(f)), aussi = tri(idsAussi(f));
   if (!propres.length && !aussi.length) return aucunResultat();
-  return vitrineFamille(f) + (propres.length ? grilleIds(propres) : '')
+  const groupes = gr.map(([nom, ids]) => [nom, tri(ids)]).filter(g => g[1].length);   // « Tout » : cartes groupées sous un titre par sous-catégorie
+  return vitrineFamille(f) + (!propres.length ? '' : groupes.length ? groupes.map(([nom, ids]) => `<h3 class="sous-titre">${esc(nom)} <em class="f-nb">${ids.length}</em></h3>${grilleIds(ids)}`).join('') : grilleIds(propres))
     + (aussi.length ? `<h3 class="sec fam-aussi">Voir aussi</h3><p class="fam-desc">Services classés dans une autre catégorie, utiles ici (mêmes prix, une seule fiche).</p>` + grilleIds(aussi) : '');
 }
 // bandeau de la catégorie choisie : l'accroche et le prix de départ
@@ -592,26 +631,28 @@ function majFiltres() {
   const nb = comptes();
   document.querySelectorAll('#service-filters [data-filter]').forEach(b => { const e = b.querySelector('.f-nb'); if (e) e.textContent = nb[b.dataset.filter]; });
   const t = document.getElementById('svc-compte-t'); if (t) t.innerHTML = texteCompte(nb);
+  document.getElementById('filtres-row')?.classList.toggle('seul-digital', seulDigital(nb));
+  const sz = document.getElementById('svc-sous'); if (sz) sz.innerHTML = barreSous();
   const x = document.querySelector('.f-effacer'); if (x) x.hidden = !filtreActif();
   l.innerHTML = listeServices();
 }
-const FILTRES_OK = () => ['all', 'packs', ...FAMILLES.map(f => f.id)];
+const FILTRES_OK = () => ['all', 'packs', ...FAMS.map(f => f.id)];
 const filtreNeuf = id => FILTRE_ANCIEN[id] || id;   // anciens liens #filtre=reseaux, #filtre=securite…
 function setFiltre(id, majUrl = true) {
   id = filtreNeuf(id);
   if (!FILTRES_OK().includes(id)) id = 'all';
-  state.filtre = id;
+  state.filtre = id; state.sous = '';
   if (majUrl) { try { history.replaceState(null, '', location.pathname + location.search + (id === 'all' ? '' : '#filtre=' + id)); } catch (e) {} }
   stat('filtre', id);
 }
 function filtreDuLien() { const m = /^#filtre=([\w-]*)$/.exec(location.hash); return m ? (FILTRES_OK().includes(filtreNeuf(m[1])) ? filtreNeuf(m[1]) : 'all') : null; }
-const rechercheDuLien = () => location.hash === '#filtre=marketing' ? 'marketing' : '';   // ancien lien de la catégorie Marketing : on lance la recherche
 // suggestion cliquable : cherche dans tout le catalogue ; « voir un service d'une formule » : ouvre sa catégorie et l'amène à l'écran
 function chercher(txt) { sansSaut(() => { state.q = txt; setFiltre('all'); render(); document.getElementById('svc-q')?.focus({ preventScroll: true }); }); }
 function voirService(id) {
-  const f = famOf(id), hors = !f && svc(id);
-  if (!f && !hors) return;
-  state.q = hors ? hors.nom : ''; setFiltre(f ? f.id : 'all'); render();   // hors catalogue (marketing) : on le cherche par son nom
+  if (estDigital(id)) { location.href = urlDigital(id); return; }   // service du pôle Digital : sa page est dans /digital/
+  const f = famOf(id);
+  if (!f) return;
+  state.q = ''; setFiltre(f.id); render();
   const c = document.getElementById('svc-' + id); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('vient'); c.querySelector('input')?.focus({ preventScroll: true }); }
 }
 
@@ -685,7 +726,7 @@ const VIEWS = {
     if (state.tab === 'symptomes') {
       let h = `<h2 id="stepTitle">Qu'est-ce qui ne va pas ?</h2>
         <p class="lead">Touchez la phrase qui ressemble à votre situation (une ou plusieurs). Nous choisissons pour vous. <button type="button" class="link" onclick="setTab('services')">Retour à la liste des services</button></p>
-        <div class="grid g3 symptoms">${SYMPTOMES.map(x => tile({ type: 'checkbox', name: 'sym', value: x.id, checked: state.symptoms.includes(x.id), title: x.label, cls: 'symptom', onchange: `toggleSymptom('${x.id}')` })).join('')}</div>`;
+        <div class="grid g3 symptoms">${SYMPTOMES.filter(x => !symptomeDigital(x)).map(x => tile({ type: 'checkbox', name: 'sym', value: x.id, checked: state.symptoms.includes(x.id), title: x.label, cls: 'symptom', onchange: `toggleSymptom('${x.id}')` })).join('')}</div>`;
       if (state.sel.length) {
         const p = packValid() ? pack(state.pack) : null;
         const parts = (p ? [packLabel(p)] : []).concat(state.sel.filter(id => !p?.items[id]).map(id => svc(id).nom));
@@ -700,10 +741,10 @@ const VIEWS = {
       ${blocMateriel()}
       ${(() => {
         if (state.filtre === 'packs') return '';   // les formules sont déjà la liste
-        const f = FAMILLES.find(x => x.id === state.filtre);
+        const f = FAMS.find(x => x.id === state.filtre);
         const ids = f ? [...f.services, ...idsAussi(f)] : null;
-        const list = state.toutes ? PACKS : (ids ? PACKS.filter(p => (state.pack === p.id && packValid()) || Object.keys(p.items).some(id => ids.includes(id))) : PACKS.filter(p => p.populaire || (state.pack === p.id && packValid()))).slice(0, 3);
-        const bouton = `<button type="button" class="link sec-toggle" onclick="state.toutes=!state.toutes;render()">${state.toutes ? 'Moins de formules' : `Voir les ${PACKS.length} formules`}</button>`;
+        const list = state.toutes ? PACKS_SVC : (ids ? PACKS_SVC.filter(p => (state.pack === p.id && packValid()) || Object.keys(p.items).some(id => ids.includes(id))) : PACKS_SVC.filter(p => p.populaire || (state.pack === p.id && packValid()))).slice(0, 3);
+        const bouton = `<button type="button" class="link sec-toggle" onclick="state.toutes=!state.toutes;render()">${state.toutes ? 'Moins de formules' : `Voir les ${PACKS_SVC.length} formules`}</button>`;
         if (!list.length) return `<p class="sec sec-seul">${ico('box')} Formules tout compris à prix fixe ${bouton}</p>`;
         return `<h3 class="sec">${ico('box')} ${state.toutes ? 'Toutes nos formules' : 'Ou la formule tout compris'} <span class="muted">prix fixe, moins cher que séparément</span>${bouton}</h3>
         <div class="grid g3 packs">${list.map(p => packCard(p, state.pack === p.id && packValid(), `selectPack('${p.id}')`)).join('')}</div>`;
@@ -873,7 +914,7 @@ function showSel() { document.querySelector('.summary').scrollIntoView({ behavio
 const univOf = cat => (CATEGORIES.find(c => c.id === cat) || CATEGORIES[0]).univers;
 // choisir une famille : la page ne saute pas (même position de défilement), le focus revient sur la puce touchée
 function sansSaut(f) { const y = scrollY; f(); scrollTo(0, y); }
-const filtreDe = svcId => (famOf(svcId) || { id: 'all' }).id;
+const filtreDe = svcId => { const f = famOf(svcId); return f && FAMS.includes(f) ? f.id : 'all'; };
 // « Affiner » : un second toucher sur le même choix l'enlève ; le focus reste sur le bouton touché
 function affiner(champ, val) {
   sansSaut(() => { state[champ] = state[champ] === val ? '' : val; state.aff = true; render(); document.querySelector(`[data-${champ}="${val}"]`)?.focus({ preventScroll: true }); });
@@ -902,14 +943,15 @@ document.addEventListener('change', e => {
 });
 function choisirFiltre(id, gardeRecherche) { sansSaut(() => { if (!gardeRecherche) state.q = ''; setFiltre(id); render(); document.getElementById('filtre-' + state.filtre)?.focus({ preventScroll: true }); }); }
 // anciens liens : un pôle (menu, ?pole=) ou une catégorie (carrousel, ?cat=) ouvre la famille de son premier service
-function setUniv(u) { const c = CATEGORIES.find(x => x.univers === u && !x.bientot); if (c) { choisirFiltre(filtreDe(c.services[0])); stat('pole', u); } }
-function setCat(c) { const x = CATEGORIES.find(y => y.id === c && !y.bientot); if (x) { state.cat = c; choisirFiltre(filtreDe(x.services[0])); } }
+function setUniv(u) { const c = CATEGORIES.find(x => x.univers === u && !x.bientot); if (c && estDigital(c.services[0])) { location.href = urlDigital(); return; } if (c) { choisirFiltre(filtreDe(c.services[0])); stat('pole', u); } }
+function setCat(c) { const x = CATEGORIES.find(y => y.id === c && !y.bientot); if (x && x.services.every(estDigital)) { location.href = urlDigital(x.services[0]); return; } if (x) { state.cat = c; choisirFiltre(filtreDe(x.services[0])); } }
 
 // actions de l'en-tête et du sélecteur de services : écouteurs (aucun onclick en ligne, compatible avec une CSP stricte)
 (function () {
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-act],[data-filter],[data-menu-univ],[data-sugg],[data-voir],[data-pub],[data-mode]');
+    const b = e.target.closest('[data-act],[data-sous],[data-filter],[data-menu-univ],[data-sugg],[data-voir],[data-pub],[data-mode]');
     if (!b) return;
+    if ('sous' in b.dataset) return choisirSous(b.dataset.sous);
     if (b.dataset.filter) return choisirFiltre(b.dataset.filter, true);   // la recherche en cours reste : recherche et catégorie se combinent
     if (b.dataset.pub || b.dataset.mode) return affiner(b.dataset.pub ? 'pub' : 'mode', b.dataset.pub || b.dataset.mode);
     if (b.dataset.sugg) return chercher(b.dataset.sugg);
@@ -1329,7 +1371,19 @@ function reset() {
 window.addEventListener('hashchange', () => { if (location.hash === '#suivi') openSuivi(); });
 if (location.hash === '#suivi') { state.step = 'suivi'; suivi = { ref: new URLSearchParams(location.search).get('ref') || '' }; }
 // lien direct vers un pôle ou un onglet : index.html?pole=web ou ?cat=drone (boutons « Découvrir » de la page Services)
+// 30/11 : anciens liens vers le pôle Digital (?cat=web, ?cat=…&svc=siteweb, ?pole=web, #filtre=web|ia|marketing) → /digital/?offre=<id> (ou /digital/)
+const lienDigitalAncien = (q, hash) => {
+  const sv = q.get('svc'), cat = CATEGORIES.find(x => x.id === q.get('cat')), m = /^#filtre=([\w-]*)$/.exec(hash || '');
+  if (sv && estDigital(sv)) return urlDigital(sv);
+  if (cat && cat.services.every(estDigital)) return urlDigital(cat.services[0]);
+  if (!q.get('cat') && q.get('pole') === 'web') return urlDigital();
+  if (m && Object.prototype.hasOwnProperty.call(FILTRE_VERS_DIGITAL, m[1])) return urlDigital(FILTRE_VERS_DIGITAL[m[1]]);
+  return null;
+};
+const versDigital = lienDigitalAncien(new URLSearchParams(location.search), location.hash);
+if (versDigital) { try { location.replace(versDigital); } catch (e) {} }
 (q => {
+  if (versDigital) return;
   const c = CATEGORIES.find(x => !x.bientot && (x.id === q.get('cat') || (!q.get('cat') && x.univers === q.get('pole'))));
   if (c) { state.cat = c.id; state.step = 1; state.tab = 'services'; state.filtre = filtreDe(c.services[0]); }
   // ?svc=starlink : service déjà coché (la question « matériel » s'affiche tout de suite)
@@ -1337,8 +1391,8 @@ if (location.hash === '#suivi') { state.step = 'suivi'; suivi = { ref: new URLSe
   if (s && !state.sel.includes(s)) state.sel.push(s);
 })(new URLSearchParams(location.search));
 // lien partageable : index.html#filtre=web ouvre la famille ; recherche : liste mise à jour à la frappe (sans refaire le champ)
-if (filtreDuLien()) { state.filtre = filtreDuLien(); state.q = rechercheDuLien(); state.step = 1; state.tab = 'services'; }
-window.addEventListener('hashchange', () => { const f = filtreDuLien(); if (f && (f !== state.filtre || rechercheDuLien())) { state.q = rechercheDuLien(); state.filtre = f; state.step = 1; state.tab = 'services'; render(); } });
+if (filtreDuLien()) { state.filtre = filtreDuLien(); state.q = ''; state.step = 1; state.tab = 'services'; }
+window.addEventListener('hashchange', () => { const v = lienDigitalAncien(new URLSearchParams(location.search), location.hash); if (v) return void location.replace(v); const f = filtreDuLien(); if (f && f !== state.filtre) { state.q = ''; state.filtre = f; state.sous = ''; state.step = 1; state.tab = 'services'; render(); } });
 document.addEventListener('input', e => { if (e.target.id === 'svc-q') { state.q = e.target.value; majFiltres(); } });
 setInterval(updateStatus, 60000);
 try { if (localStorage.getItem('itGrand')) setGrand(true); } catch (e) {}

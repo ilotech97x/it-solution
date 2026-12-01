@@ -524,15 +524,41 @@ const FAMILLES = [
     desc: 'Cours, accompagnement des seniors, abonnement d’entretien, formation de l’équipe contre les arnaques.',
     services: ['cours', 'seniors', 'abonnement', 'formation'] }
 ];
-// Marketing : sorti du catalogue Services (page /digital/). Les services restent trouvables par la recherche et dans le devis.
-const MARKETING_HORS = { ids: ['marketing', 'reseaux', 'contenuia'], nom: 'Marketing et réseaux sociaux', lien: '/digital/' };
-// Liens croisés : id du service → autres catégories où on le retrouve (jamais de second prix ni de seconde carte en « Tout voir »)
+// ---------------------------------------------------------------------------------------------------------------
+// 30/11 : DEUX PÔLES, DEUX CONFIGURATEURS LÉGERS, UNE SEULE SOURCE DE PRIX (SERVICES ci-dessus)
+//  - Services (ilo-tech.com) : interventions techniques, familles FAMILLES (sauf « web » et « ia », passées au pôle Digital).
+//  - Digital & Marketing (ilo-tech.com/digital/) : DIGITAL_FAMILLES ci-dessous, lu par digital/devis.js.
+// Sous-catégories : [nom, [ids des services]] dans l'ordre d'affichage. Une famille de 3 services ou moins n'en a pas.
+const SOUS_FAMILLES = {
+  informatique: [['Dépannage & vitesse', ['repair', 'boost']], ['Réparation', ['hwfixe', 'hwportable', 'mobile']],
+    ['Équipement & installation', ['install', 'reconditionne', 'printer', 'impression3d']], ['Données & recyclage', ['stockage', 'recup', 'recyclage']]],
+  internet: [['Internet & Starlink', ['starlink', 'network', 'multimedia']], ['Pour l’entreprise', ['reseaupro', 'telephonie']]],
+  maison: [['Sécurité', ['camera', 'alarme']], ['Maison connectée', ['domotique', 'locsaison', 'energie']]],
+  cyber: [['Protection', ['antivirus', 'comptes', 'ups']], ['Audit & conformité', ['cyberexpress', 'cyber', 'rgpd']], ['Sauvegarde & continuité', ['sauvegarde', 'cyclone']]],
+  pro: [['Commerce & bureau', ['pos', 'locationpc', 'cloudpro']], ['Parc & conseil', ['maintenance', 'conseil', 'dsi', 'data']], ['Obligations', ['efacture']]],
+  suivi: [['Cours & accompagnement', ['cours', 'seniors']], ['Abonnement', ['abonnement']], ['Équipes', ['formation']]]
+};
+const POLE_DIGITAL = { familles: ['web', 'ia'], services: ['marketing', 'reseaux', 'contenuia', 'siteweb', 'maintweb', 'sitepirate', 'appmobile', 'devsurmesure', 'erp', 'iapro'], lien: '/digital/' };
+const DIGITAL_FAMILLES = [
+  { id: 'reseaux', court: 'Réseaux & contenus', nom: 'Réseaux sociaux & contenus', icon: 'trending', couleur: '#ec4899',
+    desc: 'Vos réseaux tenus chaque semaine, des vidéos et visuels créés avec l’IA, publiés tout seuls.',
+    sous: [['Réseaux sociaux', ['reseaux']], ['Contenus créés avec l’IA', ['contenuia']], ['Visibilité locale', ['marketing']]] },
+  { id: 'web', court: 'Sites & applis', nom: 'Sites web, applications & logiciels', icon: 'globe', couleur: '#6366f1',
+    desc: 'Site vitrine ou boutique, application, logiciel de gestion, programmation sur mesure.',
+    sous: [['Sites web', ['siteweb', 'maintweb', 'sitepirate']], ['Applications & logiciels', ['appmobile', 'erp', 'devsurmesure']]] },
+  { id: 'ia', court: 'IA & automatisation', nom: 'IA & automatisation', icon: 'sparkles', couleur: '#a855f7',
+    desc: 'Assistants pour vos clients, automatisation des tâches répétitives, formation de l’équipe.',
+    sous: [['Assistants & automatisation', ['iapro']]] }
+];
+// 30/11 : tout le pôle Digital (POLE_DIGITAL.services) est sorti du catalogue Services : trouvable par la recherche seulement, avec renvoi vers /digital/?offre=<id>.
+const MARKETING_HORS = { ids: POLE_DIGITAL.services, nom: 'Digital & Marketing', lien: POLE_DIGITAL.lien };
+// Liens croisés : id du service → autres catégories où on le retrouve (jamais de second prix ni de seconde carte en « Tout voir »). Services Digital retirés (30/11).
 const AUSSI = {
   starlink: ['cyber'], network: ['pro'], reseaupro: ['pro'], telephonie: ['pro'], multimedia: ['maison'],
   cyclone: ['internet', 'pro'], ups: ['informatique', 'maison'], energie: ['internet'], locsaison: ['drone'],
   recup: ['cyber'], sauvegarde: ['informatique', 'pro'], stockage: ['cyber'], antivirus: ['informatique'], comptes: ['informatique', 'suivi'],
-  immobilier: ['maison'], drone: ['pro'], devsurmesure: ['ia', 'pro'], erp: ['pro'], cloudpro: ['internet'], data: ['ia'], iapro: ['pro', 'suivi'],
-  maintenance: ['informatique', 'suivi'], maintweb: ['suivi'], dsi: ['suivi'], conseil: ['suivi'], formation: ['cyber', 'pro'], cours: ['informatique'],
+  immobilier: ['maison'], drone: ['pro'], cloudpro: ['internet'],
+  maintenance: ['informatique', 'suivi'], dsi: ['suivi'], conseil: ['suivi'], formation: ['cyber', 'pro'], cours: ['informatique'],
   seniors: ['informatique'], abonnement: ['informatique'], console: ['informatique'], gamer: ['informatique']
 };
 const famOf = id => FAMILLES.find(f => f.services.includes(id));
@@ -561,7 +587,9 @@ const PUBLIC_PRO_SEUL = SERVICES_PRO.filter(id => !['abonnement', 'iapro', 'devs
 const PUBLIC_PART_SEUL = ['seniors', 'cours', 'console', 'emulation', 'gamer', 'mobile', 'multimedia', 'reconditionne', 'impression3d'];
 // Filtre facultatif « À domicile / À distance / En agence » : lit le champ « modes » de chaque service (site, distance, atelier) ; libellés dans MODES.
 // Anciens liens #filtre=… (avant les 10 catégories ; jeux, cours et suivi sont passés dans « gaming » et « suivi ») : ancien identifiant → nouveau
-const FILTRE_ANCIEN = { reseaux: 'internet', securite: 'maison', marketing: 'all' };   // marketing : plus de catégorie, le lien lance la recherche « marketing » (app.js)
+const FILTRE_ANCIEN = { reseaux: 'internet', securite: 'maison' };
+// Anciens liens #filtre=web, #filtre=ia, #filtre=marketing (pôle Digital depuis le 30/11) : ancien identifiant → service ouvert dans /digital/ ('' = page d'accueil Digital)
+const FILTRE_VERS_DIGITAL = { web: '', ia: 'iapro', marketing: 'marketing' };
 
 // Recherche « Que souhaitez-vous faire ? » : suggestions cliquables et intentions (formulation courante → services).
 const SUGGESTIONS = ['Installer Starlink', 'Mon Wi-Fi ne marche pas', 'Réparer mon ordinateur', 'Installer des caméras', 'Créer mon site', 'Automatiser mon entreprise', 'Préparer ma maison aux cyclones', 'Récupérer mes fichiers'];
