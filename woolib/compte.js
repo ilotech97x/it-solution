@@ -107,11 +107,11 @@ async function pagePaiement() {
 
 // ---------------------------------------------------------------- profil
 async function pageProfil() {
-  const c = await q(sb.from('contacts').select('telephone').eq('id', moi.id).maybeSingle()).catch(() => null);
+  const c = await q(sb.from('contacts').select('*').eq('id', moi.id).maybeSingle()).catch(() => null);
   vue(`<div class="wrap compte-s">${entete('Mon profil')}
     <form class="f panneau" id="fProfil"><div class="ligne2"><label>Prénom<input name="prenom" required maxlength="60" autocomplete="given-name" value="${esc(profil?.prenom)}"></label>
       <label>Nom<input name="nom" maxlength="60" autocomplete="family-name" value="${esc(profil?.nom)}"></label></div>
-      <label>Téléphone <span class="aide">(le restaurant, le chauffeur ou le livreur vous joint à ce numéro)</span><input type="tel" name="telephone" pattern="[0-9 +.\\-]{6,20}" autocomplete="tel" value="${esc(c?.telephone || '')}"></label>
+      <label>Téléphone <span class="aide">(le restaurant, le chauffeur ou le livreur vous joint à ce numéro)</span><input type="tel" name="telephone" pattern="[0-9 +.\\-]{6,20}" autocomplete="tel" value="${esc(c?.telephone || '')}">${c && 'telephone_verifie_le' in c ? (c.telephone_verifie_le ? '<span class="tel-pastille ok">✅ Numéro vérifié</span>' : '<a class="tel-pastille" href="#/telephone">Numéro non vérifié : le vérifier</a>') : ''}</label>
       <label>Territoire <span class="aide">(ce que l’appli vous montre en premier)</span><select name="territoire">${optsTerritoires(profil?.territoire || terrPrefere(), 'Choisir')}</select></label>
       <label>Email<input type="email" value="${esc(moi.email)}" disabled></label>
       <p class="aide" style="margin:0">Pour changer d’email, écrivez à l’<a href="#/assistance?sujet=compte">assistance</a>.</p>

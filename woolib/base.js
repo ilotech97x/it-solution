@@ -237,6 +237,7 @@ async function afficherPage(h, parts) {
     if (parts[0] === 'inscription') return pageInscription();
     if (parts[0] === 'notifs') return await pageNotifs();
     if (parts[0] === 'deconnexion') { await sb.auth.signOut(); await chargerMoi(); toast('À bientôt !'); return aller('#/'); }
+    if (APP.garde) { const v = await APP.garde(parts); if (v) return rediriger(v); }   // l'appli peut détourner une page (ex. Woolib : numéro à vérifier)
     let page = APP.pages[parts[0] || ''];
     // module chargé seulement quand on l'ouvre (GPS, projets…) : l'appli démarre plus vite
     if (!page && APP.differes?.[parts[0]]) { await chargerScript(APP.differes[parts[0]]); page = APP.pages[parts[0]]; }

@@ -1071,3 +1071,12 @@ img[hidden]{display:none!important}
 .preuve-bloc .ui-preuve .actions { margin-top: 4px }
 .preuve-bloc .ui-preuve .btn { width: 100% }
 .preuve-bloc .ui-preuve textarea { width: 100%; margin-top: 4px }
+
+/* vérification du numéro (telephone.js, 02/12) */
+.tel-p .panneau{display:grid;gap:14px}.tel-p .tel-lien{text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tel-p .lien{min-height:44px;background:none;border:0;color:var(--action);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.tel-p select,.tel-p input{min-height:48px;font-size:16px}.tel-p .btn{min-height:48px}.tel-p .erreur-c{margin:0;color:var(--erreur,#B3261E);font-weight:700}
+.tel-ok-c{text-align:center;justify-items:center}.tel-grand{margin:0;font:800 24px/1.2 var(--police)}.tel-att .code-c{margin:0}
+.tel-pastille{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--action)}.tel-pastille.ok{color:var(--canne)}
+.tel-bandeau{text-decoration:none;color:inherit;margin:12px 0;min-height:44px}.tel-bandeau svg{width:22px;height:22px}
+.tel-p .btn-wa{background:var(--canne,#1F8A5B);border-color:var(--canne,#1F8A5B);color:#fff}.tel-p .btn-wa:hover{color:#fff}

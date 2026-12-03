@@ -128,7 +128,7 @@ const APP = {
     express: MOD_EXPRESS, colis: MOD_EXPRESS,
     bientot: [DF_LAN], lancement: [DF_LAN],
     pro: [...MOD_FOOD, 'pro.js?v=5'], recherche: [...MOD_FOOD, 'recherche.js?v=2'],
-    gps: 'gps.js?v=7', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=5'
+    gps: 'gps.js?v=7', telephone: 'telephone.js?v=2', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=6'
   },   // chargés à la première ouverture (l'activité, page d'app.js, charge elle-même les trois univers)
   // bouton retour d'une page ouverte directement (lien partagé) : l'accueil de son univers
   parent: h => universDe(h.split('?')[0])?.[3] || '#/',
@@ -250,6 +250,16 @@ APP.pages.pros = async () => {
       ['Local et proche', 'Une équipe en Martinique, joignable sur WhatsApp.']].map(([t, d]) => `<div><b>${t}</b><small>${d}</small></div>`).join('')}</div></section></div>`);
 };
 
+// vérification du numéro (commun/telephone.sql, fiche docs/VERIF-TELEPHONE.md) : l'écran #/telephone est dans telephone.js ; l'obligation vient du réglage tel_obligatoire
+// (OFF = seulement un bandeau dans le Profil ; ON = toute page hors compte/aide est détournée vers #/telephone tant que le numéro n'est pas vérifié, donc avant commande, course et colis)
+const TEL_LIBRES = ['telephone', 'compte', 'assistance', 'notifs', 'bienvenue', 'pros', 'espace-pro', 'admin', 'lancement', 'bientot'];
+const telVerifie = () => !!contact?.telephone_verifie_le;
+APP.garde = async parts => {
+  if (!moi || telVerifie() || TEL_LIBRES.includes(parts[0] || '')) return null;
+  const st = await memo('tel-statut:' + moi.id, () => q(sb.rpc('tel_statut'))).catch(() => null);   // base sans telephone.sql : aucune obligation
+  return st?.obligatoire && !st.verifie ? '#/telephone?retour=' + encodeURIComponent(location.hash) : null;
+};
+
 // profil, sécurité, confidentialité, assistance, signaler : compte.js, chargé à la première ouverture
 const chargerCompte = () => chargerScript(APP.differes.assistance);
 // compte : qui je suis, puis des groupes courts (maquette « Compte ») ; l'espace pro n'apparaît que si le compte en a un
@@ -269,6 +279,7 @@ APP.pages.compte = async sous => {
   vue(`<div class="wrap compte-app">
     <div class="moi-c"><span class="avatar" aria-hidden="true">${esc((profil?.prenom || moi.email || '?')[0].toUpperCase())}</span><div><h1>${esc(profil?.prenom || '')} ${esc(profil?.nom || '')}</h1><span class="muted petit">${depuis ? 'Membre depuis ' + esc(depuis) + ' · ' : ''}${esc(territoireActif())}</span><span class="muted petit">${esc(emailMasque(moi.email))}</span></div>
       <a class="btn btn-s" href="#/compte/profil" aria-label="Modifier mon profil : nom, téléphone, territoire">Modifier</a></div>
+    ${contact && 'telephone_verifie_le' in contact && !telVerifie() ? `<a class="bandeau att tel-bandeau" href="#/telephone">${ICO.telephone}<span><b>Vérifiez votre numéro</b><br>Une minute, par un message WhatsApp : le livreur ou le chauffeur pourra vous joindre.</span></a>` : ''}
     ${blocInstallation()}
     <nav class="raccourcis-c" aria-label="Raccourcis">${[['#/activite', ICO.activite, 'Mes commandes'], ['#/compte/adresses', ICO.pin, 'Adresses'], ['#/compte/paiement', ICO.carte, 'Paiement']].map(rac).join('')}</nav>
     ${groupe('Réglages', [['#/notifs', ICO.cloche, 'Notifications', 'Commandes, trajets, réponses de l’équipe'], ['#/compte/confidentialite', ICO.donnees, 'Confidentialité et mes données', 'Télécharger mes données, supprimer mon compte'],
