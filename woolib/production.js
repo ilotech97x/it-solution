@@ -193,6 +193,9 @@ APP.pages.livreur = async () => {
   await chargerRegistre(); if (!actif()) return rediriger('#/chauffeur');
   const dessiner = async () => {
     let t; try { t = await q(sb.rpc('livreur_tableau')); } catch (e) { return rediriger('#/chauffeur'); }
+    const af = await q(sb.rpc('woulib_mon_etat_missions')).catch(() => null);   // antifraude.sql (absent tant que non installé)
+    const alerteAf = !af ? '' : (af.missions_suspendues ? `<div class="panneau lv-rev" role="alert"><b>⛔ Missions suspendues : contactez Woolib</b><div><span>${esc(af.motif || '')}</span></div></div>` : '')
+      + (af.especes_suspendues ? `<div class="panneau lv-rev" role="alert"><b>💶 Missions en espèces suspendues : reversez ${eur(af.dette)}</b><div><span>Plafond ${eur(af.plafond)}. Dès que le restaurant confirme avoir reçu la somme, les missions en espèces reviennent.</span></div></div>` : '');
     const part = await blocPartage();
     partagerPosition(t.en_ligne || t.acceptees.length > 0 || t.en_cours.length > 0);
     const onglets = [['dispo', 'À prendre', t.disponibles.length], ['acceptees', 'Acceptées', t.acceptees.length], ['cours', 'En cours', t.en_cours.length], ['fin', 'Terminées', t.terminees.length]];
@@ -204,6 +207,7 @@ APP.pages.livreur = async () => {
       <button class="lv-onoff ${t.en_ligne ? 'on' : ''}" id="lvOnOff" aria-pressed="${t.en_ligne}"><span class="pt"></span>${t.en_ligne ? 'En ligne' : 'Hors ligne'}</button></div>
       ${part}
       <div class="lv-gains"><div><small>Aujourd’hui</small><b>${eur(t.gains.jour)}</b><span>${t.gains.nb_jour} livraison${t.gains.nb_jour > 1 ? 's' : ''}</span></div><div><small>7 derniers jours</small><b>${eur(t.gains.semaine)}</b><span>${t.gains.nb_semaine} livraison${t.gains.nb_semaine > 1 ? 's' : ''}</span></div></div>
+      ${alerteAf}
       ${t.a_reverser?.length ? `<div class="panneau lv-rev"><b>💶 À remettre aux restaurants</b>${t.a_reverser.map(x => `<div><span>${esc(x.nom)}</span><b>${eur(x.montant)}</b></div>`).join('')}</div>` : ''}
       <div class="lv-onglets" role="tablist">${onglets.map(([k, n, c]) => `<button role="tab" aria-selected="${k === ongletLv}" data-lv-onglet="${k}">${n}${c ? `<i>${c}</i>` : ''}</button>`).join('')}</div>
       <div class="lv-liste">${liste}</div>

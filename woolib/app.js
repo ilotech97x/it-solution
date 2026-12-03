@@ -116,7 +116,7 @@ function ongletWoolib(h) {
   return '#/';
 }
 // fichiers chargés à la première ouverture (différés) : chaque univers charge d'abord ses dépendances communes (lancement, production, preuves), puis son code, dans l'ordre.
-const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=4', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=27', DF_MOVE = 'move.js?v=27', DF_EXPRESS = 'express.js?v=16';
+const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=5', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=27', DF_MOVE = 'move.js?v=27', DF_EXPRESS = 'express.js?v=16';
 const MOD_FOOD = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD];
 const MOD_MOVE = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE];
 const MOD_EXPRESS = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE, DF_EXPRESS];   // Express réutilise roles() et lienGps() de Move
