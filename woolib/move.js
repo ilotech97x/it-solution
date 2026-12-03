@@ -17,18 +17,15 @@ const AEROPORTS = { Martinique: ['Aéroport Aimé Césaire, Le Lamentin', 14.591
 
 
 
-// ---------------------------------------------------------------- Bouger : un seul formulaire, trois modes séparés (AUDIT partie 2.4)
-// Taxi et VTC passent par le moteur de courses actuel (move.sql). Covoiturage et entraide ne sont pas ouverts : leur onglet le dit
-// et propose d'être prévenu (univers « bientôt », woolib/bouger.sql), sans aucun faux trajet ni faux conducteur.
+// ---------------------------------------------------------------- Bouger : un seul formulaire, un formulaire Taxi/VTC (AUDIT partie 2.4)
+// Taxi et VTC passent par le moteur de courses actuel (move.sql). 03/12 : covoiturage et stop retirés de l'interface (aucun bénéfice possible) ; la base reste telle quelle.
 declarerUnivers('move', { routes: /^#\/(bouger|move|woulib|course|courses|chauffeur|livreur|covoiturage|livraison|partage|admin\/woulib|gps)\b/, zone: 'move', accueil: '#/bouger', appel: 'Réserver un trajet' });
-// quatre modes (vision du 09/11) ; seuls Taxi et VTC sont ouverts. « Je cherche un stop » et « Je prends en stop » relèvent de l'entraide
-// (gratuite), fermée comme le covoiturage jusqu'à l'avis juridique : leur onglet explique les règles prévues et propose une alerte.
 // alertes route (mêmes types que le GPS, gps.js) : montrées sur la carte de Trajets
 const ALERTES_ROUTE = { accident: ['💥', 'Accident'], bouchon: ['🚗', 'Bouchon'], travaux: ['🚧', 'Travaux'], danger: ['⚠️', 'Danger sur la route'],
   inondation: ['🌊', 'Route inondée'], eboulement: ['🪨', 'Éboulement'], route_coupee: ['⛔', 'Route coupée'] };
 // les deux côtés d'un service : celui qui demande et celui qui réalise (chauffeur, livreur)
 const roles = (actif, liens) => `<div class="seg roles" role="group" aria-label="Je suis">${liens.map(([h, t], i) => `<a href="${h}" aria-pressed="${i === actif}">${t}</a>`).join('')}</div>`;
-const MODES = [['taxi', 'Taxi/VTC'], ['covoiturage', 'Covoiturage'], ['stop', 'Je cherche un stop'], ['prendre', 'Je prends en stop']];
+// 03/12 : covoiturage et stop retirés de l'interface (aucun bénéfice possible) : il ne reste que Taxi/VTC, donc plus de sélecteur de mode.
 // lieux enregistrés : dans le compte (commun/adresses.sql) quand la base les accepte, sinon sur cet appareil comme avant
 const lieuxLocaux = () => { try { return JSON.parse(localStorage.getItem('kvAdresses')) || []; } catch (e) { return []; } };
 const ecrireLieuxLocaux = l => { try { localStorage.setItem('kvAdresses', JSON.stringify(l.slice(0, 8))); } catch (e) { /* stockage indisponible */ } };
@@ -37,7 +34,7 @@ const iconeLieu = t => /maison|chez/i.test(t) ? '🏠' : /travail|bureau|boulot/
 
 // panneau du bas à trois hauteurs (replié, moitié, plein) : se glisse du doigt, se règle d'un toucher ou au clavier sur la poignée.
 // Ne touche qu'à la hauteur (jamais de transform : la carte et le GPS en dépendent) ; sur ordinateur le panneau reste dans la page.
-const HAUTEURS_F = { bas: 214, mi: .5, haut: .84 };   // en pixels pour « bas », en part de la carte pour les autres (mêmes valeurs dans ui-course.css)
+const HAUTEURS_F = { bas: 168, mi: .4, haut: .84 };   // en pixels pour « bas », en part de la carte pour les autres (mêmes valeurs dans ui-course.css)
 function glisserFeuille(el, entete, zone, depart = 'mi') {
   const mobile = () => matchMedia('(max-width:1023px)').matches, ordre = ['bas', 'mi', 'haut'];
   const px = k => k === 'bas' ? HAUTEURS_F.bas : Math.round(zone.getBoundingClientRect().height * HAUTEURS_F[k]);
@@ -69,16 +66,11 @@ APP.pages.bouger = async () => {
   let terr = territoireActif();
   const p = param(), pts = { depart: null, arrivee: null };
   let cat = 'eco', carte = null, calques = null, L = null, estim = {}, dispo = null, nbPass = 1, quand = '', lieux = [], auCompte = false;
-  let mode = p.mode === 'entraide' ? 'stop' : MODES.some(([k]) => k === p.mode) ? p.mode : 'taxi';
   const telConnu = !!contact?.telephone;
   const champ = k => `<div class="pt-l ${k === 'depart' ? 'p-dep' : 'p-arr'}"><span class="pt-m ${k === 'depart' ? 'm-dep' : 'm-arr'}" aria-hidden="true"></span><label for="${k}"><span>${k === 'depart' ? 'Départ' : 'Destination'}</span>
       <input id="${k}" placeholder="${k === 'depart' ? 'Adresse, lieu, hôtel…' : 'Où allez-vous ?'}" autocomplete="off" maxlength="200" enterkeyhint="search"></label>
       <button type="button" class="btn-icone" data-chercher="${k}" aria-label="Chercher ${k === 'depart' ? 'le départ' : 'la destination'}">${ICO.recherche}</button></div>
     <div id="res-${k}" class="sugg" aria-live="polite"></div>`;
-  const pasOuvert = (k, titre, texte, code = k) => `<div class="mode-p" id="mode-${k}" ${mode === k ? '' : 'hidden'}>
-      ${code === 'entraide' ? `<div class="bandeau ok">${ICO.bouclier}<span><b>Gratuit, entre voisins.</b> Aucune somme ne pourra être demandée ni versée, même un pourboire.</span></div>` : ''}
-      <div class="vide-etat"><span class="ico">${code === 'entraide' ? ICO.gens : ICO.taxi}</span><h3>${titre}</h3><p class="muted">${texte}</p>
-        <div class="actions" style="justify-content:center">${univers(code) ? `<button type="button" class="btn btn-sec" data-alerte="${code}">Me prévenir à l’ouverture</button>` : ''}<button type="button" class="btn btn-p" data-mode="taxi">Voir Taxi/VTC</button></div></div></div>`;
   vue(`<div class="wrap page-bouger"><h1>Se déplacer</h1>
     <div class="bouger-g"><div class="bouger-col volet" id="feuille" data-h="mi">
     <div class="feuille-t" id="feuilleT"><button type="button" class="poignee" id="poignee" aria-label="Agrandir ou réduire le panneau"></button>
@@ -93,8 +85,7 @@ APP.pages.bouger = async () => {
       <div class="opts-t"><div class="seg" role="group" aria-label="Quand"><button type="button" data-quand="" aria-pressed="true">Maintenant</button><button type="button" data-quand="plus" aria-pressed="false">Programmer</button></div>
         <div class="stepper" role="group" aria-label="Passagers"><button type="button" data-pass="-1" aria-label="Un passager de moins">−</button><output id="nbPass" aria-live="polite">1 passager</output><button type="button" data-pass="1" aria-label="Un passager de plus">+</button></div></div>
       <input type="hidden" name="quand" value=""><input type="hidden" name="passagers" value="1"><div id="heure"></div>
-      <div class="seg seg-lagon modes" role="group" aria-label="Mode de déplacement">${MODES.map(([k, t]) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}">${t}</button>`).join('')}</div>
-      <div class="mode-p" id="mode-taxi" ${mode === 'taxi' ? '' : 'hidden'}>
+      <div class="mode-p" id="mode-taxi">
         <p class="muted petit" id="resume" aria-live="polite">Choisissez le départ et la destination : le prix s’affiche pour chaque catégorie.</p>
         <div class="cats-l" role="radiogroup" aria-label="Catégorie de véhicule">${Object.entries(CATS).map(([k, [, t, d]]) => `<label class="cat-l"><input type="radio" name="cat" value="${k}" ${k === cat ? 'checked' : ''}><span class="cat-ic">${k === 'van' ? ICO.gens : ICO.taxi}</span>
           <span><b>${t}</b><small>${d}<span id="dispo-${k}"></span></small></span><b class="cat-px" id="px-${k}">—</b></label>`).join('')}</div>
@@ -107,11 +98,8 @@ APP.pages.bouger = async () => {
         ${PROD_V1 ? (h => moi ? h : h.replace('data-carte-info>Vérification de votre carte…', 'data-carte-info data-pret="1">Connectez-vous pour utiliser une carte'))(htmlPaiement('move', terr, {})) : ''}
         <div class="reserver-c"><button class="btn btn-p btn-g btn-plein" id="reserver">Commander</button></div>
         <p class="muted petit" style="margin:0">Prix estimé par Woolib selon la distance, réglé directement au chauffeur (péages, longue attente ou détour en plus). Chauffeurs professionnels vérifiés : carte VTC ou licence de taxi.</p></div>
-      ${pasOuvert('covoiturage', 'Le covoiturage n’est pas encore ouvert', 'Rejoindre un conducteur qui fait déjà ce trajet pour lui, en partageant seulement les frais.')}
-      ${pasOuvert('stop', '« Je cherche un stop » n’est pas encore ouvert', 'Vous activerez votre disponibilité quand vous le voulez : le reste du temps, personne ne vous voit. Avant l’accord des deux personnes, la carte ne montre qu’une position approximative.', 'entraide')}
-      ${pasOuvert('prendre', '« Je prends en stop » n’est pas encore ouvert', 'Les conducteurs vérifiés un par un activent leur disponibilité pour un trajet. Le lieu exact du rendez-vous n’est donné qu’après l’accord des deux personnes.', 'entraide')}
     </form>
-    <div class="liste-g bouger-plus">${[...universOuvert('express', terr) ? [['#/express', ICO.colis, 'Envoyer un colis', 'Un livreur vérifié le récupère et le remet']] : [], ...PROD_V1 ? [['#/covoiturage', ICO.gens, 'Proposer un covoiturage', 'Partagez les frais, vos arrêts sont sur la carte']] : [], ['#/gps', ICO.gps, 'GPS et alertes route', 'Itinéraire, guidage à la voix, accidents, routes coupées']]
+    <div class="liste-g bouger-plus">${[...universOuvert('express', terr) ? [['#/express', ICO.colis, 'Envoyer un colis', 'Un livreur vérifié le récupère et le remet']] : [], ['#/gps', ICO.gps, 'GPS et alertes route', 'Itinéraire, guidage à la voix, accidents, routes coupées']]
       .map(([h, i, t, d]) => `<a class="menu-l" href="${h}"><span class="ico-l">${i}</span><div><b>${t}</b><small>${d}</small></div>${ICO.droite}</a>`).join('')}</div>
     </div></div><div class="bouger-carte" id="zoneCarte"><div id="carte" class="carte-move" role="img" aria-label="Carte du trajet"></div><button type="button" class="carte-loc" aria-label="Partir de ma position">${ICO.localiser}</button><p class="carte-legende" id="legendeCarte" aria-live="polite"></p></div></div></div>`);
 
@@ -181,32 +169,21 @@ APP.pages.bouger = async () => {
       $('#res-' + k).onclick = ev => { const b = ev.target.closest('[data-res]'); if (b) choisir(k, l[b.dataset.i]); };
     } catch (err) { $('#res-' + k).textContent = 'Recherche indisponible, réessayez.'; }
   };
-  const changerMode = k => {
-    mode = k; barreServices(k === 'covoiturage' ? 'covoiturage' : 'course'); document.querySelectorAll('.modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === k));
-    MODES.forEach(([m]) => { $('#mode-' + m).hidden = m !== k; });
-    try { history.replaceState(history.state, '', '#/bouger' + (k === 'taxi' ? '' : '?mode=' + k)); } catch (e) { /* facultatif */ }
-  };
   ['depart', 'arrivee'].forEach(k => $('#' + k).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); chercher(k); } }));
-  barreServices(mode === 'covoiturage' ? 'covoiturage' : 'course');   // 03/12 : raccourcis entre les services ouverts
+  barreServices('course');   // 03/12 : raccourcis entre les services ouverts
   $('#fRes').addEventListener('change', ev => { if (ev.target.name === 'cat') { cat = ev.target.value; majTotal(); } });
   $('#zoneCarte').addEventListener('click', ev => { if (ev.target.closest('.carte-loc')) positionner(); });   // bouton rond posé sur la carte
   $('#feuilleT').addEventListener('click', ev => { if (ev.target.closest('[data-gps]')) positionner(); });
   ['depart', 'arrivee'].forEach(k => $('#' + k).addEventListener('focus', () => { cibler(k); feu.vers('mi'); }));   // le clavier ouvre le panneau au moins à moitié
   $('#fRes').addEventListener('click', async ev => {
-    const t = ev.target, c = t.closest('[data-chercher]'), a = t.closest('[data-aero]'), g = t.closest('[data-mapos]'), md = t.closest('[data-mode]'), qd = t.closest('[data-quand]'), ps = t.closest('[data-pass]'), al = t.closest('[data-alerte]');
+    const t = ev.target, c = t.closest('[data-chercher]'), a = t.closest('[data-aero]'), g = t.closest('[data-mapos]'), qd = t.closest('[data-quand]'), ps = t.closest('[data-pass]');
     if (c) chercher(c.dataset.chercher);
-    if (md) changerMode(md.dataset.mode);
     if (qd) {
       quand = qd.dataset.quand; $('#fRes').quand.value = quand; document.querySelectorAll('[data-quand]').forEach(b => b.setAttribute('aria-pressed', b === qd));
       $('#heure').innerHTML = quand ? `<label>Date et heure <span class="aide">(heure de ${esc(terr)})</span><input name="heure" type="datetime-local" required min="${utcVersLocal(new Date().toISOString(), fuseauDe(terr))}"></label>` : '';
       majTotal();
     }
     if (ps) { nbPass = Math.max(1, Math.min(8, nbPass + Number(ps.dataset.pass))); $('#fRes').passagers.value = nbPass; $('#nbPass').textContent = `${nbPass} passager${nbPass > 1 ? 's' : ''}`; }
-    if (al) {
-      if (!exigeCompte()) return;
-      try { await q(sb.from('alertes_univers').insert({ univers: al.dataset.alerte })); al.textContent = '✓ Vous serez prévenu'; al.disabled = true; toast('C’est noté : nous vous préviendrons à l’ouverture.'); }
-      catch (err) { if (/duplicate|déjà|unique/i.test(err.message || '')) { al.textContent = '✓ Vous serez prévenu'; al.disabled = true; } else toast(erreur(err), true); }
-    }
     if (a) { const x = AEROPORTS[terr]; if (!x) return toast('Pas d’aéroport enregistré pour ce territoire.', true); choisir(a.dataset.aero, { nom: x[0], lat: x[1], lng: x[2] }); }
     if (g) positionner();
     const fv = t.closest('[data-fav]'), en = t.closest('[data-enreg]');
@@ -230,7 +207,7 @@ APP.pages.bouger = async () => {
     dessinerCarte(); estimer(); majFav(); chargerDispo();
   });
   $('#fRes').addEventListener('submit', async ev => {
-    ev.preventDefault(); if (mode !== 'taxi') return;
+    ev.preventDefault();
     if (!exigeCompte()) return;
     if (!pts.depart || !pts.arrivee) return toast('Choisissez le départ et la destination (bouton loupe).', true);
     const d = Object.fromEntries(new FormData(ev.target)), b = $('#reserver'); b.disabled = true; b.setAttribute('aria-busy', 'true');
@@ -266,7 +243,7 @@ APP.pages.bouger = async () => {
         .bindPopup(`<b>${esc((ALERTES_ROUTE[x.type] || ['', 'Alerte'])[1])}</b><br>signalé ${esc(jourHeure(x.created_at))}`).addTo(vivant));
       $('#legendeCarte').innerHTML = al.length ? `<span>⚠️ ${al.length} alerte${al.length > 1 ? 's' : ''} route</span>` : '';   // une pastille seulement quand il y a quelque chose à signaler
     };
-    if (PROD_V1) carteLive(L, carte, terr, { roles: ['vtc', 'taxi', 'covoiturage'], stops: true });
+    if (PROD_V1) carteLive(L, carte, terr, { roles: ['vtc', 'taxi'] });
     vivante(); clearInterval(minuterie); minuterie = setInterval(() => { if (location.hash.split('?')[0] === '#/bouger' && !document.hidden) vivante().catch(() => {}); }, 30000);
   } catch (e) { if ($('#carte')) $('#carte').innerHTML = '<p class="muted" style="padding:20px">Carte indisponible.</p>'; }
 };

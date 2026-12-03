@@ -31,14 +31,13 @@ function comprendre(texte, terr) {
   const commune = trouverCommune(verbe ? verbe[1] : prep ? prep[1] : t, terr);
   if ((verbe || (prep && commune)) && universOuvert('move', terr)) {
     const vers = commune || (verbe || prep)[1];
-    ajout(`#/bouger?vers=${encodeURIComponent(vers)}`, ICO.bouger, commune ? `Aller ${aCommune(commune)}` : `Aller à « ${vers} »`, 'Covoiturage · Entraide · Taxi/VTC', true);
+    ajout(`#/bouger?vers=${encodeURIComponent(vers)}`, ICO.bouger, commune ? `Aller ${aCommune(commune)}` : `Aller à « ${vers} »`, 'Taxi ou VTC, prix estimé', true);
   } else if (commune) {
-    if (universOuvert('move', terr)) ajout(`#/bouger?vers=${encodeURIComponent(commune)}`, ICO.bouger, `Aller ${aCommune(commune)}`, 'Covoiturage · Entraide · Taxi/VTC', true);
+    if (universOuvert('move', terr)) ajout(`#/bouger?vers=${encodeURIComponent(commune)}`, ICO.bouger, `Aller ${aCommune(commune)}`, 'Taxi ou VTC, prix estimé', true);
     if (universOuvert('food', terr)) ajout(`#/manger?commune=${encodeURIComponent(commune)}`, ICO.manger, `Manger ${aCommune(commune)}`, 'Restaurants et commerces qui y sont ou y livrent');
   }
   if (/\b(colis|paquet|enveloppe|coursier|document)/.test(t) || /^envoyer\b/.test(t)) ajout('#/express', ICO.colis, 'Envoyer un colis', 'Un livreur vérifié le récupère et le remet', true);
-  if (/\b(covoit|covoiturage)/.test(t) || /proposer un trajet/.test(t)) ajout('#/bouger?mode=covoiturage', ICO.gens, /proposer/.test(t) ? 'Proposer un trajet' : 'Covoiturage', 'Pas encore ouvert : être prévenu');
-  if (/\b(lift|autostop|auto stop|entraide|coup de main)\b/.test(t)) ajout('#/bouger?mode=stop', ICO.bouclier, 'Je cherche un stop', 'Pas encore ouvert : être prévenu');
+  // 03/12 : plus de « covoiturage » ni de « stop » dans la recherche (retirés de l’interface).
   if (/\b(taxi|taxis|vtc|chauffeur|aeroport)\b/.test(t)) ajout('#/bouger', ICO.taxi, 'Taxi ou VTC', 'Chauffeurs professionnels vérifiés, prix estimé', true);
   if (/\b(gps|itineraire|guidage|bouchon|bouchons|accident|route)\b/.test(t)) ajout('#/gps', ICO.gps, 'GPS et alertes route', 'Itinéraire, guidage à la voix, alertes');
   Object.entries(MOTS_CUISINE).forEach(([k, m]) => { if (contientMot(t, m)) ajout(`#/manger?cuisine=${k}`, ICO.manger, `Manger : ${CUISINES[k][1].toLowerCase()}`, 'Les restaurants de cette cuisine', true); });

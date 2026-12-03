@@ -1289,6 +1289,27 @@ h1,h2,h3,.wrap h1,.wrap h2{letter-spacing:-.02em}
 @media (max-width:700px){.page-bouger .leaflet-control-zoom{display:none}}   /* 03/12 : la barre de raccourcis couvrait les boutons +/− ; sur mobile le pincement suffit */
 .page-bouger .bouger-carte .carte-loc{top:68px}   /* 03/12 : sous la barre de raccourcis collante */
 
+/* ---- 03/12 : ergonomie (REVUE-UX.md) : tuile orpheline pleine largeur, cartes d'Activité à accent de statut, carte Fermé, panier partout, Colis en étapes, Manger sans bannière d'installation ---- */
+.ac-tuiles-m>.ac-tuile:last-child:nth-child(odd){grid-column:1/-1;min-height:104px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+@media (min-width:600px){.ac-tuiles-m>.ac-tuile:last-child:nth-child(odd){grid-column:auto;min-height:128px;flex-direction:column;align-items:stretch;justify-content:space-between}}
+.act{position:relative;overflow:hidden}.act.actif::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lagon)}
+.act.actif{padding-left:18px}.act-b{min-height:44px;padding:0 16px}
+.histo{gap:8px}.histo .act-l{padding:0 10px 0 0;border:1px solid var(--ligne);border-radius:var(--r-carte);background:var(--surface)}.histo .act-l+.act-l{border-top:1px solid var(--ligne)}
+.histo .act{border:0;background:transparent}.histo .act-l .btn{min-height:44px}
+.cr-ferme{position:absolute;top:12px;left:12px;z-index:2;padding:4px 10px;border-radius:var(--rx-pill);background:var(--encre);color:var(--sur-encre);font:800 12px var(--police)}
+.page-manger .installer{display:none}
+.barre-g{text-decoration:none;color:#fff}.barre-g:hover{color:#fff}
+.barre-g~.pied-cmd{display:none}
+.colis-etapes{display:flex;gap:8px;margin:4px 0 12px;padding:0;list-style:none;counter-reset:ce}
+.colis-etapes li{flex:1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;color:var(--texte-2)}
+.colis-etapes li::before{counter-increment:ce;content:counter(ce);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--doux-fond);color:var(--encre);font-size:13px}
+.colis-etapes li.on{color:var(--encre)}.colis-etapes li.on::before{background:var(--action);color:#fff}
+/* Compte : raccourcis en liste groupée façon réglages (une seule carte, lignes de 56 px, chevron) */
+.raccourcis-c{display:block!important;margin:14px 0;background:var(--surface);border:1px solid var(--ligne);border-radius:var(--r-carte);overflow:hidden}
+.raccourcis-c .rac-c{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start!important;gap:14px;min-height:56px;padding:0 16px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;text-align:left}
+.raccourcis-c .rac-c+.rac-c{border-top:1px solid var(--ligne)!important}
+.raccourcis-c .rac-c b{flex:1;font-size:16px}.raccourcis-c .rac-c::after{content:"›";font-size:24px;color:var(--texte-2)}
+
 /* Woolib refonte lot 3 (Food) : parcours repas façon Uber Eats / Deliveroo. Chargé après theme.css : ne s'appuie que sur les jetons (clair et sombre). */
 /* ---- apparition en cascade et micro-animations (coupées si l'appareil demande moins de mouvement) */
 @keyframes fd-monte{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
@@ -1511,8 +1532,8 @@ button.pastille{cursor:pointer}.pastille.ok{background:var(--canne-doux);color:v
     background:var(--surface);box-shadow:0 -12px 34px rgba(0,0,0,.28);transition:height .4s cubic-bezier(.2,.8,.2,1)}
   .page-bouger .bouger-col.volet::before{display:none}
   .volet.glisse{transition:none}
-  .volet[data-h=bas]{--fh:214px}
-  .volet[data-h=mi]{--fh:calc((100dvh - var(--haut-h) - var(--bas-h)) * .5)}
+  .volet[data-h=bas]{--fh:168px}
+  .volet[data-h=mi]{--fh:calc((100dvh - var(--haut-h) - var(--bas-h)) * .4)}
   .volet[data-h=haut]{--fh:calc((100dvh - var(--haut-h) - var(--bas-h)) * .84)}
   .poignee{display:block}
   .feuille-t{flex:none;cursor:grab}.volet.glisse .feuille-t{cursor:grabbing}

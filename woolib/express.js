@@ -18,6 +18,7 @@ APP.pages.express = async () => {
   const pts = { retrait: null, depot: null }; let taille = 'petit', estim = {}, L = null, carte = null, calques = null;
   vue(`<div class="wrap page-move"><h1 class="titre-move">Colis</h1><p class="sous-joie">Un colis à envoyer ? On s’en occupe 📦</p>${roles(0, [['#/express', 'J’envoie un colis'], ['#/chauffeur?livreur=1', 'Je livre (livreur)']])}<p class="muted" style="margin:10px 0 14px">📦 Un livreur vérifié récupère le colis et le livre.</p><div class="fiche fiche-d"><div style="position:relative"><div id="carte" class="carte-move"></div><p class="carte-legende" id="legendeCarte" aria-live="polite"></p></div>
     <aside><form class="f panier colle" id="fColis">
+      <ol class="colis-etapes" id="colisEtapes" aria-label="Étapes"><li class="on">Adresses</li><li>Colis</li><li>Envoi</li></ol>
       ${['retrait', 'depot'].map(k => `<div><label>${k === 'retrait' ? '📦 Où récupérer le colis' : '🏁 Où le livrer'}<div style="display:flex;gap:6px"><input id="${k}" placeholder="Adresse, quartier, commerce…" autocomplete="off" maxlength="200" style="flex:1">
         <button type="button" class="btn btn-s" data-chercher="${k}" aria-label="Chercher">🔎</button></div></label><div id="res-${k}" class="petit"></div>
         ${k === 'retrait' ? '<div class="puces" style="margin:6px 0 0"><a href="#" data-mapos="1">📍 Ma position</a></div>' : ''}</div>`).join('')}
@@ -36,6 +37,7 @@ APP.pages.express = async () => {
       <div id="total"></div><button class="btn btn-p" id="envoyer">Envoyer le colis</button>
       <p class="muted petit" style="margin:0">Livreurs vérifiés. Prix selon la distance et la taille, réglé directement au livreur.</p></form></aside></div></div>`);
   const majPrix = () => {
+    { const e = document.querySelectorAll('#colisEtapes li'), n = !pts.retrait || !pts.depot ? 0 : estim[taille] ? 2 : 1; e.forEach((li, i) => li.classList.toggle('on', i <= n)); }   // 03/12 : étapes simples (adresses, colis, envoi)
     Object.keys(TAILLES).forEach(k => { $('#tx-' + k).textContent = estim[k] ? eur(estim[k].prix) : '—'; document.querySelector(`[data-taille="${k}"]`).classList.toggle('on', k === taille); });
     $('#total').innerHTML = estim[taille] ? `<div style="font:700 26px var(--titres)">${eur(estim[taille].prix)} <span class="muted petit" style="font:600 14px var(--texte)">· ${estim[taille].distance_km} km environ</span></div>` : '';
   };

@@ -127,27 +127,21 @@ document.addEventListener('change', async ev => {
 });
 
 // ---------------------------------------------------------------- carte en direct (Trajets et Colis) : seulement les personnes en ligne ayant accepté, point arrondi, masqué après 2 min
-const LIVE = { livreur: ['🛵', 'Livreur en ligne'], vtc: ['🚗', 'Chauffeur VTC'], taxi: ['🚕', 'Taxi'], covoiturage: ['🚙', 'Covoiturage'] };
+const LIVE = { livreur: ['🛵', 'Livreur en ligne'], vtc: ['🚗', 'Chauffeur VTC'], taxi: ['🚕', 'Taxi'] };
 function carteLive(L, carte, terr, opt = {}) {
   if (!actif() || !L || !carte) return () => {};
-  const roles = opt.roles || ['livreur', 'vtc', 'taxi', 'covoiturage'], calque = L.layerGroup().addTo(carte);
+  const roles = opt.roles || ['livreur', 'vtc', 'taxi'], calque = L.layerGroup().addTo(carte);
   const mk = (h, cls, titre) => L.divIcon({ className: 'mk ' + cls, html: `<span title="${esc(titre)}">${h}</span>`, iconSize: [32, 32], iconAnchor: [16, 16] });
   let arrete = false;
   const rafraichir = async () => {
     if (arrete || !document.body.contains(carte.getContainer())) { arrete = true; clearInterval(t); return; }
     if (document.hidden) return;
-    const [pos, stops] = await Promise.all([q(sb.from('carte_live').select('role, lat, lng').eq('territoire', terr).in('role', roles).limit(300)).catch(() => null),
-      opt.stops ? q(sb.from('carte_stops').select('*').eq('territoire', terr).limit(80)).catch(() => []) : []]);
+    const pos = await q(sb.from('carte_live').select('role, lat, lng').eq('territoire', terr).in('role', roles).limit(300)).catch(() => null);
     if (arrete) return; calque.clearLayers();
     const n = {}; (pos || []).forEach(p => { n[p.role] = (n[p.role] || 0) + 1; L.marker([p.lat, p.lng], { icon: mk(LIVE[p.role][0], 'mk-live mk-' + p.role, LIVE[p.role][1]), keyboard: false }).bindTooltip(LIVE[p.role][1] + ' (position approximative)').addTo(calque); });
-    (stops || []).forEach(s => s.arrets.forEach((a, i) => L.marker([a.lat, a.lng], { icon: mk('🚏', 'mk-live mk-stop', 'Arrêt de covoiturage'), keyboard: false })
-      .bindPopup(`<div class="pop-cv"><b>${esc(s.depart_txt)} → ${esc(s.arrivee_txt)}</b><br>🕒 ${esc(jourHeure(s.heure))} · ${s.places} place${s.places > 1 ? 's' : ''} · ${eur(s.participation)} / pers. (partage de frais)<br>
-        Arrêts : ${s.arrets.map((x, j) => (j === i ? '<b>' : '') + esc(x.nom) + (j === i ? '</b>' : '')).join(' → ')}<br>
-        <input type="tel" data-cv-tel placeholder="Votre téléphone" autocomplete="tel"><button class="btn btn-s btn-p" data-cv-place="${s.id}">Demander une place</button></div>`).addTo(calque)));
     if (opt.legende && $(opt.legende)) {
-      const court = { livreur: 'livreur en ligne', vtc: 'VTC', taxi: 'taxi', covoiturage: 'covoit.' };
+      const court = { livreur: 'livreur en ligne', vtc: 'VTC', taxi: 'taxi' };
       const l = roles.filter(r => LIVE[r]).map(r => `<span title="${esc(LIVE[r][1])}">${LIVE[r][0]} ${n[r] || 0} ${court[r]}${r === 'livreur' && (n[r] || 0) > 1 ? 's' : ''}</span>`);
-      if (opt.stops) l.push(`<span>🚏 ${(stops || []).length} arrêt${(stops || []).length > 1 ? 's' : ''} de covoiturage</span>`);
       $(opt.legende).innerHTML = l.join('');
       $(opt.legende).title = 'Positions approximatives, actualisées toutes les 15 secondes';
     }
@@ -155,15 +149,6 @@ function carteLive(L, carte, terr, opt = {}) {
   const t = setInterval(rafraichir, 15000); rafraichir();
   return () => { arrete = true; clearInterval(t); calque.remove(); };
 }
-document.addEventListener('click', async ev => {
-  const b = ev.target.closest('[data-cv-place]'); if (!b) return;
-  if (!exigeCompte()) return; const tel = b.parentElement.querySelector('[data-cv-tel]')?.value.trim() || '';
-  if (!/^[0-9 +().-]{6,20}$/.test(tel)) return toast('Indiquez votre numéro de téléphone.', true);
-  b.disabled = true;
-  try { await q(sb.rpc('covoiturage_demander', { cid: b.dataset.cvPlace, tel })); toast('🚙 Demande envoyée : le conducteur vous appellera.'); }
-  catch (err) { toast(erreur(err), true); b.disabled = false; }
-});
-
 // ---------------------------------------------------------------- espace livreur : tout voir au même endroit
 const ST_M = { acceptee: ['ok', 'Vers le retrait'], au_restaurant: ['ok', 'Sur place'], recuperee: ['ok', 'En livraison'], livree: ['gris', 'Terminée'], echec: ['ko', 'Non livrée'], annulee: ['ko', 'Annulée'] };
 let ongletLv = 'dispo', minLv = null;
@@ -229,49 +214,8 @@ APP.pages.livreur = async () => {
   clearInterval(minLv); minLv = setInterval(() => { if (location.hash.startsWith('#/livreur') && !document.hidden && !enSaisie()) dessiner().catch(() => {}); else if (!location.hash.startsWith('#/livreur')) clearInterval(minLv); }, 10000);
 };
 
-// ---------------------------------------------------------------- proposer un covoiturage (partage de frais, arrêts affichés sur la carte)
-APP.pages.covoiturage = async () => {
-  if (!exigeCompte()) return;
-  await chargerRegistre(); if (!actif()) return rediriger('#/bouger');
-  const terr = terrPrefere() || 'Martinique';
-  const dessiner = async () => {
-    const mes = await q(sb.from('covoiturages').select('*').eq('conducteur_id', moi.id).in('statut', ['ouvert', 'complet']).gt('heure', new Date(Date.now() - 3 * 36e5).toISOString()).order('heure'));
-    const part = await blocPartage();
-    vue(`<div class="wrap" style="padding-top:22px;max-width:640px"><a href="#/bouger" class="petit">← Trajets</a><h1>Proposer un covoiturage</h1>
-      <p class="muted">Vous faites déjà le trajet : partagez les frais avec des voisins (jamais de bénéfice : participation plafonnée à 30 € par personne). Vos arrêts s’affichent sur la carte de Trajets.</p>
-      <form class="f" id="fCv"><label>Arrêts, du départ à l’arrivée <span class="aide">(un par ligne, 2 à 6)</span><textarea name="arrets" required rows="4" placeholder="Parking du Carrefour, Le Lamentin&#10;Gare routière, Fort-de-France"></textarea></label>
-        <div class="ligne2"><label>Départ<input name="heure" type="datetime-local" required></label><label>Places<input name="places" type="number" min="1" max="8" value="3" required></label></div>
-        <label>Participation par personne (€) <span class="aide">(partage des frais d’essence et de péage)</span><input name="participation" type="number" min="0" max="30" step="0.5" value="3" required></label>
-        <label class="pai-cgv"><input type="checkbox" name="frais" required><span>Je confirme que je partage seulement les frais du trajet que je fais de toute façon, sans bénéfice, et que mon véhicule est assuré. <a href="conditions-livreurs.html" target="_blank" rel="noopener">Conditions</a></span></label>
-        <button class="btn btn-p">Publier mon covoiturage</button></form>
-      <h2 style="margin-top:24px">Mes covoiturages à venir</h2>
-      ${mes.length ? mes.map(v => `<div class="panneau" style="margin-bottom:8px"><b>${esc(v.depart_txt)} → ${esc(v.arrivee_txt)}</b><div class="muted petit">${esc(jourHeure(v.heure))} · ${v.places} place(s) · ${eur(v.participation)} · ${v.arrets.length} arrêts</div>
-        <div class="actions" style="margin-top:6px"><button class="btn btn-s" data-cv-suivre="1">📍 Partager ma position maintenant</button><button class="btn btn-s btn-ko" data-cv-annuler="${v.id}">Annuler</button></div></div>`).join('') : '<p class="muted">Aucun pour l’instant.</p>'}
-      ${mes.length ? part : ''}</div>`);
-    $('#fCv').addEventListener('submit', async e => {
-      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), b = e.target.querySelector('button'); b.disabled = true;
-      try {
-        const noms = d.arrets.split('\n').map(x => x.trim()).filter(Boolean); if (noms.length < 2 || noms.length > 6) throw new Error('Indiquez de 2 à 6 arrêts, un par ligne.');
-        const arrets = []; for (const nom of noms) { const r = (await geocoder(nom, terr))[0]; if (!r) throw new Error(`Lieu introuvable : « ${nom} ». Ajoutez la commune.`); arrets.push({ nom: nom.slice(0, 80), lat: r.lat, lng: r.lng }); }
-        await q(sb.from('covoiturages').insert({ territoire: terr, depart_txt: noms[0].slice(0, 120), arrivee_txt: noms[noms.length - 1].slice(0, 120), arrets, heure: new Date(d.heure).toISOString(), places: +d.places, participation: +d.participation }));
-        toast('🚙 Covoiturage publié : ses arrêts sont sur la carte.'); dessiner();
-      } catch (err) { toast(erreur(err), true); b.disabled = false; }
-    });
-    $('#app').onclick = async ev => {
-      const a = ev.target.closest('[data-cv-annuler]'), s = ev.target.closest('[data-cv-suivre]');
-      try {
-        if (a && confirm('Annuler ce covoiturage ?')) { await q(sb.from('covoiturages').update({ statut: 'annule' }).eq('id', a.dataset.cvAnnuler)); dessiner(); }
-        if (s) {
-          if (!navigator.geolocation) return toast('Position indisponible sur cet appareil.', true);
-          const r = await q(sb.from('partage_position').select('accepte').maybeSingle()).catch(() => null); if (!r?.accepte) return toast('Cochez d’abord « Apparaître sur la carte ».', true);
-          let dernier = 0; navigator.geolocation.watchPosition(p => { if (Date.now() - dernier < 15000) return; dernier = Date.now(); sb.rpc('partager_position_covoiturage', { plat: p.coords.latitude, plng: p.coords.longitude }).then(() => {}); }, () => toast('Autorisez la localisation.', true), { enableHighAccuracy: true, maximumAge: 10000 });
-          toast('📍 Votre position est partagée tant que cette page reste ouverte.'); s.disabled = true;
-        }
-      } catch (err) { toast(erreur(err), true); }
-    };
-  };
-  await dessiner();
-};
+// 03/12 : le covoiturage est retiré de l'interface (aucun bénéfice possible) ; l'ancienne adresse renvoie vers Trajets. La base reste telle quelle.
+APP.pages.covoiturage = () => rediriger('#/bouger');
 
 // ---------------------------------------------------------------- acceptation des conditions livreurs / commerçants (appelée après l'inscription)
 const accepterDocument = (doc, obj, id) => actif() ? q(sb.rpc('accepter_document', { doc, obj: obj || null, obj_id: id || null })).catch(() => {}) : Promise.resolve();

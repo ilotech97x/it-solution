@@ -89,7 +89,6 @@ const SERVICES_WL = [
   ['manger', ['maison', 'restaurants'], 'food', 'manger', 'Manger', 'Repas livrés ou à emporter', '#/manger', 'restaurants', false],
   ['course', ['mobility'], 'move', 'taxi', 'Se déplacer', 'VTC · Taxi', '#/bouger', 'mobility', false],
   ['colis', ['colis'], 'express', 'colis', 'Colis', 'Envoyer, recevoir', '#/express', 'colis', false],
-  ['covoiturage', ['mobility'], 'move', 'gens', 'Covoiturage', 'Partager un trajet', '#/bouger?mode=covoiturage', 'mobility', false],
   ['courses', ['courses'], 'food', 'panier', 'Épicerie', 'Produits du quotidien', '#/manger?rub=courses', 'courses', true],
   ['commerce', ['commerce'], 'food', 'commerce', 'Commerce', 'Les boutiques du coin', '#/commerce', 'commerce', true]
 ];
@@ -116,7 +115,7 @@ function ongletWoolib(h) {
   return '#/';
 }
 // fichiers chargés à la première ouverture (différés) : chaque univers charge d'abord ses dépendances communes (lancement, production, preuves), puis son code, dans l'ordre.
-const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=5', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=27', DF_MOVE = 'move.js?v=27', DF_EXPRESS = 'express.js?v=16';
+const DF_LAN = 'lancement.js?v=3', DF_PROD = 'production.js?v=6', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=28', DF_MOVE = 'move.js?v=28', DF_EXPRESS = 'express.js?v=17';
 const MOD_FOOD = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD];
 const MOD_MOVE = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE];
 const MOD_EXPRESS = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE, DF_EXPRESS];   // Express réutilise roles() et lienGps() de Move
@@ -124,13 +123,23 @@ const MOD_TOUT = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD, DF_MOVE, DF_EXPRESS];   // 
 const APP = {
   nom: 'Woolib', titre: 'Woolib — repas livrés, VTC, taxis et GPS', accueilConnecte: '#/', apresInscription: '#/bienvenue', pourTel: 'que le restaurant, le chauffeur ou le livreur puisse vous joindre',
   menu: () => [],
-  // quatre onglets (refonte du 02/12) : Accueil · Rechercher · Activité · Compte. Les services (Manger, Courses, Commerce, Colis, Course, Covoiturage) sont les tuiles de l'Accueil (accueil.js) ;
+  // quatre onglets (refonte du 02/12) : Accueil · Rechercher · Activité · Compte. Les services (Manger, Courses, Commerce, Colis, Course) sont les tuiles de l'Accueil (accueil.js) ;
   // un module éteint (mode lancement) garde sa tuile, marquée « Bientôt ». Ordinateur : les mêmes liens dans la barre du haut (#nav, remplie par apresNav).
   menuBas: () => [['#/', ICO.accueil, 'Accueil'], ['#/recherche', ICO.recherche, 'Rechercher'], ['#/activite', ICO.activite, 'Activité'], [moi ? '#/compte' : '#/connexion', ICO.compte, 'Compte']],
   ongletDe: h => ongletWoolib(h),
   // les services restent des pages « racine » (sans flèche de retour, fondu entre elles) : on en revient par l'onglet Accueil
   racines: ['#/', '#/manger', '#/commerce', '#/express', '#/bouger'],
+  // 03/12 : panier visible partout (hors fiche restaurant, paiement, suivi, connexion et Manger qui a déjà sa barre) : un toucher ramène au panier. Le prix n'est jamais calculé ici : seul le nombre d'articles s'affiche.
+  panierPartout: () => {
+    const h = location.hash || '#/'; let n = 0, id = null;
+    try { id = localStorage.getItem('kvPanierDernier'); if (id) n = Object.values(JSON.parse(localStorage.getItem('kvPanier-' + id)) || {}).reduce((t, x) => t + (typeof x === 'number' ? x : x?.n > 0 ? x.n : 0), 0); } catch (e) { n = 0; }
+    let b = document.getElementById('barrePanierG');
+    if (!n || /^#\/(resto|suivi|connexion|inscription|manger|commerce|telephone|bienvenue)/.test(h)) return b?.remove();
+    if (!b) { b = document.createElement('a'); b.id = 'barrePanierG'; b.className = 'barre-vite barre-g'; document.body.append(b); }
+    b.href = `#/resto/${id}?panier=1`; b.innerHTML = `<span>${n} article${n > 1 ? 's' : ''} dans votre panier</span><b>Voir mon panier</b>`;
+  },
   apresNav: () => {
+    APP.panierPartout();
     APP.apresNav2();
     const b = $('#terrApp'); if (!b) return;
     const t = territoireActif(); b.innerHTML = `${ICO.pin}<span>${esc(t)}</span>${ICO.bas}`; b.setAttribute('aria-label', `Choisir le territoire, actuellement ${t}`);
@@ -149,7 +158,7 @@ const APP = {
     livreur: MOD_MOVE, covoiturage: MOD_MOVE,
     express: MOD_EXPRESS, colis: MOD_EXPRESS,
     bientot: [DF_LAN], lancement: [DF_LAN],
-    pro: [...MOD_FOOD, 'pro.js?v=5'], recherche: [...MOD_FOOD, 'recherche.js?v=2'],
+    pro: [...MOD_FOOD, 'pro.js?v=5'], recherche: [...MOD_FOOD, 'recherche.js?v=3'],
     gps: 'gps.js?v=7', telephone: 'telephone.js?v=2', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=6'
   },   // chargés à la première ouverture (l'activité, page d'app.js, charge elle-même les trois univers)
   // bouton retour d'une page ouverte directement (lien partagé) : l'accueil de son univers
@@ -301,12 +310,12 @@ APP.pages.compte = async sous => {
     <div class="moi-c"><span class="avatar" aria-hidden="true">${esc((profil?.prenom || moi.email || '?')[0].toUpperCase())}</span><div><h1>${esc(profil?.prenom || '')} ${esc(profil?.nom || '')}</h1><span class="muted petit">${depuis ? 'Membre depuis ' + esc(depuis) + ' · ' : ''}${esc(territoireActif())}</span><span class="muted petit">${esc(emailMasque(moi.email))}</span></div>
       <a class="btn btn-s" href="#/compte/profil" aria-label="Modifier mon profil : nom, téléphone, territoire">Modifier</a></div>
     ${contact && 'telephone_verifie_le' in contact && !telVerifie() ? `<a class="bandeau att tel-bandeau" href="#/telephone">${ICO.telephone}<span><b>Vérifiez votre numéro</b><br>Une minute, par un message WhatsApp : le livreur ou le chauffeur pourra vous joindre.</span></a>` : ''}
-    ${blocInstallation()}
     <nav class="raccourcis-c" aria-label="Raccourcis">${[['#/activite', ICO.activite, 'Mes commandes'], ['#/compte/adresses', ICO.pin, 'Adresses'], ['#/compte/paiement', ICO.carte, 'Paiement']].map(rac).join('')}</nav>
     <section class="groupe-c" aria-label="Apparence"><h2>Apparence</h2><div class="seg seg-theme" role="group" aria-label="Thème de l’appli">${[['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([k, t]) => `<button type="button" data-theme-choix="${k}" aria-pressed="${(window.WLTHEME?.lire() || 'auto') === k}">${t}</button>`).join('')}</div>
       <p class="muted petit" style="margin:6px 0 0">Auto suit le réglage de votre téléphone ou de votre ordinateur.</p></section>
     ${groupe('Réglages', [['#/notifs', ICO.cloche, 'Notifications', 'Commandes, trajets, réponses de l’équipe'], ['#/compte/confidentialite', ICO.donnees, 'Confidentialité et mes données', 'Télécharger mes données, supprimer mon compte'],
       ['#/compte/securite', ICO.bouclier, 'Sécurité', 'Mot de passe, appareils connectés']])}
+    ${blocInstallation()}
     ${groupe('Espace pro', [...resto.length ? [['#/pro', bq ? ICO.commerce : ICO.manger, bq ? 'Ma boutique' : 'Mon restaurant', 'Carte, articles, stock, commandes en direct']] : [],
       ...ch.length ? [['#/chauffeur', ch[0].type === 'livreur' ? ICO.colis : ICO.taxi, 'Espace chauffeur et livreur', 'Courses, livraisons, colis, gains']] : [], ['#/pros', ICO.pro, 'Devenir partenaire', 'Restaurant, commerce, chauffeur, livreur']])}
     ${groupe('Aide et sécurité', [['#/assistance', ICO.aide, 'Assistance', 'Une question, un problème, mes signalements'], [wa(WA, 'Bonjour, j’ai une question sur Woolib.'), ICO.telephone, 'Aide sur WhatsApp', '0696 48 26 78'],
