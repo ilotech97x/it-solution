@@ -60,6 +60,7 @@ APP.pages.express = async () => {
       $('#res-' + k).onclick = ev => { const b = ev.target.closest('[data-res]'); if (b) choisir(k, l[b.dataset.res]); };
     } catch (err) { $('#res-' + k).textContent = 'Recherche indisponible, réessayez.'; }
   };
+  barreServices('colis');   // 03/12 : raccourcis entre les services ouverts
   ['retrait', 'depot'].forEach(k => $('#' + k).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); chercher(k); } }));
   $('#fColis').addEventListener('click', ev => {
     const c = ev.target.closest('[data-chercher]'), t = ev.target.closest('[data-taille]'), g = ev.target.closest('[data-mapos]');

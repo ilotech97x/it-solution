@@ -8,13 +8,13 @@
 const BT = {
   restaurants: { ico: 'manger', titre: 'Les restaurants', accroche: 'Les restaurants, snacks, boulangeries et traiteurs de chez nous, livrés par Woolib.',
     liste: ['Les cartes de vos adresses préférées', 'Livraison ou à emporter, avec le suivi de votre commande', 'Des professionnels vérifiés avant leur mise en ligne'] },
-  courses: { ico: 'commerce', titre: 'Les courses', accroche: 'L’épicerie, les fruits et légumes, les boissons : livrés comme un repas.',
+  courses: { ico: 'commerce', titre: 'L’épicerie', accroche: 'L’épicerie, les fruits et légumes, les boissons : livrés comme un repas.',
     liste: ['Les rayons des supérettes et épiceries du coin', 'Une recherche par produit', 'Livraison à domicile ou retrait en magasin'] },
   commerce: { ico: 'commerce', titre: 'Le commerce', accroche: 'Les boutiques de votre quartier, réunies dans une seule appli.',
     liste: ['Boissons, dépannage, produits locaux', 'Vos commandes suivies comme un repas', 'Les commerçants vérifiés par Woolib'] },
   colis: { ico: 'colis', titre: 'Colis', accroche: 'Envoyez un colis ou un document : un coursier vérifié le récupère et le livre.',
     liste: ['Le prix affiché avant d’envoyer, selon la distance et la taille', 'Un code de remise pour que le colis arrive entre les bonnes mains', 'Le suivi du coursier en direct'] },
-  mobility: { ico: 'bouger', titre: 'Trajets', accroche: 'VTC, taxi, covoiturage et GPS avec alertes route, aux Antilles.',
+  mobility: { ico: 'bouger', titre: 'Se déplacer', accroche: 'VTC, taxi, covoiturage et GPS avec alertes route, aux Antilles.',
     liste: ['Des chauffeurs vérifiés, le prix avant de partir', 'Le covoiturage pour partager les frais', 'Le GPS qui partage les alertes route'] }
 };
 const ORDRE = ['restaurants', 'courses', 'commerce', 'colis', 'mobility'];
@@ -63,7 +63,7 @@ globalThis.pageBientot = pageBientot;
 
 // ---------------------------------------------------------------- Food au lancement : la carte de Woolib Maison (plats, boissons, desserts à prix fixes)
 const GROUPES = [['plats', 'Plats', ['plat', 'menu', 'entree', 'accompagnement']], ['boissons', 'Boissons', ['boisson']], ['desserts', 'Desserts', ['dessert']]];
-const RUBS_L = [['maison', 'Plats maison', 'maison', '#/manger?rub=maison'], ['restaurants', 'Restaurants', 'couvert', null], ['courses', 'Courses', 'panier', '#/manger?rub=courses']];
+const RUBS_L = [['maison', 'Plats maison', 'maison', '#/manger?rub=maison'], ['restaurants', 'Restaurants', 'couvert', null], ['courses', 'Épicerie', 'panier', '#/manger?rub=courses']];
 // les trois parties de Food : celles qui ne sont pas ouvertes restent visibles, marquées « Bientôt »
 const navRubs = actif => RUBS_L.map(([k, t, ic, h0]) => { const on = k === actif, off = ferme(k), h = h0 || (off ? '#/manger?rub=restaurant' : '#/manger');   // Restaurants : la page Food d'avant (fermée : sa page « Bientôt »)
   return `<a href="${h}" class="${on ? 'on' : ''} ${off ? 'bientot-p' : ''}" ${on ? 'aria-current="page"' : ''}>${UIF.ic(ic, 26)}<span>${t}</span>${off ? '<em>Bientôt</em>' : ''}</a>`; }).join('');
@@ -110,7 +110,7 @@ async function pageMaison() {
 globalThis.pageMaison = pageMaison;
 
 // ---------------------------------------------------------------- administration : modules, Woolib Maison, taux du livreur, relevé par semaine
-const MOD_L = { maison: 'Plats maison de Woolib', restaurants: 'Restaurants (tiers)', courses: 'Courses', commerce: 'Commerce (boutiques tierces)', colis: 'Colis', mobility: 'Trajets (VTC, taxi, covoiturage)' };
+const MOD_L = { maison: 'Plats maison de Woolib', restaurants: 'Restaurants (tiers)', courses: 'Épicerie', commerce: 'Commerce (boutiques tierces)', colis: 'Colis', mobility: 'Se déplacer (VTC, taxi, covoiturage)' };
 const jjmm = d => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
 APP.pages.lancement = async () => {
   if (!moi) return exigeCompte();

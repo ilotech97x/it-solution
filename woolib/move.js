@@ -79,7 +79,7 @@ APP.pages.bouger = async () => {
       ${code === 'entraide' ? `<div class="bandeau ok">${ICO.bouclier}<span><b>Gratuit, entre voisins.</b> Aucune somme ne pourra être demandée ni versée, même un pourboire.</span></div>` : ''}
       <div class="vide-etat"><span class="ico">${code === 'entraide' ? ICO.gens : ICO.taxi}</span><h3>${titre}</h3><p class="muted">${texte}</p>
         <div class="actions" style="justify-content:center">${univers(code) ? `<button type="button" class="btn btn-sec" data-alerte="${code}">Me prévenir à l’ouverture</button>` : ''}<button type="button" class="btn btn-p" data-mode="taxi">Voir Taxi/VTC</button></div></div></div>`;
-  vue(`<div class="wrap page-bouger"><h1>Trajets</h1>
+  vue(`<div class="wrap page-bouger"><h1>Se déplacer</h1>
     <div class="bouger-g"><div class="bouger-col volet" id="feuille" data-h="mi">
     <div class="feuille-t" id="feuilleT"><button type="button" class="poignee" id="poignee" aria-label="Agrandir ou réduire le panneau"></button>
       <h2 class="sheet-t">Où allez-vous ?</h2>
@@ -104,7 +104,7 @@ APP.pages.bouger = async () => {
           <label>Un mot pour le chauffeur<input name="note" maxlength="300" placeholder="Siège enfant, n° de vol, portail bleu…"></label>
           ${telConnu ? `<label>Téléphone<input name="telephone" type="tel" required pattern="[0-9 +]{6,20}" value="${esc(contact.telephone)}" autocomplete="tel"></label>` : ''}
           <label>Territoire<select name="territoire" id="terr">${optsTerritoires(terr).replace(/<option[^>]*>Autre pays<\/option>/, '')}</select></label></details>
-        ${PROD_V1 ? htmlPaiement('move', terr, {}) : ''}
+        ${PROD_V1 ? (h => moi ? h : h.replace('data-carte-info>Vérification de votre carte…', 'data-carte-info data-pret="1">Connectez-vous pour utiliser une carte'))(htmlPaiement('move', terr, {})) : ''}
         <div class="reserver-c"><button class="btn btn-p btn-g btn-plein" id="reserver">Commander</button></div>
         <p class="muted petit" style="margin:0">Prix estimé par Woolib selon la distance, réglé directement au chauffeur (péages, longue attente ou détour en plus). Chauffeurs professionnels vérifiés : carte VTC ou licence de taxi.</p></div>
       ${pasOuvert('covoiturage', 'Le covoiturage n’est pas encore ouvert', 'Rejoindre un conducteur qui fait déjà ce trajet pour lui, en partageant seulement les frais.')}
@@ -182,11 +182,12 @@ APP.pages.bouger = async () => {
     } catch (err) { $('#res-' + k).textContent = 'Recherche indisponible, réessayez.'; }
   };
   const changerMode = k => {
-    mode = k; document.querySelectorAll('.modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === k));
+    mode = k; barreServices(k === 'covoiturage' ? 'covoiturage' : 'course'); document.querySelectorAll('.modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === k));
     MODES.forEach(([m]) => { $('#mode-' + m).hidden = m !== k; });
     try { history.replaceState(history.state, '', '#/bouger' + (k === 'taxi' ? '' : '?mode=' + k)); } catch (e) { /* facultatif */ }
   };
   ['depart', 'arrivee'].forEach(k => $('#' + k).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); chercher(k); } }));
+  barreServices(mode === 'covoiturage' ? 'covoiturage' : 'course');   // 03/12 : raccourcis entre les services ouverts
   $('#fRes').addEventListener('change', ev => { if (ev.target.name === 'cat') { cat = ev.target.value; majTotal(); } });
   $('#zoneCarte').addEventListener('click', ev => { if (ev.target.closest('.carte-loc')) positionner(); });   // bouton rond posé sur la carte
   $('#feuilleT').addEventListener('click', ev => { if (ev.target.closest('[data-gps]')) positionner(); });

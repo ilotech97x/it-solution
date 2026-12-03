@@ -60,7 +60,7 @@ const rubDe = r => r?.rubrique || (estBoutique(r) ? 'courses' : 'restaurant');
 const estMaison = r => r?.rubrique === 'maison';
 let food2V = null;
 const food2Pret = () => food2V || (food2V = Promise.resolve().then(() => q(sb.rpc('woulib_food_version'))).then(v => Number(v) >= 2, () => false));
-const RUBS = [['maison', 'Plats maison', 'maison'], ['restaurant', 'Restaurants', 'couvert'], ['courses', 'Courses', 'panier']];
+const RUBS = [['maison', 'Plats maison', 'maison'], ['restaurant', 'Restaurants', 'couvert'], ['courses', 'Épicerie', 'panier']];
 const sansLicence = r => alcoolV2() && 'licence_alcool' in r && !r.licence_alcool;   // ses articles 18+ ne sont pas en vente
 // une vignette d'article : on l'ajoute d'un geste (+), le compteur apparaît ensuite ; le stock limite la quantité
 const finArticle = p => !p.dispo || p.stock === 0;
@@ -229,7 +229,7 @@ const pageMarche = async marche => {
   const puce = (ch, t, on) => `<a href="${lienF(ch)}" class="${on ? 'on' : ''}" ${on ? 'aria-current="true"' : ''}>${t}</a>`;
   const nbFiltres = [p.ouvert, p.mode, p.commune, p.cuisine, p.rayon].filter(Boolean).length;
   vue(`<div class="wrap page-manger ${com ? 'page-commerce' : ''} ${maison ? 'page-maison' : ''}"><h1 class="sr-seul">${marche === 'commerce' ? 'Commerce' : 'Food'}</h1>
-    <header class="fd-haut"><a class="fd-retour" href="#/" aria-label="Retour à l’Accueil">${ICO.retour}</a><h2 class="fd-titre">${marche === 'commerce' ? 'Commerces' : maison ? 'Plats maison' : com ? 'Courses' : 'Manger'}</h2>
+    <header class="fd-haut"><a class="fd-retour" href="#/" aria-label="Retour à l’Accueil">${ICO.retour}</a><h2 class="fd-titre">${marche === 'commerce' ? 'Commerces' : maison ? 'Plats maison' : com ? 'Épicerie' : 'Manger'}</h2>
     <button type="button" class="adr-haut" id="adrHaut" aria-label="Changer de territoire, actuellement ${esc(terr)}">${UIF.ic('pin', 20)}<b>${esc(terr)}</b>${UIF.ic('bas', 18)}<span>· ${p.mode === 'emporter' ? 'À emporter' : 'Livraison'}</span></button></header>
     ${marche === 'commerce' ? '' : blocInstallation()}<div id="enCours"></div>
     ${marche === 'commerce' ? '' : '<nav class="rubs" id="rubs" aria-label="Les trois parties de Food"></nav>'}
@@ -254,7 +254,8 @@ const pageMarche = async marche => {
   const yRest = aRestaurer;   // retour en arrière : la position est reprise une fois la liste affichée (le squelette est plus court)
   $('#adrHaut').addEventListener('click', choisirTerritoire);
   if (marche !== 'commerce' && !veutRub) { [, v2] = await Promise.all([chargerRegistre(), food2Pret()]); if (!universOuvert('food')) return universFerme('food'); }
-  if (marche !== 'commerce') {   // les trois parties : seulement celles que la base sait faire (« Plats maison » = food2.sql, « Courses » = boutique.sql)
+  barreServices(marche === 'commerce' ? 'commerce' : rub === 'courses' ? 'courses' : 'manger');   // 03/12 : raccourcis entre les services ouverts (registre chargé)
+  if (marche !== 'commerce') {   // les trois parties : seulement celles que la base sait faire (« Plats maison » = food2.sql, « Épicerie » = boutique.sql)
     const dispo = RUBS.filter(([k]) => k === 'restaurant' || (k === 'maison' ? v2 : BOUTIQUES)); const el = $('#rubs');
     if (LANC && el && ['maison', 'restaurants', 'courses'].some(m => !modOn(m))) el.innerHTML = navRubsLancement(rub === 'restaurant' ? 'restaurants' : rub);   // mode lancement : les parties fermées restent visibles, marquées « Bientôt »
     else if (dispo.length > 1 && el) el.innerHTML = dispo.map(([k, t, ic]) => `<a href="${k === 'restaurant' ? '#/manger' : '#/manger?rub=' + k}" class="${k === rub ? 'on' : ''}" ${k === rub ? 'aria-current="page"' : ''}>${UIF.ic(ic, 26)}<span>${t}</span></a>`).join('');

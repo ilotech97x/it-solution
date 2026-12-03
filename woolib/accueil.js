@@ -9,24 +9,19 @@ const CLE_LIVRER = 'wl-livrer-a';   // « Livrer à » : l'adresse choisie sur c
 const lireLivrerA = () => { try { const v = JSON.parse(localStorage.getItem(CLE_LIVRER)); return v && v.terr === territoireActif() ? v : null; } catch (e) { return null; } };
 const ecrireLivrerA = v => { try { if (v) localStorage.setItem(CLE_LIVRER, JSON.stringify(v)); else localStorage.removeItem(CLE_LIVRER); } catch (e) { /* stockage indisponible */ } };
 const courtAdr = a => String(a || '').split(',').slice(0, 2).join(',').trim();
-const panier = svg('M3 4h2.5l2 11h10.5l2-8H6.5M9 20h.01M17 20h.01');
-// [clé, modules du mode lancement (ouvert si l'un l'est), univers de la base, icône, titre, détail, route, module de la page « Bientôt », vient de boutique.sql ?]
-const TUILES = [
-  ['manger', ['maison', 'restaurants'], 'food', ICO.manger, 'Manger', 'Repas livrés', '#/manger', 'restaurants', false],
-  ['courses', ['courses'], 'food', panier, 'Courses', 'Épicerie, boissons', '#/manger?rub=courses', 'courses', true],
-  ['commerce', ['commerce'], 'food', ICO.commerce, 'Commerce', 'Les boutiques du coin', '#/commerce', 'commerce', true],
-  ['colis', ['colis'], 'express', ICO.colis, 'Colis', 'Envoyer, recevoir', '#/express', 'colis', false],
-  ['course', ['mobility'], 'move', ICO.taxi, 'Course', 'Taxi et VTC', '#/bouger', 'mobility', false],
-  ['covoiturage', ['mobility'], 'move', ICO.gens, 'Covoiturage', 'Partager un trajet', '#/bouger?mode=covoiturage', 'mobility', false]
-];
+// 03/12 : ordre = ce qui est ouvert d'abord. Deux grandes cartes vedettes (Manger, Se déplacer), puis les autres services ouverts en tuiles moyennes,
+// puis, tout en bas, une rangée discrète « Bientôt sur Woolib » (jamais au-dessus d'un service ouvert). Un service n'apparaît qu'une fois. La liste vient d'app.js (SERVICES_WL).
+const VEDETTES = ['manger', 'course'];
 function tuilesHtml(fixe) {
-  const terr = territoireActif();
-  return TUILES.filter(t => !(t[8] && REGISTRE && !BOUTIQUES)).map(([k, mods, uni, ico, titre, detail, route, bt], i) => {
-    const eteint = !mods.some(modOn), ferme = !eteint && !universOuvert(uni, terr), bientot = eteint || ferme;
-    return `<a class="ac-tuile ac-${k}${bientot ? ' ac-bientot' : ''}${fixe ? ' ac-fixe' : ''}" style="--i:${i}" href="${eteint ? '#/bientot/' + bt : route}" data-tuile="${k}">
-      <span class="ac-ti" aria-hidden="true">${ico}</span><span class="ac-tt"><b>${titre}</b><small>${bientot ? (eteint ? 'Arrive bientôt' : 'Pas encore en ' + esc(terr)) : detail}</small></span>
-      ${bientot ? '<em class="ac-pastille">Bientôt</em>' : `<span class="ac-fl" aria-hidden="true">${ICO.droite}</span>`}</a>`;
-  }).join('');
+  const terr = territoireActif(), tous = SERVICES_WL.map(s => [s, etatService(s, terr)]).filter(([, e]) => e !== 'absent');
+  const ouverts = tous.filter(([, e]) => e === 'ouvert'), vedettes = ouverts.filter(([s]) => VEDETTES.includes(s[0])), autres = ouverts.filter(([s]) => !VEDETTES.includes(s[0])), bientot = tous.filter(([, e]) => e !== 'ouvert');
+  const fond = k => k === 'manger' ? '<img class="ac-v-img" src="img/food/bokit.webp" alt="" width="640" height="480" decoding="async" fetchpriority="high">' : '<span class="ac-v-route" aria-hidden="true"></span>';
+  let i = 0;
+  return (vedettes.length ? `<div class="ac-vedettes${vedettes.length === 1 ? ' ac-seule' : ''}">${vedettes.map(([s]) => `<a class="ac-tuile ac-vedette ac-${s[0]}${fixe ? ' ac-fixe' : ''}" style="--i:${i++}" href="${s[6]}" data-tuile="${s[0]}">${fond(s[0])}
+      <span class="ac-ti" aria-hidden="true">${icoService(s[3])}</span><span class="ac-tt"><b>${s[4]}</b><small>${s[5]}</small></span><span class="ac-fl" aria-hidden="true">${ICO.droite}</span></a>`).join('')}</div>` : '')
+    + (autres.length ? `<div class="ac-tuiles-m">${autres.map(([s]) => `<a class="ac-tuile ac-${s[0]}${fixe ? ' ac-fixe' : ''}" style="--i:${i++}" href="${s[6]}" data-tuile="${s[0]}">
+      <span class="ac-ti" aria-hidden="true">${icoService(s[3])}</span><span class="ac-tt"><b>${s[4]}</b><small>${s[5]}</small></span><span class="ac-fl" aria-hidden="true">${ICO.droite}</span></a>`).join('')}</div>` : '')
+    + (bientot.length ? `<div class="ac-bt"><h2>Bientôt sur Woolib</h2><div class="ac-bt-l">${bientot.map(([s, e]) => `<a class="ac-bt-p" href="${e === 'eteint' ? '#/bientot/' + s[7] : s[6]}" data-tuile="${s[0]}">${icoService(s[3])}<span>${s[4]}</span></a>`).join('')}</div></div>` : '');
 }
 
 // feuille « Livrer à » : mes adresses enregistrées, ma position, le territoire

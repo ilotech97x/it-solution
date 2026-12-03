@@ -82,6 +82,30 @@ ICO.trajets = ICO.bouger;
 const enSaisie = () => document.activeElement?.matches?.('#app input:not([type=checkbox]):not([type=radio]), #app textarea, #app select')
   || [...document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=hidden]), #app textarea')].some(i => i.value !== i.defaultValue);
 const territoireActif = () => { const t = terrPrefere() || profil?.territoire || 'Martinique'; return TERRITOIRES[t] && t !== 'Autre pays' ? t : 'Martinique'; };
+// 03/12 : les services de Woolib, dans l'ordre d'importance (Manger et Se déplacer d'abord), partagés par l'Accueil (accueil.js) et la barre de raccourcis des pages de service.
+// [clé, modules du mode lancement (ouvert si l'un l'est), univers de la base, icône (clé de ICO, ou « panier »), titre, détail, route, module de la page « Bientôt », vient de boutique.sql ?]
+// « Course » (taxi) s'appelle « Se déplacer » et « Courses » (épicerie) « Épicerie » : un mot, un seul sens.
+const SERVICES_WL = [
+  ['manger', ['maison', 'restaurants'], 'food', 'manger', 'Manger', 'Repas livrés ou à emporter', '#/manger', 'restaurants', false],
+  ['course', ['mobility'], 'move', 'taxi', 'Se déplacer', 'VTC · Taxi', '#/bouger', 'mobility', false],
+  ['colis', ['colis'], 'express', 'colis', 'Colis', 'Envoyer, recevoir', '#/express', 'colis', false],
+  ['covoiturage', ['mobility'], 'move', 'gens', 'Covoiturage', 'Partager un trajet', '#/bouger?mode=covoiturage', 'mobility', false],
+  ['courses', ['courses'], 'food', 'panier', 'Épicerie', 'Produits du quotidien', '#/manger?rub=courses', 'courses', true],
+  ['commerce', ['commerce'], 'food', 'commerce', 'Commerce', 'Les boutiques du coin', '#/commerce', 'commerce', true]
+];
+const icoService = k => k === 'panier' ? svg('M3 4h2.5l2 11h10.5l2-8H6.5M9 20h.01M17 20h.01') : ICO[k];
+// 'ouvert' | 'eteint' (mode lancement : « Bientôt ») | 'ferme' (pas encore sur ce territoire) | 'absent' (base pas à jour)
+const etatService = (s, terr) => (s[8] && REGISTRE && !BOUTIQUES) ? 'absent' : !s[1].some(modOn) ? 'eteint' : !universOuvert(s[2], terr) ? 'ferme' : 'ouvert';
+// barre de raccourcis collante (sous la barre du haut) des pages de service : pastilles défilantes des services OUVERTS, le service courant éclairé.
+// Un seul composant : food.js, move.js et express.js appellent barreServices(cle) après leur vue(), puis chaque fois que le service courant change ; aucun transform sur #app.
+function barreServices(actif) {
+  const terr = territoireActif(), l = SERVICES_WL.filter(s => etatService(s, terr) === 'ouvert');
+  let n = document.getElementById('svcBarre');
+  if (!l.length) return n?.remove();
+  if (!n) { const w = document.querySelector('#app .wrap'); if (!w) return; n = document.createElement('nav'); n.id = 'svcBarre'; n.className = 'svc-barre'; n.setAttribute('aria-label', 'Services Woolib'); w.prepend(n); }
+  n.innerHTML = `<div class="svc-piste">${l.map(s => `<a href="${s[6]}" class="${s[0] === actif ? 'on' : ''}" data-svc="${s[0]}" ${s[0] === actif ? 'aria-current="page"' : ''}>${icoService(s[3])}<span>${s[4]}</span></a>`).join('')}</div>`;
+  const pi = n.firstElementChild, on = n.querySelector('.on'); if (on) pi.scrollLeft = on.offsetLeft - (pi.clientWidth - on.offsetWidth) / 2;   // le service courant reste visible (sans faire défiler la page)
+}
 // onglet éclairé en bas (refonte du 02/12 : quatre onglets, les services ne sont plus des onglets mais des tuiles de l'Accueil) :
 // Accueil (et tout service ouvert depuis lui : Manger, Courses, Commerce, Colis, Trajets, fiches), Rechercher, Activité (suivis), Compte (profil, espaces pro, aide)
 function ongletWoolib(h) {
@@ -92,7 +116,7 @@ function ongletWoolib(h) {
   return '#/';
 }
 // fichiers chargés à la première ouverture (différés) : chaque univers charge d'abord ses dépendances communes (lancement, production, preuves), puis son code, dans l'ordre.
-const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=4', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=26', DF_MOVE = 'move.js?v=26', DF_EXPRESS = 'express.js?v=15';
+const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=4', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=27', DF_MOVE = 'move.js?v=27', DF_EXPRESS = 'express.js?v=16';
 const MOD_FOOD = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD];
 const MOD_MOVE = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE];
 const MOD_EXPRESS = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE, DF_EXPRESS];   // Express réutilise roles() et lienGps() de Move

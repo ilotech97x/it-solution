@@ -1208,7 +1208,8 @@ h1,h2,h3,.wrap h1,.wrap h2{letter-spacing:-.02em}
 .ac-rch{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 20px;border-radius:var(--rx-pill);background:var(--surface);border:1.5px solid var(--ligne);box-shadow:var(--ombre-2);color:var(--texte-2);font-size:var(--t-md);font-weight:700;text-decoration:none;transition:border-color var(--d-court),transform var(--d-court) var(--rebond)}
 .ac-rch svg{flex:none;width:22px;height:22px;color:var(--lien)}.ac-rch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-rch:hover{color:var(--texte-2);border-color:var(--bord-champ)}.ac-rch:active{transform:scale(.985)}
-.ac-tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 4px}
+.ac-tuiles{display:grid;gap:12px;margin:20px 0 4px}
+.ac-tuiles-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ac-tuile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:128px;padding:14px;border-radius:var(--rx-xl);overflow:hidden;
   background:linear-gradient(155deg,color-mix(in srgb,var(--tc) 17%,var(--surface)),color-mix(in srgb,var(--tc) 6%,var(--surface)));border:1px solid color-mix(in srgb,var(--tc) 22%,var(--ligne));color:var(--encre);text-decoration:none;box-shadow:var(--ombre-1);
   -webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform var(--d-court) var(--rebond),box-shadow var(--d-moyen),border-color var(--d-court);animation:ac-entre .55s var(--courbe) backwards;animation-delay:calc(var(--i) * 55ms + 40ms)}
@@ -1243,18 +1244,50 @@ h1,h2,h3,.wrap h1,.wrap h2{letter-spacing:-.02em}
 .en-cours{border-radius:var(--rx-xl);border-color:var(--action);padding:12px 14px}
 .en-cours em{color:var(--lien)}
 .prog i{background:var(--action)}
-@media (min-width:600px){.ac-tuiles{grid-template-columns:repeat(3,minmax(0,1fr))}.ac-encores{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:600px){.ac-tuiles-m{grid-template-columns:repeat(4,minmax(0,1fr))}.ac-encores{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){
   .ac{padding-top:20px}
   .ac-haut{min-height:56px}.ac-bonjour{margin:14px 0 20px}.ac-bonjour b{font-size:var(--t-3xl)}.ac-bonjour span{font-size:var(--t-lg)}
   .ac-rch{min-height:62px;font-size:var(--t-lg);max-width:760px}
-  .ac-tuiles{gap:16px;margin-top:26px}.ac-tuile{min-height:156px;padding:18px}.ac-tt b{font-size:var(--t-xl)}.ac-tt small{font-size:var(--t-sm)}
+  .ac-tuiles{gap:16px;margin-top:26px}.ac-tuiles-m{gap:16px}.ac-tuile{min-height:156px;padding:18px}.ac-vedette{min-height:240px}.ac-tt b{font-size:var(--t-xl)}.ac-tt small{font-size:var(--t-sm)}
   .ac-piste{margin:0;padding-inline:0;scroll-padding-inline:0}.ac-slide{flex:0 0 calc((100% - 24px) / 3)}
   .ac-encores{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* 03/12 : deux cartes vedettes (Manger : photo ; Se déplacer : illustration), puis tuiles moyennes, puis « Bientôt sur Woolib » en pastilles */
+.ac-vedettes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ac-vedettes.ac-seule{grid-template-columns:1fr}
+.ac-vedette{min-height:196px;padding:16px;color:#fff;border:0;background:#2a1a73;isolation:isolate}
+.ac-vedette:hover{color:#fff}
+.ac-vedette::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(14,8,6,.82) 0%,rgba(14,8,6,.38) 55%,rgba(14,8,6,.12) 100%)}
+.ac-vedette.ac-course::after{background:linear-gradient(to top,rgba(10,6,40,.6),rgba(10,6,40,0) 70%)}
+.ac-v-img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--courbe)}
+.ac-vedette:hover .ac-v-img{transform:scale(1.05)}
+.ac-v-route{position:absolute;inset:0;z-index:-2;background:radial-gradient(120% 90% at 85% 8%,#7a5bf0 0%,transparent 55%),linear-gradient(160deg,#4C2DB3,#1d1050)}
+.ac-v-route::before{content:"";position:absolute;left:-10%;right:-10%;bottom:34%;height:5px;border-radius:9px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 22px,transparent 22px 40px);transform:rotate(-8deg)}
+.ac-v-route::after{content:"";position:absolute;right:-18px;top:-18px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1)}
+.ac-vedette .ac-ti{width:50px;height:50px;background:rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ac-vedette .ac-tt b{font-size:var(--t-xl);color:#fff}.ac-vedette .ac-tt small{color:rgba(255,255,255,.92);font-size:14px}
+.ac-vedette .ac-fl{background:rgba(255,255,255,.22);color:#fff}
+.ac-bt{margin-top:22px;padding-top:14px;border-top:1px solid var(--ligne)}
+.ac-bt h2{margin:0 0 8px;font-size:var(--t-sm);font-weight:700;color:var(--texte-2)}
+.ac-bt-l{display:flex;flex-wrap:wrap;gap:8px}
+.ac-bt-p{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:99px;border:1px dashed var(--bord-champ);background:var(--surface-2);color:var(--texte-2);font-size:var(--t-sm);font-weight:700;text-decoration:none}
+.ac-bt-p svg{width:18px;height:18px}.ac-bt-p:hover{color:var(--encre)}
+@media (max-width:339px){.ac-vedettes{grid-template-columns:1fr}}
+/* 03/12 : barre de raccourcis des pages de service (barreServices, app.js) : collante sous la barre du haut, pastilles défilantes */
+.svc-barre{position:sticky;top:var(--haut-h);z-index:30;margin:0 calc(-1 * var(--g)) 8px;padding:6px var(--g);background:color-mix(in srgb,var(--fond) 94%,transparent);-webkit-backdrop-filter:saturate(160%) blur(12px);backdrop-filter:saturate(160%) blur(12px);border-bottom:1px solid var(--ligne)}
+.svc-piste{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.svc-piste::-webkit-scrollbar{display:none}
+.svc-piste a{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border-radius:99px;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);font-size:var(--t-sm);font-weight:700;text-decoration:none;white-space:nowrap;transition:background var(--d-court),color var(--d-court)}
+.svc-piste a svg{width:20px;height:20px}
+.svc-piste a.on{background:var(--action);border-color:var(--action);color:var(--action-texte,#fff)}
+.svc-piste a:hover:not(.on){background:var(--doux-fond)}
 @media (max-width:359px){.ac-tuile{min-height:112px;padding:12px}.ac-ti{width:46px;height:46px}.ac-bonjour b{font-size:var(--t-xl)}}
 @media (prefers-reduced-motion:reduce){.ac-tuile{animation:none}.ac-tuile:active,.ac-rch:active,.carte-photo:active,.btn:active{transform:none}.ac-piste{scroll-behavior:auto}.carte-photo .cp-img img,.ac-fl{transition:none}}
 .btn-p.btn-s{border-color:var(--action)}
+.page-bouger .svc-barre{margin-inline:0;padding-inline:var(--g)}   /* 03/12 : la page Trajets est pleine largeur (carte) */
+@media (max-width:700px){.page-bouger .leaflet-control-zoom{display:none}}   /* 03/12 : la barre de raccourcis couvrait les boutons +/− ; sur mobile le pincement suffit */
+.page-bouger .bouger-carte .carte-loc{top:68px}   /* 03/12 : sous la barre de raccourcis collante */
 
 /* Woolib refonte lot 3 (Food) : parcours repas façon Uber Eats / Deliveroo. Chargé après theme.css : ne s'appuie que sur les jetons (clair et sombre). */
 /* ---- apparition en cascade et micro-animations (coupées si l'appareil demande moins de mouvement) */
