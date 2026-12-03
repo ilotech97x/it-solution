@@ -35,6 +35,35 @@ const ecrireLieuxLocaux = l => { try { localStorage.setItem('kvAdresses', JSON.s
 const lieuxDuCompte = () => moi ? q(sb.from('adresses').select('*').order('created_at')).then(l => l.map(a => ({ id: a.id, titre: a.titre, icone: a.icone, nom: a.adresse, lat: a.lat, lng: a.lng, terr: a.territoire })), () => null) : Promise.resolve(null);
 const iconeLieu = t => /maison|chez/i.test(t) ? '🏠' : /travail|bureau|boulot/i.test(t) ? '💼' : '⭐';
 
+// panneau du bas à trois hauteurs (replié, moitié, plein) : se glisse du doigt, se règle d'un toucher ou au clavier sur la poignée.
+// Ne touche qu'à la hauteur (jamais de transform : la carte et le GPS en dépendent) ; sur ordinateur le panneau reste dans la page.
+const HAUTEURS_F = { bas: 214, mi: .5, haut: .84 };   // en pixels pour « bas », en part de la carte pour les autres (mêmes valeurs dans ui-course.css)
+function glisserFeuille(el, entete, zone, depart = 'mi') {
+  const mobile = () => matchMedia('(max-width:1023px)').matches, ordre = ['bas', 'mi', 'haut'];
+  const px = k => k === 'bas' ? HAUTEURS_F.bas : Math.round(zone.getBoundingClientRect().height * HAUTEURS_F[k]);
+  const vers = (k, seulementMonter) => {
+    if (!el.isConnected || !mobile()) return;
+    if (seulementMonter && ordre.indexOf(el.dataset.h) >= ordre.indexOf(k)) return;
+    el.dataset.h = k; el.style.height = ''; el.querySelector('.poignee')?.setAttribute('aria-expanded', k !== 'bas');
+  };
+  el.dataset.h = depart;
+  let y0 = 0, h0 = 0, bouge = 0, actif = false;
+  entete.addEventListener('pointerdown', ev => { if (!mobile() || ev.target.closest('.pastille')) return; actif = true; bouge = 0; y0 = ev.clientY; h0 = el.getBoundingClientRect().height; entete.setPointerCapture?.(ev.pointerId); });
+  entete.addEventListener('pointermove', ev => {
+    if (!actif) return; const dy = ev.clientY - y0; bouge = Math.max(bouge, Math.abs(dy)); if (bouge < 6) return;
+    el.classList.add('glisse'); el.style.height = Math.max(px('bas'), Math.min(px('haut'), h0 - dy)) + 'px';
+  });
+  const fin = ev => {
+    if (!actif) return; actif = false; el.classList.remove('glisse');
+    if (bouge < 6) { if (ev.type === 'pointerup') vers(ordre[(ordre.indexOf(el.dataset.h) + 1) % 3]); return; }   // simple toucher : hauteur suivante
+    const h = el.getBoundingClientRect().height, dir = y0 - ev.clientY;   // dir > 0 : vers le haut
+    const prochain = ordre.map(k => [k, Math.abs(px(k) - (h + dir * .6))]).sort((a, b) => a[1] - b[1])[0][0]; vers(prochain);
+  };
+  entete.addEventListener('pointerup', fin); entete.addEventListener('pointercancel', fin);
+  el.querySelector('.poignee')?.addEventListener('click', ev => { if (ev.detail === 0) vers(ordre[(ordre.indexOf(el.dataset.h) + 1) % 3]); });   // clavier : Entrée ou Espace
+  return { vers };
+}
+
 APP.pages.bouger = async () => {
   await chargerRegistre(); if (!modOn('mobility')) return pageBientot('mobility'); if (!universOuvert('move')) return universFerme('move');   // modOn : mode lancement (lancement.sql)
   let terr = territoireActif();
@@ -42,25 +71,28 @@ APP.pages.bouger = async () => {
   let cat = 'eco', carte = null, calques = null, L = null, estim = {}, dispo = null, nbPass = 1, quand = '', lieux = [], auCompte = false;
   let mode = p.mode === 'entraide' ? 'stop' : MODES.some(([k]) => k === p.mode) ? p.mode : 'taxi';
   const telConnu = !!contact?.telephone;
-  const champ = k => `<div class="pt-l"><span class="pt-m ${k === 'depart' ? 'm-dep' : 'm-arr'}" aria-hidden="true"></span><label for="${k}"><span>${k === 'depart' ? 'Départ' : 'Destination'}</span>
+  const champ = k => `<div class="pt-l ${k === 'depart' ? 'p-dep' : 'p-arr'}"><span class="pt-m ${k === 'depart' ? 'm-dep' : 'm-arr'}" aria-hidden="true"></span><label for="${k}"><span>${k === 'depart' ? 'Départ' : 'Destination'}</span>
       <input id="${k}" placeholder="${k === 'depart' ? 'Adresse, lieu, hôtel…' : 'Où allez-vous ?'}" autocomplete="off" maxlength="200" enterkeyhint="search"></label>
       <button type="button" class="btn-icone" data-chercher="${k}" aria-label="Chercher ${k === 'depart' ? 'le départ' : 'la destination'}">${ICO.recherche}</button></div>
-    <div id="res-${k}" class="sugg" aria-live="polite"></div>
-    <div class="puces pt-rac">${k === 'depart' ? `<button type="button" data-mapos="1">${ICO.localiser}Ma position</button>` : ''}<button type="button" data-aero="${k}">${ICO.avion}Aéroport</button><span class="favs" data-pour="${k}"></span></div>`;
+    <div id="res-${k}" class="sugg" aria-live="polite"></div>`;
   const pasOuvert = (k, titre, texte, code = k) => `<div class="mode-p" id="mode-${k}" ${mode === k ? '' : 'hidden'}>
       ${code === 'entraide' ? `<div class="bandeau ok">${ICO.bouclier}<span><b>Gratuit, entre voisins.</b> Aucune somme ne pourra être demandée ni versée, même un pourboire.</span></div>` : ''}
       <div class="vide-etat"><span class="ico">${code === 'entraide' ? ICO.gens : ICO.taxi}</span><h3>${titre}</h3><p class="muted">${texte}</p>
         <div class="actions" style="justify-content:center">${univers(code) ? `<button type="button" class="btn btn-sec" data-alerte="${code}">Me prévenir à l’ouverture</button>` : ''}<button type="button" class="btn btn-p" data-mode="taxi">Voir Taxi/VTC</button></div></div></div>`;
   vue(`<div class="wrap page-bouger"><h1>Trajets</h1>
-    <div class="bouger-g"><div class="bouger-col">
+    <div class="bouger-g"><div class="bouger-col volet" id="feuille" data-h="mi">
+    <div class="feuille-t" id="feuilleT"><button type="button" class="poignee" id="poignee" aria-label="Agrandir ou réduire le panneau"></button>
+      <h2 class="sheet-t">Où allez-vous ?</h2>
+      <p class="feuille-st"><button type="button" class="pastille" id="infoGps" data-gps="1">${ICO.localiser}<span>Activer ma position</span></button><span class="pastille" id="infoChauf" aria-live="polite" hidden></span></p></div>
+    <div class="feuille-corps">
     ${blocInstallation()}<div id="enCours"></div>
-    <h2 class="sheet-t">Où allez-vous ?</h2>
     ${roles(0, [['#/bouger', 'Je cherche un trajet'], ['#/chauffeur', 'Je conduis (chauffeur)']])}
     <form class="f trajet-f" id="fRes">
-      <div class="trajet-c">${champ('depart')}${champ('arrivee')}
-        <div class="opts-t"><div class="seg" role="group" aria-label="Quand"><button type="button" data-quand="" aria-pressed="true">Maintenant</button><button type="button" data-quand="plus" aria-pressed="false">Programmer</button></div>
-          <div class="stepper" role="group" aria-label="Passagers"><button type="button" data-pass="-1" aria-label="Un passager de moins">−</button><output id="nbPass" aria-live="polite">1 passager</output><button type="button" data-pass="1" aria-label="Un passager de plus">+</button></div></div>
-        <input type="hidden" name="quand" value=""><input type="hidden" name="passagers" value="1"><div id="heure"></div></div>
+      <div class="trajet-c">${champ('depart')}${champ('arrivee')}</div>
+      <div class="puces pt-rac"><button type="button" data-mapos="1">${ICO.localiser}Ma position</button><button type="button" data-aero="arrivee">${ICO.avion}Aéroport</button><span class="favs" data-pour="arrivee"></span></div>
+      <div class="opts-t"><div class="seg" role="group" aria-label="Quand"><button type="button" data-quand="" aria-pressed="true">Maintenant</button><button type="button" data-quand="plus" aria-pressed="false">Programmer</button></div>
+        <div class="stepper" role="group" aria-label="Passagers"><button type="button" data-pass="-1" aria-label="Un passager de moins">−</button><output id="nbPass" aria-live="polite">1 passager</output><button type="button" data-pass="1" aria-label="Un passager de plus">+</button></div></div>
+      <input type="hidden" name="quand" value=""><input type="hidden" name="passagers" value="1"><div id="heure"></div>
       <div class="seg seg-lagon modes" role="group" aria-label="Mode de déplacement">${MODES.map(([k, t]) => `<button type="button" data-mode="${k}" aria-pressed="${k === mode}">${t}</button>`).join('')}</div>
       <div class="mode-p" id="mode-taxi" ${mode === 'taxi' ? '' : 'hidden'}>
         <p class="muted petit" id="resume" aria-live="polite">Choisissez le départ et la destination : le prix s’affiche pour chaque catégorie.</p>
@@ -73,7 +105,7 @@ APP.pages.bouger = async () => {
           ${telConnu ? `<label>Téléphone<input name="telephone" type="tel" required pattern="[0-9 +]{6,20}" value="${esc(contact.telephone)}" autocomplete="tel"></label>` : ''}
           <label>Territoire<select name="territoire" id="terr">${optsTerritoires(terr).replace(/<option[^>]*>Autre pays<\/option>/, '')}</select></label></details>
         ${PROD_V1 ? htmlPaiement('move', terr, {}) : ''}
-        <button class="btn btn-p btn-g btn-plein" id="reserver">Commander</button>
+        <div class="reserver-c"><button class="btn btn-p btn-g btn-plein" id="reserver">Commander</button></div>
         <p class="muted petit" style="margin:0">Prix estimé par Woolib selon la distance, réglé directement au chauffeur (péages, longue attente ou détour en plus). Chauffeurs professionnels vérifiés : carte VTC ou licence de taxi.</p></div>
       ${pasOuvert('covoiturage', 'Le covoiturage n’est pas encore ouvert', 'Rejoindre un conducteur qui fait déjà ce trajet pour lui, en partageant seulement les frais.')}
       ${pasOuvert('stop', '« Je cherche un stop » n’est pas encore ouvert', 'Vous activerez votre disponibilité quand vous le voulez : le reste du temps, personne ne vous voit. Avant l’accord des deux personnes, la carte ne montre qu’une position approximative.', 'entraide')}
@@ -81,7 +113,7 @@ APP.pages.bouger = async () => {
     </form>
     <div class="liste-g bouger-plus">${[...universOuvert('express', terr) ? [['#/express', ICO.colis, 'Envoyer un colis', 'Un livreur vérifié le récupère et le remet']] : [], ...PROD_V1 ? [['#/covoiturage', ICO.gens, 'Proposer un covoiturage', 'Partagez les frais, vos arrêts sont sur la carte']] : [], ['#/gps', ICO.gps, 'GPS et alertes route', 'Itinéraire, guidage à la voix, accidents, routes coupées']]
       .map(([h, i, t, d]) => `<a class="menu-l" href="${h}"><span class="ico-l">${i}</span><div><b>${t}</b><small>${d}</small></div>${ICO.droite}</a>`).join('')}</div>
-    </div><div class="bouger-carte" id="zoneCarte"><div id="carte" class="carte-move" role="img" aria-label="Carte du trajet"></div><button type="button" class="carte-loc" aria-label="Partir de ma position">${ICO.localiser}</button><p class="carte-legende" id="legendeCarte" aria-live="polite"></p><p class="carte-legende" id="legendeCarteLive" aria-live="polite"></p></div></div></div>`);
+    </div></div><div class="bouger-carte" id="zoneCarte"><div id="carte" class="carte-move" role="img" aria-label="Carte du trajet"></div><button type="button" class="carte-loc" aria-label="Partir de ma position">${ICO.localiser}</button><p class="carte-legende" id="legendeCarte" aria-live="polite"></p></div></div></div>`);
 
   const majTotal = () => {
     Object.keys(CATS).forEach(k => {
@@ -100,7 +132,7 @@ APP.pages.bouger = async () => {
       try { const r = await q(sb.rpc('estimer_course', { terr, cat: k, dlat: pts.depart.lat, dlng: pts.depart.lng, alat: pts.arrivee.lat, alng: pts.arrivee.lng })); estim[k] = r[0]; }
       catch (err) { if (k === cat) toast(erreur(err), true); }
     }));
-    if ($('#resume')) majTotal();
+    if ($('#resume')) { majTotal(); if (Object.keys(estim).length) feu.vers('haut', true); }   // prix connus : la feuille monte pour montrer les véhicules
   };
   const chargerDispo = async () => { dispo = await q(sb.rpc('chauffeurs_disponibles', { terr })).catch(() => null); if ($('#resume')) majTotal(); };
   // carte : seulement quand elle aide (sur téléphone, dès qu'un point est choisi ; sur ordinateur, à droite)
@@ -113,6 +145,22 @@ APP.pages.bouger = async () => {
     else { const c = CENTRES[terr] || CENTRES.Martinique; carte.setView([c[0], c[1]], c[2]); }
   };
   afficherEnCours('courses').catch(() => {});
+  const feu = glisserFeuille($('#feuille'), $('#feuilleT'), $('#zoneCarte'));   // panneau du bas à trois hauteurs (téléphone)
+  let cible = 'arrivee', moiCalque = null, dernierePos = null;   // cible : champ qui reçoit Aéroport et les lieux enregistrés
+  const cibler = k => { cible = k; document.querySelectorAll('[data-aero]').forEach(b => { b.dataset.aero = k; }); document.querySelectorAll('.favs').forEach(z => { z.dataset.pour = k; }); majFav(); };
+  const precision = a => { const e = $('#infoGps'); if (!e) return; e.classList.add('ok'); e.querySelector('span').textContent = `Précision GPS : ±${Math.max(1, Math.round(a))} m`; };
+  const moiSurCarte = () => {   // point bleu et cercle de précision, sans toucher aux autres calques
+    if (!L || !carte || !dernierePos) return; moiCalque ||= L.layerGroup().addTo(carte); moiCalque.clearLayers();
+    L.circle([dernierePos.lat, dernierePos.lng], { radius: dernierePos.acc, className: 'pos-cercle', weight: 1, interactive: false }).addTo(moiCalque);
+    L.marker([dernierePos.lat, dernierePos.lng], { icon: L.divIcon({ className: 'mk', html: '<i class="pos-moi"></i>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false, interactive: false }).addTo(moiCalque);
+  };
+  const positionner = () => {
+    if (!navigator.geolocation) return toast('Localisation indisponible sur cet appareil.', true);
+    const g = $('#infoGps span'); if (g) g.textContent = 'Localisation…';   // dans la pastille : aucune bulle ne recouvre la carte
+    navigator.geolocation.getCurrentPosition(pos => { dernierePos = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 50 }; precision(dernierePos.acc); moiSurCarte(); choisir('depart', { nom: 'Ma position', lat: dernierePos.lat, lng: dernierePos.lng }); },
+      () => { if (g) g.textContent = 'Activer ma position'; toast('Autorisez la localisation ou écrivez l’adresse.', true); }, { enableHighAccuracy: true, timeout: 12000 });
+  };
+  const montrerNb = n => { const e = $('#infoChauf'); if (!e) return; e.hidden = n == null; if (n != null) e.textContent = n ? `${n} chauffeur${n > 1 ? 's' : ''} autour de vous` : 'Aucun chauffeur en ligne'; };
   const montrerCarte = () => { const z = $('#zoneCarte'); if (z && !z.classList.contains('vue')) { z.classList.add('vue'); setTimeout(() => carte?.invalidateSize(), 60); } };
   const majFav = () => document.querySelectorAll('.favs').forEach(z => {
     z.innerHTML = lieux.map((f, i) => [f, i]).filter(([f]) => !f.terr || f.terr === terr).map(([f, i]) => `<button type="button" data-fav="${i}" data-pour="${z.dataset.pour}">${esc(f.icone)} ${esc(f.titre)}</button>`).join('')
@@ -140,7 +188,9 @@ APP.pages.bouger = async () => {
   };
   ['depart', 'arrivee'].forEach(k => $('#' + k).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); chercher(k); } }));
   $('#fRes').addEventListener('change', ev => { if (ev.target.name === 'cat') { cat = ev.target.value; majTotal(); } });
-  $('#zoneCarte').addEventListener('click', ev => { if (ev.target.closest('.carte-loc')) $('#fRes [data-mapos]')?.click(); });   // bouton rond posé sur la carte
+  $('#zoneCarte').addEventListener('click', ev => { if (ev.target.closest('.carte-loc')) positionner(); });   // bouton rond posé sur la carte
+  $('#feuilleT').addEventListener('click', ev => { if (ev.target.closest('[data-gps]')) positionner(); });
+  ['depart', 'arrivee'].forEach(k => $('#' + k).addEventListener('focus', () => { cibler(k); feu.vers('mi'); }));   // le clavier ouvre le panneau au moins à moitié
   $('#fRes').addEventListener('click', async ev => {
     const t = ev.target, c = t.closest('[data-chercher]'), a = t.closest('[data-aero]'), g = t.closest('[data-mapos]'), md = t.closest('[data-mode]'), qd = t.closest('[data-quand]'), ps = t.closest('[data-pass]'), al = t.closest('[data-alerte]');
     if (c) chercher(c.dataset.chercher);
@@ -157,11 +207,7 @@ APP.pages.bouger = async () => {
       catch (err) { if (/duplicate|déjà|unique/i.test(err.message || '')) { al.textContent = '✓ Vous serez prévenu'; al.disabled = true; } else toast(erreur(err), true); }
     }
     if (a) { const x = AEROPORTS[terr]; if (!x) return toast('Pas d’aéroport enregistré pour ce territoire.', true); choisir(a.dataset.aero, { nom: x[0], lat: x[1], lng: x[2] }); }
-    if (g) {
-      if (!navigator.geolocation) return toast('Localisation indisponible sur cet appareil.', true);
-      toast('Localisation…');
-      navigator.geolocation.getCurrentPosition(pos => choisir('depart', { nom: 'Ma position', lat: pos.coords.latitude, lng: pos.coords.longitude }), () => toast('Autorisez la localisation ou écrivez l’adresse.', true), { enableHighAccuracy: true, timeout: 12000 });
-    }
+    if (g) positionner();
     const fv = t.closest('[data-fav]'), en = t.closest('[data-enreg]');
     if (fv) { const f = lieux[fv.dataset.fav]; if (f) choisir(fv.dataset.pour, { nom: f.nom, lat: f.lat, lng: f.lng }); }
     if (en) {
@@ -201,23 +247,25 @@ APP.pages.bouger = async () => {
   const pCarte = chargerCarte(); pCarte.catch(() => {});   // la bibliothèque de carte se télécharge pendant les requêtes
   const [lc] = await Promise.all([lieuxDuCompte(), chargerDispo()]);
   auCompte = !!lc; lieux = lc || lieuxLocaux(); if ($('#fRes')) majFav();
+  navigator.permissions?.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted' && !pts.depart && $('#fRes')) positionner(); }).catch(() => {});   // position déjà autorisée : départ rempli tout seul
   try {
     L = await pCarte; if (!$('#carte')) return;
-    const c = CENTRES[terr] || CENTRES.Martinique; carte = fondCarte(L, $('#carte'), [c[0], c[1]], c[2]); calques = L.layerGroup().addTo(carte); dessinerCarte();
+    const c = CENTRES[terr] || CENTRES.Martinique; carte = fondCarte(L, $('#carte'), [c[0], c[1]], c[2]); calques = L.layerGroup().addTo(carte); dessinerCarte(); moiSurCarte();
     // carte vivante : chauffeurs qui se sont dits disponibles (position arrondie, sans nom) et alertes route, rafraîchies toutes les 30 s
     const vivant = L.layerGroup().addTo(carte), mk = (h, cls, titre) => L.divIcon({ className: 'mk ' + cls, html: `<span title="${esc(titre)}">${h}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
     const vivante = async () => {
       let [ch, al] = await Promise.all([q(sb.rpc('chauffeurs_carte', { terr })).catch(() => null), q(sb.rpc('signalements_proches', { plat: c[0], plng: c[1], rayon_km: 80 })).catch(() => [])]);
       if (!$('#legendeCarte')) return;
-      if (PROD_V1) ch = null;   // la carte en direct (production.sql) remplace l'ancienne
+      let nb = ch ? ch.length : null;
+      if (PROD_V1) { ch = null; const lv = await q(sb.from('carte_live').select('role').eq('territoire', terr).in('role', ['vtc', 'taxi']).limit(300)).catch(() => null); nb = lv ? lv.length : null; }   // la carte en direct (production.sql) remplace l'ancienne
+      montrerNb(nb);   // nombre réel de chauffeurs en ligne, dans le panneau (rien si la base ne le dit pas)
       vivant.clearLayers();
       (ch || []).forEach(x => L.marker([x.lat, x.lng], { icon: mk('🚕', 'mk-ch', 'Chauffeur disponible'), keyboard: false }).addTo(vivant));
       al.forEach(x => L.marker([x.lat, x.lng], { icon: mk((ALERTES_ROUTE[x.type] || ['⚠️'])[0], 'mk-al', (ALERTES_ROUTE[x.type] || ['', 'Alerte'])[1]), keyboard: false })
         .bindPopup(`<b>${esc((ALERTES_ROUTE[x.type] || ['', 'Alerte'])[1])}</b><br>signalé ${esc(jourHeure(x.created_at))}`).addTo(vivant));
-      $('#legendeCarte').innerHTML = (ch ? `<span>🚕 ${ch.length ? `${ch.length} chauffeur${ch.length > 1 ? 's' : ''} disponible${ch.length > 1 ? 's' : ''}` : 'Aucun chauffeur disponible en ce moment'}</span>` : '')   // base pas encore à jour : on ne dit rien plutôt qu'un faux « aucun »
-        + `<span>${al.length ? `⚠️ ${al.length} alerte${al.length > 1 ? 's' : ''} route` : '✓ Aucune alerte route'}</span>`;
+      $('#legendeCarte').innerHTML = al.length ? `<span>⚠️ ${al.length} alerte${al.length > 1 ? 's' : ''} route</span>` : '';   // une pastille seulement quand il y a quelque chose à signaler
     };
-    if (PROD_V1) carteLive(L, carte, terr, { roles: ['vtc', 'taxi', 'covoiturage'], stops: true, legende: '#legendeCarteLive' });
+    if (PROD_V1) carteLive(L, carte, terr, { roles: ['vtc', 'taxi', 'covoiturage'], stops: true });
     vivante(); clearInterval(minuterie); minuterie = setInterval(() => { if (location.hash.split('?')[0] === '#/bouger' && !document.hidden) vivante().catch(() => {}); }, 30000);
   } catch (e) { if ($('#carte')) $('#carte').innerHTML = '<p class="muted" style="padding:20px">Carte indisponible.</p>'; }
 };
@@ -234,8 +282,11 @@ APP.pages.course = async id => {
     const fini = ['annulee', 'expiree'].includes(c.statut), pos = ETAPES_C.findIndex(e => e[0] === c.statut);
     if (client && c.statut === 'terminee' && avisFait === null) avisFait = (await q(sb.from('avis_course').select('id').eq('course_id', id))).length > 0;
     if (!$('#carteC')) {
-      vue(`<div class="wrap" style="padding-top:22px;max-width:900px"><a href="${client ? '#/activite?f=trajets' : '#/chauffeur'}" class="petit">← ${client ? 'Mes courses' : 'Espace chauffeur'}</a>
-        <div class="fiche fiche-2"><div id="carteC" style="height:420px;border-radius:24px;border:2px solid var(--ligne);background:var(--rose-doux)"></div><div id="infos"></div></div></div>`);
+      vue(`<div class="wrap page-course"><div class="fiche fiche-2"><div class="carte-course" id="zoneCarteC"><div id="carteC" role="img" aria-label="Carte de la course"></div>
+        <a class="retour-c" href="${client ? '#/activite?f=trajets' : '#/chauffeur'}" aria-label="${client ? 'Mes courses' : 'Espace chauffeur'}">${ICO.retour}</a></div>
+        <div class="volet feuille-c" id="feuilleC" data-h="mi"><div class="feuille-t" id="feuilleCT"><button type="button" class="poignee" aria-label="Agrandir ou réduire le panneau"></button></div>
+          <div class="feuille-corps"><div id="infos"></div></div></div></div></div>`);
+      glisserFeuille($('#feuilleC'), $('#feuilleCT'), $('#zoneCarteC'));
       try { L = await chargerCarte(); carte = fondCarte(L, $('#carteC'), [c.depart_lat, c.depart_lng], 13); calques = L.layerGroup().addTo(carte); } catch (e) { /* carte facultative */ }
     }
     $('#infos').innerHTML = `<div class="panneau"><span class="px">Course ${esc(c.id.slice(0, 6).toUpperCase())}${c.heure ? ' · prévue ' + esc(jourHeure(c.heure)) : ''}</span>
@@ -245,8 +296,8 @@ APP.pages.course = async id => {
       <div style="font:700 24px var(--titres)">${eur(c.prix_estime)} <span class="muted petit" style="font:600 14px var(--texte)">estimé · ${c.distance_km} km · ${CATS[c.categorie][0]} ${CATS[c.categorie][1]} · ${c.passagers} pers.</span></div>
       ${PROD_V1 ? (client ? `<p class="petit" style="margin:6px 0 0">${esc(libellePaiement(c, 'à bord'))}</p>${boutonPayer('course', c)}` : htmlEncaissement({ id: c.id, statut: c.statut === 'a_bord' ? 'recuperee' : c.statut === 'terminee' ? 'livree' : c.statut, paiement: c.paiement, paiement_statut: c.paiement_statut, a_encaisser: ['especes', 'carte_livreur'].includes(c.paiement) && c.paiement_statut === 'a_encaisser' ? c.prix_estime : 0 }, 'course')) : ''}
       ${c.note ? `<p class="petit">📝 ${esc(c.note)}</p>` : ''}
-      ${ch ? `<div class="ligne-l" style="grid-template-columns:48px 1fr;margin-top:12px"><span style="font-size:34px">🧑‍✈️</span><div><b>${esc(ch.prenom || 'Votre chauffeur')}</b>${ch.note ? ` · ⭐ ${ch.note}` : ''} <span class="tag">${ch.type === 'taxi' ? 'Taxi' : 'VTC'}</span>
-        <div class="muted petit">${esc(ch.vehicule)}${ch.couleur ? ' · ' + esc(ch.couleur) : ''} · <b>${esc(ch.immatriculation)}</b></div></div></div>` : !fini && c.statut === 'demande' ? '<p class="muted">🔎 Nous prévenons les chauffeurs disponibles près de vous…</p>' : ''}
+      ${ch ? `<div class="chauf-c"><span class="chauf-av" aria-hidden="true">${esc((ch.prenom || 'C')[0].toUpperCase())}</span><div><b>${esc(ch.prenom || 'Votre chauffeur')}</b>${ch.note ? ` · ⭐ ${ch.note}` : ''} <span class="tag">${ch.type === 'taxi' ? 'Taxi' : 'VTC'}</span>
+        <div class="muted petit">${esc(ch.vehicule)}${ch.couleur ? ' · ' + esc(ch.couleur) : ''}</div></div><span class="plaque">${esc(ch.immatriculation)}</span></div>` : !fini && c.statut === 'demande' ? '<div class="recherche-c" role="status"><span class="radar" aria-hidden="true"><i></i><i></i><i></i><b>🚗</b></span><div><b>Nous cherchons un chauffeur</b><small>Les chauffeurs disponibles près de vous sont prévenus. Vous serez averti dès que l’un d’eux accepte.</small></div></div>' : ''}
       <div class="preuve-bloc" data-preuve="course" data-id="${id}" data-role="${client ? 'client' : 'livreur'}" data-statut="${c.statut}"></div>
       <div class="actions">${!client && c.telephone ? `<a class="btn btn-s btn-wa" href="${wa(c.telephone, 'Bonjour, votre chauffeur Woolib ici.')}" target="_blank" rel="noopener">WhatsApp au client</a><a class="btn btn-s" href="tel:${esc(c.telephone)}">📞 Appeler</a>` : ''}
         ${client && ch?.telephone && ACTIVES.includes(c.statut) ? `<a class="btn btn-s btn-wa" href="${wa(ch.telephone, 'Bonjour, votre client Woolib ici.')}" target="_blank" rel="noopener">WhatsApp au chauffeur</a><a class="btn btn-s" href="tel:${esc(ch.telephone)}">📞 Appeler</a>` : ''}
@@ -263,9 +314,10 @@ APP.pages.course = async id => {
       calques.clearLayers();
       const m = [L.circleMarker([c.depart_lat, c.depart_lng], { radius: 10, color: '#fff', weight: 3, fillColor: '#2BB673', fillOpacity: 1 }).bindTooltip('Départ'),
         L.circleMarker([c.arrivee_lat, c.arrivee_lng], { radius: 10, color: '#fff', weight: 3, fillColor: '#3A1408', fillOpacity: 1 }).bindTooltip('Arrivée')];
+      if (c.statut === 'demande') m.push(L.marker([c.depart_lat, c.depart_lng], { icon: L.divIcon({ className: 'mk', html: '<i class="radar-carte"></i>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false, keyboard: false }));
       if (ch?.lat != null) m.push(L.marker([ch.lat, ch.lng], { icon: L.divIcon({ html: '<span style="font-size:30px">🚗</span>', className: '', iconSize: [34, 34], iconAnchor: [17, 17] }) }).bindTooltip('Chauffeur'));
       m.forEach(x => x.addTo(calques));
-      if (!cadre) { carte.fitBounds(L.featureGroup(m).getBounds().pad(0.25)); cadre = true; }
+      if (!cadre) { carte.fitBounds(L.featureGroup(m).getBounds().pad(0.25), { paddingBottomRight: [0, matchMedia('(max-width:1023px)').matches ? Math.round($('#feuilleC').offsetHeight * .8) : 0] }); cadre = true; }
     }
     if (fini || c.statut === 'terminee') { clearInterval(minuterie); minuterie = null; }
   };
@@ -331,10 +383,11 @@ APP.pages.chauffeur = async sous => {
       livreur ? [] : q(sb.from('courses').select('*').eq('chauffeur_id', moi.id).in('statut', ACTIVES).order('created_at')), livreur ? [] : q(sb.rpc('courses_disponibles')),
       ch.livraisons ? q(sb.rpc('livraisons_disponibles')) : [], ch.livraisons ? q(sb.rpc('mes_livraisons')) : [], q(sb.rpc('mes_gains')).catch(() => null)]);
     const cm = await blocCommission();
+    if (typeof blocColisLivreur !== 'function') await chargerScript([DF_EXPRESS]);   // toujours utile : si move.js est déjà chargé par une autre page (course, covoiturage), la route « chauffeur » ne recharge pas ses modules différés
     const colisHtml = await blocColisLivreur(ch), boutiqueHtml = livreur || ch.livraisons ? await blocBoutique() : '';
     const lvActives = mesLv.filter(x => ['acceptee', 'au_restaurant', 'recuperee'].includes(x.statut));
     partagerPosition(moiCh.disponible || enCours.length > 0 || lvActives.length > 0);
-    vue(`<div class="wrap" style="padding-top:22px;max-width:900px"><div class="titre-s"><h1>Espace ${livreur ? 'livreur' : 'chauffeur'}</h1><a class="btn btn-s" href="#/chauffeur/profil">${livreur ? 'Mes infos' : 'Mon véhicule'}</a></div>
+    vue(`<div class="wrap page-chauffeur" style="padding-top:22px;max-width:900px"><div class="titre-s"><h1>Espace ${livreur ? 'livreur' : 'chauffeur'}</h1><a class="btn btn-s" href="#/chauffeur/profil">${livreur ? 'Mes infos' : 'Mon véhicule'}</a></div>
       <div class="panneau" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b style="font-size:20px">${moiCh.disponible ? '🟢 Disponible' : '⚪ Hors service'}</b>
         <div class="muted petit">${esc(ch.vehicule)}${ch.immatriculation ? ' · ' + esc(ch.immatriculation) : ''}${livreur ? ' · livreur' : ` · ${CATS[ch.categorie][0]} ${CATS[ch.categorie][1]}`}${ch.livraisons && !livreur ? ' · accepte les livraisons' : ''} · ${esc(ch.territoire)}</div></div>
         <button class="btn ${moiCh.disponible ? 'btn-ko' : 'btn-ok'}" id="dispo">${moiCh.disponible ? 'Passer hors service' : 'Je suis disponible'}</button></div>

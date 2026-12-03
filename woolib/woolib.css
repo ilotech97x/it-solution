@@ -1255,3 +1255,273 @@ h1,h2,h3,.wrap h1,.wrap h2{letter-spacing:-.02em}
 @media (max-width:359px){.ac-tuile{min-height:112px;padding:12px}.ac-ti{width:46px;height:46px}.ac-bonjour b{font-size:var(--t-xl)}}
 @media (prefers-reduced-motion:reduce){.ac-tuile{animation:none}.ac-tuile:active,.ac-rch:active,.carte-photo:active,.btn:active{transform:none}.ac-piste{scroll-behavior:auto}.carte-photo .cp-img img,.ac-fl{transition:none}}
 .btn-p.btn-s{border-color:var(--action)}
+
+/* Woolib refonte lot 3 (Food) : parcours repas façon Uber Eats / Deliveroo. Chargé après theme.css : ne s'appuie que sur les jetons (clair et sombre). */
+/* ---- apparition en cascade et micro-animations (coupées si l'appareil demande moins de mouvement) */
+@keyframes fd-monte{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes fd-bond{0%{scale:1}35%{scale:1.35}65%{scale:.92}100%{scale:1}}
+@keyframes fd-pouls{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--action) 45%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes fd-barre-in{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+@keyframes fd-trait{from{scale:0 1}to{scale:1 1}}
+.liste-restos>*,.prod-g>*,.plats-l .plat-l,.fd-cascade>*{animation:fd-monte .42s var(--courbe) both}
+.liste-restos>:nth-child(2),.prod-g>:nth-child(2),.plats-l .plat-l:nth-child(2){animation-delay:60ms}
+.liste-restos>:nth-child(3),.prod-g>:nth-child(3),.plats-l .plat-l:nth-child(3){animation-delay:120ms}
+.liste-restos>:nth-child(4),.prod-g>:nth-child(4),.plats-l .plat-l:nth-child(4){animation-delay:180ms}
+.liste-restos>:nth-child(n+5),.prod-g>:nth-child(n+5),.plats-l .plat-l:nth-child(n+5){animation-delay:240ms}
+.qte.bond output,.ln-d output{display:inline-block}.qte.bond output{animation:fd-bond .38s var(--rebond)}
+.barre-vite:not([hidden]),.barre-panier:not([hidden]){animation:fd-barre-in .35s var(--rebond)}
+
+/* ---- Manger : en-tête compact (retour Accueil, titre, adresse) */
+.fd-haut{display:flex;align-items:center;gap:10px;min-height:56px;padding-top:max(2px,env(safe-area-inset-top))}
+.fd-retour{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--surface);border:1px solid var(--ligne);color:var(--encre);box-shadow:var(--ombre-1);transition:transform var(--d-court) var(--rebond)}
+.fd-retour:hover{color:var(--encre)}.fd-retour:active{transform:scale(.92)}.fd-retour svg{width:22px;height:22px}
+.fd-titre{margin:0;flex:none;font-size:var(--t-xl);letter-spacing:-.02em}
+.fd-haut .adr-haut{margin-left:auto;min-width:0;justify-content:flex-end;font-size:var(--t-sm)}
+.fd-haut .adr-haut b{max-width:9em}
+.page-manger .rch-lien,.page-manger .rch-form{min-height:52px;border-radius:var(--rx-pill);background:var(--surface);border:1px solid var(--ligne);box-shadow:var(--ombre-1)}
+.page-manger .envies{scrollbar-width:none;scroll-snap-type:x proximity}.page-manger .envies::-webkit-scrollbar{display:none}
+.page-manger .envies a{scroll-snap-align:start;transition:transform var(--d-court) var(--rebond),background var(--d-court)}
+.page-manger .envies a[aria-current=true]{background:var(--action);color:#fff;border-color:var(--action)}
+.page-manger .envies a[aria-current=true] .ev-i{color:#fff}
+
+/* ---- cartes restaurant : photo plein cadre, délai et frais dessus, note réelle seulement, fermé en grisé */
+.carte-resto{border:1px solid var(--ligne);background:var(--surface);box-shadow:var(--ombre-1);border-radius:var(--rx-xl);transition:transform var(--d-moyen) var(--courbe),box-shadow var(--d-moyen) var(--courbe)}
+.carte-resto:hover{box-shadow:var(--ombre-2);transform:translateY(-2px)}
+.carte-resto .cr-img{aspect-ratio:16/10;background:var(--food-doux,var(--doux-fond))}
+.carte-resto .cr-img::after{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(transparent,rgba(20,10,5,.5));pointer-events:none}
+.carte-resto .cr-img img{transition:transform .6s var(--courbe)}.carte-resto:hover .cr-img img{transform:scale(1.04)}
+.carte-resto .cr-badge{z-index:2;background:var(--surface);color:var(--encre);bottom:12px;left:12px}
+.carte-resto .cr-corps{padding:12px 16px 16px}
+.carte-resto .cr-etat.ok{color:var(--canne)}.carte-resto .cr-etat.att,.carte-resto .cr-etat.gris{color:var(--texte-2)}
+.carte-resto:has(.cr-etat.att,.cr-etat.gris) .cr-img img{filter:grayscale(.8) brightness(.78)}
+.cr-note{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--rx-pill);background:var(--soleil-doux,var(--action-doux));color:var(--encre)}
+.sep-l{margin-top:18px!important}
+.vide-etat{margin:14px 0}
+
+/* ---- fiche restaurant */
+.page-resto .resto-hero{overflow:hidden}.page-resto .resto-hero img{will-change:transform}
+@supports (animation-timeline:scroll()){
+  .page-resto .resto-hero img{animation:fd-parallaxe linear both;animation-timeline:scroll(root);animation-range:0 320px}
+  @keyframes fd-parallaxe{from{translate:0 0;scale:1}to{translate:0 60px;scale:1.12}}
+}
+.page-resto .resto-tete h1{letter-spacing:-.03em}
+.onglets-cat.onglets-s{overflow-x:auto;scrollbar-width:none;background:var(--fond);border-bottom:1px solid var(--ligne)}.onglets-cat.onglets-s::-webkit-scrollbar{display:none}
+.onglets-cat.onglets-s button{flex:none;transition:background var(--d-court),color var(--d-court),transform var(--d-court) var(--rebond)}.onglets-cat.onglets-s button:active{transform:scale(.95)}
+.plat-l{align-items:flex-start;transition:background var(--d-court)}
+.pl-t{flex:1;min-width:0}.pl-t.ouvre{cursor:pointer}
+.pl-img{flex:none;width:96px;height:96px}.pl-img.sans{height:96px}
+.pl-img img{width:100%;height:100%;object-fit:cover}
+.pl-img .qte button{background:var(--action);color:#fff;box-shadow:var(--ombre-1)}
+.pl-img .qte output{min-width:26px;text-align:center;font:800 15px var(--police);color:var(--encre)}
+.plat-l.eclaire{background:var(--action-doux)}
+
+/* ---- fiche plat : panneau du bas (UI.feuille) */
+.fd-feuille{padding:0;overflow:hidden auto;color:var(--encre);background:var(--surface)}
+.fd-feuille[open]{animation:fd-feuille-in .32s var(--courbe)}.fd-feuille::backdrop{background:rgba(20,10,5,.55)}
+@keyframes fd-feuille-in{from{translate:0 40px;opacity:0}to{translate:0 0;opacity:1}}
+.fd-feuille .ui-fermer{position:absolute;top:10px;right:10px;z-index:3;background:var(--surface);box-shadow:var(--ombre-1)}
+.fd-fiche{display:grid;gap:12px;padding:0 16px 16px}
+.fd-f-img{position:relative;margin:0 -16px;aspect-ratio:16/9;background:var(--food-doux,var(--doux-fond));overflow:hidden}.fd-f-img img{width:100%;height:100%;object-fit:cover}
+.fd-fiche:not(:has(.fd-f-img)){padding-top:52px}
+.fd-f-t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:4px}.fd-f-t h2{margin:0;font-size:var(--t-xl);letter-spacing:-.02em}.fd-f-p{font-size:var(--t-lg)}
+.fd-fiche .opt-g{margin:0;padding:12px;border:1px solid var(--ligne);border-radius:var(--rx-l)}.fd-fiche .opt-g.manque{border-color:var(--erreur)}
+.fd-fiche .opt-c{min-height:48px}
+.fd-fiche .opt-bas{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;margin:4px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--ligne)}
+.fd-fiche .opt-bas .btn{flex:1;min-height:52px}
+.fd-fiche .opt-bas .qte{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--ligne);border-radius:var(--rx-pill)}
+.fd-fiche .opt-bas .qte button{width:44px;height:44px;border:0;background:none;color:var(--action);font-size:22px}
+.fd-fiche .opt-bas .qte output{min-width:24px;text-align:center;font:800 16px var(--police)}
+
+/* ---- panier : barre flottante puis panneau du bas, paiement en une page */
+.barre-vite:not([hidden]),.barre-panier:not([hidden]){box-shadow:0 14px 30px -12px rgba(194,58,24,.7)}
+.fd-pay{gap:14px}
+.fd-s{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:var(--t-md);letter-spacing:-.01em}
+.fd-s i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--action);color:#fff;font:800 13px var(--police);font-style:normal}
+.fd-pay .carte-adr{background:var(--surface-2);border-color:var(--ligne)}
+.pourboire{display:grid;gap:8px;padding:12px;border:1px solid var(--ligne);border-radius:var(--rx-l);background:var(--surface-2)}
+.pourboire .actions{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.pourboire .actions::-webkit-scrollbar{display:none}.pourboire .actions .btn{flex:none;min-height:44px;border-radius:var(--rx-pill)}
+#totaux{display:grid;gap:4px;padding:14px;border-radius:var(--rx-l);background:var(--surface-2);border:1px solid var(--ligne)}
+#totaux:empty{display:none}.total-p{font-size:var(--t-xl);font-weight:800;letter-spacing:-.02em}
+.pied-cmd{background:var(--surface);border-top-color:var(--ligne)}
+
+/* ---- suivi de commande : cinq étapes animées */
+.frise-5{grid-template-columns:repeat(5,minmax(0,1fr));margin:6px 0 20px}
+.frise-5 li{font-size:11px;line-height:1.2}.frise-5 .f-t{overflow-wrap:anywhere}
+.frise-5 li::before{transform-origin:right center}
+.frise-5 li.faite::before,.frise-5 li.actuelle::before{animation:fd-trait .6s var(--courbe) both}
+.frise-5 .f-pt{width:30px;height:30px;transition:background var(--d-moyen),border-color var(--d-moyen)}.frise-5 li::before{top:13px}
+.frise-5 .actuelle .f-pt{color:var(--action);animation:fd-pouls 1.6s ease-out infinite}
+.frise-5 .actuelle .f-t{color:var(--action)}
+.suivi-grand{letter-spacing:-.03em}
+.suivi-carte{border-radius:0 0 var(--rx-xl) var(--rx-xl);overflow:hidden}
+.livreur-c{border-radius:var(--rx-xl);box-shadow:var(--ombre-1)}.liv-av{background:var(--action);color:#fff}
+.suivi-corps .actions .btn-p{flex:1 1 100%}
+
+/* ---- squelettes plus doux, thème sombre compris */
+.sq-carte{border-radius:var(--rx-xl);overflow:hidden;background:var(--surface);border:1px solid var(--ligne)}
+
+@media (prefers-reduced-motion:reduce){
+  .liste-restos>*,.prod-g>*,.plats-l .plat-l,.fd-cascade>*,.qte.bond output,.barre-vite:not([hidden]),.barre-panier:not([hidden]),.fd-feuille[open],.frise-5 li::before,.frise-5 .actuelle .f-pt,.page-resto .resto-hero img{animation:none!important}
+  .carte-resto,.carte-resto .cr-img img,.fd-retour{transition:none}.carte-resto:hover{transform:none}.carte-resto:hover .cr-img img{transform:none}
+}
+@media (min-width:1024px){
+  .fd-haut{padding-top:8px}
+  .page-manger .liste-restos{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pl-img{width:120px;height:120px}.pl-img.sans{height:120px}
+}
+
+/* Woolib refonte lot 4 (Course/Trajets) : styles propres à la carte et au panneau « Où allez-vous ? ». Chargé après theme.css.
+   Règle : jamais de transform sur #app ni sur un parent d'élément fixe (carte et GPS) ; le panneau ne change que de hauteur. */
+
+/* ---- carte : tuiles sombres en mode sombre (mêmes tuiles OpenStreetMap, assombries ici : aucun autre fournisseur) ---- */
+:root[data-theme=sombre] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=clair]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(.55)}}
+:root[data-theme=sombre] .leaflet-container{background:#1b1f26}
+@media (prefers-color-scheme:dark){:root:not([data-theme=clair]) .leaflet-container{background:#1b1f26}}
+.leaflet-container .leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--texte-2)}
+.leaflet-control-attribution a{color:var(--lien)}
+.pos-moi{display:block;width:18px;height:18px;border-radius:50%;background:#2E7CF6;border:3px solid #fff;box-shadow:0 0 0 0 rgba(46,124,246,.5),0 2px 6px rgba(0,0,0,.35);animation:pos-pouls 2.2s ease-out infinite}
+@keyframes pos-pouls{70%{box-shadow:0 0 0 14px rgba(46,124,246,0),0 2px 6px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 0 rgba(46,124,246,0),0 2px 6px rgba(0,0,0,.35)}}
+.pos-cercle{fill:#2E7CF6;fill-opacity:.12;stroke:#2E7CF6;stroke-opacity:.5}
+.radar-carte{display:block;width:14px;height:14px;border-radius:50%;background:var(--action);border:3px solid #fff;box-shadow:0 0 0 0 rgba(214,72,42,.55);animation:pos-pouls 1.8s ease-out infinite}
+
+/* ---- pastilles discrètes (précision GPS, chauffeurs autour, alertes) ---- */
+.pastille{display:inline-flex;align-items:center;gap:6px;min-height:32px!important;padding:0 10px;border:0;border-radius:999px;background:var(--doux-fond);color:var(--encre);font:700 12.5px var(--police);white-space:nowrap}
+.pastille svg{width:15px;height:15px;flex:none}
+button.pastille{cursor:pointer}.pastille.ok{background:var(--canne-doux);color:var(--canne)}
+.pastille[hidden]{display:none}
+.feuille-st{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.carte-legende:empty{display:none}
+.carte-legende span{box-shadow:0 2px 10px rgba(0,0,0,.25)}
+
+/* ---- panneau du bas : trois hauteurs, entête qui se saisit ---- */
+.feuille-t{padding:6px var(--g) 8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.poignee{display:none;width:100%;height:22px!important;min-height:22px!important;margin:0;padding:0;border:0;background:none;cursor:grab;position:relative}
+.poignee::before{content:"";position:absolute;left:50%;top:7px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--bord-champ);opacity:.55;transition:opacity .2s,width .2s}
+.poignee:hover::before,.poignee:focus-visible::before{opacity:1}.poignee:focus-visible{outline:2px solid var(--action);outline-offset:-2px;border-radius:12px}
+.volet .sheet-t{margin:0 0 8px}
+.feuille-corps{padding:4px var(--g) 16px}
+.reserver-c{position:sticky;bottom:-16px;z-index:3;margin:0 calc(-1 * var(--g));padding:12px var(--g) 14px;background:linear-gradient(to bottom,transparent,var(--surface) 28%)}
+.reserver-c .btn{margin:0}
+
+/* ---- champs Départ / Destination façon Uber : point et carré reliés par un trait ---- */
+.trajet-c{padding:2px 12px;border:0;background:var(--doux-fond);box-shadow:none;border-radius:18px}
+.pt-l{position:relative;border-bottom:0;padding-right:2px}
+.pt-l.p-dep{border-bottom:1px solid var(--ligne)}
+.pt-l.p-dep::after,.pt-l.p-arr::before{content:"";position:absolute;left:7px;width:2px;background:var(--bord-champ);opacity:.7}
+.pt-l.p-dep::after{top:calc(50% + 9px);bottom:-1px}.pt-l.p-arr::before{top:-1px;height:calc(50% - 9px)}
+.pt-m.m-dep{border:3px solid var(--encre)}.pt-m.m-arr{background:var(--encre);border-radius:3px}
+.pt-l:focus-within .pt-m.m-arr{background:var(--action)}.pt-l:focus-within .pt-m.m-dep{border-color:var(--action)}
+.pt-l:focus-within{border-bottom-color:var(--ligne)}
+.pt-l .btn-icone{background:var(--surface)}
+.pt-rac{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px calc(-1 * var(--g)) 0;padding:2px var(--g)}
+.pt-rac::-webkit-scrollbar{display:none}.pt-rac>*{flex:none}.favs{display:contents}
+.pt-rac button,.fav-ajout{min-height:40px;white-space:nowrap}
+
+/* ---- compacité : rien ne force la largeur du panneau ---- */
+.trajet-f{min-width:0;grid-template-columns:minmax(0,1fr)}.feuille-corps{min-width:0}.feuille-corps>*{min-width:0}
+.volet .modes{display:flex;overflow-x:auto;scrollbar-width:none;gap:2px}.volet .modes::-webkit-scrollbar{display:none}.volet .modes button{flex:none;white-space:nowrap;padding:0 14px}
+.volet .sugg:not(:empty){padding:2px 0 6px}.volet .sugg .lien{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--surface);text-decoration:none;font-weight:700}
+.opts-t .seg button{white-space:nowrap}
+
+/* ---- véhicules en cartes ---- */
+.cat-l{transition:border-color .2s,background .2s,transform .15s}
+.cat-l:active{transform:scale(.98)}
+.cat-l:has(input:checked){box-shadow:0 0 0 1px var(--action) inset}
+.cat-px{font-size:17px}
+.mode-p:not([hidden]){animation:feuille-apparait .32s cubic-bezier(.2,.8,.2,1) both}
+.cats-l .cat-l{animation:feuille-apparait .36s cubic-bezier(.2,.8,.2,1) both}.cats-l .cat-l:nth-child(2){animation-delay:.04s}.cats-l .cat-l:nth-child(3){animation-delay:.08s}.cats-l .cat-l:nth-child(4){animation-delay:.12s}
+@keyframes feuille-apparait{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+
+/* ---- suivi de la course : recherche de chauffeur animée, carte du chauffeur ---- */
+.recherche-c{display:flex;align-items:center;gap:14px;margin:12px 0;padding:14px;border-radius:18px;background:var(--move-doux)}
+.recherche-c small{display:block;margin-top:2px;color:var(--texte-2);font-size:13px;line-height:1.35}
+.radar{position:relative;flex:none;display:grid;place-items:center;width:64px;height:64px}
+.radar i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--action);opacity:0;animation:radar 2.4s ease-out infinite}
+.radar i:nth-child(2){animation-delay:.8s}.radar i:nth-child(3){animation-delay:1.6s}
+.radar b{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);font-size:22px;box-shadow:var(--ombre-1)}
+@keyframes radar{0%{transform:scale(.45);opacity:.8}100%{transform:scale(1.2);opacity:0}}
+.chauf-c{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:18px;background:var(--doux-fond)}
+.chauf-c>div{flex:1;min-width:0}
+.chauf-av{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--action);color:#fff;font:800 20px var(--police)}
+.plaque{flex:none;padding:5px 10px;border-radius:8px;border:2px solid var(--encre);background:var(--surface);font:800 14px/1 ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.page-course #infos .panneau{display:flex;flex-direction:column;border:0;box-shadow:none;padding:0;background:none}
+.page-course #infos .panneau>*{order:5}.page-course #infos .px{order:0}.page-course #infos h1{order:1;margin:4px 0 8px!important}
+.page-course #infos .recherche-c,.page-course #infos .chauf-c{order:2}.page-course #infos .quetes{order:3}
+/* étapes de la course en une ligne (le panneau reste court) */
+.page-course .quetes{display:flex;gap:2px;margin:6px 0 12px!important;overflow-x:auto;scrollbar-width:none}.page-course .quetes::-webkit-scrollbar{display:none}
+.page-course .quete{flex:1 0 auto;flex-direction:column;gap:4px;min-height:0;min-width:58px;text-align:center;font-size:11.5px;line-height:1.15}
+.page-course .quete .q-titre{flex:none}
+.page-course .quete+.quete::before{left:calc(-50% + 14px);top:15px;width:calc(100% - 28px);height:2px}
+.page-course #infos h1{font-size:21px!important;line-height:1.25}
+.page-course #infos .actions{gap:8px}
+.page-course #infos .actions .btn{min-height:44px;border-radius:999px}
+.retour-c{position:absolute;left:12px;top:12px;z-index:500;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--encre);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.retour-c svg{width:22px;height:22px}
+@media (max-width:1023px){.retour-c{display:none}}   /* le retour est déjà dans la barre du haut */
+#carteC{width:100%;height:100%;min-height:300px;background:var(--move-doux);isolation:isolate;position:relative}
+.carte-course{position:relative}
+
+/* ---- espace chauffeur (« Je conduis ») : même langage, carte d'état sombre comme Moon Drive ---- */
+.page-chauffeur h1{font-size:26px}
+.page-chauffeur .panneau{border-radius:20px}
+.page-chauffeur .titre-s+.panneau{background:#1E1816;border-color:#352A25;color:#F6EBE5;padding:18px}
+.page-chauffeur .titre-s+.panneau .muted{color:#BDAAA1}
+.page-chauffeur .titre-s+.panneau b{font-size:22px!important}
+.page-chauffeur #dispo{min-height:52px;padding:0 22px;border-radius:999px;font-weight:800}
+.page-chauffeur .ligne-l{border-radius:18px}
+.page-chauffeur h2{font-size:18px}
+
+/* ---- téléphone : carte plein écran, panneau fixé au-dessus des onglets ---- */
+@media (max-width:1023px){
+  .page-bouger .bouger-col.volet,.page-course .feuille-c{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:none;height:var(--fh);border-radius:26px 26px 0 0;border:0;
+    background:var(--surface);box-shadow:0 -12px 34px rgba(0,0,0,.28);transition:height .4s cubic-bezier(.2,.8,.2,1)}
+  .page-bouger .bouger-col.volet::before{display:none}
+  .volet.glisse{transition:none}
+  .volet[data-h=bas]{--fh:214px}
+  .volet[data-h=mi]{--fh:calc((100dvh - var(--haut-h) - var(--bas-h)) * .5)}
+  .volet[data-h=haut]{--fh:calc((100dvh - var(--haut-h) - var(--bas-h)) * .84)}
+  .poignee{display:block}
+  .feuille-t{flex:none;cursor:grab}.volet.glisse .feuille-t{cursor:grabbing}
+  .feuille-corps{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .volet[data-h=bas] .feuille-corps{overflow:hidden}
+  .page-course{padding:0;max-width:none}.page-course .fiche{display:block;margin:0;padding:0}
+  .page-course .carte-course{position:fixed;inset:var(--haut-h) 0 var(--bas-h) 0;z-index:1}
+  .page-course .feuille-c{position:fixed;left:0;right:0;bottom:var(--bas-h);z-index:30}
+  .page-bouger .carte-loc{top:12px;right:12px;bottom:auto}
+  .page-bouger .bouger-carte .carte-legende{top:14px;left:12px;max-width:calc(100% - 84px)}
+}
+/* ordinateur : le panneau est une carte à gauche, la carte à droite */
+@media (min-width:1024px){
+  .feuille-t{padding:0 0 4px}
+  .pt-rac{margin:10px 0 0;padding:2px 0}
+  .page-bouger .carte-loc{top:12px;right:12px;bottom:auto}   /* en haut : la carte est plus haute que la fenêtre au premier affichage */
+  .feuille-corps{padding:0 0 16px}
+  .reserver-c{position:static;margin:0;padding:6px 0 0;background:none}
+  .page-bouger .bouger-col.volet{padding:16px;border:1px solid var(--ligne);border-radius:22px;background:var(--surface);box-shadow:var(--ombre-1)}
+  .page-bouger .feuille-corps{padding:0}.page-bouger .feuille-t{padding:0}
+  .page-course{max-width:1180px}.page-course .fiche-2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,.9fr);gap:20px;align-items:start}
+  .page-course .carte-course{height:calc(100vh - var(--haut-h) - 48px);min-height:480px;border-radius:22px;overflow:hidden;position:sticky;top:calc(var(--haut-h) + 12px)}
+  .page-course .feuille-c{padding:18px;border:1px solid var(--ligne);border-radius:22px;background:var(--surface);box-shadow:var(--ombre-1)}
+  .page-course .feuille-corps,.page-course .feuille-t{padding:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .volet,.cat-l,.poignee::before{transition:none!important}
+  .mode-p:not([hidden]),.cats-l .cat-l,.radar i,.pos-moi,.radar-carte{animation:none!important}
+  .radar i:first-child{opacity:.5;transform:scale(.9)}
+}
+
+/* 03/12 finitions : mode sombre. Bouton principal en orange de marque plein (blanc sur #C23A18 = 5,4:1, AA) ; zoom Leaflet et attribution assortis au thème. */
+:root[data-theme=sombre] .reserver-c .btn-p,:root[data-theme=sombre] .page-course .btn-p{background:#C23A18;border-color:#C23A18;color:#fff;opacity:1}
+:root[data-theme=sombre] .reserver-c .btn-p:hover,:root[data-theme=sombre] .page-course .btn-p:hover{background:#A8331A;border-color:#A8331A}
+:root[data-theme=sombre] .leaflet-bar a,:root[data-theme=sombre] .leaflet-bar a:hover{background:var(--surface);color:var(--encre);border-color:var(--ligne)}
+:root[data-theme=sombre] .leaflet-bar{border:1px solid var(--ligne);box-shadow:var(--ombre-1)}
+:root[data-theme=sombre] .leaflet-bar a.leaflet-disabled{background:var(--surface-2);color:var(--texte-2)}
+:root[data-theme=sombre] .leaflet-container .leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--texte-2)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=clair]) .reserver-c .btn-p,:root:not([data-theme=clair]) .page-course .btn-p{background:#C23A18;border-color:#C23A18;color:#fff;opacity:1}
+  :root:not([data-theme=clair]) .reserver-c .btn-p:hover,:root:not([data-theme=clair]) .page-course .btn-p:hover{background:#A8331A;border-color:#A8331A}
+  :root:not([data-theme=clair]) .leaflet-bar a,:root:not([data-theme=clair]) .leaflet-bar a:hover{background:var(--surface);color:var(--encre);border-color:var(--ligne)}
+  :root:not([data-theme=clair]) .leaflet-bar{border:1px solid var(--ligne);box-shadow:var(--ombre-1)}
+  :root:not([data-theme=clair]) .leaflet-bar a.leaflet-disabled{background:var(--surface-2);color:var(--texte-2)}
+}

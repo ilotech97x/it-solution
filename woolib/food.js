@@ -229,7 +229,8 @@ const pageMarche = async marche => {
   const puce = (ch, t, on) => `<a href="${lienF(ch)}" class="${on ? 'on' : ''}" ${on ? 'aria-current="true"' : ''}>${t}</a>`;
   const nbFiltres = [p.ouvert, p.mode, p.commune, p.cuisine, p.rayon].filter(Boolean).length;
   vue(`<div class="wrap page-manger ${com ? 'page-commerce' : ''} ${maison ? 'page-maison' : ''}"><h1 class="sr-seul">${marche === 'commerce' ? 'Commerce' : 'Food'}</h1>
-    <button type="button" class="adr-haut" id="adrHaut" aria-label="Changer de territoire, actuellement ${esc(terr)}">${UIF.ic('pin', 20)}<b>${esc(terr)}</b>${UIF.ic('bas', 18)}<span>· ${p.mode === 'emporter' ? 'À emporter' : 'Livraison'}</span></button>
+    <header class="fd-haut"><a class="fd-retour" href="#/" aria-label="Retour à l’Accueil">${ICO.retour}</a><h2 class="fd-titre">${marche === 'commerce' ? 'Commerces' : maison ? 'Plats maison' : com ? 'Courses' : 'Manger'}</h2>
+    <button type="button" class="adr-haut" id="adrHaut" aria-label="Changer de territoire, actuellement ${esc(terr)}">${UIF.ic('pin', 20)}<b>${esc(terr)}</b>${UIF.ic('bas', 18)}<span>· ${p.mode === 'emporter' ? 'À emporter' : 'Livraison'}</span></button></header>
     ${marche === 'commerce' ? '' : blocInstallation()}<div id="enCours"></div>
     ${marche === 'commerce' ? '' : '<nav class="rubs" id="rubs" aria-label="Les trois parties de Food"></nav>'}
     ${rub === 'restaurant' ? `<a class="rch-lien" href="#/recherche${p.q ? '?q=' + encodeURIComponent(p.q) : ''}">${ICO.recherche}<span>${p.q ? esc(p.q) : com ? 'Un produit, une boutique, un rayon…' : 'Un plat, un restaurant, une cuisine…'}</span></a>`
@@ -327,7 +328,7 @@ APP.pages.commerce = async () => { if (await lancementPret() && !modOn('commerce
 // heure écrite à la française : « 22 h », « 11 h 30 », « minuit »
 const hFr = t => t === '24:00' || t === '00:00' ? 'minuit' : t.replace(/^0?(\d{1,2}):(\d{2})$/, (_, h, m) => `${h} h${m === '00' ? '' : ' ' + m}`);
 // carte d'un restaurant ou d'un commerce dans une liste (maquette 23/11) : photo 16:9 avec le badge « délai · frais » dessus, nom et note, puis « Ouvert · cuisine · ville »
-const etatTexte = (x, e = etatOuverture(x)) => e.ouvert ? `Ouvert${e.texte ? ' · ' + e.texte : ''}` : e.auto && e.texte ? `${e.texte[0].toUpperCase() + e.texte.slice(1)} · précommande possible` : e.enPause ? 'En pause · reprend bientôt' : 'Fermé pour le moment';
+const etatTexte = (x, e = etatOuverture(x)) => e.ouvert ? `Ouvert${e.texte ? ' · ' + e.texte : ''}` : e.auto && e.texte ? `Fermé · ${e.texte} · précommande possible` : e.enPause ? 'En pause · reprend bientôt' : 'Fermé pour le moment';
 const badgeLivraison = x => `${x.delai_min} min · ${x.livraison ? (Number(x.frais_livraison) ? eur(x.frais_livraison) : 'Livraison offerte') : 'À emporter'}`;
 const carteResto = (x, n, prio, info) => { const e = etatOuverture(x), bq = estBoutique(x), k = bq ? 'sac' : UIF.cuisine(x.cuisine); return `<a class="carte-resto" href="#/resto/${x.id}"><span class="cr-img ph-w ${bq ? 't-com' : 't-food'}" data-ic="${k}">${UIF.img(x.photo, k, 640, 360, prio)}<span class="cr-badge">${esc(badgeLivraison(x))}</span></span>
   <span class="cr-corps"><span class="cr-l1"><b>${esc(x.nom)}</b>${n ? `<span class="cr-note">★ ${String(n.moyenne).replace('.', ',')} <span>(${n.nombre})</span></span>` : Date.now() - new Date(x.created_at) < 30 * 864e5 ? '<span class="etiquette">Nouveau</span>' : ''}</span>
@@ -365,7 +366,7 @@ APP.pages.resto = async id => {
   const iEtat = infos.findIndex(x => x[0] === 'ok' || /^Fermé/.test(x[1]));   // première rangée : jusqu'à l'état d'ouverture ; seconde : minimum et retrait
   // un plat : nom, description, allergènes, prix, stock ; la photo à droite avec le bouton +, le compteur apparaît ensuite
   const ligneP = p => { const nb = nbPlat(p.id), al = texteAllergenes(p).replace(/^⚠️ /, ''), kp = UIF.rayon(p.categorie); return `<div class="plat-l ${p.dispo ? '' : 'fini'}" id="p-${p.id}">
-    <div class="pl-t"><b>${esc(p.nom)}</b>${p.description ? `<span class="pl-d">${esc(p.description)}</span>` : ''}${al ? `<span class="pl-a">${al.startsWith('Allergènes') ? `<b>Allergènes :</b>${esc(al.slice(12))}` : esc(al)}</span>` : ''}
+    <div class="pl-t"><b>${esc(p.nom)}</b>${p.description ? `<span class="pl-d">${esc(p.description)}</span>` : ''}${al ? `<span class="pl-a">${al.startsWith('Allergènes :') ? `<b>Allergènes :</b>${esc(al.slice(12))}` : esc(al)}</span>` : ''}
       <span class="pl-p"><b>${eur(p.prix)}</b>${aOptions(p) ? '<span class="muted petit">au choix</span>' : ''}${!p.dispo ? '<span class="tag gris">Épuisé</span>' : p.stock != null && p.stock > 0 && p.stock <= 5 ? `<span class="tag att">Plus que ${p.stock}</span>` : ''}</span>
       <small class="art-err" id="e-${p.id}" role="alert" hidden></small></div>
     <div class="pl-img ${p.photo ? '' : 'sans'}" data-ic="${kp}">${UIF.img(p.photo, kp, 152, 152)}
@@ -390,21 +391,25 @@ APP.pages.resto = async id => {
     <aside id="panneauCmd" aria-label="Mon panier"><div class="panier colle" id="panier"><div class="panier-t"><h2>Mon panier</h2>
       <button type="button" class="btn btn-s fermer-panier" data-fermer-panier>Retour à la carte</button></div><div id="lignes"></div>
       ${r.livraison && r.emporter ? `<div class="seg" role="group" aria-label="Livraison ou retrait"><button type="button" data-mode="livraison">Livraison</button><button type="button" data-mode="emporter">À emporter</button></div>` : `<p class="petit muted">${r.livraison ? 'Livraison uniquement' : 'À emporter uniquement'}</p>`}
-      <form class="f" id="fCmd"><div id="adresse" class="carte-adr"></div>
+      <form class="f fd-pay" id="fCmd"><h3 class="fd-s"><i>1</i>${bq ? 'Livraison ou retrait' : 'Où et quand'}</h3><div id="adresse" class="carte-adr"></div>
         <label>Téléphone<input name="telephone" type="tel" required pattern="[0-9 +]{6,20}" value="${esc(contact?.telephone || '')}" autocomplete="tel"></label>
         ${programmable ? `<p class="petit" style="margin:0"><b>⏰ Fermé en ce moment${etat.texte ? ' (' + esc(etat.texte) + ')' : ''}</b> : programmez votre commande.</p>` : ''}
-        <details class="plus-options ligne-depl" ${programmable ? 'open' : ''}><summary>Pourboire, code promo, message, programmer</summary><div id="pourboire"></div>
+        <div id="pourboire"></div>
+        <details class="plus-options ligne-depl" ${programmable ? 'open' : ''}><summary>Code promo, message, programmer</summary>
           <label>Quand ?<select name="quand">${programmable ? '' : '<option value="">Dès que possible</option>'}<option value="plus">Programmer pour plus tard</option></select></label><div id="heureCmd"></div>
           <div style="display:flex;gap:6px;align-items:flex-end"><label style="flex:1">Code promo<input name="code" maxlength="20" autocomplete="off" style="text-transform:uppercase"></label><button type="button" class="btn btn-s" id="appliquer">Appliquer</button></div>
           <label>Un mot pour le restaurant<input name="note" maxlength="500" placeholder="Sans piment, code du portail…"></label></details>
-        <div id="alcoolHeure" role="status"></div><div id="totaux"></div>
-        <p class="muted petit" style="margin:0">Allergènes : voir chaque ${bq ? 'article' : 'plat'} ; une question ? Contactez ${bq ? 'la boutique' : 'le restaurant'} avant de commander.</p>${PROD_V1 ? htmlPaiement('food', r.territoire, { virement: true, emporter: mode === 'emporter' }) : `<p class="muted petit" style="margin:0">${bq ? 'Paiement à la livraison ou au retrait (espèces ou carte, selon la boutique).' : 'Paiement au restaurant ou au livreur (espèces ou carte, selon le restaurant).'}</p>`}
+        <div id="alcoolHeure" role="status"></div><h3 class="fd-s"><i>3</i>Récapitulatif</h3><div id="totaux"></div>
+        <h3 class="fd-s"><i>2</i>Paiement</h3><p class="muted petit" style="margin:0">Allergènes : voir chaque ${bq ? 'article' : 'plat'} ; une question ? Contactez ${bq ? 'la boutique' : 'le restaurant'} avant de commander.</p>${PROD_V1 ? htmlPaiement('food', r.territoire, { virement: true, emporter: mode === 'emporter' }) : `<p class="muted petit" style="margin:0">${bq ? 'Paiement à la livraison ou au retrait (espèces ou carte, selon la boutique).' : 'Paiement au restaurant ou au livreur (espèces ou carte, selon le restaurant).'}</p>`}
         <p class="muted petit" style="margin:0">${bq ? 'Repas, glaces, produits frais et autres denrées périssables : pas de droit de rétractation (art. L221-28 du Code de la consommation). Autres articles : 14 jours, auprès de la boutique.' : 'Repas : pas de droit de rétractation (art. L221-28 du Code de la consommation).'} <a href="cgu.html" target="_blank" rel="noopener">Conditions</a></p>
         <div class="pied-cmd"><p class="recap" id="recap"></p><p class="art-err" id="erreurCmd" role="alert" hidden></p><button class="btn btn-p" id="commander" ${commandable ? '' : 'disabled'}>${commandable ? (programmable ? 'Programmer ma commande' : 'Commander') : etat.enPause ? 'Cuisinier en pause' : 'Restaurant fermé'}</button></div></form></div></aside></div>
     <button type="button" class="barre-panier" id="barrePanier" hidden></button><div class="voile-panier" id="voilePanier"></div></div>`);
+  const adrAccueil = () => { try { const v = JSON.parse(localStorage.getItem('wl-livrer-a')); return v && v.terr === territoireActif() ? String(v.texte || '') : ''; } catch (e) { return ''; } };   // « Livrer à » de l'Accueil (clé et forme de accueil.js, lues seulement ; accueil.js n'exporte rien)
+  let adrSaisie = null;
   const majAdresse = () => {
+    adrSaisie = $('#fCmd')?.adresse?.value ?? adrSaisie;
     document.querySelector('.pai')?.setAttribute('data-mode', mode); if (mode === 'emporter' && document.querySelector('.pai [value=carte_livreur]:checked')) document.querySelector('.pai [value=especes]').checked = true;
-    $('#adresse').innerHTML = mode === 'livraison' ? `<span class="carte-adr-t">${ICO.pin}<b>Livraison à</b></span><label>Adresse de livraison<input name="adresse" required maxlength="300" autocomplete="street-address"></label>
+    $('#adresse').innerHTML = mode === 'livraison' ? `<span class="carte-adr-t">${ICO.pin}<b>Livraison à</b></span><label>Adresse de livraison<input name="adresse" required maxlength="300" autocomplete="street-address" value="${esc(adrSaisie ?? adrAccueil())}"></label>
       <label>Ville<input name="commune" required maxlength="60" list="villesK" value="${esc(r.communes_livrees.length === 1 ? r.communes_livrees[0] : r.commune)}"></label>
       <datalist id="villesK">${(r.communes_livrees.length ? r.communes_livrees : TERRITOIRES[r.territoire]?.villes || []).map(v => `<option value="${esc(v)}">`).join('')}</datalist>
       ${r.communes_livrees.length ? `<p class="petit muted" style="margin:0">Livre à : ${esc(r.communes_livrees.join(', '))}</p>` : ''}` : `<span class="carte-adr-t">${ICO.pin}<b>À récupérer</b></span><p class="petit" style="margin:0"><b>${esc(r.adresse || r.commune)}</b></p>`;
@@ -415,7 +420,7 @@ APP.pages.resto = async id => {
   const sousTotal = () => lignesPanier().reduce((t, x) => t + x.pu * x.n, 0);
   // message d'erreur sous l'article concerné (et non en pilule en haut de l'écran)
   const erreurSous = (idEl, msg) => { const e = document.getElementById(idEl) || $('#erreurCmd'); if (!e) return toast(msg, true); e.textContent = msg; e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => { e.hidden = true; }, 6000); e.scrollIntoView({ block: 'nearest' }); };
-  const majCompteurs = () => document.querySelectorAll('.qte[data-plat],.qte[data-opt]').forEach(qt => { const k = qt.dataset.plat || qt.dataset.opt; qt.querySelector('output').textContent = nbPlat(k) || (qt.dataset.plat ? 0 : ''); qt.classList.toggle('zero', !nbPlat(k)); });
+  const majCompteurs = () => document.querySelectorAll('.qte[data-plat],.qte[data-opt]').forEach(qt => { const k = qt.dataset.plat || qt.dataset.opt; const o = qt.querySelector('output'), nv = String(nbPlat(k) || (qt.dataset.plat ? 0 : '')); if (o.textContent !== nv) { o.textContent = nv; qt.classList.remove('bond'); void qt.offsetWidth; qt.classList.add('bond'); } qt.classList.toggle('zero', !nbPlat(k)); });
   const majPanier = () => {
     const l = lignesPanier(), st = sousTotal(), frais = mode === 'livraison' ? Number(r.frais_livraison) : 0, pb = mode === 'livraison' ? tip : 0;
     if (codeOk && remise > st) remise = st;
@@ -460,32 +465,33 @@ APP.pages.resto = async id => {
     };
     addEventListener('scroll', suit, { passive: true });
   }
-  // plat avec choix (accompagnement, sauce, suppléments) : petite fenêtre
+  // fiche d'un plat : panneau du bas (UI.feuille) avec la photo, les allergènes, les options à choisir et la quantité ; un plat sans option s'ajoute aussi d'ici
   const choisir = p => {
-    const d = document.createElement('dialog'); d.className = 'dlg-options';
-    d.innerHTML = `<form method="dialog" class="f" id="fOpt"><div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2 style="margin:0">${esc(p.nom)}</h2><button type="button" class="btn btn-s" data-fermer aria-label="Fermer">✕</button></div>
-      ${p.description ? `<p class="muted petit" style="margin:0">${esc(p.description)}</p>` : ''}${texteAllergenes(p) ? `<p class="allerg" style="margin:0">${esc(texteAllergenes(p))}</p>` : ''}
-      ${p.options.map((g, gi) => `<fieldset class="opt-g"><legend><b>${esc(g.nom)}</b> <span class="aide">${g.min > 0 ? (g.max === 1 ? '· obligatoire' : `· au moins ${g.min}`) : '· facultatif'}${g.max > 1 ? ` · jusqu’à ${g.max}` : ''}</span></legend>
+    const ops = p.options || [], kp = UIF.rayon(p.categorie), al = texteAllergenes(p);
+    const d = UI.feuille(`<form method="dialog" class="f fd-fiche" id="fOpt">${p.photo ? `<div class="fd-f-img" data-ic="${kp}">${UIF.img(p.photo, kp, 560, 315)}</div>` : ''}
+      <div class="fd-f-t"><h2>${esc(p.nom)}</h2><b class="fd-f-p">${eur(p.prix)}</b></div>
+      ${p.description ? `<p class="muted" style="margin:0">${esc(p.description)}</p>` : ''}${al ? `<p class="allerg petit" style="margin:0">${esc(al)}</p>` : ''}
+      ${ops.map((g, gi) => `<fieldset class="opt-g"><legend><b>${esc(g.nom)}</b> <span class="aide">${g.min > 0 ? (g.max === 1 ? '· obligatoire' : `· au moins ${g.min}`) : '· facultatif'}${g.max > 1 ? ` · jusqu’à ${g.max}` : ''}</span></legend>
         ${g.choix.map((c, ci) => `<label class="opt-c"><input type="${g.min >= 1 && g.max === 1 ? 'radio' : 'checkbox'}" name="g${gi}" value="${ci}"><span>${esc(c.nom)}</span>${Number(c.prix) ? `<b>+${eur(c.prix)}</b>` : ''}</label>`).join('')}</fieldset>`).join('')}
-      <div class="opt-bas"><div class="qte"><button type="button" data-q="-1" aria-label="Moins">−</button><output>1</output><button type="button" data-q="1" aria-label="Plus">+</button></div><button class="btn btn-p" id="ajOpt">Ajouter</button></div></form>`;
-    document.body.append(d); d.showModal();
+      <div class="opt-bas"><div class="qte"><button type="button" data-q="-1" aria-label="Moins">−</button><output>1</output><button type="button" data-q="1" aria-label="Plus">+</button></div><button class="btn btn-p" id="ajOpt">Ajouter</button></div></form>`, { titre: '' });
+    d.classList.add('dlg-options', 'fd-feuille'); d.setAttribute('aria-label', p.nom);
     let nq = 1;
     const lus = () => [...d.querySelectorAll('input:checked')].map(i => [+i.name.slice(1), +i.value]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const maj = () => { d.querySelector('output').textContent = nq; d.querySelector('#ajOpt').textContent = `Ajouter · ${eur((Number(p.prix) + supplement(p, lus())) * nq)}`; };
+    const maj = () => { const o = d.querySelector('.opt-bas output'); o.textContent = nq; d.querySelector('#ajOpt').textContent = `Ajouter · ${eur((Number(p.prix) + supplement(p, lus())) * nq)}`; };
     d.addEventListener('change', e => {
-      const i = e.target, g = p.options[+i.name.slice(1)];
+      const i = e.target, g = ops[+i.name.slice(1)];
       if (i.type === 'checkbox' && d.querySelectorAll(`[name="${i.name}"]:checked`).length > g.max) { i.checked = false; toast(`${g.max} choix au maximum pour « ${g.nom} »`, true); }
       maj();
     });
-    d.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { nq = Math.max(1, Math.min(20, nq + Number(b.dataset.q))); maj(); } if (e.target.closest('[data-fermer]') || e.target === d) d.close(); });
+    d.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { nq = Math.max(1, Math.min(maxArticle(p), nq + Number(b.dataset.q))); maj(); } });
     d.querySelector('#fOpt').addEventListener('submit', e => {
-      const o = lus(), manque = p.options.find((g, gi) => o.filter(x => x[0] === gi).length < g.min);
-      d.querySelectorAll('.opt-g').forEach((f, gi) => f.classList.toggle('manque', p.options[gi] === manque));
+      const o = lus(), manque = ops.find((g, gi) => o.filter(x => x[0] === gi).length < g.min);
+      d.querySelectorAll('.opt-g').forEach((f, gi) => f.classList.toggle('manque', ops[gi] === manque));
       if (manque) { e.preventDefault(); d.querySelector('.opt-g.manque').scrollIntoView({ block: 'center', behavior: 'smooth' }); return toast(`Choisissez « ${manque.nom} »`, true); }
       const k = p.id + '|' + o.map(x => x.join('.')).join(',');
-      cart[k] = { p: p.id, n: Math.min(20, (cart[k]?.n || 0) + nq), o }; majPanier(); majCompteurs(); toast('Ajouté au panier');
+      const deja = Object.values(cart).filter(x => x.p === p.id).reduce((t, x) => t + x.n, 0) - (cart[k]?.n || 0);
+      cart[k] = { p: p.id, n: Math.min(maxArticle(p) - deja, 20, (cart[k]?.n || 0) + nq), o }; if (cart[k].n < 1) delete cart[k]; majPanier(); majCompteurs(); toast('Ajouté au panier');
     });
-    d.addEventListener('close', () => d.remove());
     maj();
   };
   document.querySelectorAll('.qte[data-plat]').forEach(qt => qt.addEventListener('click', ev => {
@@ -497,6 +503,7 @@ APP.pages.resto = async id => {
     majCompteurs(); majPanier();
   }));
   document.querySelectorAll('[data-choisir]').forEach(b => b.addEventListener('click', () => choisir(platDe(b.dataset.choisir))));
+  document.querySelectorAll('.plat-l .pl-t').forEach(t => { const p = platDe(t.closest('.plat-l').id.slice(2)); if (p && commandable && !finArticle(p)) { t.classList.add('ouvre'); t.addEventListener('click', () => choisir(p)); } });   // toucher le texte d'un plat : sa fiche
   $('#panier').addEventListener('click', ev => {
     const l = ev.target.closest('[data-l]'), t = ev.target.closest('[data-tip]');
     if (l && cart[l.dataset.l]) { const c = cart[l.dataset.l], p = platDe(c.p); if (c.n + Number(l.dataset.d) > maxArticle(p)) return erreurSous('el-' + l.dataset.l, p.stock != null ? `Plus que ${p.stock} en stock` : '20 au maximum'); c.n = Math.max(0, c.n + Number(l.dataset.d)); if (!c.n) delete cart[l.dataset.l]; majCompteurs(); majPanier(); }
@@ -561,8 +568,9 @@ APP.pages.suivi = async id => {
     const avis = ['livree', 'retiree'].includes(c.statut) ? await q(sb.from('avis_resto').select('id').eq('commande_id', id)) : [];
     // maquette 23/11 : carte en haut pleine largeur, l'information principale en grand (arrivée si la base la donne, sinon l'étape en cours), frise de 4 étapes, livreur, code
     const liv = c.mode === 'livraison', prete = ['prete', 'en_livraison'].includes(c.statut);
-    const FRISE = [['envoyee', 'Envoyée'], ['en_cuisine', 'En cuisine'], [liv ? 'en_route' : 'prete', liv ? 'En route' : 'Prête'], ['fin', liv ? 'Livrée' : 'Retirée']];
-    const iF = { envoyee: 0, acceptee: 1, en_preparation: 1, prete: 2, en_livraison: 2, livree: 3, retiree: 3 }[c.statut] ?? 0;
+    // refonte lot 3 : cinq étapes (reçue → acceptée → en préparation → en route → livrée) ; à emporter : « Prête » à la place de « En route »
+    const FRISE = [['envoyee', 'Reçue', 'sac'], ['acceptee', 'Acceptée', 'couvert'], ['en_cuisine', 'En préparation', 'bol'], liv ? ['en_route', 'En route', 'moto'] : ['prete', 'Prête', 'sac'], ['fin', liv ? 'Livrée' : 'Retirée', 'maison']];
+    const iF = (liv ? { envoyee: 0, acceptee: 1, en_preparation: 2, prete: 2, en_livraison: 3, livree: 4, retiree: 4 } : { envoyee: 0, acceptee: 1, en_preparation: 2, prete: 3, livree: 4, retiree: 4 })[c.statut] ?? 0;
     const GRAND = { envoyee: 'Commande envoyée', acceptee: 'Commande acceptée', en_preparation: 'En cuisine', prete: liv ? 'Prête, un livreur arrive' : 'Prête à retirer', en_livraison: 'En route vers vous', livree: 'Livrée', retiree: 'Retirée' };
     // « Arrive dans N min » seulement si une heure existe : heure programmée, ou délai annoncé par le restaurant moins le temps écoulé (rien d'inventé, sinon l'étape)
     const minPrevues = c.pour_heure ? null : ['acceptee', 'en_preparation', 'prete', 'en_livraison'].includes(c.statut) && c.restaurants?.delai_min ? Math.ceil(Number(c.restaurants.delai_min) - (Date.now() - new Date(c.created_at)) / 6e4) : null;
@@ -574,7 +582,7 @@ APP.pages.suivi = async id => {
         <span class="px">Commande ${esc(c.id.slice(0, 6).toUpperCase())} · ${esc(jourHeure(c.created_at))}</span><h1>${esc(c.restaurants?.nom || '')}</h1>
         ${fini ? `<div class="verdict ko"><big>${c.statut === 'refusee' ? '😕' : '❌'}</big>Commande ${c.statut === 'refusee' ? 'refusée par le restaurant' : 'annulée'}</div>`
           : `<p class="suivi-grand" aria-live="polite">${grand}</p>${minPrevues > 0 ? `<p class="muted petit" style="margin:-6px 0 10px">Délai annoncé par ${esc(c.restaurants?.nom || 'le restaurant')} : ${c.restaurants.delai_min} min.</p>` : ''}
-            <ol class="frise" aria-label="Étapes de la commande">${FRISE.map(([, t], i) => `<li class="${i < iF || (i === iF && iF === 3) ? 'faite' : i === iF ? 'actuelle' : ''}" ${i === iF ? 'aria-current="step"' : ''}><span class="f-pt">${i < iF || (i === iF && iF === 3) ? '✓' : ''}</span><span class="f-t">${t}</span></li>`).join('')}</ol>`}
+            <ol class="frise frise-5" aria-label="Étapes de la commande" style="--fait:${iF}">${FRISE.map(([, t, ic], i) => `<li class="${i < iF || (i === iF && iF === 4) ? 'faite' : i === iF ? 'actuelle' : ''}" ${i === iF ? 'aria-current="step"' : ''}><span class="f-pt">${i < iF || (i === iF && iF === 4) ? '✓' : i === iF ? UIF.ic(ic, 16) : ''}</span><span class="f-t">${t}</span></li>`).join('')}</ol>`}
         ${lv && !fini && lv.statut !== 'livree' ? `<div class="livreur-c">
           ${lv.livreur ? `<span class="liv-av" aria-hidden="true">${esc((lv.livreur.prenom || 'L')[0].toUpperCase())}</span><div class="liv-t"><b>${esc(lv.livreur.prenom || 'Votre livreur')}</b><small>${esc(lv.livreur.vehicule)}${lv.livreur.couleur ? ' ' + esc(lv.livreur.couleur) : ''} · ${{ acceptee: 'part chercher votre commande', au_restaurant: 'est au restaurant', recuperee: 'est en route vers vous' }[lv.statut] || ''}${lvActive && lv.livreur.lat == null ? ' · position pas encore partagée' : ''}</small></div>
             ${tel ? `<div class="liv-b"><a class="btn btn-sec btn-s" href="tel:${esc(tel)}">Appeler</a><a class="btn btn-sec btn-s" href="${wa(tel, 'Bonjour, je suis le client de la commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woolib.')}" target="_blank" rel="noopener">Message</a></div>` : ''}`
@@ -587,7 +595,7 @@ APP.pages.suivi = async id => {
           ${Number(c.pourboire) ? `<div class="muted" style="display:flex;justify-content:space-between"><span>Pourboire du livreur</span><span>${eur(c.pourboire)}</span></div>` : ''}
           ${c.pour_heure ? `<p class="petit"><b>Programmée pour ${esc(jourHeure(c.pour_heure))}</b></p>` : ''}${c.majeur ? '<p class="petit"><b>Pièce d’identité demandée à la remise.</b></p>' : ''}<div class="total-p">Total ${eur(c.total)}</div>
           <p class="muted petit">${liv ? `Livraison : ${esc(c.adresse)}, ${esc(c.commune)}` : `À retirer : ${esc(c.restaurants?.adresse || c.restaurants?.commune || '')}`} · ${PROD_V1 ? esc(libellePaiement(c, liv ? 'à la livraison' : 'sur place')) + ` (${eur(c.total)})` : lv ? `paiement au livreur à la livraison (${eur(c.total)})` : 'paiement sur place'}</p>${PROD_V1 ? boutonPayer('commande', c) : ''}</div>
-        <div class="actions">${c.restaurants?.telephone ? `<a class="btn btn-sec btn-wa" href="${wa(c.restaurants.telephone, 'Bonjour, à propos de ma commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woolib.')}" target="_blank" rel="noopener">WhatsApp au restaurant</a>` : ''}
+        <div class="actions">${tel && lv && !fini && lv.statut !== 'livree' ? `<a class="btn btn-p" href="tel:${esc(tel)}">Contacter le livreur</a>` : ''}${c.restaurants?.telephone ? `<a class="btn btn-sec btn-wa" href="${wa(c.restaurants.telephone, 'Bonjour, à propos de ma commande ' + c.id.slice(0, 6).toUpperCase() + ' sur Woolib.')}" target="_blank" rel="noopener">WhatsApp au restaurant</a>` : ''}
           ${c.statut === 'envoyee' ? '<button class="btn btn-s btn-ko" id="annuler">Annuler</button>' : ''}
           <a class="btn btn-s" href="#/assistance?sujet=commande&id=${c.id}">Un problème ?</a><button type="button" class="btn btn-s" data-signaler="commande" data-id="${c.id}" data-univers="food" data-nom="cette commande">Signaler</button></div>
       ${['livree', 'retiree'].includes(c.statut) && !avis.length ? `<form class="f panneau" id="fAvis" style="margin-top:18px"><h2 style="margin:0">C’était bon ?</h2><label>Note<select name="note">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</option>`).join('')}</select></label>

@@ -92,7 +92,7 @@ function ongletWoolib(h) {
   return '#/';
 }
 // fichiers chargés à la première ouverture (différés) : chaque univers charge d'abord ses dépendances communes (lancement, production, preuves), puis son code, dans l'ordre.
-const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=4', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=24', DF_MOVE = 'move.js?v=23', DF_EXPRESS = 'express.js?v=15';
+const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=4', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=26', DF_MOVE = 'move.js?v=26', DF_EXPRESS = 'express.js?v=15';
 const MOD_FOOD = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD];
 const MOD_MOVE = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE];
 const MOD_EXPRESS = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE, DF_EXPRESS];   // Express réutilise roles() et lienGps() de Move
@@ -121,7 +121,7 @@ const APP = {
   differes: {
     // univers chargés à la première ouverture de leurs pages (dépendances communes déjà dans la liste)
     manger: MOD_FOOD, commerce: MOD_FOOD, resto: MOD_FOOD, suivi: MOD_FOOD, commandes: MOD_FOOD,
-    bouger: MOD_MOVE, move: MOD_MOVE, woulib: MOD_MOVE, course: MOD_MOVE, courses: MOD_MOVE, chauffeur: MOD_MOVE, livraison: MOD_MOVE, partage: MOD_MOVE,
+    bouger: MOD_MOVE, move: MOD_MOVE, woulib: MOD_MOVE, course: MOD_MOVE, courses: MOD_MOVE, chauffeur: MOD_EXPRESS, livraison: MOD_MOVE, partage: MOD_MOVE,
     livreur: MOD_MOVE, covoiturage: MOD_MOVE,
     express: MOD_EXPRESS, colis: MOD_EXPRESS,
     bientot: [DF_LAN], lancement: [DF_LAN],
