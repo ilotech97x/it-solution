@@ -82,19 +82,15 @@ ICO.trajets = ICO.bouger;
 const enSaisie = () => document.activeElement?.matches?.('#app input:not([type=checkbox]):not([type=radio]), #app textarea, #app select')
   || [...document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=hidden]), #app textarea')].some(i => i.value !== i.defaultValue);
 const territoireActif = () => { const t = terrPrefere() || profil?.territoire || 'Martinique'; return TERRITOIRES[t] && t !== 'Autre pays' ? t : 'Martinique'; };
-// rubrique éclairée en bas : celle de la page ; une fiche ou un suivi ouverts depuis Food ou Commerce gardent la rubrique d'où l'on vient
-let derniereRubrique = '#/manger';
-function rubriqueDe(h) {
-  const p = h.split('?')[0], si = (re, o) => re.test(p) ? o : null;
-  const o = si(/^#\/commerce\b/, '#/commerce') || (/^#\/manger\b/.test(p) && /vue=commerces/.test(h) ? '#/commerce' : null)
-    || si(/^#\/(express|colis|livraison)\b/, '#/express') || (/^#\/chauffeur\b/.test(p) && /livreur/.test(h) ? '#/express' : null)
-    || si(/^#\/(bouger|move|woulib|course|courses|chauffeur|partage|gps)\b/, '#/bouger')
-    || si(/^#\/(compte|connexion|inscription|activite|assistance|notifs|espace-pro|pros|pro|projets|projet|bienvenue|admin|lancement|livreur)\b/, moi ? '#/compte' : '#/connexion')
-    || si(/^#\/(manger|commandes)\b/, '#/manger') || (p === '#/' || p === '' ? '#/manger' : null);
-  if (o === '#/manger' || o === '#/commerce') derniereRubrique = o;
-  return o || (/^#\/(resto|suivi|recherche)\b/.test(p) ? derniereRubrique : null);
+// onglet éclairé en bas (refonte du 02/12 : quatre onglets, les services ne sont plus des onglets mais des tuiles de l'Accueil) :
+// Accueil (et tout service ouvert depuis lui : Manger, Courses, Commerce, Colis, Trajets, fiches), Rechercher, Activité (suivis), Compte (profil, espaces pro, aide)
+function ongletWoolib(h) {
+  const p = h.split('?')[0];
+  if (/^#\/recherche\b/.test(p)) return '#/recherche';
+  if (/^#\/(activite|suivi|commandes)\b/.test(p)) return '#/activite';
+  if (/^#\/(compte|connexion|inscription|assistance|notifs|espace-pro|pros|pro|projets|projet|bienvenue|admin|lancement|telephone|chauffeur|livreur)\b/.test(p)) return moi ? '#/compte' : '#/connexion';
+  return '#/';
 }
-const BIENTOT_ONGLETS = ['commerce', 'colis', 'mobility'], ONGLET_MODULE = { '#/commerce': 'commerce', '#/express': 'colis', '#/bouger': 'mobility' };
 // fichiers chargés à la première ouverture (différés) : chaque univers charge d'abord ses dépendances communes (lancement, production, preuves), puis son code, dans l'ordre.
 const DF_LAN = 'lancement.js?v=2', DF_PROD = 'production.js?v=4', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=24', DF_MOVE = 'move.js?v=23', DF_EXPRESS = 'express.js?v=15';
 const MOD_FOOD = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD];
@@ -104,20 +100,22 @@ const MOD_TOUT = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD, DF_MOVE, DF_EXPRESS];   // 
 const APP = {
   nom: 'Woolib', titre: 'Woolib — repas livrés, VTC, taxis et GPS', accueilConnecte: '#/', apresInscription: '#/bienvenue', pourTel: 'que le restaurant, le chauffeur ou le livreur puisse vous joindre',
   menu: () => [],
-  // cinq rubriques, toujours les mêmes (vision Woolib du 09/11), Food en premier et par défaut (maquette validée 23/11) : pas d'onglet « Accueil »
-  // Au lancement (lancement.sql) : Food, un seul onglet « Bientôt » qui regroupe ce qui n'est pas encore ouvert (Commerce, Colis, Trajets), puis Profil.
-  menuBas: () => [['#/manger', ICO.manger, 'Food'], ...[['#/commerce', ICO.commerce, 'Commerce', 'commerce'], ['#/express', ICO.colis, 'Colis', 'colis'], ['#/bouger', ICO.bouger, 'Trajets', 'mobility']].filter(x => modOn(x[3])).map(x => x.slice(0, 3)),
-    ...BIENTOT_ONGLETS.some(m => !modOn(m)) ? [['#/bientot', ICO.bientot, 'Bientôt']] : [], [moi ? '#/compte' : '#/connexion', ICO.compte, 'Profil']],
-  // onglet éclairé : un module fermé n'a pas d'onglet, on éclaire « Bientôt » (sauf l'espace du livreur ou du chauffeur, qui reste sous « Profil »)
-  ongletDe: h => { const o = rubriqueDe(h);
-    if (o && ONGLET_MODULE[o] && !modOn(ONGLET_MODULE[o])) return /^#\/(chauffeur|livreur)(\/|\?|$)/.test(h) ? (moi ? '#/compte' : '#/connexion') : '#/bientot';
-    return /^#\/bientot(\/|\?|$)/.test(h) ? '#/bientot' : o; }, racines: ['#/'],
-  // ordinateur : le rail latéral porte aussi le logo et l'espace pro (ce ne sont pas des onglets du téléphone)
-  enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Woolib, accueil">Woolib</a>',
-  menuRail: () => [['#/espace-pro', ICO.pro, 'Espace pro']],
+  // quatre onglets (refonte du 02/12) : Accueil · Rechercher · Activité · Compte. Les services (Manger, Courses, Commerce, Colis, Course, Covoiturage) sont les tuiles de l'Accueil (accueil.js) ;
+  // un module éteint (mode lancement) garde sa tuile, marquée « Bientôt ». Ordinateur : les mêmes liens dans la barre du haut (#nav, remplie par apresNav).
+  menuBas: () => [['#/', ICO.accueil, 'Accueil'], ['#/recherche', ICO.recherche, 'Rechercher'], ['#/activite', ICO.activite, 'Activité'], [moi ? '#/compte' : '#/connexion', ICO.compte, 'Compte']],
+  ongletDe: h => ongletWoolib(h),
+  // les services restent des pages « racine » (sans flèche de retour, fondu entre elles) : on en revient par l'onglet Accueil
+  racines: ['#/', '#/manger', '#/commerce', '#/express', '#/bouger'],
   apresNav: () => {
+    APP.apresNav2();
     const b = $('#terrApp'); if (!b) return;
     const t = territoireActif(); b.innerHTML = `${ICO.pin}<span>${esc(t)}</span>${ICO.bas}`; b.setAttribute('aria-label', `Choisir le territoire, actuellement ${t}`);
+  },
+  // ordinateur : barre du haut (logo, onglets, recherche, territoire, cloche) ; le même menu que la barre du bas du téléphone, qui est alors masquée par le CSS
+  apresNav2: () => {
+    const n = $('#nav'); if (!n) return;
+    const actif = ongletWoolib(location.hash || '#/');
+    n.innerHTML = APP.menuBas().map(([h, i, t]) => `<a href="${h}" class="${h === actif ? 'on' : ''}" ${h === actif ? 'aria-current="page"' : ''}>${i}<span>${t}</span></a>`).join('');
   },
   icones: () => ICO,
   differes: {
@@ -131,7 +129,7 @@ const APP = {
     gps: 'gps.js?v=7', telephone: 'telephone.js?v=2', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=6'
   },   // chargés à la première ouverture (l'activité, page d'app.js, charge elle-même les trois univers)
   // bouton retour d'une page ouverte directement (lien partagé) : l'accueil de son univers
-  parent: h => universDe(h.split('?')[0])?.[3] || '#/',
+  parent: h => { const p = h.split('?')[0], u = universDe(p)?.[3]; return u && u !== p ? u : '#/'; },
   // à chaque changement de page : arrêter les rafraîchissements, couper le GPS hors des pages qui guident, couleurs de l'univers visité
   quitter: h => {
     clearInterval(suivi); suivi = null; clearInterval(minuterie); minuterie = null;
@@ -205,8 +203,7 @@ const carteRangee = (x, n) => { const e = etatOuverture(x); return `<a class="ca
   <span class="cr-corps"><b>${esc(x.nom)}</b><small>${esc(CUISINES[x.cuisine]?.[1] || '')} · ${x.delai_min} min${n ? ` · ★ ${String(n.moyenne).replace('.', ',')}` : ''}</small>${e.ouvert ? '' : `<small class="att">${esc(e.texte ? e.texte[0].toUpperCase() + e.texte.slice(1) : 'Fermé')}</small>`}</span></a>`; };
 
 // accueil : bonjour, une recherche, quatre raccourcis, ce qui est en cours, puis des rangées faites de vraies données
-// pas de page d'accueil (demande du 11/11) : l'appli s'ouvre sur la première rubrique, Food (23/11) ; les blocs utiles sont dans les rubriques
-APP.pages[''] = () => rediriger('#/manger');
+// l'Accueil super-appli (#/) est dans accueil.js (refonte du 02/12) ; avant : l'appli s'ouvrait directement sur Food
 // ce qui est en cours (commande, achat ou course), avec une barre d'avancement : en tête de Trajets (courses), Food et Commerce (commandes)
 async function afficherEnCours(quoi) {
   if (!moi || !$('#enCours')) return;
@@ -282,6 +279,8 @@ APP.pages.compte = async sous => {
     ${contact && 'telephone_verifie_le' in contact && !telVerifie() ? `<a class="bandeau att tel-bandeau" href="#/telephone">${ICO.telephone}<span><b>Vérifiez votre numéro</b><br>Une minute, par un message WhatsApp : le livreur ou le chauffeur pourra vous joindre.</span></a>` : ''}
     ${blocInstallation()}
     <nav class="raccourcis-c" aria-label="Raccourcis">${[['#/activite', ICO.activite, 'Mes commandes'], ['#/compte/adresses', ICO.pin, 'Adresses'], ['#/compte/paiement', ICO.carte, 'Paiement']].map(rac).join('')}</nav>
+    <section class="groupe-c" aria-label="Apparence"><h2>Apparence</h2><div class="seg seg-theme" role="group" aria-label="Thème de l’appli">${[['auto', 'Auto'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([k, t]) => `<button type="button" data-theme-choix="${k}" aria-pressed="${(window.WLTHEME?.lire() || 'auto') === k}">${t}</button>`).join('')}</div>
+      <p class="muted petit" style="margin:6px 0 0">Auto suit le réglage de votre téléphone ou de votre ordinateur.</p></section>
     ${groupe('Réglages', [['#/notifs', ICO.cloche, 'Notifications', 'Commandes, trajets, réponses de l’équipe'], ['#/compte/confidentialite', ICO.donnees, 'Confidentialité et mes données', 'Télécharger mes données, supprimer mon compte'],
       ['#/compte/securite', ICO.bouclier, 'Sécurité', 'Mot de passe, appareils connectés']])}
     ${groupe('Espace pro', [...resto.length ? [['#/pro', bq ? ICO.commerce : ICO.manger, bq ? 'Ma boutique' : 'Mon restaurant', 'Carte, articles, stock, commandes en direct']] : [],
@@ -294,6 +293,11 @@ APP.pages.compte = async sous => {
       ...profil?.role === 'admin' || mesModerations.length ? [['../central/', ICO.bouclier, 'Administration (ILO Central)', 'Validations, modération, assistance, chiffres']] : [],
       ...profil?.role === 'admin' && LANC ? [['#/lancement', ICO.bientot, 'Lancement et livreurs', 'Modules ouverts, Woolib Maison, commission, relevé']] : []])}
     <div class="menu-g" style="margin-top:14px">${ligne(['#/deconnexion', ICO.sortie, 'Se déconnecter', '', 'ko'])}</div></div>`);
+  $('#app').onclick = e => {   // thème clair / sombre / auto (theme-choix.js) : appliqué tout de suite, gardé sur l'appareil
+    const b = e.target.closest('[data-theme-choix]'); if (!b || !window.WLTHEME) return;
+    window.WLTHEME.ecrire(b.dataset.themeChoix);
+    document.querySelectorAll('[data-theme-choix]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  };
 };
 // bouton « Signaler » d'un restaurant, d'une commande, d'une course… (data-signaler = type, data-id, data-univers, data-nom)
 document.addEventListener('click', async e => {
