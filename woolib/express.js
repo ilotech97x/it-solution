@@ -16,13 +16,20 @@ APP.pages.express = async () => {
   await chargerRegistre(); if (!modOn('colis')) return pageBientot('colis'); if (!universOuvert('express')) return universFerme('express');   // modOn : mode lancement (lancement.sql)
   let terr = terrPrefere() || profil?.territoire || 'Martinique'; if (!TERRITOIRES[terr] || terr === 'Autre pays') terr = 'Martinique';
   const pts = { retrait: null, depot: null }; let taille = 'petit', estim = {}, L = null, carte = null, calques = null;
-  vue(`<div class="wrap page-move"><h1 class="titre-move">Colis</h1><p class="sous-joie">Un colis à envoyer ? On s’en occupe 📦</p>${roles(0, [['#/express', 'J’envoie un colis'], ['#/chauffeur?livreur=1', 'Je livre (livreur)']])}<p class="muted" style="margin:10px 0 14px">📦 Un livreur vérifié récupère le colis et le livre.</p><div class="fiche fiche-d"><div style="position:relative"><div id="carte" class="carte-move"></div><p class="carte-legende" id="legendeCarte" aria-live="polite"></p></div>
-    <aside><form class="f panier colle" id="fColis">
+  const champ = k => `<div class="pt-l ${k === 'retrait' ? 'p-dep' : 'p-arr'}"><span class="pt-m ${k === 'retrait' ? 'm-dep' : 'm-arr'}" aria-hidden="true"></span><label for="${k}"><span>${k === 'retrait' ? 'Où récupérer' : 'Où livrer'}</span>
+      <input id="${k}" placeholder="${k === 'retrait' ? 'Adresse, quartier, commerce…' : 'Adresse de la personne'}" autocomplete="off" maxlength="200" enterkeyhint="search"></label>
+      <button type="button" class="btn-icone" data-chercher="${k}" aria-label="Chercher ${k === 'retrait' ? 'l’adresse de retrait' : 'l’adresse de livraison'}">${ICO.recherche}</button></div>
+    <div id="res-${k}" class="sugg" aria-live="polite"></div>`;
+  vue(`<div class="wrap page-bouger page-colis"><h1>Colis</h1>
+    <div class="bouger-g"><div class="bouger-col volet" id="feuille" data-h="mi">
+    <div class="feuille-t" id="feuilleT"><button type="button" class="poignee" id="poignee" aria-label="Agrandir ou réduire le panneau"></button>
+      <h2 class="sheet-t">Envoyer un colis</h2><p class="feuille-st"><span class="pastille">📦 Un livreur vérifié le récupère et le livre</span></p></div>
+    <div class="feuille-corps">
+    <form class="f trajet-f" id="fColis">
+      <div class="trajet-c">${champ('retrait')}${champ('depot')}</div>
+      <div class="puces pt-rac"><button type="button" data-mapos="1">${ICO.localiser}Ma position</button></div>
       <ol class="colis-etapes" id="colisEtapes" aria-label="Étapes"><li class="on">Adresses</li><li>Colis</li><li>Envoi</li></ol>
-      ${['retrait', 'depot'].map(k => `<div><label>${k === 'retrait' ? '📦 Où récupérer le colis' : '🏁 Où le livrer'}<div style="display:flex;gap:6px"><input id="${k}" placeholder="Adresse, quartier, commerce…" autocomplete="off" maxlength="200" style="flex:1">
-        <button type="button" class="btn btn-s" data-chercher="${k}" aria-label="Chercher">🔎</button></div></label><div id="res-${k}" class="petit"></div>
-        ${k === 'retrait' ? '<div class="puces" style="margin:6px 0 0"><a href="#" data-mapos="1">📍 Ma position</a></div>' : ''}</div>`).join('')}
-      <div class="types tailles">${Object.entries(TAILLES).map(([k, [i, t, d]]) => `<button type="button" class="type" data-taille="${k}"><span><b>${i} ${t}</b><div class="muted petit">${d}</div></span><span class="prix" id="tx-${k}">—</span></button>`).join('')}</div>
+      <div class="types tailles" role="group" aria-label="Taille du colis">${Object.entries(TAILLES).map(([k, [i, t, d]]) => `<button type="button" class="type" data-taille="${k}" aria-pressed="${k === taille}"><span><b>${i} ${t}</b><div class="muted petit">${d}</div></span><span class="prix" id="tx-${k}">—</span></button>`).join('')}</div>
       <label>Qu’est-ce que c’est ?<input name="quoi" required minlength="2" maxlength="300" placeholder="Clés, documents, petit carton…"></label>
       ${colisV2() ? `<label>Valeur du contenu (€) <span class="aide">(0 pour des documents ; ${eur(valeurMax(terr))} au maximum)</span><input name="valeur" type="number" inputmode="decimal" required min="0" max="${valeurMax(terr)}" step="0.01" placeholder="0"></label>` : ''}
       <div class="ligne2"><label>Nom du destinataire<input name="nom" required maxlength="80"></label><label>Son téléphone<input name="tel_dest" type="tel" required pattern="[0-9 +]{6,20}"></label></div>
@@ -34,17 +41,22 @@ APP.pages.express = async () => {
         <small>Le livreur peut refuser un colis douteux${colisV2() ? ` ; au-delà de ${eur(valeurMax(terr))}, remettez l’objet en main propre` : ''}.</small></div></div>
       <label class="majeur-ok"><input type="checkbox" name="sans_interdit" required> <span><b>Mon colis ne contient aucun objet interdit</b><small>Vous restez responsable de son contenu.</small></span></label>
       ${PROD_V1 ? htmlPaiement('express', terr, {}) : ''}
-      <div id="total"></div><button class="btn btn-p" id="envoyer">Envoyer le colis</button>
-      <p class="muted petit" style="margin:0">Livreurs vérifiés. Prix selon la distance et la taille, réglé directement au livreur.</p></form></aside></div></div>`);
+      <p class="muted petit" id="total" aria-live="polite" style="margin:0"></p>
+      <div class="reserver-c"><button class="btn btn-p btn-g btn-plein" id="envoyer">Envoyer le colis</button></div>
+      <p class="muted petit" style="margin:0">Livreurs vérifiés. Prix selon la distance et la taille, réglé directement au livreur.</p></form>
+    ${roles(0, [['#/express', 'J’envoie un colis'], ['#/chauffeur?livreur=1', 'Je livre (livreur)']])}
+    </div></div><div class="bouger-carte vue" id="zoneCarte"><div id="carte" class="carte-move" role="img" aria-label="Carte du colis"></div><p class="carte-legende" id="legendeCarte" aria-live="polite"></p></div></div></div>`);
+  const feu = glisserFeuille($('#feuille'), $('#feuilleT'), $('#zoneCarte'));   // panneau du bas à trois hauteurs (téléphone), comme Trajets
   const majPrix = () => {
     { const e = document.querySelectorAll('#colisEtapes li'), n = !pts.retrait || !pts.depot ? 0 : estim[taille] ? 2 : 1; e.forEach((li, i) => li.classList.toggle('on', i <= n)); }   // 03/12 : étapes simples (adresses, colis, envoi)
-    Object.keys(TAILLES).forEach(k => { $('#tx-' + k).textContent = estim[k] ? eur(estim[k].prix) : '—'; document.querySelector(`[data-taille="${k}"]`).classList.toggle('on', k === taille); });
-    $('#total').innerHTML = estim[taille] ? `<div style="font:700 26px var(--titres)">${eur(estim[taille].prix)} <span class="muted petit" style="font:600 14px var(--texte)">· ${estim[taille].distance_km} km environ</span></div>` : '';
+    Object.keys(TAILLES).forEach(k => { $('#tx-' + k).textContent = estim[k] ? eur(estim[k].prix) : '—'; const b = document.querySelector(`[data-taille="${k}"]`); b.classList.toggle('on', k === taille); b.setAttribute('aria-pressed', k === taille); });
+    $('#total').textContent = estim[taille] ? `${String(estim[taille].distance_km).replace('.', ',')} km environ` : pts.retrait && pts.depot ? 'Calcul du prix…' : 'Choisissez les deux adresses : le prix s’affiche pour chaque taille.';
+    $('#envoyer').textContent = estim[taille] ? `Envoyer le colis · ${eur(estim[taille].prix)}` : 'Envoyer le colis';
   };
   const estimer = async () => {
     estim = {}; majPrix(); if (!pts.retrait || !pts.depot) return;
     await Promise.all(Object.keys(TAILLES).map(async k => { try { estim[k] = (await q(sb.rpc('estimer_colis', { terr, taille_c: k, dlat: pts.retrait.lat, dlng: pts.retrait.lng, alat: pts.depot.lat, alng: pts.depot.lng })))[0]; } catch (err) { if (k === taille) toast(erreur(err), true); } }));
-    majPrix();
+    majPrix(); if ($('#total') && Object.keys(estim).length) feu.vers('haut', true);   // prix connus : le panneau monte pour montrer les tailles
   };
   const dessinerCarte = () => {
     if (!L) return; calques.clearLayers();
@@ -58,12 +70,12 @@ APP.pages.express = async () => {
     $('#res-' + k).textContent = 'Recherche…';
     try {
       const l = await geocoder(t, terr);
-      $('#res-' + k).innerHTML = l.length ? l.map((x, i) => `<button type="button" class="lien" data-res="${i}" style="display:block;text-align:left;margin:4px 0">📍 ${esc(x.nom)}</button>`).join('') : 'Aucun lieu trouvé : précisez la ville.';
+      $('#res-' + k).innerHTML = l.length ? `<div class="liste-g">${l.map((x, i) => `<button type="button" class="sugg-l" data-res="${i}">${ICO.pin}<span>${esc(x.nom)}</span></button>`).join('')}</div>` : 'Aucun lieu trouvé : précisez la ville.';
       $('#res-' + k).onclick = ev => { const b = ev.target.closest('[data-res]'); if (b) choisir(k, l[b.dataset.res]); };
     } catch (err) { $('#res-' + k).textContent = 'Recherche indisponible, réessayez.'; }
   };
   barreServices('colis');   // 03/12 : raccourcis entre les services ouverts
-  ['retrait', 'depot'].forEach(k => $('#' + k).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); chercher(k); } }));
+  ['retrait', 'depot'].forEach(k => { $('#' + k).addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); chercher(k); } }); $('#' + k).addEventListener('focus', () => feu.vers('mi')); });   // le clavier ouvre le panneau au moins à moitié
   $('#fColis').addEventListener('click', ev => {
     const c = ev.target.closest('[data-chercher]'), t = ev.target.closest('[data-taille]'), g = ev.target.closest('[data-mapos]');
     if (c) chercher(c.dataset.chercher);
@@ -84,7 +96,7 @@ APP.pages.express = async () => {
       toast('📦 Colis envoyé : nous prévenons les livreurs !'); aller('#/colis/' + id);
     } catch (err) { toast(erreur(err), true); b.disabled = false; }
   });
-  try { L = await chargerCarte(); const c = CENTRES[terr] || CENTRES.Martinique; carte = fondCarte(L, $('#carte'), [c[0], c[1]], c[2]); calques = L.layerGroup().addTo(carte); carteLive(L, carte, terr, { roles: ['livreur'], legende: '#legendeCarte' }); }
+  try { L = await chargerCarte(); const c = CENTRES[terr] || CENTRES.Martinique; carte = fondCarte(L, $('#carte'), [c[0], c[1]], c[2]); calques = L.layerGroup().addTo(carte); carteLive(L, carte, terr, { roles: ['livreur'], legende: '#legendeCarte' }); setTimeout(() => carte?.invalidateSize(), 60); }
   catch (e) { $('#carte').innerHTML = '<p class="muted" style="padding:20px">Carte indisponible.</p>'; }
 };
 
@@ -92,14 +104,20 @@ APP.pages.express = async () => {
 APP.pages.colis = async id => {
   if (!exigeCompte()) return; await chargerRegistre();
   if (!id) return rediriger('#/activite?f=colis');   // la liste des colis vit dans l'onglet Activité
-  let L = null, carte = null, calques = null;
+  let L = null, carte = null, calques = null, cadre = false;
   const dessiner = async () => {
     const c = await q(sb.rpc('detail_colis', { cid: id }));
     const pos = ETAPES_COLIS.findIndex(e => e[0] === c.statut), fini = ['livre', 'annule', 'echec'].includes(c.statut), lv = c.livreur;
-    if (!$('#carteColis')) vue(`<div class="wrap" style="padding-top:20px;max-width:900px"><a href="#/colis" class="petit">← Mes colis</a>
-      <div class="fiche fiche-2"><div id="carteColis" style="height:360px;border-radius:24px;border:2px solid var(--ligne);background:var(--rose-doux)"></div><div id="infosColis"></div></div></div>`);
-    $('#infosColis').innerHTML = `<div class="panneau"><span class="px">Colis ${esc(c.id.slice(0, 6).toUpperCase())} · ${esc(TAILLES[c.taille][0] + ' ' + TAILLES[c.taille][1])}</span>
-      <h1 style="margin:6px 0;font-size:22px">${esc(c.description)}</h1>${tag(ST_COLIS[c.statut])}
+    if (!$('#carteC')) {
+      vue(`<div class="wrap page-course"><div class="fiche fiche-2"><div class="carte-course" id="zoneCarteC"><div id="carteC" role="img" aria-label="Carte du colis"></div>
+        <a class="retour-c" href="${c.client ? '#/activite?f=colis' : '#/chauffeur'}" aria-label="${c.client ? 'Mes colis' : 'Espace livreur'}">${ICO.retour}</a></div>
+        <div class="volet feuille-c" id="feuilleC" data-h="mi"><div class="feuille-t" id="feuilleCT"><button type="button" class="poignee" aria-label="Agrandir ou réduire le panneau"></button></div>
+          <div class="feuille-corps"><div id="infos"></div></div></div></div></div>`);
+      glisserFeuille($('#feuilleC'), $('#feuilleCT'), $('#zoneCarteC'));
+      try { L = await chargerCarte(); carte = fondCarte(L, $('#carteC'), [c.retrait_lat, c.retrait_lng], 13); calques = L.layerGroup().addTo(carte); } catch (e) { /* carte facultative */ }
+    }
+    $('#infos').innerHTML = `<div class="panneau"><span class="px">Colis ${esc(c.id.slice(0, 6).toUpperCase())} · ${esc(TAILLES[c.taille][0] + ' ' + TAILLES[c.taille][1])}</span>
+      <h1 style="margin:6px 0;font-size:24px">${esc(c.description)}</h1>${tag(ST_COLIS[c.statut])}
       ${['annule', 'echec'].includes(c.statut) ? '' : `<div class="quetes" style="margin:12px 0">${ETAPES_COLIS.map((e, i) => `<div class="quete ${i < pos || c.statut === 'livre' ? 'faite' : i === pos ? 'actuelle' : ''}"><span class="q-coche">${i <= pos ? '✓' : ''}</span><span class="q-ico">${e[1]}</span><span class="q-titre">${e[2]}</span></div>`).join('')}</div>`}
       <p class="petit">📦 ${esc(c.retrait_txt)}<br>🏁 ${esc(c.depot_txt)} · pour <b>${esc(c.depot_nom)}</b></p>
       <div style="font:700 22px var(--titres)">${eur(c.prix)} <span class="muted petit" style="font:600 13px var(--texte)">· ${c.distance_km} km · payé par ${c.paye_par === 'expediteur' ? 'l’expéditeur au retrait' : 'le destinataire à la livraison'}</span></div>
@@ -118,11 +136,10 @@ APP.pages.colis = async id => {
       ${c.client ? `<div class="actions" style="margin-top:10px"><a class="btn btn-s" href="#/assistance?sujet=colis&id=${id}">Un problème ?</a><button type="button" class="btn btn-s" data-signaler="colis" data-id="${id}" data-univers="express" data-nom="ce colis">🚩 Signaler</button></div>` : ''}</div>`;
     $('#annulerColis')?.addEventListener('click', async () => { if (!confirm('Annuler l’envoi du colis ?')) return; try { await q(sb.rpc('annuler_colis', { cid: id })); dessiner(); } catch (err) { toast(erreur(err), true); } });
     $('#fCodeColis')?.addEventListener('submit', async e => { e.preventDefault(); try { const r = await q(sb.rpc('avancer_colis', { cid: id, nouveau: 'livre', code_saisi: e.target.code.value })); toast(r === 'code_faux' ? 'Code incorrect : demandez-le à nouveau.' : '🎉 Colis remis, merci !', r === 'code_faux'); dessiner(); } catch (err) { toast(erreur(err), true); } });
-    if (!L) { try { L = await chargerCarte(); carte = fondCarte(L, $('#carteColis'), [c.retrait_lat, c.retrait_lng], 13); calques = L.layerGroup().addTo(carte); } catch (e) { /* carte facultative */ } }
     if (L && carte) {
       calques.clearLayers();
       const m = [[c.retrait_lat, c.retrait_lng, '📦'], [c.depot_lat, c.depot_lng, '🏁'], ...(lv?.lat != null ? [[lv.lat, lv.lng, '🛵']] : [])].map(([a, b, e]) => L.marker([a, b], { icon: L.divIcon({ html: `<span style="font-size:28px">${e}</span>`, className: '', iconSize: [32, 32], iconAnchor: [16, 16] }) }).addTo(calques));
-      carte.fitBounds(L.featureGroup(m).getBounds().pad(0.3));
+      if (!cadre) { carte.fitBounds(L.featureGroup(m).getBounds().pad(0.3), { paddingBottomRight: [0, matchMedia('(max-width:1023px)').matches ? Math.round($('#feuilleC').offsetHeight * .8) : 0] }); cadre = true; }
     }
     if (fini) { clearInterval(minuterie); minuterie = null; }
   };
