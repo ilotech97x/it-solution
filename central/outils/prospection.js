@@ -64,6 +64,12 @@ const SEGMENTS = {
     offre: ['siteweb', 'efacture', 'pos', 'network'], appel: 'entre 9 h et 10 h, ou en fin de journée',
     argument: 'la prise de rendez-vous en ligne, une caisse simple et un Wi-Fi pour vos clientes',
     questions: ['Comment vos clientes prennent-elles rendez-vous aujourd’hui ?', 'Avez-vous beaucoup de rendez-vous oubliés ?'] },
+  // chauffeurs et livreurs : uniquement des prospects Woolib (avant « bureau », dont les mots contiennent « transport »)
+  transport: { nom: 'Taxi / VTC / livreur', pluriel: 'chauffeurs et livreurs', couleur: '#f43f5e', base: 18,
+    naf: /^(49\.32|49\.39|53\.20)/, mots: /\btaxis?\b|\bvtc\b|chauffeur|voiture de transport avec chauffeur|coursier|livreur|transport (public )?de (personnes|voyageurs)/,
+    offre: ['siteweb', 'efacture'], appel: 'entre 10 h et 11 h 30, ou entre 14 h et 15 h',
+    argument: 'des courses et des livraisons en plus, reçues directement sur votre téléphone',
+    questions: ['Comment vos clients vous réservent-ils aujourd’hui ?', 'Avez-vous des heures creuses dans la journée ?', 'Travaillez-vous seul ou avec d’autres chauffeurs ou livreurs ?'] },
   bureau: { nom: 'Bureau / cabinet / agence', pluriel: 'cabinets et entreprises de services', couleur: '#2b8cff', base: 22,
     naf: /^(66|69|70\.22|71|74|78|80|81|82)\./, mots: /comptab|expert comptable|avocat|assurance|immobili|architect|courtage|notaire|secretariat|bureau d etudes|transport|logistique|nettoyage|securite privee|interim|formation professionnelle/,
     offre: ['maintenance', 'efacture', 'cyclone', 'formation', 'cyber'], appel: 'entre 9 h et 11 h',
@@ -114,6 +120,7 @@ function segmentOSM(t) {
   if (/^(pharmacy|dentist|doctors|clinic|veterinary|hospital)$/.test(a) || t.healthcare || /^(optician|medical_supply|hearing_aids)$/.test(sh)) return 'sante';
   if (/^(hotel|guest_house|apartment|motel|hostel|chalet|camp_site)$/.test(t.tourism)) return 'hebergement';
   if (/^(hairdresser|beauty|massage|cosmetics|tattoo)$/.test(sh)) return 'beaute';
+  if (a === 'taxi' || t.office === 'taxi' || sh === 'taxi' || /^(courier|delivery)$/.test(t.office)) return 'transport';
   if (/^(car|car_repair|car_parts|tyres|motorcycle)$/.test(sh) || /^(car_wash|car_rental|fuel)$/.test(a)) return 'auto';
   if (/^(school|college|university)$/.test(a) && !/prive|formation|auto ecole/.test(norm(t.name))) return 'exclu';   // écoles publiques : achats par marché public
   if (/^(kindergarten|driving_school|language_school|music_school|childcare)$/.test(a) || /^(association|ngo|educational_institution)$/.test(t.office)) return 'ecole';
@@ -143,6 +150,33 @@ function aVerifier(p) {
 }
 // site correct déjà en place : on ne lui propose ni site, ni visibilité
 const dejaEnLigne = p => !!p.site && !siteFaible(p);
+
+/* ---------- Marque : chaque prospect reçoit les messages d'UNE marque ----------
+   IloTech (informatique) ou Woolib (appli de livraison et de trajets, qui cherche ses premiers pros).
+   Choisie à l'ajout (restauration, commerce alimentaire, chauffeurs et livreurs → Woolib), modifiable dans la fiche.
+   Un prospect enregistré sans marque reste IloTech : ses relances ne changent pas de marque en cours de route. */
+const MARQUES_PROSPECT = { ilotech: 'IloTech', woolib: 'Woolib' };
+const ALIMENTAIRE = /restaura|snack|traiteur|boulang|patiss|epicerie|alimentation|primeur|boucher|poissonn|superette|supermarche|fruits|legumes|cuisin|pizz|burger|lolo|bakery|convenience|greengrocer|butcher|seafood|deli\b|supermarket/;
+const marqueDe = p => p.marque === 'woolib' ? 'woolib' : 'ilotech';
+function marqueDefaut(p) {
+  if (p.segment === 'transport' || p.segment === 'resto') return 'woolib';
+  if (p.segment === 'commerce' && ALIMENTAIRE.test(norm([p.nom, p.activite].join(' ')))) return 'woolib';
+  return 'ilotech';
+}
+const WOOLIB_URL = 'https://ilo-tech.com/woolib/';
+// à qui Woolib parle : lien d'inscription et argument adaptés
+const CIBLES_WOOLIB = {
+  resto: { lien: '#/pro', mot: 'restaurants', pitch: 'vos clients pourront commander vos plats depuis leur téléphone et se faire livrer par un livreur de leur commune',
+    questions: ['Faites-vous déjà de la livraison ou de la vente à emporter ?', 'Comment vos clients commandent-ils aujourd’hui : téléphone, WhatsApp, sur place ?'] },
+  commerce: { lien: '#/pro', mot: 'commerces', pitch: 'les habitants du coin pourront commander chez vous depuis leur téléphone et se faire livrer',
+    questions: ['Vos clients vous demandent-ils parfois de livrer ?', 'Vendez-vous déjà sur les réseaux ou par WhatsApp ?'] },
+  chauffeur: { lien: '#/chauffeur', mot: 'chauffeurs taxi et VTC', pitch: 'vous recevrez des demandes de courses directement sur votre téléphone, en plus de votre clientèle habituelle',
+    questions: ['Comment vos clients vous réservent-ils aujourd’hui ?', 'Avez-vous des heures creuses dans la journée ?'] },
+  livreur: { lien: '#/livreur', mot: 'livreurs', pitch: 'vous recevrez des livraisons de repas, de courses et de colis près de chez vous, quand vous êtes disponible',
+    questions: ['Livrez-vous déjà pour des restaurants ou des commerces ?', 'Dans quelles communes travaillez-vous ?'] }
+};
+const cibleWoolib = p => p.segment === 'transport' ? (/livr|coursier|53 20/.test(norm([p.activite, p.naf, p.nom].join(' '))) ? 'livreur' : 'chauffeur')
+  : p.segment === 'resto' ? 'resto' : 'commerce';
 
 /* =====================================================================
    SCORE : plus il est haut, plus le prospect a de chances d'avoir besoin de nous MAINTENANT
@@ -228,7 +262,7 @@ if (!db.reglages.signature || db.reglages.signature === 'Erwan') db.reglages.sig
 let cle = '';
 try { cle = localStorage.getItem('itGestionCle') || ''; } catch (e) {}
 let vue = 'jour', fiche = null, canal = 'whatsapp', resultats = [], recherche = { source: 'bodacc', jours: 60, segment: '', commune: '', q: '', avecTel: false },
-  filtre = { statut: '', segment: '', agence: '', q: '', tri: 'score' }, chargement = '', sync = { etat: '', quand: '' }, dirty = new Set();
+  filtre = { statut: '', segment: '', agence: '', marque: '', q: '', tri: 'score' }, chargement = '', sync = { etat: '', quand: '' }, dirty = new Set();
 
 function sauver(p) {
   if (p) { p.maj = new Date().toISOString(); Object.assign(p, scorer(p)); dirty.add(p.id); }
@@ -366,7 +400,8 @@ async function sourceOSM() {
 async function sourceAnnuaire(q, segment) {
   const out = [];
   const nafs = { resto: '56.10A,56.10C,56.30Z,10.71C', commerce: '', sante: '86.21Z,86.22C,86.23Z,86.90E,47.73Z,75.00Z', hebergement: '55.10Z,55.20Z,55.30Z',
-    beaute: '96.02A,96.02B,96.04Z', bureau: '69.10Z,69.20Z,66.22Z,68.31Z,71.11Z,70.22Z', artisan: '43.21A,43.22A,43.22B,43.31Z,43.32A,43.34Z,43.99C', auto: '45.20A,45.20B,45.11Z', ecole: '85.59A,85.59B,88.91A' };
+    beaute: '96.02A,96.02B,96.04Z', bureau: '69.10Z,69.20Z,66.22Z,68.31Z,71.11Z,70.22Z', artisan: '43.21A,43.22A,43.22B,43.31Z,43.32A,43.34Z,43.99C', auto: '45.20A,45.20B,45.11Z', ecole: '85.59A,85.59B,88.91A',
+    transport: '49.32Z,49.39A,49.39B,53.20Z' };
   for (let page = 1; page <= 4; page++) {
     chargement = `Annuaire officiel : page ${page}…`; renderChargement();
     const params = new URLSearchParams({ departement: '972', etat_administratif: 'A', per_page: '25', page: String(page) });
@@ -438,6 +473,7 @@ async function chercher() {
 }
 function nouveauProspect(p) {
   const q = { ...p, statut: 'nouveau', etape: 0, relance: '', notes: [], historique: [{ d: new Date().toISOString(), t: `Ajouté (${SOURCES[p.source] || p.source})` }], cree: todayISO() };
+  q.marque = p.marque || marqueDefaut(q);
   q.offre = offreDe(q);
   return q;
 }
@@ -507,7 +543,25 @@ function contexte(p) {
   const utile = sur ? seg.argument.split(',')[0] : 'dépannage, réseau, sauvegardes';
   return { seg, ag, nomCourt, bonjour, moi, accroche, source, offre, equipe, utile, signature: `${moi} — agence ${ag.de} · ${ag.tel}` };
 }
+// Woolib : « l'appli arrive, rejoignez-nous » — sans prix ni promesse chiffrée, un seul lien d'inscription
+function messagesWoolib(p) {
+  const c = contexte(p), cible = CIBLES_WOOLIB[cibleWoolib(p)], etape = p.etape || 0;
+  const lien = WOOLIB_URL + cible.lien;
+  const signature = `L’équipe Woolib — une appli d’IloTech, entreprise martiniquaise · ${c.ag.tel}`;
+  const presentation = 'Woolib, la nouvelle appli martiniquaise pour commander, se faire livrer et se déplacer, arrive bientôt.';
+  let court;
+  if (etape === 0) court = `${c.bonjour},\n\n${presentation} Nous cherchons nos premiers ${cible.mot} partenaires, et nous avons pensé à ${c.nomCourt}.\n\nAvec Woolib, ${cible.pitch}.\n\nL’inscription se fait en quelques minutes ici : ${lien}\n\nUne question ? Répondez simplement à ce message.\n\n${signature}`;
+  else if (etape === 1) court = `${c.bonjour}, nous revenons vers vous au sujet de Woolib, l’appli martiniquaise de livraison et de trajets : les inscriptions des premiers ${cible.mot} sont ouvertes. Pour ${c.nomCourt}, c’est ici : ${lien}\n\n${signature}`;
+  else court = `${c.bonjour}, dernier petit message de notre part : si Woolib vous intéresse plus tard, l’inscription reste ouverte ici : ${lien}\nBonne continuation !\n\n${signature}`;
+  const sujet = etape === 0 ? (hash(p.id) % 2 ? `Woolib arrive en Martinique : ${c.nomCourt} parmi les premiers ?` : `${c.nomCourt} sur Woolib ?`)
+    : etape === 1 ? `Re : ${c.nomCourt} sur Woolib` : `Dernier message — Woolib`;
+  const email = `${court}\n\n—\n${c.source}Pour ne plus recevoir de message de notre part, répondez simplement STOP.`;
+  const appel = `PRÉSENTATION\n« ${c.bonjour}, je vous appelle de la part de Woolib, la nouvelle appli martiniquaise de livraison et de trajets, faite par IloTech. Je vous dérange deux minutes ? »\n\nACCROCHE\n« Nous cherchons nos premiers ${cible.mot} partenaires avant l’ouverture, et nous avons pensé à vous. Avec Woolib, ${cible.pitch}. »\n\nQUESTIONS\n${cible.questions.map(q => '• ' + q).join('\n')}\n\nCONCLURE\n« Je vous envoie le lien d’inscription par WhatsApp ? Ça prend quelques minutes. »\nLien : ${lien}\n\nSI « PAS INTÉRESSÉ »\n« Pas de souci, merci de m’avoir écouté. Bonne journée ! » (passez-le en « Pas intéressé »)`;
+  const visite = `À dire en arrivant (30 secondes) :\n« ${c.bonjour}, je viens de la part de Woolib, la nouvelle appli martiniquaise de livraison et de trajets. Nous cherchons nos premiers ${cible.mot} partenaires : avec Woolib, ${cible.pitch}. Je vous montre l’inscription ? Ça prend quelques minutes sur votre téléphone. »\n\nLien à ouvrir avec lui : ${lien}`;
+  return { whatsapp: court, sms: court.replace(/\n\n/g, '\n').slice(0, 600), email: { sujet, corps: email }, appel, visite };
+}
 function messages(p) {
+  if (marqueDe(p) === 'woolib') return messagesWoolib(p);
   const c = contexte(p);
   const etape = p.etape || 0;
   const optout = `${c.source}Si vous ne souhaitez pas être recontacté, dites-le nous simplement.`;
@@ -738,6 +792,7 @@ function toast(msg, bad) {
 function renderChargement() { const el = $('chargement'); if (el) el.textContent = chargement; }
 const badgeScore = s => { const [l, c] = niveau(s); return `<span class="p-score ${c}" title="${l}"><b>${s}</b><small>${l}</small></span>`; };
 const chipSeg = k => { const s = SEGMENTS[k] || SEGMENTS.autre; return `<span class="p-seg" style="--c:${s.couleur}">${esc(s.nom)}</span>`; };
+const chipMarque = p => marqueDe(p) === 'woolib' ? '<span class="p-seg" style="--c:#16a34a">Woolib</span> ' : '';
 const chipStatut = k => `<span class="p-st" style="--c:${STATUTS[k]?.c || '#64748b'}">${STATUTS[k]?.nom || k}</span>`;
 const signaux = p => [p.tel && `<span title="Téléphone">${ico('phone')}</span>`, p.email && `<span title="Email">@</span>`,
   p.site ? `<span title="${esc(p.site)}">${ico('globe')}</span>` : '', ageJours(p.creation) !== null && ageJours(p.creation) <= 365 && '<span class="p-new">Nouveau</span>'].filter(Boolean).join('');
@@ -746,7 +801,7 @@ const relanceTxt = p => !p.relance ? '' : p.relance < todayISO() ? `<span class=
 function ligne(p) {
   return `<button type="button" class="p-row" data-clic="ouvrir" data-a="${esc(p.id)}">
     ${badgeScore(p.score)}
-    <span class="p-main"><b>${esc(p.nom)}${estNoir(p) ? ' <span class="p-lnoire">Liste noire</span>' : estBlanc(p) ? ' <span class="p-lblanche">Prioritaire</span>' : ''}${!estNoir(p) && aVerifier(p).length ? ' <span class="p-averif">À vérifier</span>' : ''}</b><small>${chipSeg(p.segment)} ${esc(p.commune || '')} · Agence ${AGENCES[agenceDe(p)].nom}</small></span>
+    <span class="p-main"><b>${esc(p.nom)}${estNoir(p) ? ' <span class="p-lnoire">Liste noire</span>' : estBlanc(p) ? ' <span class="p-lblanche">Prioritaire</span>' : ''}${!estNoir(p) && aVerifier(p).length ? ' <span class="p-averif">À vérifier</span>' : ''}</b><small>${chipMarque(p)}${chipSeg(p.segment)} ${esc(p.commune || '')} · Agence ${AGENCES[agenceDe(p)].nom}</small></span>
     <span class="p-sig">${signaux(p)}</span>
     <span class="p-side">${chipStatut(p.statut)}${relanceTxt(p)}</span></button>`;
 }
@@ -946,7 +1001,7 @@ const VUES = {
           <button type="button" class="btn btn-primary btn-sm p-toutenvoyer${scriptPret() ? '' : ' btn-off'}" data-clic="envoyerValides">Tout envoyer</button></h2>
         ${barreSel(attente)}
         <div class="p-list">${attente.map(p => ligneSel(p, `<div class="p-row res">${badgeScore(p.score)}
-          <span class="p-main"><b>${esc(p.nom)}${aVerifier(p).length ? ' <span class="p-averif">À vérifier</span>' : ''}</b><small>${chipSeg(p.segment)} ${esc(p.commune || '')} · ${esc(p.email)}${aVerifier(p).length ? ' · ' + esc(aVerifier(p)[0]) : ''}</small></span>
+          <span class="p-main"><b>${esc(p.nom)}${aVerifier(p).length ? ' <span class="p-averif">À vérifier</span>' : ''}</b><small>${chipMarque(p)}${chipSeg(p.segment)} ${esc(p.commune || '')} · ${esc(p.email)}${aVerifier(p).length ? ' · ' + esc(aVerifier(p)[0]) : ''}</small></span>
           <span class="p-sig"></span>
           <span class="p-side p-valider"><button type="button" class="btn btn-sm" data-clic="canalOuvrir" data-a="${esc(p.id)}" data-b="email">${aVerifier(p).length ? 'Vérifier' : 'Voir l’email'}</button>
             ${aVerifier(p).length ? '' : `<button type="button" class="btn btn-sm btn-primary${scriptPret() ? '' : ' btn-off'}" data-clic="envoyerEmail" data-a="${esc(p.id)}">Envoyer</button>`}
@@ -997,7 +1052,7 @@ const VUES = {
         <button type="button" class="btn btn-primary" data-clic="ajouterMeilleurs20">Ajouter les 20 meilleurs</button></div>
         <div class="p-list">${resultats.slice(0, 200).map(p => `<div class="p-row res">
           ${badgeScore(p.score)}
-          <span class="p-main"><b>${esc(p.nom)}</b><small>${chipSeg(p.segment)} ${esc(p.commune || '')}${p.creation ? ' · créée le ' + frDate(p.creation) : ''}${p.activite ? ' · ' + esc(String(p.activite).slice(0, 90)) : ''}</small></span>
+          <span class="p-main"><b>${esc(p.nom)}</b><small>${chipMarque({ marque: marqueDefaut(p) })}${chipSeg(p.segment)} ${esc(p.commune || '')}${p.creation ? ' · créée le ' + frDate(p.creation) : ''}${p.activite ? ' · ' + esc(String(p.activite).slice(0, 90)) : ''}</small></span>
           <span class="p-sig">${signaux(p)}</span>
           <span class="p-side">${enListe(p.id) ? '<span class="muted">Dans ma liste</span>' : `<button type="button" class="btn btn-sm" data-clic="ajouter" data-a="${esc(p.id)}">+ Ajouter</button>`}</span></div>`).join('')}</div>` : chargement ? '' : '<p class="muted">Choisissez une source puis « Chercher ». Les résultats sont classés du plus prometteur au moins prometteur.</p>'}
       <details class="p-manuel"><summary>${ico('users')} Ajouter un prospect rencontré (bouche-à-oreille, visite…)</summary>
@@ -1010,7 +1065,7 @@ const VUES = {
   },
   liste() {
     const f = filtre, t = todayISO();
-    let list = db.prospects.filter(p => (!f.email || p.email) && (!f.statut || p.statut === f.statut) && (!f.segment || p.segment === f.segment) && (!f.agence || agenceDe(p) === f.agence)
+    let list = db.prospects.filter(p => (!f.email || p.email) && (!f.statut || p.statut === f.statut) && (!f.segment || p.segment === f.segment) && (!f.agence || agenceDe(p) === f.agence) && (!f.marque || marqueDe(p) === f.marque)
       && (!f.q || norm(`${p.nom} ${p.commune} ${p.tel} ${p.activite}`).includes(norm(f.q))));
     list.sort(f.tri === 'relance' ? (a, b) => (a.relance || '9999').localeCompare(b.relance || '9999') : f.tri === 'recent' ? (a, b) => (b.maj || '').localeCompare(a.maj || '') : (a, b) => b.score - a.score);
     const nb = k => db.prospects.filter(p => p.statut === k).length;
@@ -1018,6 +1073,7 @@ const VUES = {
       <div class="p-filtres">
         <label>Rechercher<input value="${esc(f.q)}" placeholder="nom, commune, téléphone" data-input="filtreQ"></label>
         <label>Activité<select data-change="filtreSegment"><option value="">Toutes</option>${Object.entries(SEGMENTS).map(([k, s]) => `<option value="${k}" ${f.segment === k ? 'selected' : ''}>${s.nom}</option>`).join('')}</select></label>
+        <label>Marque<select data-change="filtreMarque"><option value="">Les deux</option>${Object.entries(MARQUES_PROSPECT).map(([k, l]) => `<option value="${k}" ${f.marque === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label>Agence<select data-change="filtreAgence"><option value="">Les deux</option>${Object.entries(AGENCES).map(([k, a]) => `<option value="${k}" ${f.agence === k ? 'selected' : ''}>${a.nom}</option>`).join('')}</select></label>
         <label>Trier par<select data-change="filtreTri">${Object.entries({ score: 'Score', relance: 'Date de relance', recent: 'Derniers modifiés' }).map(([k, l]) => `<option value="${k}" ${f.tri === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="p-check"><input type="checkbox" ${f.email ? 'checked' : ''} data-change="filtreEmail"> Avec email seulement</label>
@@ -1054,6 +1110,24 @@ const VUES = {
         <td class="p-act">${actionsEnvoi(p)}</td></tr>`).join('')
         || '<tr><td colspan="7" class="muted">Aucun email envoyé pour l’instant.</td></tr>'}</tbody></table></div>`;
   },
+  chaine() {
+    const posts = postsListe(), jour = postDuJour();
+    const carte = (p, grand) => `<article class="p-post${grand ? ' grand' : ''}">
+        <p class="muted small"><b>${p.marque === 'woolib' ? 'Woolib' : 'Sousou'}</b> · ${esc(p.format)}${postsPublies[p.id] ? ' · publié le ' + frDate(postsPublies[p.id]) : ''}</p>
+        <div class="p-post-txt">${esc(p.texte)}</div>
+        <div class="actions left"><button type="button" class="btn btn-primary" data-clic="copierPost" data-a="${esc(p.id)}">Copier le texte</button>
+          <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(p.texte)}">${ico('chat')} Partager dans WhatsApp</a>
+          <button type="button" class="btn" data-clic="publierPost" data-a="${esc(p.id)}">✓ C’est publié</button></div></article>`;
+    return `<section class="p-pilotage"><h2>${ico('chat')} Chaîne WhatsApp « Woolib & Sousou »</h2>
+        <p>WhatsApp bannit les comptes qui écrivent automatiquement à des inconnus, et l’email aux particuliers est interdit sans leur accord. À la place : une chaîne où les gens s’abonnent d’eux-mêmes, et un post par jour, publié en deux clics.</p>
+        <details><summary>Créer la chaîne (une seule fois, 3 minutes)</summary><ol>
+          <li>WhatsApp (de préférence le WhatsApp Business d’IloTech) › onglet <b>Actus</b> › <b>+</b> › <b>Créer une chaîne</b>.</li>
+          <li>Nom : <b>Woolib &amp; Sousou Martinique</b> ; description : « Les nouvelles de Woolib et Sousou, les applis martiniquaises d’IloTech. »</li>
+          <li>Copiez le lien de la chaîne et donnez-le à Claude : il l’ajoutera sur le site, dans les vidéos et à la fin des messages.</li></ol></details></section>
+      ${jour ? `<h2>Post du jour</h2>${carte(jour, true)}` : '<p class="muted">Aucun post prêt.</p>'}
+      <p class="muted small">Copiez, collez dans la chaîne (ou « Partager dans WhatsApp » pour choisir où), puis « C’est publié » : le post suivant prend sa place. Ajoutez une photo ou une vidéo du studio si vous en avez une.</p>
+      <details class="p-posts"><summary>Tous les posts (${posts.length})</summary>${posts.map(p => carte(p)).join('')}</details>`;
+  },
   reglages() {
     const r = db.reglages;
     return `<h2>Réglages</h2><div class="p-filtres">
@@ -1089,7 +1163,7 @@ const VUES = {
 
 function render() {
   const n = db.prospects.length, rel = plan().relances.length;
-  $('pTabs').innerHTML = [['jour', `Aujourd’hui${rel ? ` <em>${rel}</em>` : ''}`], ['trouver', 'Trouver des prospects'], ['emails', `✉ Envoyer des emails${aEnvoyer().length ? ` <em>${aEnvoyer().length}</em>` : ''}`], ['liste', `Mes prospects (${n})`], ['envoyes', 'Emails envoyés'], ['carte', 'Carte'], ['reglages', 'Réglages']]
+  $('pTabs').innerHTML = [['jour', `Aujourd’hui${rel ? ` <em>${rel}</em>` : ''}`], ['trouver', 'Trouver des prospects'], ['emails', `✉ Envoyer des emails${aEnvoyer().length ? ` <em>${aEnvoyer().length}</em>` : ''}`], ['liste', `Mes prospects (${n})`], ['envoyes', 'Emails envoyés'], ['carte', 'Carte'], ['chaine', 'Chaîne WhatsApp'], ['reglages', 'Réglages']]
     .map(([k, l]) => `<button type="button" class="${vue === k ? 'on' : ''}" data-clic="setVue" data-a="${k}">${l}</button>`).join('');
   $('pVue').innerHTML = bandeauConnexion() + (vue !== 'trouver' ? `<p id="chargement" class="p-load">${esc(chargement)}</p>` : '') + VUES[vue]();
   renderSync();
@@ -1117,7 +1191,7 @@ function renderFiche() {
   const champ = (k, label, type = 'text') => `<label>${label}<input type="${type}" value="${esc(p[k] || '')}" data-change="majChampEl" data-a="${esc(p.id)}" data-b="${k}"></label>`;
   $('fiche').innerHTML = `<div class="dialog-head"><h2>${badgeScore(p.score)} <span>${esc(p.nom)}</span></h2><button type="button" class="btn" data-clic="fermerFiche">Fermer</button></div>
     ${estNoir(p) ? '<p class="notice">Liste noire : cette entreprise ne doit plus être contactée.</p>' : ''}
-    <p class="p-sub">${chipSeg(p.segment)} ${esc(p.commune || '')} · Agence ${AGENCES[agenceDe(p)].nom}${p.creation ? ` · créée le ${frDate(p.creation)}` : ''}${p.effectif ? ' · ' + EFFECTIFS[p.effectif] : ''}</p>
+    <p class="p-sub">${chipMarque(p)}${chipSeg(p.segment)} ${esc(p.commune || '')} · Agence ${AGENCES[agenceDe(p)].nom}${p.creation ? ` · créée le ${frDate(p.creation)}` : ''}${p.effectif ? ' · ' + EFFECTIFS[p.effectif] : ''}</p>
     <div class="p-statuts">${Object.entries(STATUTS).map(([k, s]) => `<button type="button" class="${p.statut === k ? 'on' : ''}" style="--c:${s.c}" data-clic="setStatut" data-a="${esc(p.id)}" data-b="${k}">${s.nom}</button>`).join('')}</div>
     <div class="p-fiche">
       <section>
@@ -1135,11 +1209,13 @@ function renderFiche() {
       <section>
         <h3>Pourquoi ${p.score} points</h3>
         <ul class="p-raisons">${(p.raisons || []).map(([v, t]) => `<li class="${v > 0 ? 'plus' : v < 0 ? 'moins' : ''}"><b>${v > 0 ? '+' : ''}${v}</b> ${esc(t)}</li>`).join('')}</ul>
-        <h3>Offre conseillée <span class="muted">· ≈ ${eur(offre.valeur)}</span></h3>
-        <div class="p-offre">${offre.pack ? `<span class="p-chip pk">Formule « ${esc(PACKS.find(x => x.id === offre.pack).nom)} »</span>` : ''}${offre.services.map(id => { const s = SERVICES.find(x => x.id === id); return `<span class="p-chip">${ico(s.icon)} ${esc(s.nom)}</span>`; }).join('')}</div>
+        ${marqueDe(p) === 'woolib' ? `<h3>Proposition Woolib</h3>
+        <p class="p-conseil">Inscription des ${esc(CIBLES_WOOLIB[cibleWoolib(p)].mot)} : <a href="${WOOLIB_URL + CIBLES_WOOLIB[cibleWoolib(p)].lien}" target="_blank" rel="noopener">${WOOLIB_URL + CIBLES_WOOLIB[cibleWoolib(p)].lien}</a></p>`
+        : `<h3>Offre conseillée <span class="muted">· ≈ ${eur(offre.valeur)}</span></h3>
+        <div class="p-offre">${offre.pack ? `<span class="p-chip pk">Formule « ${esc(PACKS.find(x => x.id === offre.pack).nom)} »</span>` : ''}${offre.services.map(id => { const s = SERVICES.find(x => x.id === id); return `<span class="p-chip">${ico(s.icon)} ${esc(s.nom)}</span>`; }).join('')}</div>`}
         <p class="p-conseil">${ico('phone')} Meilleur moment pour appeler : <b>${seg.appel}</b></p>
         <h3>Coordonnées</h3>
-        <div class="p-champs">${champ('prenom', 'Prénom du contact')}${champ('tel', 'Téléphone', 'tel')}${champ('email', 'Email', 'email')}${champ('site', 'Site internet')}
+        <div class="p-champs"><label>Marque des messages<select data-change="majChampEl" data-a="${esc(p.id)}" data-b="marque">${Object.entries(MARQUES_PROSPECT).map(([k, l]) => `<option value="${k}" ${marqueDe(p) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${champ('prenom', 'Prénom du contact')}${champ('tel', 'Téléphone', 'tel')}${champ('email', 'Email', 'email')}${champ('site', 'Site internet')}
           <label class="p-check"><input type="checkbox" ${p.sansSite ? 'checked' : ''} data-change="majChampChk" data-a="${esc(p.id)}" data-b="sansSite"> N’a pas de site internet</label>
           <label>Activité<select data-change="majChampEl" data-a="${esc(p.id)}" data-b="segment">${Object.entries(SEGMENTS).map(([k, s]) => `<option value="${k}" ${p.segment === k ? 'selected' : ''}>${s.nom}</option>`).join('')}</select></label>
           <label>Commune<select data-change="majChampEl" data-a="${esc(p.id)}" data-b="commune"><option value="">—</option>${COMMUNES.map(c => `<option ${normCommune(c[0]) === normCommune(p.commune) ? 'selected' : ''}>${esc(c[0])}</option>`).join('')}</select></label>
@@ -1225,13 +1301,30 @@ db.prospects.forEach(p => { Object.assign(p, scorer(p)); if (!p.offre) p.offre =
 render();
 synchroniser();
 
+/* ---------- Chaîne WhatsApp Woolib & Sousou : posts dans posts-chaine.js, dates de publication gardées sur cet appareil ---------- */
+let postsPublies = {};
+try { postsPublies = JSON.parse(localStorage.getItem('itPostsChaine') || '{}') || {}; } catch (e) {}
+const postsListe = () => typeof POSTS_CHAINE === 'undefined' ? [] : POSTS_CHAINE;
+// jamais publié d'abord (dans l'ordre du fichier, Woolib et Sousou en alternance), puis le plus ancien
+const postDuJour = () => [...postsListe()].sort((a, b) => (postsPublies[a.id] || '').localeCompare(postsPublies[b.id] || ''))[0];
+async function copierPost(id) {
+  const p = postsListe().find(x => x.id === id); if (!p) return;
+  try { await navigator.clipboard.writeText(p.texte); toast('Texte copié : collez-le dans votre chaîne WhatsApp'); }
+  catch (e) { toast('Copie impossible : sélectionnez le texte à la main', true); }
+}
+function publierPost(id) {
+  postsPublies[id] = todayISO();
+  try { localStorage.setItem('itPostsChaine', JSON.stringify(postsPublies)); } catch (e) {}
+  toast('Noté comme publié : voici le suivant'); render();
+}
+
 /* ---------- Actions de la page (écouteurs délégués : la CSP interdit les gestionnaires en ligne) ---------- */
 (() => {
   const ACTIONS = {
     clic: {
       ouvrir: (e, v, a) => ouvrir(a), analyser: (e, v, a) => analyser(a), envoyerEmail: (e, v, a) => envoyerEmail(a),
       supprimer: (e, v, a) => supprimer(a), ecarter: (e, v, a) => ecarter(a), ajouterNote: (e, v, a) => ajouterNote(a), ajouter: (e, v, a) => ajouter(a),
-      setVue: (e, v, a) => setVue(a),
+      setVue: (e, v, a) => setVue(a), copierPost: (e, v, a) => copierPost(a), publierPost: (e, v, a) => publierPost(a),
       remplirAuto: () => remplirAuto(), exporterCSV: () => exporterCSV(), envoyerEmailsDuJour: () => envoyerEmailsDuJour(), synchroniser: () => synchroniser(),
       relancerTous: () => relancerTous(), lancerAuto: () => lancerAuto(), exporterJSON: () => exporterJSON(), envoyerValides: () => envoyerValides(),
       envoyerSelection: () => envoyerSelection(), completerEmails: () => completerEmails(),
@@ -1275,6 +1368,7 @@ synchroniser();
       filtreSegment: e => { filtre.segment = e.value; render(); },
       filtreEmail: e => { filtre.email = e.checked; render(); },
       filtreAgence: e => { filtre.agence = e.value; render(); },
+      filtreMarque: e => { filtre.marque = e.value; render(); },
       regSignature: e => { db.reglages.signature = e.value.trim() || 'L’équipe IloTech'; sauver(); },
       regParJour: e => { db.reglages.parJour = Math.max(1, +e.value || 10); sauver(); },
       regMaxEmails: e => { db.reglages.maxEmails = Math.min(60, Math.max(1, +e.value || 25)); sauver(); },

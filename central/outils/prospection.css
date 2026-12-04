@@ -200,3 +200,9 @@ button.p-chip:hover{border-color:var(--primary)}
 .p-verif{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid #f59e0b;background:color-mix(in srgb,#f59e0b 12%,transparent)}
 .p-verif ul{margin:6px 0;padding-left:18px}
 .p-verif .actions{margin-top:6px;gap:6px;flex-wrap:wrap}
+/* Chaîne WhatsApp : posts prêts à copier */
+.p-post{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#33415555);background:var(--card,transparent)}
+.p-post.grand{border-color:#25d366;border-width:2px}
+.p-post-txt{white-space:pre-wrap;line-height:1.5;margin:6px 0 10px;font-size:15px}
+.p-post .actions{gap:6px;flex-wrap:wrap}
+.p-posts summary{cursor:pointer;margin:14px 0 6px;font-weight:700}
