@@ -38,7 +38,7 @@ const urlDigital = id => POLE_DIGITAL.lien + (id ? '?offre=' + encodeURIComponen
 const symptomeDigital = x => { const it = x.pack ? ((PACKS.find(p => p.id === x.pack) || {}).items || {}) : (x.items || {}), ids = Object.keys(it); return ids.length > 0 && ids.every(estDigital); };
 const DEFAULT = {
   step: 1, kind: '', tab: 'services', cat: 'ordi', pack: null, symptoms: [], sel: [], opt: {},
-  d: { appType: '', mode: 'site', commune: '', agence: 'ducos', creneau: '', date: '', type: 'individual', budget: 'medium', appareil: '', desc: '', contrat: false, name: '', email: '', phone: '', address: '', pref: 'whatsapp', consent: false, website: '', chatMsg: MESSAGES_WA[0][1], chatCommune: '' }
+  d: { appType: '', mode: 'site', commune: '', agence: 'ducos', creneau: '', date: '', type: 'individual', budget: 'medium', appareil: '', desc: '', contrat: false, retract: false, name: '', email: '', phone: '', address: '', pref: 'whatsapp', consent: false, website: '', chatMsg: MESSAGES_WA[0][1], chatCommune: '' }
 };
 let state = load();
 state.filtre = 'all'; state.sous = ''; state.q = ''; state.pub = ''; state.mode = ''; state.domicile = ''; state.rayon = ''; state.aff = false;   // le filtre vient de l'adresse (#filtre=web), jamais du brouillon
@@ -828,6 +828,8 @@ const VIEWS = {
         <div class="photo-row"><input id="photo" type="file" accept="image/*" onchange="addPhoto(this.files[0])">${photo ? `<img src="${photo.url}" alt="Aperçu de votre photo" class="thumb"><button type="button" class="link" onclick="removePhoto()">Retirer</button>` : ''}</div></div></div></details>
       ${d.type !== 'individual' ? `<label class="check"><input type="checkbox" ${d.contrat ? 'checked' : ''} onchange="setD('contrat',this.checked,true)"><span><b>Je souhaite des informations sur le ${CONTRAT_PRO}</b><br><span class="muted">Interventions prioritaires, déplacements inclus, suivi des sauvegardes.</span></span></label>` : ''}
       <label class="check consent"><input type="checkbox" ${d.consent ? 'checked' : ''} onchange="setD('consent',this.checked,true)"><span>J'accepte que mes informations soient utilisées par IloTech pour traiter ma demande et me recontacter (<a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>). <span class="req">*</span></span></label>
+      <p class="muted small">IloTech traite ces informations pour répondre à votre demande (conservées 3 ans). Vos droits et la réclamation CNIL : voir la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p>
+      ${d.type === 'individual' ? `<label class="check"><input type="checkbox" ${d.retract ? 'checked' : ''} onchange="setD('retract',this.checked,true)"><span>Je demande expressément que l’intervention commence avant la fin du délai de rétractation de 14 jours. Si je me rétracte ensuite, je paie la part déjà réalisée (<a href="cgv.html#retractation" target="_blank" rel="noopener">CGV</a>). <span class="muted">(facultatif)</span></span></label>` : ''}
       <div class="estimate">${rdv ? `Rendez-vous : <b>${frDate(d.date)}, ${CRENEAUX[d.creneau]?.label.toLowerCase() || ''}</b> · ` : ''}Estimation : <b>${priceText(r)}</b></div>`;
   }
 };
@@ -1092,6 +1094,7 @@ function recapText(lead) {
     r.cren ? `- ${CRENEAUX[lead.creneau].label} : +${eur(r.cren)}` : '',
     lead.appareil ? `- Appareil : ${lead.appareil}` : '',
     lead.hasPhoto ? '- Photo du problème jointe' : '',
+    lead.retract ? '- Demande expresse : commencer avant la fin du délai de rétractation' : '',
     lead.contrat ? `- Souhaite des informations sur le ${CONTRAT_PRO}` : '',
     '',
     `Estimation : ${priceText(r)}${r.savings ? ` (économie : ${eur(r.savings)})` : ''}`,

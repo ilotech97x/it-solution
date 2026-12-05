@@ -87,19 +87,54 @@ p { margin: 0 0 1em; }
 }
 
 /* ---------- ouverture ---------- */
-.ouv { padding: 72px 0 64px; }
-.ouv .cadre { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; align-items: start; }
+.ouv { padding: 56px 0 64px; }
+.ouv .cadre { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "titre choix" "suite choix"; column-gap: 56px; align-items: start; }
+.ouv-titre { grid-area: titre; padding-top: 12px; }
+.ouv-suite { grid-area: suite; }
+.choix { grid-area: choix; }
 .sur { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 22px; font: 600 13px/1 var(--texte); letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
 .sur::before { content: ""; width: 22px; height: 2px; background: var(--soleil); }
-.ouv h1 { font-size: clamp(40px, 5.6vw, 72px); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; max-width: 12ch; }
+.ouv h1 { font-size: clamp(40px, 5vw, 64px); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; max-width: 13ch; }
 .ouv h1 em { font-style: normal; color: var(--marque); }
-.ouv .chapo { font-size: 19.5px; line-height: 1.55; max-width: 34em; margin: 26px 0 32px; color: var(--encre-2); }
+.ouv .chapo { font-size: 19px; line-height: 1.55; max-width: 34em; margin: 26px 0 28px; color: var(--encre-2); }
 .ouv .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .garanties { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--encre-2); }
 .garanties li { display: flex; align-items: center; gap: 8px; }
 .garanties svg { width: 18px; height: 18px; color: var(--marque); flex: none; }
 
-/* panneau « Vous avez un souci ? » */
+
+/* sélecteur rapide : recherche + 6 domaines + résultats, visible dès l'arrivée */
+.choix { background: var(--blanc); border: 1px solid var(--trait); border-radius: var(--rayon-l); padding: 24px; box-shadow: 0 1px 0 rgba(17, 22, 29, .03), 0 28px 56px -30px rgba(17, 22, 29, .28); }
+.choix-q { font-size: 23px; margin-bottom: 14px; }
+.choix-rech { position: relative; margin: 0 0 14px; }
+.choix-rech svg { position: absolute; left: 15px; top: 50%; width: 21px; height: 21px; margin-top: -10.5px; color: var(--gris); pointer-events: none; }
+.choix-rech input { width: 100%; height: 54px; padding: 0 16px 0 46px; border: 1.5px solid var(--trait-2); border-radius: 12px; background: var(--papier); color: var(--encre); font: 500 17px/1 var(--texte); -webkit-appearance: none; appearance: none; }
+.choix-rech input::placeholder { color: #8a909a; font-weight: 400; }
+.choix-rech input:focus { outline: none; border-color: var(--marque); background: var(--blanc); box-shadow: 0 0 0 4px var(--marque-pale); }
+.choix-poles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.choix-pole { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 8px 11px; border: 1px solid var(--trait); border-radius: 10px; color: var(--encre); text-decoration: none; font-weight: 600; font-size: 14.5px; line-height: 1.15; background: var(--blanc); transition: border-color .15s, background-color .15s; }
+.choix-pole svg { width: 21px; height: 21px; flex: none; color: var(--marque); }
+.choix-pole:hover { border-color: var(--encre); color: var(--encre); }
+.choix-pole[aria-pressed="true"] { background: var(--marque); border-color: var(--marque); color: #fff; }
+.choix-pole[aria-pressed="true"] svg { color: #fff; }
+.choix-aide { margin: 0 0 4px; font: 600 12.5px/1.3 var(--texte); letter-spacing: .07em; text-transform: uppercase; color: var(--gris); }
+.choix-res { list-style: none; margin: 0; padding: 0; }
+.choix-res li + li { border-top: 1px solid var(--trait); }
+.choix-res a { display: flex; align-items: center; gap: 12px; padding: 11px 2px; min-height: 46px; color: var(--encre); text-decoration: none; }
+.choix-res a > span:first-child { flex: 1; min-width: 0; font-weight: 500; }
+.choix-res small { display: block; color: var(--gris); font-size: 14px; font-weight: 400; margin-top: 1px; }
+.choix-res .px { flex: none; color: var(--gris); font-size: 14.5px; white-space: nowrap; }
+.choix-res .px b { color: var(--encre); font-family: var(--titres); }
+.choix-res a svg { width: 17px; height: 17px; flex: none; color: var(--gris); transition: transform .15s; }
+.choix-res a:hover, .choix-res a.actif { color: var(--marque); }
+.choix-res a:hover svg, .choix-res a.actif svg { transform: translateX(3px); color: var(--marque); }
+.choix-res mark { background: #fdecc8; color: inherit; border-radius: 3px; padding: 0 1px; }
+.choix-res .tout a { color: var(--marque); font-weight: 600; }
+.choix-vide { padding: 12px 0; color: var(--encre-2); font-size: 15.5px; }
+.choix-autre { margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--trait); font-size: 14.5px; color: var(--gris); }
+.ouv-suite .dispo { margin: 20px 0 0; }
+
+/* panneau « Vous avez un souci ? » (ancien) */
 .souci { background: var(--blanc); border: 1px solid var(--trait); border-radius: var(--rayon-l); padding: 26px 26px 18px; box-shadow: 0 1px 0 rgba(17, 22, 29, .03), 0 24px 48px -28px rgba(17, 22, 29, .22); }
 .souci h2 { font-size: 22px; margin-bottom: 6px; }
 .souci > p { color: var(--gris); font-size: 15.5px; margin-bottom: 14px; }
@@ -214,8 +249,10 @@ p { margin: 0 0 1em; }
 
 /* ---------- téléphone et tablette ---------- */
 @media (max-width: 960px) {
-  .ouv { padding: 40px 0 48px; }
-  .ouv .cadre, .tarifs, .tete { grid-template-columns: 1fr; gap: 32px; }
+  .ouv { padding: 28px 0 48px; }
+  .ouv .cadre { grid-template-columns: 1fr; grid-template-areas: "titre" "choix" "suite"; row-gap: 22px; }
+  .ouv-titre { padding-top: 0; }
+  .tarifs, .tete { grid-template-columns: 1fr; gap: 32px; }
   .tete { gap: 14px; margin-bottom: 32px; }
   .poles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pole:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
@@ -238,7 +275,13 @@ p { margin: 0 0 1em; }
   .etapes { grid-template-columns: 1fr; gap: 28px; }
   .etapes li, .etapes li + li { padding: 0; border: 0; }
   .etapes li::before { font-size: 34px; margin-bottom: 10px; }
-  .souci { padding: 20px 18px 12px; }
+  .choix { padding: 18px 16px 14px; margin: 0 -4px; }
+  .choix-q { font-size: 20px; margin-bottom: 12px; }
+  .choix-poles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .choix-pole { min-height: 46px; font-size: 14px; padding: 7px 10px; }
+  .ouv h1 { font-size: 34px; }
+  .ouv .sur { margin-bottom: 12px; font-size: 12px; }
+  .choix-res .px { font-size: 13.5px; }
   .pied2-grille { grid-template-columns: 1fr; gap: 28px; }
   .final .actions .bt { flex: 1 1 100%; }
   .ent-act .bt-plein { min-height: 42px; padding: 0 14px; font-size: 15px; }

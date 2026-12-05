@@ -77,6 +77,38 @@ const SOUCIS = [
   ['Mon téléphone est cassé', 'devis.html?cat=mobile&svc=mobile'],
 ];
 
+// ---------- sélecteur rapide (en haut de l'accueil) : 6 pôles, recherche avec les mots de tous les jours ----------
+const { CATEGORIES, INTENTIONS, POLE_DIGITAL } = vm.runInContext('({ CATEGORIES, INTENTIONS, POLE_DIGITAL })', ctx);
+const CHOIX_POLES = [
+  { id: 'depannage', nom: 'Dépannage', ico: 'cle', svc: ['repair', 'boost', 'hwportable', 'hwfixe', 'mobile', 'antivirus', 'comptes', 'recup', 'stockage', 'console', 'recyclage'] },
+  { id: 'installation', nom: 'Installation', ico: 'antenne', svc: ['starlink', 'network', 'camera', 'alarme', 'domotique', 'multimedia', 'printer', 'install', 'ups', 'reconditionne', 'gamer', 'emulation', 'locsaison', 'energie', 'sauvegarde'] },
+  { id: 'formation', nom: 'Formation', ico: 'chapeau', svc: ['cours', 'seniors', 'formation', 'abonnement'] },
+  { id: 'entreprises', nom: 'Entreprises', ico: 'mallette', svc: ['maintenance', 'reseaupro', 'telephonie', 'cloudpro', 'pos', 'locationpc', 'cyberexpress', 'cyber', 'rgpd', 'efacture', 'cyclone', 'conseil', 'dsi', 'data', 'erp'] },
+  { id: 'digital', nom: 'Sites et marketing', ico: 'globe', svc: ['siteweb', 'maintweb', 'sitepirate', 'appmobile', 'iapro', 'devsurmesure', 'marketing', 'reseaux', 'contenuia', 'drone', 'immobilier'] },
+  { id: 'boutique', nom: 'Boutique', ico: 'sac', svc: [] },
+];
+const lienSvc = id => { if (POLE_DIGITAL.services.includes(id)) return '/digital/?offre=' + id; const c = CATEGORIES.find(x => !x.bientot && x.services.includes(id)); return 'devis.html?cat=' + c.id + '&svc=' + id; };
+const rangees = new Set(CHOIX_POLES.flatMap(p => p.svc));
+const oublies = SERVICES.filter(x => !rangees.has(x.id) && !CATEGORIES.some(c => c.bientot && c.services.includes(x.id))).map(x => x.id);
+if (oublies.length) throw new Error('services absents du sélecteur : ' + oublies.join(', '));
+const CHOIX = {
+  poles: CHOIX_POLES.map(p => ({ id: p.id, nom: p.nom, svc: p.svc })),
+  svc: Object.fromEntries([...rangees].map(id => { const x = S(id); return [id, [x.nom, x.desc || '', x.base ? eur(x.base) + (x.mensuel ? '/mois' : '') : 'Gratuit', lienSvc(id), CHOIX_POLES.find(p => p.svc.includes(id)).id]]; })),
+  boutique: [['Kits Starlink', 'Antenne, support, câble'], ['Caméras et alarmes', 'Pour la maison et le commerce'], ['Onduleurs', 'Contre les coupures de courant'], ['Vélos et trottinettes électriques', 'Mobilité électrique']],
+  mots: INTENTIONS.map(([f, ids]) => [f, ids.filter(id => rangees.has(id))]),
+};
+const PICTO = {
+  cle: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  antenne: '<path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M8.3 12.5a3.7 3.7 0 0 1 7.4 0"/><circle cx="12" cy="12.6" r="1"/><path d="M12 13.6V20M8.5 20h7"/>',
+  chapeau: '<path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.6V16c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5v-4.4"/><path d="M21 9.5V14"/>',
+  mallette: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z"/>',
+  sac: '<path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  loupe: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+};
+Object.assign(P, PICTO);
+const POLE_LIEN = { depannage: 'depannage-informatique-martinique.html', installation: 'installation-starlink-martinique.html', formation: 'cours-informatique-seniors-martinique.html', entreprises: 'maintenance-informatique-entreprise-martinique.html', digital: '/digital/', boutique: 'boutique.html' };
+
 // ---------- tarifs repères ----------
 const TARIFS = [
   ['repair', 'Dépannage d’ordinateur', 'chez vous, en agence ou à distance'],
@@ -180,9 +212,26 @@ const html = `<!doctype html>
 <main id="contenu">
   <section class="ouv">
     <div class="cadre">
-      <div>
+      <div class="ouv-titre">
         <p class="sur">Ducos · Le Robert · toute la Martinique</p>
         <h1>Votre technicien informatique <em>en Martinique</em>.</h1>
+      </div>
+      <div class="choix" id="choix" role="search" aria-label="Trouver un service">
+        <h2 class="choix-q" id="choixTitre">Que voulez-vous faire ?</h2>
+        <form class="choix-rech" action="devis.html" method="get">
+          <label class="sr" for="choixQ">Votre besoin en quelques mots</label>
+          ${ico('loupe')}
+          <input id="choixQ" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="PC lent, Starlink, caméras, site internet…" aria-controls="choixRes" aria-describedby="choixAide">
+        </form>
+        <div class="choix-poles" role="group" aria-label="Choisir un domaine">
+          ${CHOIX_POLES.map(p => `<a class="choix-pole" href="${POLE_LIEN[p.id]}" data-pole="${p.id}" aria-pressed="false">${ico(p.ico)}<span>${esc(p.nom)}</span></a>`).join('\n          ')}
+        </div>
+        <p class="choix-aide" id="choixAide">Les plus demandés :</p>
+        <ul class="choix-res" id="choixRes" aria-live="polite">${SOUCIS.map(([t, h]) => `<li><a href="${h}" data-mesure="Souci : ${esc(t).slice(0, 30)}"><span>${esc(t)}</span>${ico('fleche')}</a></li>`).join('')}</ul>
+        <p class="choix-autre">Autre chose ? <a href="devis.html">Expliquez votre besoin</a> · <a href="tel:${TEL_INT}">${TEL}</a></p>
+        <script type="application/json" id="choixDonnees">${JSON.stringify(CHOIX).replace(/</g, '\\u003c')}</script>
+      </div>
+      <div class="ouv-suite">
         <p class="chapo">Dépannage, installation de Starlink, du Wi-Fi et des caméras, cours à domicile, maintenance des entreprises. On vient chez vous, vous passez en agence ou on règle ça à distance. Le prix est annoncé avant l’intervention.</p>
         <div class="actions">
           <a class="bt bt-plein" href="devis.html" data-mesure="Devis (ouverture)">Demander un devis gratuit ${ico('fleche')}</a>
@@ -193,14 +242,8 @@ const html = `<!doctype html>
           <li>${ico('ok')} Rendez-vous dès le lendemain</li>
           <li>${ico('ok')} Dépannage dès ${eur(S('repair').base)}</li>
         </ul>
-      </div>
-      <aside class="souci" aria-labelledby="souciTitre">
-        <h2 id="souciTitre">Que se passe-t-il ?</h2>
-        <p>Choisissez votre cas, on vous donne le prix et un créneau.</p>
         <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
-        <ul>${SOUCIS.map(([t, h]) => `<li><a href="${h}" data-mesure="Souci : ${esc(t).slice(0, 30)}">${esc(t)}${ico('fleche')}</a></li>`).join('')}</ul>
-        <p class="autre">Autre chose ? <a href="devis.html">Expliquez-nous votre besoin</a> ou appelez le <a href="tel:${TEL_INT}">${TEL}</a>.</p>
-      </aside>
+      </div>
     </div>
   </section>
 

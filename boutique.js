@@ -362,7 +362,7 @@
   const rayonsCorrespondants = q => { const m = mots(q).map(corrigerMot); return m.length ? CATS.filter(c => m.every(x => norm(c.nom + ' ' + c.sr.map(s => s[1]).join(' ') + ' ' + (MOTS_RAYON[c.id] || '')).includes(x))) : []; };
 
   // ---------- pièces d'interface ----------
-  const prixHtml = (p, grand) => { const px = prixDe(p); return px ? `<div class="b-prix${grand ? ' b-prix-g' : ''}"><strong>${eur(px)}</strong><small>prix indicatif TTC</small></div>` : `<div class="b-prix${grand ? ' b-prix-g' : ''}"><strong class="b-sd">Prix sur demande</strong><small>selon la marque et le modèle</small></div>`; };
+  const prixHtml = (p, grand) => { const px = prixDe(p); return px ? `<div class="b-prix${grand ? ' b-prix-g' : ''}"><strong>${eur(px)}</strong><small>prix nets, TVA non applicable</small></div>` : `<div class="b-prix${grand ? ' b-prix-g' : ''}"><strong class="b-sd">Prix sur demande</strong><small>selon la marque et le modèle</small></div>`; };
   const dispoHtml = p => { const d = DISPOS[dispoDe(p)]; return `<span class="b-dispo b-d-${d[1]}">${esc(d[0])}</span>`; };
   const coeurBtn = p => { const f = favoris.includes(p.id); return `<button type="button" class="b-coeur" data-fav="${p.id}" aria-pressed="${f}" aria-label="${f ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(p.nom)}">${ic('coeur')}</button>`; };
   const cmpCase = p => `<label class="b-cmp"><input type="checkbox" data-cmp="${p.id}"${comparer.includes(p.id) ? ' checked' : ''}><span>Comparer</span><span class="sr-only"> : ${esc(p.nom)}</span></label>`;
@@ -466,7 +466,7 @@
         <li><b>Vous payez à la remise</b><span>Rien n’est payé en ligne. Les moyens de paiement vous sont indiqués à la confirmation.</span></li></ol></section>
       ${NOTE}`;
   }
-  const NOTE = '<p class="b-note">Prix indicatifs TTC, les mêmes que sur nos devis : le prix du jour vous est confirmé avant toute commande. Mobilité électrique et articles marqués « sur commande » : prix et délai sur demande. Les illustrations ne sont pas des photos du produit livré.</p>';
+  const NOTE = '<p class="b-note">Prix nets, TVA non applicable (art. 293 B du CGI), les mêmes que sur nos devis : le prix du jour vous est confirmé avant toute commande. Mobilité électrique et articles marqués « sur commande » : prix et délai sur demande. Les illustrations ne sont pas des photos du produit livré.</p>';
 
   // ----- packs configurables -----
   function pagePacks() {
