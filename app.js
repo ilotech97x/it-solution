@@ -66,8 +66,9 @@ function load() {
       if (st.kind === 'rdv' && st.step > 2 && (!st.d.date || !CRENEAUX[st.d.creneau] || st.d.date < premierJour())) st.step = 2;
       if ((typeof st.step !== 'number' && st.step !== 'chat') || st.step < 1) st.step = 1;
       if (!CATEGORIES.find(c => c.id === st.cat && !c.bientot && !c.services.every(estDigital))) st.cat = 'ordi';
-      st.sel = st.sel.filter(id => svc(id) && !estDigital(id)); if (st.pack && !PACKS_SVC.find(x => x.id === st.pack)) st.pack = null;
-      Object.keys(st.opt || {}).forEach(id => { if (estDigital(id)) delete st.opt[id]; });   // 30/11 : un service Digital d'un ancien brouillon est retiré de la sélection
+      const duPanier = !!saved.panier;   // 05/12 : sélection venue du panier du site (?sel=…) : les services Digital y restent
+      st.sel = st.sel.filter(id => svc(id) && (duPanier || !estDigital(id))); if (st.pack && !(duPanier ? PACKS : PACKS_SVC).find(x => x.id === st.pack)) st.pack = null;
+      if (!duPanier) Object.keys(st.opt || {}).forEach(id => { if (estDigital(id)) delete st.opt[id]; });   // 30/11 : un service Digital d'un ancien brouillon est retiré de la sélection
       st.symptoms = (st.symptoms || []).filter(sid => { const x = SYMPTOMES.find(y => y.id === sid); return x && !symptomeDigital(x); });
       return st;
     }
@@ -1166,6 +1167,7 @@ async function send() {
   sending = false;
   const result = { ok: !!(google && google.ok) || mailed, google: !!(google && google.ok) };
   stat('demande', lead.kind);
+  if (result.ok) try { localStorage.removeItem('iloPanier'); } catch (e) {}   // 05/12 : la demande est partie, le panier du site est vidé
   lead.kind === 'devis' ? renderDevis(lead, result.ok, result.google) : renderSuccess(lead, result.ok, result.google);
 }
 
@@ -1399,6 +1401,30 @@ if (versDigital) { try { location.replace(versDigital); } catch (e) {} }
   if (s && app) state.d.appareil = app;
   const panne = (q.get('panne') || '').replace(/[<>]/g, '').trim().slice(0, 80);
   if (s && panne && !state.d.desc) state.d.desc = 'Panne : ' + panne + (app ? ' (' + app + ')' : '') + '.';
+})(new URLSearchParams(location.search));
+// 05/12 : panier du site → /devis.html?sel=id[:opt+opt],id…&pack=<formule>&kind=devis|rdv(&app=&panne=) : chaque identifiant est vérifié contre data.js,
+// les services Digital restent dans le devis (pas de renvoi vers /digital/), et l'étape 2 (devis ou rendez-vous + coordonnées) s'ouvre directement.
+(q => {
+  if (versDigital || (!q.has('sel') && !q.has('pack'))) return;
+  const items = {};
+  state.sel = []; state.opt = {}; state.pack = null; state.symptoms = [];   // le panier fait foi : il remplace une sélection restée du brouillon
+  (q.get('sel') || '').split(',').forEach(part => {
+    const [id, o] = part.split(':'), s = svc(id);
+    if (!s || !publie(id)) return;
+    items[id] = (o ? o.split(/[+ ]/) : [])   // « + » devient une espace dans une adresse
+      .filter(x => (s.options || []).some(y => y[0] === x));
+  });
+  const pk = pack(q.get('pack'));
+  if (pk) { state.pack = pk.id; applyItems(pk.items); }
+  applyItems(items);
+  if (!state.sel.length) return;
+  state.panier = true; state.step = 2; state.tab = 'services';
+  const kind = q.get('kind');
+  if (kind === 'devis' || kind === 'rdv') state.kind = kind;
+  const app = (q.get('app') || '').replace(/[<>]/g, '').trim().slice(0, 60), panne = (q.get('panne') || '').replace(/[<>]/g, '').trim().slice(0, 80);
+  if (app) state.d.appareil = app;
+  if (panne && !state.d.desc) state.d.desc = 'Panne : ' + panne + (app ? ' (' + app + ')' : '') + '.';
+  fixMode();
 })(new URLSearchParams(location.search));
 // lien partageable : index.html#filtre=web ouvre la famille ; recherche : liste mise à jour à la frappe (sans refaire le champ)
 if (filtreDuLien()) { state.filtre = filtreDuLien(); state.q = ''; state.step = 1; state.tab = 'services'; }
