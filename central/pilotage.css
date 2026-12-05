@@ -450,3 +450,31 @@ a.ce-kpi{color:inherit;text-decoration:none}a.ce-kpi:hover{border-color:var(--ac
 .ap-propre{margin:0 0 6px}
 .bas>a.rail-hub{flex-wrap:wrap;row-gap:0;padding-top:6px;padding-bottom:6px}.bas>a.rail-hub small{flex-basis:100%;font-size:11px;font-weight:500;opacity:.7;white-space:normal;line-height:1.3}
 @media (max-width:759px){.bas>a.rail-hub small{display:none}}
+
+/* Flux (05/12) : Claude au centre, sources autour, fil en direct, analyse d'une page */
+.flux-intro{margin:0;max-width:760px}.flux-lienhaut{margin:0}
+.flux-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media (min-width:760px){.flux-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.flux-zone{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media (min-width:1100px){.flux-zone{grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}}
+.flux-carte{gap:8px;min-width:0}.flux-carte h2{margin:0}
+.flux-svg{width:100%;height:auto;display:block;max-height:560px}
+.flux-lien{stroke:#94A3B8;stroke-width:2;opacity:.55}.flux-lien.vif{stroke:var(--canne);opacity:1;stroke-width:2.5}.flux-lien.alerte{stroke:var(--erreur);opacity:1}.flux-lien.mort{stroke-dasharray:4 6;opacity:.35}
+.flux-point{fill:var(--canne);animation:flux-va 2.2s linear infinite}.flux-point.alerte{fill:var(--erreur)}
+@keyframes flux-va{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+.flux-centre circle{fill:#15171C}.flux-centre text{fill:#fff;font-size:17px;font-weight:800}.flux-centre,.flux-noeud{cursor:pointer}
+.flux-noeud circle{fill:var(--surface);stroke:var(--canne);stroke-width:3}.flux-noeud.alerte circle{stroke:var(--erreur)}.flux-noeud.mort circle{stroke:#CBD5E1;fill:#F1F5F9}
+.flux-noeud.choisi circle{fill:var(--canne-doux);stroke-width:5}.flux-noeud:hover circle{stroke-width:5}.flux-noeud:focus-visible{outline:none}.flux-noeud:focus-visible circle,.flux-centre:focus-visible circle{stroke:var(--action);stroke-width:5}
+.flux-n{font-size:16px;font-weight:800;fill:var(--texte)}.flux-nom{font-size:14px;font-weight:700;fill:var(--texte)}.flux-sous{font-size:12px;fill:var(--texte-2)}.flux-noeud.mort .flux-n,.flux-noeud.mort .flux-nom,.flux-noeud.mort .flux-sous{fill:#94A3B8}
+.flux-puces{display:flex;flex-wrap:wrap;gap:6px}.flux-puce{display:grid;gap:1px;text-align:left;min-height:40px;padding:6px 10px;border:1.5px solid var(--ligne);border-radius:12px;background:var(--surface);color:inherit;font:inherit;cursor:pointer;max-width:100%}
+.flux-puce b{font-size:13px}.flux-puce small{font-size:11.5px;color:var(--texte-2)}.flux-puce[aria-pressed=true]{border-color:var(--canne);background:var(--canne-doux)}.flux-puce.mort{opacity:.65}.flux-puce.alerte{border-color:var(--erreur)}
+.flux-liste{list-style:none;margin:0;padding:0;display:grid;gap:0}.flux-ligne{display:grid;grid-template-columns:44px 12px minmax(0,1fr);gap:10px;align-items:start;padding:9px 2px;border-bottom:1px solid var(--ligne)}
+.flux-ligne time{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--texte-2)}.flux-pastille{width:10px;height:10px;border-radius:50%;margin-top:5px}
+.flux-texte{display:grid;gap:1px;min-width:0}.flux-texte b{font-size:14.5px;overflow-wrap:anywhere}.flux-texte small{font-size:12px;color:var(--texte-2)}
+.flux-filcarte #fluxFil{max-height:640px;overflow:auto}
+.flux-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flux-form .champ{flex:1 1 220px;min-width:0}
+.flux-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}@media (min-width:760px){.flux-scores{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.flux-score{display:grid;justify-items:center;gap:4px}.flux-score small{font-size:13px;font-weight:700;color:var(--texte-2)}
+.flux-cercle{--c:var(--canne);display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#E2E8F0 0)}
+.flux-score.att .flux-cercle{--c:#E08A00}.flux-score.ko .flux-cercle{--c:var(--erreur)}
+.flux-cercle b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--surface);font-size:24px}
+.flux-h3{margin:14px 0 4px;font-size:15px}.flux-pbs{margin:0;padding-left:20px;display:grid;gap:8px}.flux-pbs li{overflow-wrap:anywhere}.flux-pbs small{display:block;color:var(--texte-2);font-size:13px}
+@media (prefers-reduced-motion:reduce){.flux-point{animation:none}}

@@ -642,7 +642,7 @@ async function envoyerEmail(id, silencieux) {
   const sujet = !silencieux && $('fSujet') ? $('fSujet').value : m.email.sujet;
   const corps = !silencieux && $('fMsg') ? $('fMsg').value : m.email.corps;
   try {
-    await api('prospects_envoyer', { to: p.email, sujet, corps, id: p.id, nom: p.nom, commune: p.commune, etape: ['1er message', 'relance', 'dernière relance'][Math.min(p.etape || 0, 2)] });
+    await api('prospects_envoyer', { to: p.email, sujet, corps, id: p.id, nom: p.nom, commune: p.commune, marque: marqueDe(p), etape: ['1er message', 'relance', 'dernière relance'][Math.min(p.etape || 0, 2)] });
     p.dernierEnvoi = new Date().toISOString();
     p.aValider = false;
     contacte(id, 'Email envoyé');

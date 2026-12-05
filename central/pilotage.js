@@ -10,7 +10,7 @@ const ICO = { retour: svg('M15 6l-6 6 6 6'), cloche: svg('M6 16V11a6 6 0 1 1 12 
 // code de la page, titre, ouvert aux modérateurs
 const MODULES = [['', 'Tableau de bord', true], ['activite', 'Activité'], ['audience', 'Audience'], ['finances', 'Finances'], ['commissions', 'Commissions'],
   ['assistant', 'Demandes clients'], ['entreprises', 'Mes entreprises'],
-  ['applications', 'Applications'], ['abonnes', 'Abonnés NEXORA'], ['connexions', 'Connexions et robots'], ['territoires', 'Territoires'], ['configuration', 'Configuration'],
+  ['applications', 'Applications'], ['abonnes', 'Abonnés NEXORA'], ['connexions', 'Connexions et robots'], ['flux', 'Flux'], ['territoires', 'Territoires'], ['configuration', 'Configuration'],
   ['partenaires', 'Partenaires', true], ['utilisateurs', 'Utilisateurs'], ['moderation', 'Modération', true], ['assistance', 'Assistance', true],
   ['securite', 'Sécurité']];
 // intertitres du menu (maquette) : le premier module de chaque groupe porte l'intertitre
@@ -165,6 +165,7 @@ APP.pages[''] = async () => {
   const periode = jours === 365 ? '12 derniers mois' : jours + ' derniers jours';
   const kpi = (titre, v, s) => `<div class="ctl-kpi"><span>${titre}</span><b>${v}</b><small>${s}</small></div>`;
   vue(page('Tableau de bord', `${admin && auth2 && auth2.nextLevel === 'aal1' ? '<div class="ctl-carte" role="note"><b>🔐 Activez la double authentification</b> : <a href="#/securite">Sécurité</a>. Ensuite, chaque action d’administration demandera le code de votre téléphone.</div>' : ''}${file === null ? INSTALLER : ''}
+    ${admin ? '<p class="flux-lienhaut"><a class="btn btn-s" href="#/flux">Voir le flux en direct</a></p>' : ''}
     ${cen || res ? CENTRAL.aFaire(cen, file?.length || 0, res) : ''}
     ${res ? APPLIS.tuiles(res) : ''}
     ${cen ? CENTRAL.kpis(cen, file?.length || 0, res) : ''}

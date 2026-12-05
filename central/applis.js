@@ -93,14 +93,14 @@ window.APPLIS = (() => {
       ${carte(`À valider · ${aValider.length}`, aValider.length ? `<div class="ctl-file" id="apFile">${aValider.map(cartePartenaire).join('')}</div>` : UI.vide('Rien à valider', `Les nouvelles demandes de ${def[1]} apparaîtront ici.`), 'ap-valider')}
       ${r.signalements.length || ['woolib', 'eventpass', 'kaz', 'nexora'].includes(code) ? carte(`Signalements · ${r.signalements.length}`, r.signalements.length ? `<div class="ctl-liste" id="apSignal">${r.signalements.map(ligneSignal).join('')}</div>` : '<p class="muted">Aucun signalement ouvert.</p>') : ''}
       ${preuves}
-      ${admin ? carte('Réglages', code === 'woolib' ? reglagesWoolib(r.reglages?.woulib) + reglagesEtat(r.reglages || {}) : reglagesEtat(r.reglages || {}), 'ap-reglages') : ''}`,
+      ${admin ? carte('Réglages', code === 'woolib' ? reglagesWoolib(r.reglages?.woolib) + reglagesEtat(r.reglages || {}) : reglagesEtat(r.reglages || {}), 'ap-reglages') : ''}`,
       `<div class="ctl-droite">${admin ? periodes(jours, '#/appli/' + code) : ''}${haut}</div>`));
     if (admin) brancherCourbes();
     $('#app').onsubmit = async e => {
       const fo = e.target.closest('form.ctl-decision, #apWoolib'); if (!fo) return;
       e.preventDefault();
       if (fo.id === 'apWoolib') {
-        const modules = Object.fromEntries(MODULES_W.map(([k]) => [k, fo.elements[k].checked])), avant = r.reglages.woulib;
+        const modules = Object.fromEntries(MODULES_W.map(([k]) => [k, fo.elements[k].checked])), avant = r.reglages.woolib;
         const fermes = MODULES_W.filter(([k]) => avant[k] && !modules[k]).map(([, t]) => t);
         if (!MODULES_W.some(([k]) => avant[k] !== modules[k])) return toast('Rien n’a changé.');
         if (fermes.length && !await UI.confirmer(`Fermer ${fermes.join(', ')} ? Les clients de Woolib ne pourront plus l’utiliser tout de suite.`, { titre: 'Fermer un module', oui: 'Fermer', non: 'Garder ouvert', danger: true })) return;
