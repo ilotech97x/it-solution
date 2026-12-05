@@ -15,7 +15,7 @@ const NX = { pages: {}, publiques: {} };
 // qui ne liste que les entreprises internes de l'écosystème. Sans mode.js (NEXORA public), les entreprises internes sont ignorées.
 const MODE_CENTRAL = window.NX_MODE === 'central';
 // adresse de l'espace client : toujours la page publique de NEXORA (le client n'a pas de compte et n'entre jamais dans ILO Central)
-const adresseClient = () => MODE_CENTRAL ? new URL('../../nexora/', location.href).href : location.origin + location.pathname;
+const adresseClient = () => MODE_CENTRAL ? new URL('https://ilo-tech.com/nexora/', location.href).href : location.origin + location.pathname;
 
 // ---------------------------------------------------------------- outils
 const $ = (s, r = document) => r.querySelector(s);

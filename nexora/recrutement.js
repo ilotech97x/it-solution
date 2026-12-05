@@ -13,7 +13,7 @@
   const TAILLES = ['1-9', '10-49', '50-249', '250+'];
   const opts = (liste, cur) => Object.entries(liste).map(([k, t]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
   const optsT = cur => `<option value="">—</option>` + TERRITOIRES_E.map(t => `<option ${t === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
-  const lienPublic = p => `../emploi/#/entreprise/${p}`;
+  const lienPublic = p => `https://ilo-tech.com/emploi/#/entreprise/${p}`;
 
   // la loi, en direct : la même règle que la base (emp_controle_texte), affichée sous les champs libres
   function brancherLoi(f) {

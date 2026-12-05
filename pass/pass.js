@@ -214,7 +214,7 @@ function nav() {
   const b = n => n ? `<span class="badge">${n}</span>` : '';
   // l'administration (validation des organisateurs et des événements, signalements) se fait dans ILO Central
   $('#nav').innerHTML = `<a href="#/" class="${h === '#/' ? 'on' : ''}">Sorties</a><a href="#/carte" class="${on('#/carte')}">Carte</a>
-    ${moi ? `<a href="#/billets" class="${on('#/billets')}">Billets</a><a href="#/agenda" class="${on('#/agenda')}">Agenda</a><a href="#/orga" class="${on('#/orga')}">${estOrga() ? 'Organisateur' : 'Organiser'}</a>${profil?.role === 'admin' ? '<a href="../central/" title="Administration de l’écosystème IloTech">ILO Central ↗</a>' : ''}
+    ${moi ? `<a href="#/billets" class="${on('#/billets')}">Billets</a><a href="#/agenda" class="${on('#/agenda')}">Agenda</a><a href="#/orga" class="${on('#/orga')}">${estOrga() ? 'Organisateur' : 'Organiser'}</a>${profil?.role === 'admin' ? '<a href="https://central.ilo-tech.com/" title="Administration de l’écosystème IloTech">ILO Central ↗</a>' : ''}
       <a class="cloche" href="#/notifs" aria-label="Notifications">🔔${b(nbNotifs)}</a>
       <a class="hud" href="#/profil" title="Mon niveau et mes badges"><span class="niv">${joueur?.niveau || 1}</span><span class="px">${joueur?.xp || 0} XP</span>${barreXp(joueur)}</a>`
       : `<a href="#/orga">Organiser</a><a href="#/connexion" class="${on('#/connexion')}">Connexion</a><a class="btn btn-p btn-s" href="#/inscription">Commencer</a>`}`;
@@ -955,7 +955,7 @@ async function afficherPage(a, b, c) {
     if (a === 'profil') return await pageProfil();
     if (a === 'notifs') return await pageNotifs();
     if (a === 'imprimer' && b) return await pageImprimer(b);
-    if (a === 'admin') { location.replace('../central/#/' + (ADMIN_VERS[b] || '')); return; }
+    if (a === 'admin') { location.replace('https://central.ilo-tech.com/#/' + (ADMIN_VERS[b] || '')); return; }
     if (a === 'connexion') return pageConnexion();
     if (a === 'inscription') return pageInscription();
     if (a === 'compte') return await pageCompte();
