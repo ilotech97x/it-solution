@@ -1392,6 +1392,13 @@ if (versDigital) { try { location.replace(versDigital); } catch (e) {} }
   // ?svc=starlink : service déjà coché (la question « matériel » s'affiche tout de suite)
   const s = c && c.services.includes(q.get('svc')) && q.get('svc');
   if (s && !state.sel.includes(s)) state.sel.push(s);
+  // 05/12 : choix « appareil → modèle → panne » de l'accueil : &opt=screen (option du service), &app=iPhone 13, &panne=Écran cassé
+  const o = s && q.get('opt'), so = s && svc(s);
+  if (o && so && (so.options || []).some(x => x[0] === o)) applyItems({ [s]: [o] });
+  const app = (q.get('app') || '').replace(/[<>]/g, '').trim().slice(0, 60);
+  if (s && app) state.d.appareil = app;
+  const panne = (q.get('panne') || '').replace(/[<>]/g, '').trim().slice(0, 80);
+  if (s && panne && !state.d.desc) state.d.desc = 'Panne : ' + panne + (app ? ' (' + app + ')' : '') + '.';
 })(new URLSearchParams(location.search));
 // lien partageable : index.html#filtre=web ouvre la famille ; recherche : liste mise à jour à la frappe (sans refaire le champ)
 if (filtreDuLien()) { state.filtre = filtreDuLien(); state.q = ''; state.step = 1; state.tab = 'services'; }

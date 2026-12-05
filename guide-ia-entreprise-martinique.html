@@ -1,107 +1,129 @@
 <!doctype html>
-<html lang="fr" data-app="site">
+<html lang="fr" data-app="site" data-gabarit="site" data-theme="light" class="page-claire">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://mocntvrlwdndyuiwrxen.supabase.co https://script.google.com https://script.googleusercontent.com https://formsubmit.co; form-action 'self' https://formsubmit.co; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://mocntvrlwdndyuiwrxen.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>L’IA pour les petites entreprises : par où commencer | IloTech</title>
   <meta name="description" content="Intelligence artificielle pour les TPE, commerces et artisans de Martinique : à quoi elle sert vraiment, par où commencer, quels outils, et comment protéger vos données.">
   <link rel="canonical" href="https://ilo-tech.com/guide-ia-entreprise-martinique.html">
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="theme-color" content="#05070d">
-  <meta property="og:type" content="article">
-  <meta property="og:locale" content="fr_FR">
+  <meta name="google-site-verification" content="ri9KXFOI63E6awmfpb_6r0VXlEF12sMn3t8WI2xOZtA">
+  <meta name="theme-color" content="#f5f3ee">
+  <link rel="icon" type="image/png" href="/img/favicon.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="IloTech">
-  <meta property="og:title" content="L’IA pour les petites entreprises : par où commencer">
-  <meta property="og:description" content="ChatGPT, Copilot, Gemini… L’intelligence artificielle peut faire gagner des heures à une petite entreprise, à condition de bien choisir les tâches et de protéger ses données.">
+  <meta property="og:title" content="L’IA pour les petites entreprises : par où commencer | IloTech">
+  <meta property="og:description" content="Intelligence artificielle pour les TPE, commerces et artisans de Martinique : à quoi elle sert vraiment, par où commencer, quels outils, et comment protéger vos données.">
   <meta property="og:url" content="https://ilo-tech.com/guide-ia-entreprise-martinique.html">
   <meta property="og:image" content="https://ilo-tech.com/img/og-ilotech.jpg">
+  <meta property="og:locale" content="fr_FR">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" href="img/favicon.png">
-  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <script>try{if(localStorage.getItem('itTheme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=115">
+  <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css?v=67670883">
+  <script src="/site.js?v=67670883"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"L’IA pour les petites entreprises : par où commencer","description":"Intelligence artificielle pour les TPE, commerces et artisans de Martinique : à quoi elle sert vraiment, par où commencer, quels outils, et comment protéger vos données.","inLanguage":"fr-FR","mainEntityOfPage":"https://ilo-tech.com/guide-ia-entreprise-martinique.html","image":"https://ilo-tech.com/img/og-ilotech.jpg","datePublished":"2026-10-24","dateModified":"2026-12-05","author":{"@type":"Organization","name":"IloTech","url":"https://ilo-tech.com/"},"publisher":{"@type":"Organization","name":"IloTech","logo":{"@type":"ImageObject","url":"https://ilo-tech.com/img/logo-ilo.png"}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IloTech","item":"https://ilo-tech.com/"},{"@type":"ListItem","position":2,"name":"Conseils","item":"https://ilo-tech.com/conseils.html"},{"@type":"ListItem","position":3,"name":"L’IA pour les petites entreprises : par où commencer"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"L’IA est-elle utile pour un artisan ou un petit commerce ?","acceptedAnswer":{"@type":"Answer","text":"Oui : réponses aux clients, devis, publications et emails sont les gains les plus rapides, souvent plusieurs heures par semaine."}},{"@type":"Question","name":"Faut-il des compétences techniques ?","acceptedAnswer":{"@type":"Answer","text":"Non. Il faut surtout savoir bien formuler sa demande, ce qui s’apprend en une séance."}},{"@type":"Question","name":"Combien coûte l’IA ?","acceptedAnswer":{"@type":"Answer","text":"Beaucoup d’outils ont une version gratuite. Les versions professionnelles coûtent quelques dizaines d’euros par mois et par personne selon l’outil."}}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"IloTech","item":"https://ilo-tech.com/"},{"@type":"ListItem","position":2,"name":"Conseils","item":"https://ilo-tech.com/conseils.html"},{"@type":"ListItem","position":3,"name":"L’IA pour les petites entreprises : par où commencer","item":"https://ilo-tech.com/guide-ia-entreprise-martinique.html"}]}</script>
-  <link rel="manifest" href="/manifest.webmanifest">
 </head>
-<body class="page-doc page-seo">
-<!--tn--><style>
-.tn{background:#050912;border-bottom:1px solid #16233d;font-family:inherit;position:relative;z-index:21}
-.tn-in{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:6px 12px}
-.tn-a{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:5px 10px;border-radius:12px;color:#9fb0c8;text-decoration:none;position:relative;
-  font-size:14px;font-weight:700;line-height:1.15;border:1px solid transparent;transition:background-color .18s,color .18s,border-color .18s}
-.tn-a svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tn-a small{display:block;font-size:11.5px;font-weight:500;color:#6f809b}
-.tn-a:hover{color:#fff;background:#0d1628;border-color:#1d2c48}
-.tn-a.on{color:#fff;background:linear-gradient(135deg,var(--tnc),color-mix(in srgb,var(--tnc) 55%,#050912));border-color:var(--tnc);box-shadow:0 4px 18px color-mix(in srgb,var(--tnc) 35%,transparent)}
-.tn-a.on small{color:rgba(255,255,255,.82)}
-.tn-a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
-.tn-esp{flex:0 0 auto;margin-left:auto;padding:5px 16px;border-color:#1d2c48}
-.tn-esp small{display:none}
-.tn-c{display:none}
-@media (max-width:640px){#espaceClient{display:none!important}
-  :root{--tn-bas:calc(62px + env(safe-area-inset-bottom,0px))}
-  body{padding-bottom:var(--tn-bas)}
-  .tn{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;border-bottom:0;border-top:1px solid #16233d;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
-  .tn-in{gap:2px;padding:4px 4px}
-  .tn-a,.tn-esp{flex:1 1 0;margin:0;flex-direction:column;justify-content:center;gap:2px;min-height:54px;min-width:44px;font-size:11.5px;padding:6px 2px 4px;border-radius:12px;border:0;text-align:center;overflow:hidden}
-  .tn-a small,.tn-l{display:none}.tn-c{display:inline}.tn-a svg{width:23px;height:23px}
-  .tn .tn-inst{display:none!important}   /* le navigateur propose déjà d'installer l'appli sur téléphone */
-  .tn-a:hover{background:transparent;color:#9fb0c8}
-  .tn-a.on,.tn-a.on:hover{color:#fff;background:color-mix(in srgb,var(--tnc) 24%,transparent);box-shadow:none}
-  .tn-a.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--tnc)}
-  .tn-a.on svg{color:color-mix(in srgb,var(--tnc) 55%,#fff);stroke-width:2.3}
-  [data-theme="light"] .tn{background:#fff;border-top-color:#d8e0ee;box-shadow:0 -8px 24px rgba(20,40,80,.12)}
-  [data-theme="light"] .tn-a{color:#475672}
-  [data-theme="light"] .tn-a.on,[data-theme="light"] .tn-a.on:hover{color:#0e1a2e;background:color-mix(in srgb,var(--tnc) 16%,#fff)}
-  [data-theme="light"] .tn-a.on svg{color:color-mix(in srgb,var(--tnc) 80%,#000)}
-}
-@media print{.tn{display:none}}
-</style><nav class="tn" aria-label="Navigation principale d’IloTech">
-<div class="tn-in"><a class="tn-a" href="/digital/" style="--tnc:#2b8cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15V9l11-5v16L4 15z"/><path d="M15 9.5a3.5 3.5 0 0 1 0 5"/><path d="M7 15.5l1.5 4.5h3L10 16"/></svg><span><span class="tn-l">Digital &amp; Marketing<small>Réseaux, contenus IA, sites</small></span><span class="tn-c">Digital</span></span></a><a class="tn-a on" href="/" style="--tnc:#2b8cff" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span><span class="tn-l">Services<small>Dépannage, Starlink, caméras</small></span><span class="tn-c">Services</span></span></a><a class="tn-a" href="/boutique.html" style="--tnc:#22c55e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span><span class="tn-l">Boutique<small>Matériel, mobilité électrique</small></span><span class="tn-c">Boutique</span></span></a><a class="tn-a tn-esp" href="/espace-client.html" style="--tnc:#f59e0b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span><span class="tn-l">Espace client<small>Suivi, devis, factures</small></span><span class="tn-c">Espace client</span></span></a></div></nav><!--/tn-->
-  <header class="top">
-    <a class="brand" href="index.html" aria-label="IloTech — accueil">
-      <img class="logo" src="img/logo-ilo.webp" alt="IloTech" width="64" height="38">
-      <span class="brand-text"><b>Ilo<span>Tech</span> <em class="it">IT</em></b><span class="mono">Ducos · Le Robert — Martinique</span></span>
-    </a>
-    <div class="top-actions"><a class="btn btn-head" href="conseils.html">Conseils</a><a class="btn btn-head" href="devis.html">Prendre rendez-vous</a></div>
-  </header>
+<body>
+<a class="passer" href="#contenu">Aller au contenu</a>
+<header class="ent" id="ent">
+  <div class="cadre">
+    <a class="logo" href="/" aria-label="IloTech, accueil"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0b4fae"/><path d="M12.2 12.6a7.6 7.6 0 1 0 9.6 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M17 8.5v8" stroke="#f0a43a" stroke-width="2.6" stroke-linecap="round"/></svg><b>Ilo<span>Tech</span></b></a>
+    <nav class="ent-nav" id="menu" aria-label="Menu principal">
+      <ul class="menu"><li><a href="/depannage.html">Dépannage</a></li><li><a href="/installation.html">Installation</a></li><li><a href="/formation.html">Formation</a></li><li><a href="/entreprises.html">Entreprises</a></li><li><a href="/digital/">Digital</a></li><li><a href="/boutique.html">Boutique</a></li><li class="seul-mobile"><a href="/espace-client.html">Espace client</a></li></ul>
+    </nav>
+    <div class="ent-act">
+      <a class="ent-esp" href="/espace-client.html">Espace client</a>
+      <a class="ent-tel" href="tel:+596696482678">0696 48 26 78<small>Lun–sam, 8 h</small></a>
+      <a class="bt bt-plein bt-petit" href="/devis.html"><span class="lg">Demander un devis</span><span class="ct">Devis</span></a>
+      <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
 
-  <main class="doc doc-wide" style="--t:#a855f7">
-    <nav class="fil" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> › <a href="conseils.html">Conseils</a> › <span>L’IA pour les petites entreprises : par où commencer</span></nav>
-    <article class="guide">
-      <section class="seo-hero">
-        <div><span class="neuf-tag guide-tag">Guide pratique</span><h1>L’IA pour les petites entreprises : par où commencer</h1><p class="lead">ChatGPT, Copilot, Gemini… L’intelligence artificielle peut faire gagner des heures à une petite entreprise, à condition de bien choisir les tâches et de protéger ses données.</p>
-          <div class="actions left"><a class="btn btn-primary" href="intelligence-artificielle-ia-martinique.html">Intelligence artificielle : apprendre et l’utiliser</a><a class="btn" href="devis.html?cat=ia">Prendre rendez-vous</a></div></div>
-        <figure class="seo-scene"><svg class="illu scene " viewBox="0 0 320 200" role="img" aria-label="Exemple : L’IA pour les petites entreprises : par où commencer" font-family="inherit"><defs><linearGradient id="sc-ia" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity=".9"/><stop offset="1" stop-color="#a855f7" stop-opacity=".25"/></linearGradient></defs>
-    <rect x="0" y="0" width="320" height="200" rx="18" fill="#0b1324"/><rect x="0" y="0" width="320" height="200" rx="18" fill="url(#sc-ia)" opacity=".55"/><circle cx="290" cy="22" r="60" fill="#fff" opacity=".06"/><circle cx="20" cy="190" r="50" fill="#fff" opacity=".05"/><g><rect x="16" y="16" width="288" height="168" rx="10" fill="#f8fafc"/><rect x="16" y="16" width="288" height="22" rx="10" fill="#e2e8f0"/><rect x="16" y="28" width="288" height="10" rx="0" fill="#e2e8f0"/>
-    <circle cx="28" cy="27" r="3.4" fill="#f87171"/><circle cx="39" cy="27" r="3.4" fill="#fbbf24"/><circle cx="50" cy="27" r="3.4" fill="#34d399"/>
-    <text x="62" y="31" font-size="10" fill="#475569" font-weight="500">Assistant IA</text><rect x="120" y="44" width="172" height="34" rx="10" fill="#e0e7ff"/><text x="130" y="58" font-size="10" fill="#0f172a" font-weight="500">Rédige une réponse polie</text><text x="130" y="71" font-size="10" fill="#0f172a" font-weight="500">à ce client pour son devis</text><circle cx="38" cy="100" r="10" fill="#a855f7"/><text x="38" y="104" font-size="8" fill="#fff" font-weight="700" text-anchor="middle">IA</text><rect x="54" y="88" width="200" height="62" rx="10" fill="#ffffff" stroke="#e2e8f0"/><text x="64" y="104" font-size="10" fill="#0f172a" font-weight="500">Bonjour Madame Joseph,</text><text x="64" y="119" font-size="10" fill="#0f172a" font-weight="500">merci pour votre demande. Votre</text><text x="64" y="134" font-size="10" fill="#0f172a" font-weight="500">devis est prêt, le voici…</text><circle cx="36" cy="168" r="6" fill="#16a34a"/><path d="M33 168 l2 2.2 l4 -4.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="48" y="172" font-size="9.5" fill="#475569" font-weight="500">On vous apprend à l’utiliser, sans risque</text></g></svg></figure>
-      </section>
-      <nav class="sommaire" aria-label="Sommaire"><b>Sommaire</b><ol><li><a href="#s1">À quoi l’IA sert vraiment dans une petite entreprise</a></li><li><a href="#s2">Par où commencer</a></li><li><a href="#s3">Quels outils choisir</a></li><li><a href="#s4">Protéger vos données et celles de vos clients</a></li><li><a href="#s5">Vérifier ce que l’IA répond</a></li><li><a href="#faq">Questions fréquentes</a></li></ol></nav>
-      <figure class="seo-photo petite"><img src="img/photos/ia.webp" alt="Commerçante qui utilise un assistant d’intelligence artificielle" width="409" height="464" loading="lazy" decoding="async"><figcaption>Illustration</figcaption></figure>
-      <section id="s1"><h2>À quoi l’IA sert vraiment dans une petite entreprise</h2><p class="seo-texte">Rédiger un email ou une réponse à un avis, résumer un long document, préparer un devis à partir de notes, traduire un message pour un client étranger, créer un visuel ou une publication pour les réseaux sociaux, transformer un tableau en résumé clair.</p><p class="seo-texte">L’IA ne remplace pas votre savoir-faire : elle prépare des brouillons que vous relisez et validez.</p></section>
-      <section id="s2"><h2>Par où commencer</h2><p class="seo-texte">Listez les tâches répétitives de la semaine : celles qui prennent du temps et se ressemblent toujours. Commencez par une seule, mesurez le temps gagné, puis passez à la suivante. Une formation courte avec vos propres exemples évite des semaines de tâtonnements.</p></section>
-      <section id="s3"><h2>Quels outils choisir</h2><p class="seo-texte">Les assistants généralistes (ChatGPT, Copilot, Gemini) couvrent la plupart des besoins. Si vous utilisez déjà Microsoft 365 ou Google Workspace, l’IA intégrée peut être la plus simple à adopter. Les versions gratuites suffisent pour tester ; les versions professionnelles apportent plus de confidentialité.</p></section>
-      <section id="s4"><h2>Protéger vos données et celles de vos clients</h2><p class="seo-texte">Ne copiez jamais dans une IA des informations sensibles (coordonnées bancaires, données de santé, mots de passe) sans un outil et des réglages adaptés. Rédigez une petite charte pour l’équipe : ce qu’on peut faire, ce qu’on ne fait pas, et qui valide.</p></section>
-      <section id="s5"><h2>Vérifier ce que l’IA répond</h2><p class="seo-texte">L’IA peut se tromper avec beaucoup d’assurance : chiffres, dates, références juridiques. Relisez toujours avant d’envoyer, surtout ce qui engage l’entreprise.</p></section>
+<main id="contenu">
+  <section class="sp-ouv page-texte">
+    <div class="cadre">
+      <nav class="fil" aria-label="Fil d’Ariane"><a href="/">Accueil</a> <span>›</span> <a href="/conseils.html">Conseils</a> <span>›</span> <span aria-current="page">L’IA pour les petites entreprises : par où commencer</span></nav>
+      <p class="sur">Guide pratique</p>
+      <h1>L’IA pour les petites entreprises : par où commencer</h1>
+      <p class="chapo">ChatGPT, Copilot, Gemini… L’intelligence artificielle peut faire gagner des heures à une petite entreprise, à condition de bien choisir les tâches et de protéger ses données.</p>
+      <div class="actions"><a class="bt bt-plein" href="/intelligence-artificielle-ia-martinique.html">Intelligence artificielle : apprendre et l’utiliser <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt bt-ligne" href="/devis.html?cat=ia">Demander un devis</a></div>
+    </div>
+  </section>
+  <article class="bloc bloc-blanc"><div class="cadre">
+    <nav class="sommaire" aria-label="Sommaire"><b>Sommaire</b><ol><li><a href="#s1">À quoi l’IA sert vraiment dans une petite entreprise</a></li><li><a href="#s2">Par où commencer</a></li><li><a href="#s3">Quels outils choisir</a></li><li><a href="#s4">Protéger vos données et celles de vos clients</a></li><li><a href="#s5">Vérifier ce que l’IA répond</a></li><li><a href="#faq">Questions fréquentes</a></li></ol></nav>
+    <div class="prose">
+      <h2 id="s1">À quoi l’IA sert vraiment dans une petite entreprise</h2><p>Rédiger un email ou une réponse à un avis, résumer un long document, préparer un devis à partir de notes, traduire un message pour un client étranger, créer un visuel ou une publication pour les réseaux sociaux, transformer un tableau en résumé clair.</p><p>L’IA ne remplace pas votre savoir-faire : elle prépare des brouillons que vous relisez et validez.</p>
+      <h2 id="s2">Par où commencer</h2><p>Listez les tâches répétitives de la semaine : celles qui prennent du temps et se ressemblent toujours. Commencez par une seule, mesurez le temps gagné, puis passez à la suivante. Une formation courte avec vos propres exemples évite des semaines de tâtonnements.</p>
+      <h2 id="s3">Quels outils choisir</h2><p>Les assistants généralistes (ChatGPT, Copilot, Gemini) couvrent la plupart des besoins. Si vous utilisez déjà Microsoft 365 ou Google Workspace, l’IA intégrée peut être la plus simple à adopter. Les versions gratuites suffisent pour tester ; les versions professionnelles apportent plus de confidentialité.</p>
+      <h2 id="s4">Protéger vos données et celles de vos clients</h2><p>Ne copiez jamais dans une IA des informations sensibles (coordonnées bancaires, données de santé, mots de passe) sans un outil et des réglages adaptés. Rédigez une petite charte pour l’équipe : ce qu’on peut faire, ce qu’on ne fait pas, et qui valide.</p>
+      <h2 id="s5">Vérifier ce que l’IA répond</h2><p>L’IA peut se tromper avec beaucoup d’assurance : chiffres, dates, références juridiques. Relisez toujours avant d’envoyer, surtout ce qui engage l’entreprise.</p>
       <h2 id="faq">Questions fréquentes</h2>
-      <div class="faq"><details><summary>L’IA est-elle utile pour un artisan ou un petit commerce ?</summary><p>Oui : réponses aux clients, devis, publications et emails sont les gains les plus rapides, souvent plusieurs heures par semaine.</p></details><details><summary>Faut-il des compétences techniques ?</summary><p>Non. Il faut surtout savoir bien formuler sa demande, ce qui s’apprend en une séance.</p></details><details><summary>Combien coûte l’IA ?</summary><p>Beaucoup d’outils ont une version gratuite. Les versions professionnelles coûtent quelques dizaines d’euros par mois et par personne selon l’outil.</p></details></div>
-      <section class="seo-cta" style="--t:#a855f7"><h2>Besoin d’un coup de main ?</h2><p>Rédiger un email, résumer un document, répondre plus vite à vos clients : l’IA fait gagner des heures. On vous apprend à vous en servir, sans risque.</p>
-        <div class="actions left"><a class="btn btn-primary" href="intelligence-artificielle-ia-martinique.html">Intelligence artificielle : apprendre et l’utiliser</a><a class="btn btn-wa" href="https://wa.me/596696482678?text=Bonjour%20IloTech%2C%20j%E2%80%99ai%20lu%20votre%20guide%20%C2%AB%20L%E2%80%99IA%20pour%20les%20petites%20entreprises%20%3A%20par%20o%C3%B9%20commencer%20%C2%BB." target="_blank" rel="noopener">WhatsApp</a></div></section>
-    </article>
-    <h2>Autres conseils</h2>
-    <ul class="seo-liens"><li><a href="guide-starlink-martinique.html">Starlink en Martinique : le guide complet avant d’installer</a></li><li><a href="guide-coupures-courant-martinique.html">Coupures de courant : comment protéger son matériel</a></li><li><a href="guide-arnaques-sms-martinique.html">Arnaques par SMS, email et téléphone : les reconnaître et réagir</a></li><li><a href="services.html">Tous nos services</a></li></ul>
-  </main>
-  <footer class="seo-pied"><p class="reseaux">Suivez-nous : <a href="https://www.instagram.com/ilo.tech.97/" target="_blank" rel="noopener me" aria-label="IloTech sur instagram"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>Instagram</span></a><a href="https://www.tiktok.com/@ilo.tech" target="_blank" rel="noopener me" aria-label="IloTech sur tiktok"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.4 5 4.6"/></svg><span>TikTok</span></a><a href="https://www.youtube.com/@Ilo_Tech" target="_blank" rel="noopener me" aria-label="IloTech sur youtube"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg><span>YouTube</span></a></p><p>IloTech — entreprise individuelle · SIRET 104 702 436 00015 · <a href="services.html">Services et tarifs</a> · <a href="conseils.html">Conseils</a> · <a href="outils-gratuits.html">Outils gratuits</a> · <a href="https://ilo-tech.com/digital/">IloTech Digital & Marketing, agence marketing</a> · <a href="https://immo.ilo-tech.com/">IloTech Immobilier</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p><!--eco--><style>.eco{max-width:1200px;margin:26px auto 8px;padding:0 16px;box-sizing:border-box;text-align:left}.eco-t{font-weight:800;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.7;margin:0 0 10px}.eco-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}.eco .eco-g a{display:flex!important;gap:10px;align-items:center;padding:9px 12px;margin:0!important;border-radius:16px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.07);color:inherit!important;text-decoration:none!important;transition:transform .15s,border-color .15s}.eco .eco-g a:hover{transform:translateY(-2px);border-color:var(--c)}.eco-g i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;background:var(--c)}.eco-g b{display:block;font-size:15px;line-height:1.2;margin:0!important;color:inherit}.eco-g small{display:block;font-size:12.5px;line-height:1.3;opacity:.75}@media print{.eco{display:none}}</style><nav class="eco" aria-label="L’écosystème"><p class="eco-t">L’écosystème</p><div class="eco-g"><a href="https://ilo-tech.com/digital/" style="--c:#a855f7"><i aria-hidden="true">🎬</i><span><b>IloTech Digital & Marketing</b><small>Agence marketing et IA</small></span></a><a href="https://immo.ilo-tech.com/" style="--c:#f97316"><i aria-hidden="true">🏡</i><span><b>Kaz An Nou</b><small>Villas, gîtes et services maison</small></span></a><a href="https://ilo-tech.com/pass/" style="--c:#FF3D7F"><i aria-hidden="true">🎟️</i><span><b>EventPass</b><small>Sorties, concerts et billets</small></span></a><a href="https://ilo-tech.com/woolib/" style="--c:#FF5A36"><i aria-hidden="true">🚀</i><span><b>Woolib</b><small>Repas livrés, VTC, taxis et GPS</small></span></a><a href="https://ilo-tech.com/nexora/" style="--c:#8067F5"><i aria-hidden="true">📊</i><span><b>NEXORA</b><small>CRM, devis et factures pour entreprises</small></span></a><a href="https://ilo-tech.com/sousou/" style="--c:#16a34a"><i aria-hidden="true">🤝</i><span><b>Sousou</b><small>Tontine entre proches</small></span></a><a href="https://ilo-tech.com/emploi/" style="--c:#0f766e"><i aria-hidden="true">💼</i><span><b>Travay — Emploi</b><small>Offres d’emploi et recrutement</small></span></a><a href="https://ilo-tech.com/tropik/" style="--c:#F5A524"><i aria-hidden="true">👟</i><span><b>Tropik</b><small>Boutique multi-vendeurs : chaussures et mode (bientôt)</small></span></a><a href="https://ilo-tech.com/evenements/" style="--c:#f43f5e"><i aria-hidden="true">🔊</i><span><b>Eventik</b><small>Matériel pour événements (bientôt)</small></span></a></div></nav><!--/eco-->
+    </div>
+    <div class="faq faq-prose"><details><summary>L’IA est-elle utile pour un artisan ou un petit commerce ?</summary><p>Oui : réponses aux clients, devis, publications et emails sont les gains les plus rapides, souvent plusieurs heures par semaine.</p></details><details><summary>Faut-il des compétences techniques ?</summary><p>Non. Il faut surtout savoir bien formuler sa demande, ce qui s’apprend en une séance.</p></details><details><summary>Combien coûte l’IA ?</summary><p>Beaucoup d’outils ont une version gratuite. Les versions professionnelles coûtent quelques dizaines d’euros par mois et par personne selon l’outil.</p></details></div>
+  </div></article>
+  <section class="bloc"><div class="cadre">
+    <div class="tete"><h2>Autres conseils</h2><p>D’autres guides pratiques, pensés pour la Martinique.</p></div>
+    <ul class="liens-detail"><li><a href="/guide-starlink-martinique.html"><span>Starlink en Martinique : le guide complet avant d’installer</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="/guide-coupures-courant-martinique.html"><span>Coupures de courant : comment protéger son matériel</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="/guide-arnaques-sms-martinique.html"><span>Arnaques par SMS, email et téléphone : les reconnaître et réagir</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a href="/services.html"><span>Tous nos services et tarifs</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul>
+  </div></section>
+  <section class="final" aria-label="Demander un devis"><div class="cadre"><div><h2>Besoin d’un coup de main ?</h2><p>Devis gratuit, prix annoncé avant l’intervention.</p></div>
+    <div class="actions"><a class="bt bt-plein" href="/devis.html?cat=ia" data-mesure="Devis (bas de page)">Demander un devis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="bt bt-ligne" href="tel:+596696482678"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg> 0696 48 26 78</a></div></div></section>
+</main>
+
+<footer class="pied2">
+  <div class="cadre">
+    <div class="pied2-grille">
+      <div>
+        <a class="logo" href="/" aria-label="IloTech, accueil"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0b4fae"/><path d="M12.2 12.6a7.6 7.6 0 1 0 9.6 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M17 8.5v8" stroke="#f0a43a" stroke-width="2.6" stroke-linecap="round"/></svg><b>Ilo<span>Tech</span></b></a>
+        <p>Informatique, Internet et numérique pour les particuliers et les entreprises de Martinique.</p>
+        <div class="reseaux2"><a href="https://www.instagram.com/ilo.tech.97/" target="_blank" rel="noopener me" aria-label="IloTech sur instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.9" cy="7.1" r=".6"/></svg></a><a href="https://www.tiktok.com/@ilo.tech" target="_blank" rel="noopener me" aria-label="IloTech sur tiktok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4a4.5 4.5 0 0 0 4.5 4.5"/></svg></a><a href="https://www.youtube.com/@Ilo_Tech" target="_blank" rel="noopener me" aria-label="IloTech sur youtube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.5 9.5v5l4.3-2.5z"/></svg></a></div>
+      </div>
+      <nav aria-label="Services"><h2>Services</h2><ul>
+        <li><a href="/depannage-informatique-martinique.html">Dépannage informatique</a></li>
+        <li><a href="/installation-starlink-martinique.html">Installation Starlink</a></li>
+        <li><a href="/installation-wifi-internet-martinique.html">Internet et Wi-Fi</a></li>
+        <li><a href="/installation-camera-surveillance-martinique.html">Caméras de surveillance</a></li>
+        <li><a href="/cours-informatique-seniors-martinique.html">Cours d’informatique</a></li>
+        <li><a href="/maintenance-informatique-entreprise-martinique.html">Maintenance entreprise</a></li>
+        <li><a href="/services.html">Tous les services et tarifs</a></li>
+      </ul></nav>
+      <nav aria-label="IloTech"><h2>IloTech</h2><ul>
+        <li><a href="/devis.html">Devis et rendez-vous</a></li>
+        <li><a href="/devis.html#suivi">Suivre une réparation</a></li>
+        <li><a href="/espace-client.html">Espace client</a></li>
+        <li><a href="/digital/">Digital et marketing</a></li>
+        <li><a href="/boutique.html">Boutique</a></li>
+        <li><a href="/conseils.html">Conseils et guides</a></li>
+      </ul></nav>
+      <nav aria-label="Nos applications"><h2>Nos applications</h2><ul>
+        <li><a href="/woolib/">Woolib</a> <small>repas, courses, colis</small></li>
+        <li><a href="/sousou/">Sousou</a> <small>tontine entre proches</small></li>
+        <li><a href="https://immo.ilo-tech.com/">Kaz An Nou</a> <small>logements et gîtes</small></li>
+        <li><a href="/pass/">EventPass</a> <small>sorties et billets</small></li>
+        <li><a href="/nexora/">NEXORA</a> <small>gestion pour entreprises</small></li>
+        <li><a href="/emploi/">Travay</a> <small>offres d’emploi</small></li>
+      </ul></nav>
+      <div><h2>Contact</h2><ul>
+        <li><a href="tel:+596696482678">0696 48 26 78</a></li>
+        <li><a href="https://wa.me/596696482678?text=Bonjour%20IloTech%2C%20" target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a href="mailto:ilotech.contact@gmail.com">ilotech.contact@gmail.com</a></li>
+        <li>Agences à Ducos et au Robert</li>
+      </ul></div>
+    </div>
+    <div class="pied2-bas">
+      <span>© 2026 IloTech · Erwan Labiche, Entrepreneur individuel (EI) · SIRET 104 702 436 00015</span>
+      <span><a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgv.html">CGV</a> · <a href="/confidentialite.html">Confidentialité</a> · <a href="/credits-photos.html">Crédits</a></span>
+    </div>
+  </div>
 </footer>
-  <script src="config.js?v=1" defer></script>
-  <script src="mesure.js?v=2" defer></script>
-  <script src="data.js?v=115" defer></script>
-  <script src="outils.js?v=115" defer></script>
-  <script src="/appli.js?v=2" defer></script>
+<script src="/config.js?v=1" defer></script>
+<script src="/mesure.js?v=2" defer></script>
+<script src="/appli.js?v=2" defer></script>
 </body>
 </html>

@@ -1,0 +1,24 @@
+/* /digital/ dans le gabarit du site (05/12/2026) : la feuille d'origine (digital-portee.css, limitée à .dg) recolorée en clair. */
+.dg {
+  --bg: #f5f3ee; --bg2: #faf8f4; --carte: #ffffff; --ligne: #e1ddd3; --texte: #11161d; --doux: #4c5562;
+  --a: #0b4fae; --a2: #0b4fae; --police: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  background: var(--papier); color: var(--encre-2); font-family: var(--police);
+}
+.dg h1, .dg h2, .dg h3, .dg h4 { font-family: var(--titres); color: var(--encre); letter-spacing: -.02em; }
+.dg .btn { background: var(--blanc); color: var(--encre); border-color: var(--trait); box-shadow: none; }
+.dg .btn:hover { border-color: var(--marque); }
+.dg .btn-p, .dg .btn.btn-p { background: var(--marque); border: 1px solid var(--marque); color: #fff; box-shadow: none; background-image: none; }
+.dg .btn-p:hover { background: var(--marque-fonce); }
+.dg h1 em, .dg .marque span { background: none; -webkit-text-fill-color: currentColor; color: var(--marque); }
+.dg [class*="glow"] { box-shadow: none !important; }
+.dg .hero-vis img, .dg .vt { box-shadow: none; }
+.dg .hero { background: none; }
+.dg .vt-cta { background: var(--marque); border-color: var(--marque); color: #fff; }
+.dg .vt-cta span { background: #fff; color: var(--marque); }
+.dg .vt-cta:hover { background: var(--marque-fonce); border-color: var(--marque-fonce); }
+.dg .vt { box-shadow: none; }
+.dg .vt-p .p2, .dg .vt-p .p1 { box-shadow: 0 10px 22px rgba(17, 22, 29, .18); }
+.dg .btn-wa { background: #128c4a; color: #fff; }
+/* barre collante du configurateur : ajoutée dans <body> par devis.js, donc hors .dg ; plus de barre de navigation en bas (bottom réduit) */
+.cfg-barre { --carte: #ffffff; --ligne: #e1ddd3; --texte: #11161d; --doux: #4c5562; --a: #0b4fae; --a2: #0b4fae; color: var(--encre); }
+@media (max-width: 900px) { .cfg-barre:not([hidden]) { bottom: calc(14px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 8px 24px rgba(17, 22, 29, .18); } }
