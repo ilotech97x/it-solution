@@ -11,6 +11,7 @@ window.FLUX = (() => {
     ['woolib', 'Woolib', 'Woolib', ['woolib', 'woulib']], ['sousou', 'Sousou', 'Sousou', ['sousou']], ['eventpass', 'EventPass', 'EventPass', ['eventpass', 'pass']],
     ['kaz', 'Kaz An Nou', 'Kaz An Nou', ['kaz', 'kaz-an-nou']], ['nexora', 'NEXORA', 'NEXORA', ['nexora']]];
   const TYPES = { journal: ['Journal', '#64748B'], stat: ['Chiffre', '#0E7490'], alerte: ['Alerte', '#B42318'], client: ['Client', '#1A7A4B'], suivi: ['Suivi', '#A15C00'] };
+  const fluxCleGoogle = () => { try { return localStorage.getItem('fluxCleGoogle') || ''; } catch (e) { return ''; } };
   const ETAPES = { 1: '1er message', 2: '2e message', 3: '3e message' };
   let noeuds = [], releves = [], filtre = { source: '', type: '' }, minuteur = null, enCours = false, derniere = null, dernierEtat = null;
 
@@ -144,9 +145,9 @@ window.FLUX = (() => {
     if (!u) { sortie.innerHTML = '<p class="erreur-c" role="alert">Adresse invalide. Exemple : ilo-tech.com ou https://ilo-tech.com</p>'; return; }
     bouton.disabled = true; sortie.innerHTML = '<p class="muted" aria-busy="true">Analyse en cours… cela prend 15 à 30 secondes.</p>';
     try {
-      const api = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + encodeURIComponent(u) + '&strategy=mobile&locale=fr' + CATS.map(([k]) => '&category=' + k).join('');
+      const api = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + encodeURIComponent(u) + '&strategy=mobile&locale=fr' + CATS.map(([k]) => '&category=' + k).join('') + (fluxCleGoogle() ? '&key=' + encodeURIComponent(fluxCleGoogle()) : '');
       const r = await fetch(api), j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(r.status === 429 ? 'Trop d’analyses pour le moment (quota gratuit atteint). Réessayez dans quelques minutes.' : r.status === 400 ? 'Cette page est introuvable ou refuse l’analyse. Vérifiez l’adresse.' : (j.error?.message ? 'Le service d’analyse a répondu : ' + String(j.error.message).slice(0, 160) : 'Le service d’analyse ne répond pas (code ' + r.status + ').'));
+      if (!r.ok) throw new Error(r.status === 429 ? (fluxCleGoogle() ? 'Trop d’analyses pour le moment (quota de votre clé atteint). Réessayez demain.' : 'Le quota gratuit partagé de Google est atteint. Collez votre clé Google gratuite ci-dessous (« Clé Google »), puis relancez.') : r.status === 400 ? 'Cette page est introuvable ou refuse l’analyse. Vérifiez l’adresse.' : (j.error?.message ? 'Le service d’analyse a répondu : ' + String(j.error.message).slice(0, 160) : 'Le service d’analyse ne répond pas (code ' + r.status + ').'));
       sortie.innerHTML = `<p class="petit muted">Résultat pour ${esc(u)} (affichage téléphone)</p>${resultat(j)}`;
     } catch (e) {
       sortie.innerHTML = `<p class="erreur-c" role="alert">${esc(e instanceof TypeError ? 'Connexion impossible au service d’analyse. Vérifiez votre réseau.' : e.message)}</p>`;
@@ -165,7 +166,10 @@ window.FLUX = (() => {
       <section class="ctl-carte flux-carte" id="fluxAnalyse"><h2>Analyser une page web</h2><p class="muted petit">Vitesse, référencement, accessibilité et bonnes pratiques d’une page, mesurés par Google (gratuit).</p>
         <form class="flux-form" id="fluxForm" novalidate><input class="champ" id="fluxUrl" aria-label="Adresse de la page" type="text" inputmode="url" placeholder="ilo-tech.com" autocomplete="off">
           <button type="submit" class="btn btn-p" id="fluxAnalyser">Analyser</button><button type="button" class="btn btn-s" id="fluxIlo">Analyser ilo-tech.com</button></form>
+        <details class="petit"><summary>Clé Google gratuite (si le quota est atteint)</summary><p class="muted petit">console.cloud.google.com › API et services › activer « PageSpeed Insights API » › Identifiants › Créer une clé API (gratuit). Collez-la ici : elle reste sur cet appareil.</p>
+          <input class="champ" id="fluxCle" type="password" autocomplete="off" aria-label="Clé Google PageSpeed" value="${esc(fluxCleGoogle())}"></details>
         <div id="fluxAnalyseSortie" aria-live="polite"></div></section>`));
+    $('#fluxCle')?.addEventListener('change', e => { try { localStorage.setItem('fluxCleGoogle', e.target.value.trim()); } catch (er) {} toast('Clé enregistrée sur cet appareil.'); });
     majEcran(); nav(); armer();
     const choisir = (src, type) => { if (src !== undefined) filtre.source = src === filtre.source ? '' : src; if (type !== undefined) filtre.type = type; majEcran(); };
     $('#app').onclick = e => {
