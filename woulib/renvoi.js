@@ -1,1 +1,1 @@
-location.replace('../woolib/' + location.hash);
+location.replace('https://woolib.ilo-tech.com/' + location.hash);
