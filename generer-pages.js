@@ -22,7 +22,7 @@ const SAMEAS = RESEAUX.map(([, u]) => u);
 // autres façons d'écrire le nom (Ilo Tech, ILOTECH…) : déclarées à Google pour être trouvé quelle que soit l'écriture
 const NOMS = ['Ilo Tech', 'Ilo-Tech', 'ILOTECH', 'Ilotech', 'ilo-tech.com', 'IloTech Martinique'];
 const reseauxHtml = () => RESEAUX.length ? `<p class="reseaux">Suivez-nous : ${RESEAUX.map(([k, u]) => `<a href="${u}" target="_blank" rel="noopener me" aria-label="IloTech sur ${k}">${ico(k)}<span>${({ instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", facebook: "Facebook", linkedin: "LinkedIn" })[k] || k}</span></a>`).join('')}</p>` : '';
-const V = (fs.readFileSync(path.join(dir, 'index.html'), 'utf8').match(/style\.css\?v=(\d+)/) || [])[1] || '1';
+const V = (fs.readFileSync(path.join(dir, 'devis.html'), 'utf8').match(/style\.css\?v=(\d+)/) || [])[1] || '1';
 
 /* ---------- Contenu de chaque page ---------- */
 const PAGES = [
@@ -743,7 +743,7 @@ ${ld.map(o => `  <script type="application/ld+json">${JSON.stringify(o)}</script
       <img class="logo" src="img/logo-ilo.webp" alt="IloTech" width="64" height="38">
       <span class="brand-text"><b>Ilo<span>Tech</span> <em class="it">IT</em></b><span class="mono">Ducos · Le Robert — Martinique</span></span>
     </a>
-    <div class="top-actions"><a class="btn btn-head" href="index.html?cat=${p.cat}">Prendre rendez-vous</a></div>
+    <div class="top-actions"><a class="btn btn-head" href="devis.html?cat=${p.cat}">Prendre rendez-vous</a></div>
   </header>
 
   <main class="doc doc-wide" style="--t:${coul}">
@@ -755,7 +755,7 @@ ${ld.map(o => `  <script type="application/ld+json">${JSON.stringify(o)}</script
         <p class="lead">${esc(p.accroche)}</p>
         <p class="seo-prix">${esc(s0.nom)} <b>${prixDe(s0)}</b> · Devis gratuit · Prix annoncé avant</p>
         <div class="actions left">
-          <a class="btn btn-primary" href="index.html?cat=${p.cat}">${ico('calendar')} Prendre rendez-vous en ligne</a>
+          <a class="btn btn-primary" href="devis.html?cat=${p.cat}">${ico('calendar')} Prendre rendez-vous en ligne</a>
           <a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">${ico('chat')} WhatsApp</a>
           <a class="btn" href="tel:+596${AGENCES.ducos.tel.replace(/\D/g, '').slice(1)}">${ico('phone')} ${esc(AGENCES.ducos.tel)}</a>
         </div>
@@ -803,7 +803,7 @@ ${ld.map(o => `  <script type="application/ld+json">${JSON.stringify(o)}</script
     <section class="seo-cta" style="--t:${coul}">
       <h2>${esc(p.h1)} : parlons-en</h2>
       <p>Réponse rapide sur WhatsApp aux heures d’ouverture. Devis gratuit et sans engagement.</p>
-      <div class="actions left"><a class="btn btn-primary" href="index.html?cat=${p.cat}">Prendre rendez-vous</a><a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></div>
+      <div class="actions left"><a class="btn btn-primary" href="devis.html?cat=${p.cat}">Prendre rendez-vous</a><a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a></div>
     </section>
 
     <h2>Nos autres services</h2>
@@ -852,7 +852,7 @@ ${ld.map(o => `  <script type="application/ld+json">${JSON.stringify(o)}</script
       <img class="logo" src="img/logo-ilo.webp" alt="IloTech" width="64" height="38">
       <span class="brand-text"><b>Ilo<span>Tech</span> <em class="it">IT</em></b><span class="mono">Ducos · Le Robert — Martinique</span></span>
     </a>
-    <div class="top-actions"><a class="btn btn-head" href="conseils.html">Conseils</a><a class="btn btn-head" href="index.html">Prendre rendez-vous</a></div>
+    <div class="top-actions"><a class="btn btn-head" href="conseils.html">Conseils</a><a class="btn btn-head" href="devis.html">Prendre rendez-vous</a></div>
   </header>
 `;
 const pied = () => `  <footer class="seo-pied">${reseauxHtml()}<p>IloTech — entreprise individuelle · SIRET ${esc(ENTREPRISE.siret)} · <a href="services.html">Services et tarifs</a> · <a href="conseils.html">Conseils</a> · <a href="outils-gratuits.html">Outils gratuits</a> · <a href="https://ilo-tech.com/digital/">IloTech Digital & Marketing, agence marketing</a> · <a href="https://immo.ilo-tech.com/">IloTech Immobilier</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></footer>
@@ -882,7 +882,7 @@ function guide(g) {
     <article class="guide">
       <section class="seo-hero">
         <div><span class="neuf-tag guide-tag">Guide pratique</span><h1>${esc(g.h1)}</h1><p class="lead">${esc(g.chapo)}</p>
-          ${srv ? `<div class="actions left"><a class="btn btn-primary" href="${srv.slug}.html">${esc(srv.h1)}</a><a class="btn" href="index.html?cat=${g.cat}">Prendre rendez-vous</a></div>` : ''}</div>
+          ${srv ? `<div class="actions left"><a class="btn btn-primary" href="${srv.slug}.html">${esc(srv.h1)}</a><a class="btn" href="devis.html?cat=${g.cat}">Prendre rendez-vous</a></div>` : ''}</div>
         <figure class="seo-scene">${scene({ id: g.scene, nom: g.h1, couleur: g.couleur })}</figure>
       </section>
       <nav class="sommaire" aria-label="Sommaire"><b>Sommaire</b><ol>${g.sections.map(([t], i) => `<li><a href="#s${i + 1}">${esc(t)}</a></li>`).join('')}<li><a href="#faq">Questions fréquentes</a></li></ol></nav>
@@ -962,7 +962,7 @@ fs.writeFileSync(path.join(dir, '404.html'), enTete('Page introuvable | IloTech'
   <main class="doc doc-wide">
     <h1>Oups, cette page n’existe pas</h1>
     <p class="lead">Elle a peut-être été déplacée. Voici où trouver ce que vous cherchez :</p>
-    <div class="actions left"><a class="btn btn-primary" href="/">Prendre rendez-vous</a><a class="btn" href="/services.html">Nos services et tarifs</a><a class="btn" href="/conseils.html">Conseils</a></div>
+    <div class="actions left"><a class="btn btn-primary" href="/devis.html">Prendre rendez-vous</a><a class="btn" href="/services.html">Nos services et tarifs</a><a class="btn" href="/conseils.html">Conseils</a></div>
     <h2>Nos services</h2>
     <ul class="seo-liens">${PAGES.map(p => `<li><a href="/${lien(p)}">${esc(p.h1)}</a></li>`).join('')}</ul>
   </main>
@@ -982,7 +982,7 @@ fs.writeFileSync(svcHtml, sh);
 
 // sitemap : pages principales, pages service, guides
 const jour = new Date().toISOString().slice(0, 10);
-const urls = [['', '1.0', 'weekly'], ['services.html', '0.9', 'weekly'], ...PAGES.map(p => [lien(p), p.nouveau ? '0.9' : '0.8', 'monthly']),
+const urls = [['', '1.0', 'weekly'], ['services.html', '0.9', 'weekly'], ['devis.html', '0.8', 'monthly'], ...PAGES.map(p => [lien(p), p.nouveau ? '0.9' : '0.8', 'monthly']),
   ['conseils.html', '0.7', 'monthly'], ['outils-gratuits.html', '0.6', 'monthly'], ...GUIDES.map(g => [g.slug + '.html', '0.7', 'monthly']), ['plaquette.html', '0.6', 'monthly'], ['fiche-tarifs.html', '0.5', 'monthly'], ['digital/', '0.9', 'weekly'], ['boutique.html', '0.8', 'weekly'], ['evenements/', '0.6', 'weekly'], ['pass/', '0.8', 'daily'], ['espace-client.html', '0.5', 'monthly'], ['woulib/', '0.8', 'daily'], ['sousou/', '0.6', 'weekly'], ['nexora/', '0.7', 'weekly']];
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

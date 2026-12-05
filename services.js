@@ -38,7 +38,7 @@
         <ul class="v-obtenez">${v.obtenez.map(([i, t]) => `<li><span>${ico(i)}</span>${esc(t)}</li>`).join('')}</ul>
         <div class="v-prix"><div class="v-prix-2">${second}</div>
           <div class="v-prix-1"><small>À partir de</small><b>${moins ? eur(moins.base) : 'Sur devis'}</b>${moins && moins.mensuel ? '<em>/mois</em>' : ''}</div></div>
-        <div class="v-actions"><a class="v-cta" href="index.html?cat=${c.id}">Prendre rendez-vous <span aria-hidden="true">↗</span></a>
+        <div class="v-actions"><a class="v-cta" href="devis.html?cat=${c.id}">Prendre rendez-vous <span aria-hidden="true">↗</span></a>
           ${seo ? `<a class="v-plus" href="${seo.url}">En savoir plus →</a>` : ''}</div>
       </div>
       <div class="v-droite"><div class="v-panneau">
@@ -53,7 +53,7 @@
     <section class="pole-section" id="pole-${u.id}" style="--t:${u.couleur}">
       <h2 class="pole-titre">${ico(u.icon)} ${esc(u.nom)}</h2>
       <p>${esc(u.desc)}</p>
-      <div class="actions left"><a class="btn btn-primary" href="index.html?pole=${u.id}">Rendez-vous ou devis : ${esc(u.nom)}</a></div>
+      <div class="actions left"><a class="btn btn-primary" href="devis.html?pole=${u.id}">Rendez-vous ou devis : ${esc(u.nom)}</a></div>
       ${u.cats.map(c => vitrine(c) + `
         <div class="svc-list">${c.services.map(id => block(svc(id), c)).join('')}</div>`).join('')}
     </section>`).join('');

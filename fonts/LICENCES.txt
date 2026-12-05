@@ -1,0 +1,4 @@
+Polices hébergées sur ilo-tech.com (aucun appel à Google Fonts) :
+- Schibsted Grotesk (titres) — SIL Open Font License 1.1 — https://github.com/schibsted/schibsted-grotesk
+- Instrument Sans (texte) — SIL Open Font License 1.1 — https://github.com/Instrument/instrument-sans
+Fichiers issus des paquets @fontsource-variable (5.3.0), sous-ensemble latin.

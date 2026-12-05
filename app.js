@@ -1416,7 +1416,7 @@ function diapo(c, copie) {
   const moins = c.services.map(svc).filter(x => x.base).sort((a, b) => a.base - b.base)[0];
   const u = UNIVERS.find(x => x.id === c.univers);
   const media = PHOTOS_CAT[c.id] ? `<img src="img/photos/${PHOTOS_CAT[c.id]}-s.webp" alt="" width="246" height="278" loading="lazy" decoding="async">` : scene(c);
-  return `<a class="car-carte" href="index.html?cat=${c.id}" style="--t:${c.couleur}"${copie ? ' aria-hidden="true" tabindex="-1"' : ''}
+  return `<a class="car-carte" href="devis.html?cat=${c.id}" style="--t:${c.couleur}"${copie ? ' aria-hidden="true" tabindex="-1"' : ''}
     onclick="setCat('${c.id}');scrollTo({top:0,behavior:'smooth'});return false">
     <span class="car-media">${media}</span>
     <span class="car-txt"><span class="car-pole">${ico(c.icon)}${esc(u ? u.nom : '')}</span><b>${esc(c.nom)}</b><small>${esc(c.accroche)}</small>

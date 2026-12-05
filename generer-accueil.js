@@ -1,0 +1,336 @@
+/* Génère la page d'accueil (index.html) d'ilo-tech.com — refonte du 05/12/2026.
+   HTML statique, lisible par Google sans JavaScript ; prix, zones, agences et horaires lus dans data.js (source unique).
+   L'outil de devis et de rendez-vous est sur devis.html (ancienne page d'accueil).
+   À relancer après un changement de prix ou de texte :  node generer-accueil.js   puis   python ../../source/build.py */
+const fs = require('fs');
+const vm = require('vm');
+const path = require('path');
+const dir = __dirname;
+
+const ctx = { console, Date, Math, JSON, URLSearchParams, encodeURIComponent,
+  document: { addEventListener() {}, referrer: '' }, location: { protocol: 'file:', search: '', pathname: '', host: '' },
+  sessionStorage: { getItem: () => '1', setItem() {} }, navigator: {}, innerWidth: 1366 };
+ctx.window = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(dir, 'data.js'), 'utf8'), ctx, { filename: 'data.js' });
+const { CONFIG, SERVICES, COMMUNES, ZONES, AGENCES, HORAIRES, ENTREPRISE } = vm.runInContext('({ CONFIG, SERVICES, COMMUNES, ZONES, AGENCES, HORAIRES, ENTREPRISE })', ctx);
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const eur = n => (Number.isInteger(n) ? n : n.toFixed(2).replace('.', ',')) + ' €';
+const S = id => { const s = SERVICES.find(x => x.id === id); if (!s) throw new Error('service inconnu : ' + id); return s; };
+const des = ids => Math.min(...ids.map(id => S(id).base).filter(b => b > 0));
+const TEL = AGENCES.ducos.tel, TEL_INT = '+596' + TEL.replace(/\s/g, '').slice(1);
+const WA = 'https://wa.me/' + TEL_INT.slice(1) + '?text=' + encodeURIComponent('Bonjour IloTech, ');
+const SITE = CONFIG.siteUrl.replace(/\/?$/, '/');
+const V = require('crypto').createHash('md5').update(fs.readFileSync(path.join(dir, 'site.css')) + fs.readFileSync(path.join(dir, 'accueil.js'))).digest('hex').slice(0, 8);   // version : change avec le contenu
+
+// Pictogrammes (traits simples, 24×24)
+const P = {
+  fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  ok: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+  tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  wa: '<path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19z"/><path d="M9 9.5c.3 2 2 4.2 4.6 5l1.2-1.3-1.8-1-1 .6a4 4 0 0 1-1.9-1.9l.6-1-1-1.8z"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  instagram: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.9" cy="7.1" r=".6"/>',
+  tiktok: '<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4a4.5 4.5 0 0 0 4.5 4.5"/>',
+  youtube: '<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="M10.5 9.5v5l4.3-2.5z"/>',
+};
+const ico = (n, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const MARQUE = '<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0b4fae"/><path d="M12.2 12.6a7.6 7.6 0 1 0 9.6 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M17 8.5v8" stroke="#f0a43a" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const logo = '<a class="logo" href="/" aria-label="IloTech, accueil">' + MARQUE + '<b>Ilo<span>Tech</span></b></a>';
+
+// ---------- les six pôles : ce que le client vient chercher ----------
+const POLES = [
+  { id: 'depannage', nom: 'Dépannage et réparation', lien: 'depannage-informatique-martinique.html',
+    txt: 'Ordinateur lent ou qui ne démarre plus, écran cassé, virus, compte piraté, fichiers perdus.',
+    ex: ['Ordinateur', 'Téléphone et tablette', 'Virus et arnaques', 'Récupération de fichiers'],
+    prix: des(['repair', 'antivirus', 'mobile', 'recup']) },
+  { id: 'installation', nom: 'Installation', lien: 'installation-starlink-martinique.html',
+    txt: 'Starlink, Wi-Fi dans toute la maison, caméras, alarme, TV et box, onduleur. Posé, réglé, expliqué.',
+    ex: ['Starlink', 'Wi-Fi', 'Caméras', 'Alarme', 'Domotique'],
+    prix: des(['starlink', 'network', 'camera', 'multimedia']) },
+  { id: 'formation', nom: 'Formation et accompagnement', lien: 'cours-informatique-seniors-martinique.html',
+    txt: 'Cours à domicile à votre rythme, suivi des seniors, formation des équipes aux arnaques et à l’IA.',
+    ex: ['Cours particuliers', 'Seniors', 'Salariés', 'Intelligence artificielle'],
+    prix: des(['cours', 'seniors', 'formation']) },
+  { id: 'entreprises', nom: 'Entreprises', lien: 'maintenance-informatique-entreprise-martinique.html',
+    txt: 'Maintenance du parc, réseau, caisse, cybersécurité, facture électronique, plan cyclone.',
+    ex: ['Maintenance', 'Réseau', 'Caisse', 'Cybersécurité', 'Facture électronique'],
+    prix: des(['maintenance', 'reseaupro', 'pos', 'cyberexpress']) },
+  { id: 'digital', nom: 'Sites, applis et marketing', lien: '/digital/',
+    txt: 'Site internet, application, réseaux sociaux, automatisation avec l’IA, photos et vidéos par drone.',
+    ex: ['Site internet', 'Application', 'Réseaux sociaux', 'Drone'],
+    prix: des(['siteweb', 'reseaux', 'drone']), suite: 'Voir le pôle Digital' },
+  { id: 'boutique', nom: 'Boutique', lien: 'boutique.html',
+    txt: 'Kits Starlink, caméras, onduleurs, vélos et trottinettes électriques. Retrait à Ducos ou au Robert.',
+    ex: ['Starlink', 'Caméras', 'Onduleurs', 'Mobilité électrique'],
+    prix: null, suite: 'Voir la boutique' },
+];
+
+// ---------- les soucis les plus fréquents → l'outil de devis, service déjà coché ----------
+const SOUCIS = [
+  ['Mon ordinateur ne démarre plus ou rame', 'devis.html?cat=ordi&svc=repair'],
+  ['Internet coupe, le Wi-Fi ne passe pas', 'devis.html?cat=wifi&svc=network'],
+  ['Je veux installer Starlink', 'devis.html?cat=starlink&svc=starlink'],
+  ['Virus, arnaque ou compte piraté', 'devis.html?cat=securite&svc=comptes'],
+  ['J’ai perdu des photos ou des fichiers', 'devis.html?cat=donnees&svc=recup'],
+  ['Mon téléphone est cassé', 'devis.html?cat=mobile&svc=mobile'],
+];
+
+// ---------- tarifs repères ----------
+const TARIFS = [
+  ['repair', 'Dépannage d’ordinateur', 'chez vous, en agence ou à distance'],
+  ['antivirus', 'Virus et nettoyage', 'suppression et protection'],
+  ['mobile', 'Téléphone et tablette', 'réparation, transfert, réglages'],
+  ['starlink', 'Installation Starlink', 'main-d’œuvre, kit en plus'],
+  ['network', 'Internet et Wi-Fi', 'maison ou bureau'],
+  ['camera', 'Vidéosurveillance', 'caméras posées et réglées'],
+  ['cours', 'Cours d’informatique', 'à domicile, débutants bienvenus'],
+  ['maintenance', 'Maintenance entreprise', 'assistance et entretien du parc'],
+  ['siteweb', 'Site internet', 'page unique, vitrine ou boutique'],
+];
+const ligneTarif = ([id, nom, sous]) => { const s = S(id); return `<tr><th scope="row">${esc(nom)}<small>${esc(sous)}</small></th><td>dès <b>${eur(s.base)}</b>${s.mensuel ? '/mois' : ''}</td></tr>`; };
+
+// ---------- zones ----------
+const communesDe = z => COMMUNES.filter(c => c[1] === z).map(c => c[0]);
+const ZONE_TXT = { agence: 'Ducos et Le Robert', centre: communesDe('centre').slice(0, 5).join(', ') + '…', sud: communesDe('sud').slice(0, 4).join(', ') + '…', nord: communesDe('nord').slice(0, 4).join(', ') + '…' };
+
+// ---------- horaires ----------
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const hh = h => h + ' h';
+const horaires = (() => { const sem = HORAIRES[1], sam = HORAIRES[6]; return `Lundi au vendredi, ${hh(sem[0])} – ${hh(sem[1])}` + (sam ? `<br>Samedi, ${hh(sam[0])} – ${hh(sam[1])}` : ''); })();
+
+// ---------- questions ----------
+const FAQ = [
+  ['Combien coûte un dépannage ?', `La main-d’œuvre commence à ${eur(S('repair').base)}. S’y ajoute le déplacement selon votre commune (de 0 à ${ZONES.nord.prix} €), ou rien si vous passez en agence. Le prix vous est annoncé avant l’intervention, jamais après.`],
+  ['Vous venez partout en Martinique ?', 'Oui, dans les ' + COMMUNES.length + ' communes. Nos deux agences, à Ducos et au Robert, couvrent le Centre, le Sud, l’Atlantique et le Nord. Beaucoup de pannes se règlent aussi à distance, sans déplacement.'],
+  ['Quand pouvez-vous intervenir ?', 'Les rendez-vous se prennent en ligne à partir du lendemain, le matin ou l’après-midi. Pour une urgence, appelez ou écrivez sur WhatsApp : on vous dit tout de suite ce qui est possible.'],
+  ['Comment se passe le paiement ?', `À la fin de l’intervention, ou selon l’échéancier prévu sur le devis. Les projets à partir de ${eur(CONFIG.paiement3fois)} peuvent se régler en 3 fois sans frais. ${esc(CONFIG.mentionPrix)} : les prix affichés sont ceux que vous payez.`],
+  ['Vous travaillez avec les entreprises ?', 'Oui : commerces, cabinets, associations, collectivités. Contrat de maintenance, réseau, caisse, cybersécurité, facture électronique. Le devis détaillé arrive par email, à valider en ligne.'],
+  ['Mes données restent-elles privées ?', 'Nous n’accédons qu’à ce qui est nécessaire pour la réparation, et uniquement avec votre accord. Les disques repris pour recyclage sont effacés de façon sécurisée.'],
+];
+
+const ldBusiness = {
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': SITE + '#ilotech', name: 'IloTech',
+  alternateName: ['Ilo Tech', 'Ilo-Tech', 'ILOTECH', 'Ilotech', 'ilo-tech.com', 'IloTech Martinique'],
+  legalName: 'EI Erwan Labiche', url: SITE, logo: SITE + 'img/logo-ilo.png', image: SITE + 'img/og-ilotech.jpg',
+  telephone: TEL_INT, email: CONFIG.email, priceRange: '€€', taxID: ENTREPRISE.siret.replace(/\s/g, ''),
+  address: { '@type': 'PostalAddress', streetAddress: 'Route de Duchesne', postalCode: '97231', addressLocality: 'Le Robert', addressRegion: 'Martinique', addressCountry: 'MQ' },
+  areaServed: { '@type': 'AdministrativeArea', name: 'Martinique' },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: String(HORAIRES[1][0]).padStart(2, '0') + ':00', closes: String(HORAIRES[1][1]).padStart(2, '0') + ':00' },
+    ...(HORAIRES[6] ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: String(HORAIRES[6][0]).padStart(2, '0') + ':00', closes: String(HORAIRES[6][1]).padStart(2, '0') + ':00' }] : [])
+  ],
+  sameAs: Object.values(CONFIG.reseaux || {}).filter(Boolean),
+};
+const ldSite = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '#site', name: 'IloTech', url: SITE, inLanguage: 'fr-FR', publisher: { '@id': SITE + '#ilotech' } };
+const ldFaq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r.replace(/<[^>]+>/g, '') } })) };
+const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+
+const RES = Object.entries(CONFIG.reseaux || {}).filter(([k, u]) => u && P[k]);
+const MENU = [['#poles', 'Services'], ['installation-starlink-martinique.html', 'Installation'], ['cours-informatique-seniors-martinique.html', 'Formation'], ['maintenance-informatique-entreprise-martinique.html', 'Entreprises'], ['/digital/', 'Digital'], ['boutique.html', 'Boutique']];
+
+const html = `<!doctype html>
+<html lang="fr" data-app="site" data-theme="light" class="page-claire">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://mocntvrlwdndyuiwrxen.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>IloTech | Dépannage informatique, Starlink et Wi-Fi en Martinique</title>
+  <meta name="description" content="Dépannage informatique dès ${eur(S('repair').base)}, Starlink, Wi-Fi, caméras, cours et entreprises en Martinique. Agences à Ducos et au Robert, prix annoncé avant l’intervention.">
+  <link rel="canonical" href="${SITE}">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="google-site-verification" content="ri9KXFOI63E6awmfpb_6r0VXlEF12sMn3t8WI2xOZtA">
+  <meta name="theme-color" content="#f5f3ee">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IloTech">
+  <meta property="og:title" content="IloTech, votre technicien informatique en Martinique">
+  <meta property="og:description" content="Dépannage, installation Starlink, Wi-Fi et caméras, formation, entreprises. Agences à Ducos et au Robert.">
+  <meta property="og:url" content="${SITE}">
+  <meta property="og:image" content="${SITE}img/og-ilotech.jpg">
+  <meta property="og:locale" content="fr_FR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css?v=${V}">
+  <script src="accueil.js?v=${V}"></script>
+  ${ld(ldSite)}
+  ${ld(ldBusiness)}
+  ${ld(ldFaq)}
+</head>
+<body>
+<a class="passer" href="#contenu">Aller au contenu</a>
+<header class="ent" id="ent">
+  <div class="cadre">
+    ${logo}
+    <nav class="ent-nav" id="menu" aria-label="Menu principal">
+      <ul class="menu">${MENU.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}<li class="seul-mobile"><a href="espace-client.html">Espace client</a></li></ul>
+    </nav>
+    <div class="ent-act">
+      <a class="ent-esp" href="espace-client.html">Espace client</a>
+      <a class="ent-tel" href="tel:${TEL_INT}">${TEL}<small>Lun–sam, ${hh(HORAIRES[1][0])}</small></a>
+      <a class="bt bt-plein bt-petit" href="devis.html">Demander un devis</a>
+      <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">${ico('menu')}</button>
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="ouv">
+    <div class="cadre">
+      <div>
+        <p class="sur">Ducos · Le Robert · toute la Martinique</p>
+        <h1>Votre technicien informatique <em>en Martinique</em>.</h1>
+        <p class="chapo">Dépannage, installation de Starlink, du Wi-Fi et des caméras, cours à domicile, maintenance des entreprises. On vient chez vous, vous passez en agence ou on règle ça à distance. Le prix est annoncé avant l’intervention.</p>
+        <div class="actions">
+          <a class="bt bt-plein" href="devis.html" data-mesure="Devis (ouverture)">Demander un devis gratuit ${ico('fleche')}</a>
+          <a class="bt bt-wa" href="${esc(WA)}" target="_blank" rel="noopener" data-mesure="WhatsApp (ouverture)">${ico('wa')} WhatsApp</a>
+        </div>
+        <ul class="garanties">
+          <li>${ico('ok')} Devis gratuit, sans engagement</li>
+          <li>${ico('ok')} Rendez-vous dès le lendemain</li>
+          <li>${ico('ok')} Dépannage dès ${eur(S('repair').base)}</li>
+        </ul>
+      </div>
+      <aside class="souci" aria-labelledby="souciTitre">
+        <h2 id="souciTitre">Que se passe-t-il ?</h2>
+        <p>Choisissez votre cas, on vous donne le prix et un créneau.</p>
+        <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
+        <ul>${SOUCIS.map(([t, h]) => `<li><a href="${h}" data-mesure="Souci : ${esc(t).slice(0, 30)}">${esc(t)}${ico('fleche')}</a></li>`).join('')}</ul>
+        <p class="autre">Autre chose ? <a href="devis.html">Expliquez-nous votre besoin</a> ou appelez le <a href="tel:${TEL_INT}">${TEL}</a>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="bloc bloc-blanc" id="poles" aria-labelledby="polesTitre">
+    <div class="cadre">
+      <div class="tete">
+        <h2 id="polesTitre">Ce que nous faisons pour vous</h2>
+        <p>Particuliers, commerces et entreprises : un seul interlocuteur pour l’informatique, Internet, la sécurité et le numérique.</p>
+      </div>
+      <div class="poles">
+        ${POLES.map((p, i) => `<article class="pole">
+          <span class="num">${String(i + 1).padStart(2, '0')}</span>
+          <h3><a href="${p.lien}">${esc(p.nom)}</a></h3>
+          <p>${esc(p.txt)}</p>
+          <ul>${p.ex.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+          <p class="prix"><span>${p.prix ? `dès <b>${eur(p.prix)}</b>` : 'Commande en ligne'}</span><span>${p.suite || 'En savoir plus'} →</span></p>
+        </article>`).join('\n        ')}
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" aria-labelledby="etapesTitre">
+    <div class="cadre">
+      <div class="tete">
+        <h2 id="etapesTitre">Comment ça se passe</h2>
+        <p>Pas de surprise sur la facture : vous validez le prix avant que l’on commence.</p>
+      </div>
+      <ol class="etapes">
+        <li><h3>Vous nous dites ce qui ne va pas</h3><p>En ligne en deux minutes, par téléphone ou sur WhatsApp. Une photo aide souvent.</p></li>
+        <li><h3>Vous recevez le prix</h3><p>Main-d’œuvre, matériel et déplacement, ligne par ligne. Gratuit et sans engagement.</p></li>
+        <li><h3>On intervient</h3><p>Chez vous, dans l’une de nos agences ou à distance, au créneau que vous avez choisi.</p></li>
+        <li><h3>Vous gardez le suivi</h3><p>Facture, garantie et historique dans votre espace client. On reste joignables après.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="bloc bloc-blanc" id="tarifs" aria-labelledby="tarifsTitre">
+    <div class="cadre">
+      <div class="tete">
+        <h2 id="tarifsTitre">Des prix clairs, affichés</h2>
+        <p>Les tarifs de départ de nos interventions les plus demandées. Le détail de chaque service est sur la page <a href="services.html">Services et tarifs</a>.</p>
+      </div>
+      <div class="tarifs">
+        <div>
+          <table class="table"><caption>Tarifs de départ</caption><tbody>${TARIFS.map(ligneTarif).join('')}</tbody></table>
+          <p class="note">${esc(CONFIG.mentionPrix)}. Prix de main-d’œuvre ; matériel en plus s’il y en a, toujours indiqué sur le devis.</p>
+        </div>
+        <div class="encart">
+          <h3>Frais de déplacement</h3>
+          <table class="table"><tbody>${Object.entries(ZONES).map(([k, z]) => `<tr><th scope="row">${esc(k === 'agence' ? 'Communes des agences' : 'Zone ' + z.nom)}<small>${esc(ZONE_TXT[k])}</small></th><td>${z.prix ? `<b>${eur(z.prix)}</b>` : '<b>Offert</b>'}</td></tr>`).join('')}</tbody></table>
+          <p>Aller-retour, une fois par intervention. Rien à payer si vous venez en agence ou si on vous aide à distance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" id="agences" aria-labelledby="agencesTitre">
+    <div class="cadre">
+      <div class="tete">
+        <h2 id="agencesTitre">Deux agences, toute l’île</h2>
+        <p>Déposez votre appareil, venez chercher votre commande ou prenez rendez-vous pour une intervention à domicile.</p>
+      </div>
+      <div class="agences">
+        ${Object.values(AGENCES).map(a => `<div class="agence"><h3>${esc(a.nom)}</h3><p class="zone">${esc(a.detail)}</p><dl><dt>Horaires</dt><dd>${horaires}</dd><dt>Téléphone</dt><dd><a href="tel:${TEL_INT}">${esc(a.tel)}</a></dd></dl></div>`).join('')}
+        <div class="agence"><h3>À distance</h3><p class="zone">Partout, sans déplacement</p><dl><dt>Comment</dt><dd>Un lien de télé-assistance sécurisé, vous voyez tout ce que l’on fait.</dd><dt>Email</dt><dd><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></dd></dl></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc bloc-blanc" aria-labelledby="faqTitre">
+    <div class="cadre">
+      <div class="tete"><h2 id="faqTitre">Questions fréquentes</h2><p>Vous ne trouvez pas votre réponse ? Appelez le <a href="tel:${TEL_INT}">${TEL}</a>.</p></div>
+      <div class="faq">${FAQ.map(([q, r], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${r}</p></details>`).join('')}</div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="finalTitre">
+    <div class="cadre">
+      <div><h2 id="finalTitre">Un souci, un projet ? Parlons-en.</h2><p>Du lundi au samedi, par téléphone, WhatsApp ou en ligne.</p></div>
+      <div class="actions">
+        <a class="bt bt-plein" href="devis.html" data-mesure="Devis (bas)">Demander un devis ${ico('fleche')}</a>
+        <a class="bt bt-ligne" href="tel:${TEL_INT}">${ico('tel')} ${TEL}</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied2">
+  <div class="cadre">
+    <div class="pied2-grille">
+      <div>
+        ${logo}
+        <p>Informatique, Internet et numérique pour les particuliers et les entreprises de Martinique.</p>
+        ${RES.length ? `<div class="reseaux2">${RES.map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener me" aria-label="IloTech sur ${k}">${ico(k)}</a>`).join('')}</div>` : ''}
+      </div>
+      <nav aria-label="Services"><h2>Services</h2><ul>
+        <li><a href="depannage-informatique-martinique.html">Dépannage informatique</a></li>
+        <li><a href="installation-starlink-martinique.html">Installation Starlink</a></li>
+        <li><a href="installation-wifi-internet-martinique.html">Internet et Wi-Fi</a></li>
+        <li><a href="installation-camera-surveillance-martinique.html">Caméras de surveillance</a></li>
+        <li><a href="cours-informatique-seniors-martinique.html">Cours d’informatique</a></li>
+        <li><a href="maintenance-informatique-entreprise-martinique.html">Maintenance entreprise</a></li>
+        <li><a href="services.html">Tous les services et tarifs</a></li>
+      </ul></nav>
+      <nav aria-label="IloTech"><h2>IloTech</h2><ul>
+        <li><a href="devis.html">Devis et rendez-vous</a></li>
+        <li><a href="devis.html#suivi">Suivre une réparation</a></li>
+        <li><a href="espace-client.html">Espace client</a></li>
+        <li><a href="/digital/">Digital et marketing</a></li>
+        <li><a href="boutique.html">Boutique</a></li>
+        <li><a href="conseils.html">Conseils et guides</a></li>
+      </ul></nav>
+      <div><h2>Contact</h2><ul>
+        <li><a href="tel:${TEL_INT}">${TEL}</a></li>
+        <li><a href="${esc(WA)}" target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><a href="mailto:${esc(CONFIG.email)}">${esc(CONFIG.email)}</a></li>
+        <li>Agences à Ducos et au Robert</li>
+      </ul></div>
+    </div>
+    <div class="pied2-bas">
+      <span>© ${new Date().getFullYear()} ${esc(ENTREPRISE.nomCommercial)} · ${esc(ENTREPRISE.exploitant)} · SIRET ${esc(ENTREPRISE.siret)}</span>
+      <span><a href="mentions-legales.html">Mentions légales</a> · <a href="cgv.html">CGV</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="credits-photos.html">Crédits</a></span>
+    </div>
+  </div>
+</footer>
+<script src="config.js?v=1" defer></script>
+<script src="mesure.js?v=2" defer></script>
+<script src="/appli.js?v=2" defer></script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(dir, 'index.html'), html);
+console.log('écrit index.html (' + html.length + ' octets), site.css?v=' + V);
