@@ -16,7 +16,7 @@ const UNIVERS = [
 const universDe = h => UNIVERS.find(([, r]) => r.test(h));
 // registre lu dans la base (statut, ouverture par territoire) ; repli si la base ne répond pas.
 // BASE_V2 : la base a reçu univers.sql, move.sql et food.sql à jour (sinon les fonctions qui en dépendent restent masquées)
-let REGISTRE = null, BASE_V2 = false, BOUTIQUES = false, PROD_V1 = false, PAY2 = false, MAISON24 = false;   // PROD_V1 : production.sql installé (paiements, conditions acceptées, espace livreur, carte live) ; PAY2 : paiement2.sql (carte réservée puis débitée à l'acceptation) ; MAISON24 : maison_h24.sql (plats maison 24 h/24)
+let REGISTRE = null, BASE_V2 = false, BOUTIQUES = false, PROD_V1 = false, PAY2 = false, MAISON24 = false, PROCHE = false;   // PROD_V1 : production.sql installé (paiements, conditions acceptées, espace livreur, carte live) ; PAY2 : paiement2.sql (carte réservée puis débitée à l'acceptation) ; MAISON24 : maison_h24.sql (plats maison 24 h/24)
 // minuteries partagées entre les univers, déclarées ici pour rester accessibles avant le chargement différé de food.js et move.js (quitter() les arrête)
 let suivi = null, minuterie = null, suiviGps = null;
 // LANC : mode lancement (lancement.sql, woulib_lancement()) : { maison, restaurants, courses, commerce, colis, mobility, maison_id }.
@@ -34,14 +34,14 @@ async function chargerRegistre() {
   if (REGISTRE) return REGISTRE;
   try {
     // les trois requêtes partent ensemble (pas de chaîne au démarrage) ; la dernière dit si boutique.sql est installé
-    const [u, t, bq, pv, lanc, p2, m24] = await Promise.all([q(sb.from('univers').select('*').order('ordre')), q(sb.from('univers_territoires').select('univers, territoire, actif, parametres')),
+    const [u, t, bq, pv, lanc, p2, m24, pr] = await Promise.all([q(sb.from('univers').select('*').order('ordre')), q(sb.from('univers_territoires').select('univers, territoire, actif, parametres')),
       q(sb.from('restaurants').select('genre').limit(1)).then(() => true, () => false), q(sb.rpc('woulib_production_version')).then(() => true, () => false),
-      q(sb.rpc('woulib_lancement')).then(r => r || null, () => null), q(sb.rpc('woulib_paiement2_version')).then(() => true, () => false), q(sb.rpc('woulib_maison_h24_version')).then(() => true, () => false)]);
+      q(sb.rpc('woulib_lancement')).then(r => r || null, () => null), q(sb.rpc('woulib_paiement2_version')).then(() => true, () => false), q(sb.rpc('woulib_maison_h24_version')).then(() => true, () => false), q(sb.rpc('woulib_proche_version')).then(v => Number(v) >= 1, () => false)]);
     const avant = JSON.stringify(LANC); LANC = lanc; try { localStorage.setItem('wl-lanc', JSON.stringify(lanc)); } catch (e) { /* stockage plein ou bloqué */ }
     if (avant !== JSON.stringify(lanc) && typeof nav === 'function') nav();   // la barre du bas suit le réglage
     REGISTRE = u.filter(x => x.statut !== 'masque').map(x => ({ ...x, fermes: t.filter(y => y.univers === x.code && !y.actif).map(y => y.territoire),
       reglages: Object.fromEntries(t.filter(y => y.univers === x.code && y.parametres).map(y => [y.territoire, y.parametres])) })); BASE_V2 = true;
-    BOUTIQUES = bq; PROD_V1 = pv; PAY2 = pv && p2; MAISON24 = m24;
+    BOUTIQUES = bq; PROD_V1 = pv; PAY2 = pv && p2; MAISON24 = m24; PROCHE = pr;   // PROCHE : proche.sql installé (« Pour un proche »), sinon tout reste caché
   } catch (e) { REGISTRE = REPLI; }
   return REGISTRE;
 }
@@ -115,7 +115,7 @@ function ongletWoolib(h) {
   return '#/';
 }
 // fichiers chargés à la première ouverture (différés) : chaque univers charge d'abord ses dépendances communes (lancement, production, preuves), puis son code, dans l'ordre.
-const DF_LAN = 'lancement.js?v=3', DF_PROD = 'production.js?v=6', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=28', DF_MOVE = 'move.js?v=28', DF_EXPRESS = 'express.js?v=18';
+const DF_LAN = 'lancement.js?v=3', DF_PROD = 'production.js?v=6', DF_PREU = 'preuves.js?v=1', DF_FOOD = 'food.js?v=29', DF_MOVE = 'move.js?v=28', DF_EXPRESS = 'express.js?v=18';
 const MOD_FOOD = [DF_LAN, DF_PROD, DF_PREU, DF_FOOD];
 const MOD_MOVE = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE];
 const MOD_EXPRESS = [DF_LAN, DF_PROD, DF_PREU, DF_MOVE, DF_EXPRESS];   // Express réutilise roles() et lienGps() de Move
@@ -158,8 +158,8 @@ const APP = {
     livreur: MOD_MOVE, covoiturage: MOD_MOVE,
     express: MOD_EXPRESS, colis: MOD_EXPRESS,
     bientot: [DF_LAN], lancement: [DF_LAN],
-    pro: [...MOD_FOOD, 'pro.js?v=5'], recherche: [...MOD_FOOD, 'recherche.js?v=3'],
-    gps: 'gps.js?v=7', telephone: 'telephone.js?v=2', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=6'
+    pro: [...MOD_FOOD, 'pro.js?v=6'], recherche: [...MOD_FOOD, 'recherche.js?v=3'],
+    gps: 'gps.js?v=7', telephone: 'telephone.js?v=2', projets: 'projets.js?v=4', projet: 'projets.js?v=4', assistance: 'compte.js?v=6', proche: 'proche.js?v=1'
   },   // chargés à la première ouverture (l'activité, page d'app.js, charge elle-même les trois univers)
   // bouton retour d'une page ouverte directement (lien partagé) : l'accueil de son univers
   parent: h => { const p = h.split('?')[0], u = universDe(p)?.[3]; return u && u !== p ? u : '#/'; },
@@ -282,7 +282,7 @@ APP.pages.pros = async () => {
 
 // vérification du numéro (commun/telephone.sql, fiche docs/VERIF-TELEPHONE.md) : l'écran #/telephone est dans telephone.js ; l'obligation vient du réglage tel_obligatoire
 // (OFF = seulement un bandeau dans le Profil ; ON = toute page hors compte/aide est détournée vers #/telephone tant que le numéro n'est pas vérifié, donc avant commande, course et colis)
-const TEL_LIBRES = ['telephone', 'compte', 'assistance', 'notifs', 'bienvenue', 'pros', 'espace-pro', 'admin', 'lancement', 'bientot'];
+const TEL_LIBRES = ['proche', 'telephone', 'compte', 'assistance', 'notifs', 'bienvenue', 'pros', 'espace-pro', 'admin', 'lancement', 'bientot'];
 const telVerifie = () => !!contact?.telephone_verifie_le;
 APP.garde = async parts => {
   if (!moi || telVerifie() || TEL_LIBRES.includes(parts[0] || '')) return null;

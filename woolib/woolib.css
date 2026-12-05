@@ -1310,6 +1310,20 @@ h1,h2,h3,.wrap h1,.wrap h2{letter-spacing:-.02em}
 .raccourcis-c .rac-c+.rac-c{border-top:1px solid var(--ligne)!important}
 .raccourcis-c .rac-c b{flex:1;font-size:16px}.raccourcis-c .rac-c::after{content:"›";font-size:24px;color:var(--texte-2)}
 
+/* « Pour un proche » (04/12) : interrupteur et champs du panier, bloc du suivi, page publique, carte discrète de l'Accueil */
+.proche{display:grid;gap:10px;padding:12px;border:1px solid var(--ligne);border-radius:14px;background:var(--surface,#fff)}
+.proche[hidden],.proche-champs[hidden],.proche-paie[hidden]{display:none}
+.proche-champs{display:grid;gap:10px}
+#fCmd .proche-sw{display:flex;flex-direction:row;gap:12px;align-items:center;cursor:pointer;min-height:44px}
+#fCmd .proche-sw input{width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--lagon-fonce,#0e7490)}
+#fCmd .proche-sw span{display:grid;gap:2px}#fCmd .proche-sw small{color:var(--muted,#6b7280);font-weight:500}
+.proche-suivi{display:grid;gap:10px;margin:0 0 12px}.proche-suivi .btn{justify-self:start}
+.kb-proche{margin:6px 0;padding:8px 10px;border-radius:10px;background:#fff4e5;border:1px solid #f5c26b;font-size:15px}
+.proche-pub{padding-top:22px;padding-bottom:30px}.proche-mot{margin:14px 0}
+.ac-proche{display:flex;gap:12px;align-items:center;margin:14px 0 0;padding:12px 14px;border:1px dashed var(--ligne);border-radius:14px;color:var(--encre);text-decoration:none;min-height:56px}
+.ac-proche-t{display:grid;flex:1;gap:2px}.ac-proche-t small{color:var(--muted,#6b7280)}
+.ac-proche svg{width:18px;height:18px}
+
 /* Woolib refonte lot 3 (Food) : parcours repas façon Uber Eats / Deliveroo. Chargé après theme.css : ne s'appuie que sur les jetons (clair et sombre). */
 /* ---- apparition en cascade et micro-animations (coupées si l'appareil demande moins de mouvement) */
 @keyframes fd-monte{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}

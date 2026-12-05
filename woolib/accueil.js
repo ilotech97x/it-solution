@@ -108,6 +108,7 @@ APP.pages[''] = async () => {
     <a class="ac-rch" href="#/recherche" aria-label="Rechercher : un plat, une boutique, un trajet">${ICO.recherche}<span>Un plat, une boutique, un trajet…</span></a>
     <div id="enCours"></div>
     <nav class="ac-tuiles" id="acTuiles" aria-label="Les services Woolib">${signature}</nav>
+    <div id="acProche"></div>
     <section class="ac-bloc" id="acUne" aria-busy="true" aria-label="À la une"><span class="sq ac-sq-t"></span><span class="sq ac-sq-une"></span></section>
     ${moi ? '<section class="ac-bloc" id="acEncore" aria-busy="true" aria-label="Commander à nouveau"><span class="sq ac-sq-t"></span><span class="sq ac-sq-l"></span></section>' : ''}
     <div class="ac-bloc">${blocInstallation()}</div></div>`);
@@ -115,12 +116,17 @@ APP.pages[''] = async () => {
   $('#app').onclick = e => {
     if (e.target.closest('[data-livrer]')) return feuilleLivrer();
     const p = e.target.closest('[data-point]'); if (p) { const s = $('#acPiste')?.children[+p.dataset.point]; s?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'start', block: 'nearest' }); return; }
+    if (e.target.closest('[data-proche]')) { try { sessionStorage.setItem('wl-pour-proche', '1'); } catch (x) { /* stockage indisponible */ } terrPrefere('Martinique'); return; }   // le lien #/manger s'ouvre ensuite : « C'est pour un proche » est pré-coché (food.js)
     const b = e.target.closest('[data-encore]'); if (b) chargerScript(MOD_FOOD).then(() => recommander(b.dataset.encore, b.dataset.resto)).catch(err => toast(erreur(err), true));
   };
   // après le premier affichage : le réglage du lancement (tuiles « Bientôt »), puis les blocs de données
   const dep = chargerScript(MOD_FOOD);   // aides de Food (ouverture, photos, cuisines) : une seule fois, partagées par les deux blocs
   dep.catch(() => { $('#acUne')?.remove(); $('#acEncore')?.remove(); });
-  chargerRegistre().then(() => { const z = $('#acTuiles'); if (z && tuilesHtml(false) !== signature) z.innerHTML = tuilesHtml(true); }).catch(() => {});
+  chargerRegistre().then(() => {
+    const z = $('#acTuiles'); if (z && tuilesHtml(false) !== signature) z.innerHTML = tuilesHtml(true);
+    // 04/12 : carte discrète « Pour un proche » (cachée tant que proche.sql n'est pas installé, et si Manger est fermé)
+    const pz = $('#acProche'); if (pz && PROCHE && (m => m && etatService(m, 'Martinique') === 'ouvert')(SERVICES_WL.find(s => s[0] === 'manger'))) pz.innerHTML = `<a class="ac-proche" href="#/manger" data-proche><span aria-hidden="true">💌</span><span class="ac-proche-t"><b>Faire livrer un proche en Martinique</b><small>Vous commandez et payez d’où vous êtes, il reçoit chez lui.</small></span><span aria-hidden="true">${ICO.droite}</span></a>`;
+  }).catch(() => {});
   blocUne(terr, dep).catch(() => $('#acUne')?.remove());
   if (moi) {
     blocEncore(dep).catch(() => $('#acEncore')?.remove());

@@ -286,6 +286,7 @@ async function pageCommandesPro(rid) {
       : '<span class="petit">Recherche d’un livreur Woolib…</span>';
     const carteC = c => { const v = lvDe(c), bq = bqDe(c), actions = ACTIONS_CMD(c, bq, !!v); return `<article class="kb-carte ${c.statut === 'envoyee' ? 'nouvelle' : ''}">
       <div class="kb-t"><b>n° ${esc(c.id.slice(0, 6).toUpperCase())} · ${esc(c.client_nom)}</b><span>${esc(heure(c.created_at))}</span></div>
+      ${c.pour_proche ? `<p class="kb-proche"><b>Pour : ${esc(c.proche_nom)}</b> · <a href="tel:${esc(c.proche_tel)}">${esc(c.proche_tel)}</a>${c.proche_paie ? ' · paie à la livraison' : ''}${c.proche_mot ? `<br><span class="petit">Mot : ${esc(c.proche_mot)}</span>` : ''}</p>` : ''}
       ${c.statut === 'acceptee' ? tag(ST_CMD.acceptee) : ''}${c.pour_heure ? `<span class="tag att">⏰ Pour ${esc(jourHeure(c.pour_heure))}</span>` : ''}${c.majeur ? '<span class="tag ko">18+ : contrôlez une pièce d’identité à la remise</span>' : ''}
       <ul class="kb-l">${c.commande_lignes.map(x => `<li><b>${x.quantite} ×</b> ${esc(x.nom)}${x.options ? ` <span class="muted">· ${esc(x.options)}</span>` : ''}${x.note ? ` <i>(${esc(x.note)})</i>` : ''}</li>`).join('')}</ul>${c.note ? `<p class="petit">Note : ${esc(c.note)}</p>` : ''}
       <div class="kb-m"><span class="kb-mode ${c.mode === 'livraison' ? 'liv' : 'emp'}">${c.mode === 'livraison' ? 'Livraison' : 'À emporter'}</span><b>${eur(c.total)}</b></div>

@@ -392,8 +392,8 @@ APP.pages.resto = async id => {
     <aside id="panneauCmd" aria-label="Mon panier"><div class="panier colle" id="panier"><div class="panier-t"><h2>Mon panier</h2>
       <button type="button" class="btn btn-s fermer-panier" data-fermer-panier>Retour à la carte</button></div><div id="lignes"></div>
       ${r.livraison && r.emporter ? `<div class="seg" role="group" aria-label="Livraison ou retrait"><button type="button" data-mode="livraison">Livraison</button><button type="button" data-mode="emporter">À emporter</button></div>` : `<p class="petit muted">${r.livraison ? 'Livraison uniquement' : 'À emporter uniquement'}</p>`}
-      <form class="f fd-pay" id="fCmd"><h3 class="fd-s"><i>1</i>${bq ? 'Livraison ou retrait' : 'Où et quand'}</h3><div id="adresse" class="carte-adr"></div>
-        <label>Téléphone<input name="telephone" type="tel" required pattern="[0-9 +]{6,20}" value="${esc(contact?.telephone || '')}" autocomplete="tel"></label>
+      <form class="f fd-pay" id="fCmd"><h3 class="fd-s"><i>1</i>${bq ? 'Livraison ou retrait' : 'Où et quand'}</h3><div id="adresse" class="carte-adr"></div><div id="procheZone" class="proche" hidden></div>
+        <label id="telVous">Téléphone<input name="telephone" type="tel" required pattern="[0-9 +]{6,20}" value="${esc(contact?.telephone || '')}" autocomplete="tel"></label>
         ${programmable ? `<p class="petit" style="margin:0"><b>⏰ Fermé en ce moment${etat.texte ? ' (' + esc(etat.texte) + ')' : ''}</b> : programmez votre commande.</p>` : ''}
         <div id="pourboire"></div>
         <details class="plus-options ligne-depl" ${programmable ? 'open' : ''}><summary>Code promo, message, programmer</summary>
@@ -410,6 +410,7 @@ APP.pages.resto = async id => {
   const majAdresse = () => {
     adrSaisie = $('#fCmd')?.adresse?.value ?? adrSaisie;
     document.querySelector('.pai')?.setAttribute('data-mode', mode); if (mode === 'emporter' && document.querySelector('.pai [value=carte_livreur]:checked')) document.querySelector('.pai [value=especes]').checked = true;
+    majProche();
     $('#adresse').innerHTML = mode === 'livraison' ? `<span class="carte-adr-t">${ICO.pin}<b>Livraison à</b></span><label>Adresse de livraison<input name="adresse" required maxlength="300" autocomplete="street-address" value="${esc(adrSaisie ?? adrAccueil())}"></label>
       <label>Ville<input name="commune" required maxlength="60" list="villesK" value="${esc(r.communes_livrees.length === 1 ? r.communes_livrees[0] : r.commune)}"></label>
       <datalist id="villesK">${(r.communes_livrees.length ? r.communes_livrees : TERRITOIRES[r.territoire]?.villes || []).map(v => `<option value="${esc(v)}">`).join('')}</datalist>
@@ -511,7 +512,35 @@ APP.pages.resto = async id => {
     if (t) { tip = Number(t.dataset.tip); majPanier(); }
   });
   document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; majAdresse(); majPanier(); }));
+  // « Pour un proche » (proche.sql, drapeau PROCHE) : interrupteur + champs, adresse = celle du proche, carte en ligne proposée en premier
+  const majProche = () => {
+    const z = $('#procheZone'), f = $('#fCmd'); if (!z || !PROCHE) return;
+    z.hidden = mode !== 'livraison'; if (z.hidden) return;
+    if (!z.innerHTML) {
+      z.innerHTML = `<label class="proche-sw"><input type="checkbox" name="pourProche" role="switch"><span><b>C’est pour un proche</b><small>Vous commandez, votre proche est livré en Martinique</small></span></label>
+        <div class="proche-champs" hidden><p class="petit" style="margin:0"><b>Indiquez l’adresse et la ville de votre proche</b> dans les cases « Livraison à », pas la vôtre.</p>
+          <label>Nom du proche<input name="procheNom" maxlength="60" autocomplete="off"></label>
+          <label>Téléphone du proche<input name="procheTel" type="tel" pattern="[0-9 +]{6,20}" autocomplete="off"></label>
+          <label>Petit mot, facultatif<input name="procheMot" maxlength="200" placeholder="Bon appétit, je pense à vous"></label>
+          <p class="petit muted" id="procheInfo" style="margin:0"></p>
+          <label class="proche-sw proche-paie"><input type="checkbox" name="procheParie"><span><b>Mon proche paie à la livraison</b><small>Sinon vous payez par carte, il n’a rien à régler</small></span></label></div>`;
+    }
+    const on = f.pourProche.checked, c = z.querySelector('.proche-champs'), pai = document.querySelector('.pai'), carte = pai?.querySelector('input[value=en_ligne]');
+    c.hidden = !on; f.procheNom.required = f.procheTel.required = on;
+    $('#telVous').firstChild.textContent = on ? 'Votre téléphone' : 'Téléphone';
+    const carteOk = !!carte && !carte.disabled;   // sans carte enregistrée (ou paiement en ligne fermé), le proche règle à la livraison
+    const paie = !on ? true : f.procheParie.checked || (!!pai && !carte) || !PROD_V1;
+    z.querySelector('.proche-paie').hidden = !on || !carte || !PROD_V1;
+    $('#procheInfo').textContent = on && !carte ? 'Le paiement par carte n’est pas encore ouvert : votre proche règle à la livraison.' : on && carte && !carteOk && !f.procheParie.checked ? 'Enregistrez votre carte plus bas, ou cochez « Mon proche paie à la livraison ».' : '';
+    pai?.querySelectorAll('.pai-o').forEach(l => { const v = l.querySelector('input').value; l.hidden = on && !paie && v !== 'en_ligne'; });
+    const cour = pai?.querySelector('input:checked');
+    if (on && !paie && carteOk && cour?.value !== 'en_ligne') carte.checked = true;
+    else if (cour?.closest('.pai-o')?.hidden) pai.querySelector('input[value=especes]').checked = true;
+  };
+  $('#fCmd').addEventListener('change', e => { if (['pourProche', 'procheParie', 'paiement'].includes(e.target.name)) { try { if (e.target.name === 'pourProche') sessionStorage.setItem('wl-pour-proche', e.target.checked ? '1' : ''); } catch (x) { /* stockage indisponible */ } majProche(); } });
+  if (PROCHE && $('#procheZone')) { new MutationObserver(majProche).observe($('#fCmd'), { subtree: true, attributes: true, attributeFilter: ['disabled'] }); }   // la carte enregistrée est cherchée après l'affichage
   majAdresse(); majPanier();
+  try { if (PROCHE && mode === 'livraison' && sessionStorage.getItem('wl-pour-proche') === '1') { majProche(); $('#fCmd').pourProche.checked = true; majProche(); } } catch (e) { /* stockage indisponible */ }   // venu de la carte « Faire livrer un proche » de l'Accueil
   if (param().panier && Object.keys(cart).length && matchMedia('(max-width: 900px)').matches) panneau(true);   // arrivé depuis « Valider mon panier »
   const vise = param().plat && $('#p-' + param().plat);   // arrivé depuis « Plats du moment » : le plat est montré, son choix ouvert s'il en a
   if (vise) { vise.scrollIntoView({ block: 'center' }); vise.classList.add('eclaire'); const pv = platDe(param().plat); if (pv && aOptions(pv) && commandable && !finArticle(pv)) choisir(pv); }
@@ -543,8 +572,14 @@ APP.pages.resto = async id => {
     try {
       // position de l'adresse pour guider le livreur (facultative : la commande part même si la recherche échoue)
       const pos = mode === 'livraison' ? (await geocoder(`${d.adresse}, ${d.commune}`, r.territoire).catch(() => []))[0] : null;
+      const pr = PROCHE && mode === 'livraison' && d.pourProche ? { nom: (d.procheNom || '').trim(), tel: (d.procheTel || '').trim() } : null;
+      if (pr && (pr.nom.length < 2 || pr.tel.length < 6)) { b.disabled = false; return erreurSous('erreurCmd', 'Indiquez le nom et le téléphone de votre proche.'); }
       const c = await q(sb.rpc('passer_commande', { resto: id, mode_cmd: mode, lignes, adresse_cmd: d.adresse || null, commune_cmd: d.commune || null, telephone_cmd: d.telephone.trim(), note_cmd: d.note || null,
         lat_cmd: pos?.lat ?? null, lng_cmd: pos?.lng ?? null, heure_cmd: d.heure ? localVersUTC(d.heure, fuseauR) : null, code_cmd: codeOk, ...(BASE_V2 ? { pourboire_cmd: mode === 'livraison' && tip ? tip : null } : {}), ...(alcoolV2() ? { majeur_cmd: !!d.majeur } : {}) }));
+      if (pr) {   // juste après la commande, avant qu'elle soit acceptée ; si le serveur refuse, la commande est annulée (rien ne part au restaurant)
+        try { await q(sb.rpc('commande_pour_proche', { cid: c.id, nom: pr.nom, tel: pr.tel, mot: (d.procheMot || '').trim() || null, proche_paie_cmd: d.paiement !== 'en_ligne' })); }
+        catch (err) { await q(sb.rpc('changer_commande', { cmd: c.id, nouveau: 'annulee' })).catch(() => {}); throw err; }
+      }
       let enLigne = false; if (PROD_V1) { try { enLigne = await appliquerPaiement('commande', c.id, d); } catch (err) { toast(erreur(err), true); } }
       cart = {}; panier.ecrire(id, cart); oublier('resto'); oublier('acc-'); if (enLigne) return;
       toast(`Commande envoyée à ${r.nom}. ${bq ? 'La boutique' : 'Le restaurant'} doit l’accepter : vous serez prévenu ici.`); aller('#/suivi/' + c.id);
@@ -555,6 +590,11 @@ APP.pages.resto = async id => {
 };
 
 // ---------------------------------------------------------------- suivi et historique (client)
+// « Pour un proche » : lien de suivi public (sans compte) et message WhatsApp pré-rempli ; le proche n'a rien à installer
+const lienProche = c => `${location.origin}${location.pathname}#/proche/${c.jeton_suivi}`;
+const blocProche = c => `<div class="panneau proche-suivi"><p style="margin:0"><b>Pour : ${esc(c.proche_nom)}</b> · ${esc(c.proche_tel)}${c.proche_paie ? '<br><span class="petit">Votre proche paie à la livraison.</span>' : ''}</p>
+  ${c.jeton_suivi && !['refusee', 'annulee', 'livree'].includes(c.statut) ? `<a class="btn btn-sec btn-wa" href="${wa(c.proche_tel, `${c.proche_mot ? c.proche_mot + '\n\n' : ''}Je vous ai fait livrer une commande avec Woolib. Suivez la livraison ici : ${lienProche(c)}`)}" target="_blank" rel="noopener">Prévenir mon proche sur WhatsApp</a>` : ''}</div>`;
+
 APP.pages.suivi = async id => {
   if (!exigeCompte()) return;
   await chargerRegistre();
@@ -581,6 +621,7 @@ APP.pages.suivi = async id => {
       ${lv && !fini && lv.statut !== 'livree' ? '<div id="carteLv" class="suivi-carte" role="img" aria-label="Carte de la livraison"></div>' : ''}
       <div class="wrap suivi-corps"><a href="#/activite?f=repas" class="petit">← Mon activité</a>
         <span class="px">Commande ${esc(c.id.slice(0, 6).toUpperCase())} · ${esc(jourHeure(c.created_at))}</span><h1>${esc(c.restaurants?.nom || '')}</h1>
+        ${PROCHE && c.pour_proche ? blocProche(c) : ''}
         ${fini ? `<div class="verdict ko"><big>${c.statut === 'refusee' ? '😕' : '❌'}</big>Commande ${c.statut === 'refusee' ? 'refusée par le restaurant' : 'annulée'}</div>`
           : `<p class="suivi-grand" aria-live="polite">${grand}</p>${minPrevues > 0 ? `<p class="muted petit" style="margin:-6px 0 10px">Délai annoncé par ${esc(c.restaurants?.nom || 'le restaurant')} : ${c.restaurants.delai_min} min.</p>` : ''}
             <ol class="frise frise-5" aria-label="Étapes de la commande" style="--fait:${iF}">${FRISE.map(([, t, ic], i) => `<li class="${i < iF || (i === iF && iF === 4) ? 'faite' : i === iF ? 'actuelle' : ''}" ${i === iF ? 'aria-current="step"' : ''}><span class="f-pt">${i < iF || (i === iF && iF === 4) ? '✓' : i === iF ? UIF.ic(ic, 16) : ''}</span><span class="f-t">${t}</span></li>`).join('')}</ol>`}
