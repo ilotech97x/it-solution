@@ -262,11 +262,17 @@ html[data-sens] #app>*{animation:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lkn{max-width:760px;margin:0 auto;padding-top:8px;display:grid;gap:16px}
 .lkn h1{margin:0;font-size:26px}.lkn h2{font-size:18px;margin:0 0 8px}.lkn .petit{font-size:14px}
-.bas{grid-template-columns:repeat(3,minmax(0,1fr))}   /* trois onglets : Services, Espace, Profil/Connexion */
+.bas{grid-template-columns:repeat(4,minmax(0,1fr))}   /* quatre onglets : Maison, Personnes, Espace, Profil/Connexion */
 /* accueil */
 .hero-lkn{display:grid;gap:10px}.hero-lkn .eyebrow{margin:0;font:800 12px/1.4 var(--police);letter-spacing:.12em;text-transform:uppercase;color:var(--texte-2)}
 .hero-lkn h1{margin:0;font-size:clamp(28px,6vw,40px)}.hero-lkn h1 em{font-style:normal;color:var(--marque)}
 .hero-lkn .chapo{margin:0;color:var(--texte-2);font-size:17px}
+/* héros d'un univers (une page par univers : maison / personnes) */
+.hero-univ{padding:20px;border-radius:var(--r-carte);background:linear-gradient(150deg,var(--action-doux) 0%,var(--surface) 72%)}
+.hero-univ.hero-moun{background:linear-gradient(150deg,var(--lagon-doux) 0%,var(--surface) 72%)}
+.hero-univ h1{display:flex;align-items:center;gap:12px}
+.hero-ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:28px;line-height:1;background:var(--action)}
+.hero-moun .hero-ico{background:var(--lagon)}
 /* deux univers : maison (orange) / personnes (vert) */
 .univers{display:grid;gap:12px;margin-top:6px}
 .univ{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1.5px solid var(--ligne);border-radius:var(--r-carte);

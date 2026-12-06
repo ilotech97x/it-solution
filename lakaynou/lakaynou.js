@@ -9,17 +9,20 @@ const APP = {
   accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que les prestataires puissent vous joindre',
   texteConnexion: 'Un seul compte pour La Kay Nou, Woolib, EventPass, Sousou et Kaz An Nou.',
   sansInscription: false,
-  menu: () => [], pages: {}, racines: ['#/', '#/espace'],
-  enteteRail: () => '<a class="rail-logo" href="#/" aria-label="La Kay Nou, accueil">La Kay Nou</a>',
-  menuBas: () => [['#/', APP.icones().maison, 'Services'], ['#/espace', APP.icones().espace, 'Espace'],
+  menu: () => [], pages: {}, racines: ['#/', '#/maison', '#/personnes', '#/espace'],
+  enteteRail: () => '<a class="rail-logo" href="#/maison" aria-label="La Kay Nou, accueil">La Kay Nou</a>',
+  menuBas: () => [['#/maison', APP.icones().maison, 'Maison'], ['#/personnes', APP.icones().coeur, 'Personnes'],
+    ['#/espace', APP.icones().espace, 'Espace'],
     [moi ? '#/compte' : '#/connexion', APP.icones().compte, moi ? 'Profil' : 'Connexion']],
   ongletDe: h => {
     const p = h.split('?')[0];
+    if (p === '#/maison') return '#/maison';
+    if (p === '#/personnes') return '#/personnes';
     if (p === '#/espace') return '#/espace';
     if (/^#\/(compte|connexion|inscription)/.test(p)) return moi ? '#/compte' : '#/connexion';
-    return '#/';
+    return '#/maison';
   },
-  parent: () => '#/'
+  parent: () => '#/maison'
 };
 
 (() => {
@@ -75,7 +78,7 @@ const APP = {
       <div class="svc-haut"><span class="svc-ico" aria-hidden="true">${ICONES_SERVICE[s[0]] || '✨'}</span><span class="pill ${vert ? 'vert' : ''}">${esc(s[1])}</span></div>
       <h3>${esc(s[0])}</h3><p class="muted">${esc(s[2])}</p><div class="prix">${prix(s[3])} <small>/ heure indicative</small></div>
       ${moi ? `<button class="btn btn-p btn-s" data-demander="${esc(s[0])}">Demander ce service</button>`
-        : `<a class="btn btn-sec btn-s" href="#/connexion?retour=${encodeURIComponent('#/')}">Se connecter pour réserver</a>`}</article>`;
+        : `<a class="btn btn-sec btn-s" href="#/connexion?retour=${encodeURIComponent(location.hash || '#/maison')}">Se connecter pour réserver</a>`}</article>`;
   };
 
   function demander(service) {
@@ -105,30 +108,29 @@ const APP = {
     });
   }
 
-  async function accueil() {
+  // la racine (« #/ ») mène à l'univers maison ; les deux univers sont désormais deux pages séparées
+  function accueil() { rediriger('#/maison'); }
+
+  async function pageUnivers(cat) {
     if (!await ouvert()) return prochainement();
-    const groupes = [
-      ['POU KAZ LA', 'Pour la maison', 'Ménage, grand nettoyage, repassage, jardinage, petit bricolage et lavage auto.', '🏠', 'univ-maison', 'cat-kaz-la'],
-      ['POU MOUN AN', 'Pour les personnes', 'Visite de compagnie, accompagnement de rendez-vous et aide aux courses.', '❤️', 'univ-moun', 'cat-moun-an']
-    ];
+    const moun = cat === 'POU MOUN AN';
+    const liste = SERVICES.filter(s => s[1] === cat);
+    const t = moun
+      ? { titre: 'Pour les personnes', phrase: 'Visite de compagnie, accompagnement de rendez-vous et aide aux courses : une présence de proximité pour un proche.', ico: '❤️', cls: 'hero-moun' }
+      : { titre: 'Pour la maison', phrase: 'Ménage, grand nettoyage, repassage, jardinage, petit bricolage et lavage auto : votre logement entre de bonnes mains.', ico: '🏠', cls: 'hero-maison' };
     vue(`<div class="wrap lkn">
-      <section class="hero-lkn"><p class="eyebrow">LA MAISON ET LES PROCHES, ENSEMBLE</p><h1>La vie quotidienne, <em>plus simple</em>.</h1>
-        <p class="chapo">Réservez un service pour votre logement ou organisez une aide de proximité pour un proche.</p>
-        <div class="univers">${groupes.map(([c, t, d, ico, cls, id]) => `<button type="button" class="univ ${cls}" data-defiler="${id}">
-          <span class="univ-ico" aria-hidden="true">${ico}</span>
-          <span class="univ-corps"><span class="pill ${c === 'POU MOUN AN' ? 'vert' : ''}">${esc(c)}</span><strong>${esc(t)}</strong><span class="muted">${esc(d)}</span></span>
-          <span class="univ-fleche" aria-hidden="true">↓</span>
-        </button>`).join('')}</div></section>
+      <section class="hero-lkn hero-univ ${t.cls}">
+        <p class="eyebrow">${esc(cat)}</p>
+        <h1><span class="hero-ico" aria-hidden="true">${t.ico}</span> ${esc(t.titre)}</h1>
+        <p class="chapo">${esc(t.phrase)}</p>
+      </section>
+      <section class="svc-section"><div class="svc-tete"><h2>Nos services ${moun ? 'aux personnes' : 'à domicile'}</h2><p class="muted">${liste.length} service${liste.length > 1 ? 's' : ''} · tarifs indicatifs à l’heure.</p></div><div class="svc-grille">${liste.map(carteService).join('')}</div></section>
       ${NOTICE}
-      <section class="svc-section"><div class="svc-tete"><h2>Les services disponibles</h2><p class="muted">Neuf services, deux univers : votre logement ou un proche à accompagner.</p></div><div class="svc-groupe">
-        ${groupes.map(([c, t, d, ico, cls, id]) => `<div class="svc-bloc" id="${id}"><div class="svc-cat-tete"><span class="svc-cat-ico ${c === 'POU MOUN AN' ? 'vert' : ''}" aria-hidden="true">${ico}</span><h3 class="svc-cat ${c === 'POU MOUN AN' ? 'vert' : ''}">${esc(t)}</h3><span class="svc-cat-nb">${SERVICES.filter(s => s[1] === c).length} services</span></div><div class="svc-grille">${SERVICES.filter(s => s[1] === c).map(carteService).join('')}</div></div>`).join('')}
-      </div></section>
       <section class="panneau presta-appel"><h2>Vous proposez des services à domicile ?</h2><p class="muted" style="margin:0 0 10px">La Kay Nou réunit les demandes des particuliers et les prestataires de proximité. Pour devenir prestataire, écrivez-nous :</p>
         <a class="btn btn-wa" href="${wa(WA, 'Bonjour IloTech, je propose des services à domicile et je voudrais devenir prestataire La Kay Nou.')}" target="_blank" rel="noopener">Contacter IloTech sur WhatsApp</a></section>
       </div>`);
     $('#app').onclick = ev => {
       const b = ev.target.closest('[data-demander]'); if (b) return demander(b.dataset.demander);
-      const u = ev.target.closest('[data-defiler]'); if (u) { const el = document.getElementById(u.dataset.defiler); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
     };
   }
 
@@ -169,8 +171,8 @@ const APP = {
     attente(); const l = await q(sb.rpc('lakaynou_mes_demandes'));
     vue(`<div class="wrap lkn"><h1>Mes demandes</h1>
       ${l.length ? `<div class="liste-d">${l.map(carteDemande).join('')}</div>`
-      : `<div class="vide-etat"><span class="ico">${IC.maison}</span><h3>Aucune demande</h3><p class="muted">Quand vous demandez un service, vous le suivez ici : nouvelle demande, à confirmer, acceptée, en cours, terminée.</p><a class="btn btn-p" href="#/">Voir les services</a></div>`}
-      <a class="btn btn-sec btn-plein" href="#/">Demander un service</a></div>`);
+      : `<div class="vide-etat"><span class="ico">${IC.maison}</span><h3>Aucune demande</h3><p class="muted">Quand vous demandez un service, vous le suivez ici : nouvelle demande, à confirmer, acceptée, en cours, terminée.</p><a class="btn btn-p" href="#/maison">Voir les services</a></div>`}
+      <a class="btn btn-sec btn-plein" href="#/maison">Demander un service</a></div>`);
   }
 
   async function espacePrestataire() {
@@ -224,7 +226,7 @@ const APP = {
     };
   }
 
-  Object.assign(APP.pages, { '': accueil, espace, compte });
+  Object.assign(APP.pages, { '': accueil, maison: () => pageUnivers('POU KAZ LA'), personnes: () => pageUnivers('POU MOUN AN'), espace, compte });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   demarrer();
 })();
