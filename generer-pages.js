@@ -348,15 +348,14 @@ fs.writeFileSync(svcHtml, sh);
 
 // sitemap : pages principales, pages service, guides
 const jour = new Date().toISOString().slice(0, 10);
-const urls = [['', '1.0', 'weekly'], ['services.html', '0.9', 'weekly'], ['devis.html', '0.8', 'monthly'], ...PAGES.map(p => [lien(p), p.nouveau ? '0.9' : '0.8', 'monthly']),
-  ['depannage.html', '0.9', 'weekly'], ['installation.html', '0.9', 'weekly'], ['gaming.html', '0.9', 'weekly'], ['donnees-securite.html', '0.9', 'weekly'], ['cameras-alarmes.html', '0.9', 'weekly'], ['drone-photo.html', '0.9', 'weekly'], ['formation.html', '0.9', 'weekly'], ['entreprises.html', '0.9', 'weekly'], ['conseils.html', '0.7', 'monthly'], ['outils-gratuits.html', '0.6', 'monthly'], ...GUIDES.map(g => [g.slug + '.html', '0.7', 'monthly']), ['plaquette.html', '0.6', 'monthly'], ['fiche-tarifs.html', '0.5', 'monthly'], ['digital/', '0.9', 'weekly'], ['boutique.html', '0.8', 'weekly'], ['evenements/', '0.6', 'weekly'], ['pass/', '0.8', 'daily'], ['espace-client.html', '0.5', 'monthly'], ['woolib/', '0.8', 'daily'], ['emploi/', '0.6', 'weekly'], ['tropik/', '0.6', 'weekly'], ['sousou/', '0.6', 'weekly'], ['nexora/', '0.7', 'weekly']];
+const urls = [['', '1.0', 'weekly'], ['services.html', '0.9', 'weekly'], ...PAGES.map(p => [lien(p), p.nouveau ? '0.9' : '0.8', 'monthly']),
+  ...require('./catalogue.js').CATALOGUE.filter(d => d.sous.length).map(d => [d.lien.slice(1), '0.9', 'weekly']), ['conseils.html', '0.7', 'monthly'], ['outils-gratuits.html', '0.6', 'monthly'], ...GUIDES.map(g => [g.slug + '.html', '0.7', 'monthly']), ['plaquette.html', '0.6', 'monthly'], ['fiche-tarifs.html', '0.5', 'monthly'], ['digital/', '0.9', 'weekly'], ['boutique.html', '0.8', 'weekly'], ['evenements/', '0.6', 'weekly'], ['pass/', '0.8', 'daily'], ['espace-client.html', '0.5', 'monthly'], ['emploi/', '0.6', 'weekly'], ['tropik/', '0.6', 'weekly'], ['nexora/', '0.7', 'weekly']];
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, pr, f]) => `  <url><loc>${SITE}${u}</loc><lastmod>${jour}</lastmod><changefreq>${f}</changefreq><priority>${pr}</priority></url>`).join('\n')}
 </urlset>
 `);
-// liste des pages pour les liens de la page Services
-fs.writeFileSync(path.join(dir, 'pages-seo.js'), `// Généré par generer-pages.js : catégorie -> page dédiée (liens « En savoir plus »)\nconst PAGES_SEO = ${JSON.stringify(Object.fromEntries(PAGES.filter(p => !p.pasDeLienCat).map(p => [p.cat, { url: lien(p), titre: p.h1 }]).reverse()))};\n`);
+// (pages-seo.js retiré le 05/12/2026 avec l'ancien configurateur)
 // llms.txt : présentation du site pour les assistants IA (ChatGPT, Perplexity, Copilot, Gemini)
 fs.writeFileSync(path.join(dir, 'llms.txt'), `# IloTech
 

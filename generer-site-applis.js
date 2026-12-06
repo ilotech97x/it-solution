@@ -26,12 +26,33 @@ const CSP_SUPABASE = "default-src 'self'; script-src 'self' 'unsafe-inline'; sty
   console.log('boutique.html');
 }
 
-// ---------- espace client (page statique, liens légaux gardés par le pied du gabarit) ----------
+// ---------- Mes demandes (espace client) : demandes envoyées depuis cet appareil, suivi par référence, devis et factures ----------
 {
-  ecrire('espace-client.html', { url: 'espace-client.html', titre: 'Espace client | IloTech',
-    desc: 'Votre espace client IloTech : suivre une demande, ouvrir un devis ou une facture, valider vos publications.',
-    csp: CSP_SUPABASE, cssAvant: ['/style.css?v=' + vDe('style.css')], css: '/devis-clair.css?v=' + vDe('devis-clair.css'),
-    corps: lire(path.join(src, 'espace-corps.html')).replace('<main class="doc doc-wide" id="main">', '<main class="doc doc-wide" id="contenu">') });
+  const carte = (h, c, ico, titre, txt) => `<a class="esp-carte" href="${h}" style="--c:${c}"><span class="esp-ico">${G.ico(ico)}</span><span class="esp-txt"><b>${titre}</b><span>${txt}</span></span>${G.ico('fleche')}</a>`;
+  const corps = `<main id="contenu" class="md-page">
+  <div class="cadre">
+    <div class="pn-tete"><h1>Mes demandes</h1><p>Vos demandes de devis et de rendez-vous, et où elles en sont. Aucun compte à créer.</p></div>
+    <div class="md-grille">
+      <section class="md-bloc" aria-labelledby="mdListe"><h2 id="mdListe">Envoyées depuis cet appareil</h2><ul class="md-liste" id="mesDemandes"><li class="md-vide">Chargement…</li></ul></section>
+      <section class="md-bloc" aria-labelledby="mdSuivi"><h2 id="mdSuivi">Suivre une demande</h2>
+        <form class="md-suivi" id="suiviForm" data-endpoint="${esc(G.CONFIG.endpoint)}" data-statuts="${esc(JSON.stringify(G.SUIVI))}">
+          <div class="pn-champ"><label for="sRef">Numéro de suivi</label><input id="sRef" name="ref" autocapitalize="characters" autocomplete="off" placeholder="RDV-261204-AB12" required></div>
+          <div class="pn-champ"><label for="sTel">4 derniers chiffres de votre téléphone</label><input id="sTel" name="tel" inputmode="numeric" maxlength="4" autocomplete="off" required></div>
+          <button class="bt bt-plein" type="submit">Voir où en est ma demande</button>
+        </form>
+        <div id="suiviRes" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="esp-grille">
+      ${carte('/nexora/#/client', '#8067F5', 'document', 'Mon devis ou ma facture', 'Avec la référence et le code d’accès écrits sur votre document : le lire, le signer, suivre les paiements.')}
+      ${carte('/digital/espace/', '#a855f7', 'partage', 'Mon espace Studio', 'Clients du Studio : relire et valider vos publications sur les réseaux sociaux.')}
+      ${carte('/', '#22c55e', 'panier', 'Nouvelle demande', 'Choisissez vos services, puis un devis gratuit ou un rendez-vous.')}
+    </div>
+  </div>
+</main>`;
+  ecrire('espace-client.html', { url: 'espace-client.html', court: 'Mes demandes', titre: 'Mes demandes et suivi | IloTech',
+    desc: 'Vos demandes IloTech : suivre un devis ou un rendez-vous avec votre numéro, ouvrir un devis ou une facture, valider vos publications.',
+    csp: G.CSP_ENVOI, corps });
   console.log('espace-client.html');
 }
 

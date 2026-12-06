@@ -1,26 +1,23 @@
-/* Page d'accueil d'ilo-tech.com (refonte du 05/12/2026).
-   1) Anciens liens de l'outil de devis (/?cat=…, /?svc=…, /#filtre=…, /#suivi) : envoyés vers devis.html, qui les comprend toujours.
-   2) Menu sur téléphone. 3) « Ouvert maintenant » ou prochain horaire d'ouverture, heure de Martinique. */
+/* Script commun du site ilo-tech.com (gabarit unique ; plan du site v3 du 05/12/2026).
+   1) Anciens liens (/?cat=…, /?svc=…, /?panier=…, devis.html…) : envoyés vers le panier unique (panier.html) ou « Mes demandes ».
+   2) Navigation d'appli : flèche Retour, feuille Contact, pastille du panier, menu (ordinateur moyen).
+   3) Panier unique (localStorage « iloPanier ») : sur le côté sur ordinateur, barre résumée au-dessus de la barre du bas sur téléphone.
+   4) Sélecteur : accueil (7 univers + recherche dans tout) et pages d'univers (sous-catégories, recherche limitée à l'univers).
+   5) « Ouvert maintenant » (heure de Martinique), réparation appareil → modèle → panne, suivi d'une demande. */
 (function () {
   'use strict';
-  var q = location.search, h = location.hash;
-  if (/^\/(index\.html)?$/.test(location.pathname) && (/[?&](cat|svc|pole|ref|offre|q)=/.test(q) || /^#(filtre=|suivi|devis|rdv)/.test(h))) { location.replace('/devis.html' + q + h); return; }
+  var q = location.search, h = location.hash, chemin = location.pathname;
+  if (/^\/devis\.html$/.test(chemin)) { location.replace(/^#suivi/.test(h) ? '/espace-client.html' : '/panier.html' + q + (/^#(rdv|devis)$/.test(h) ? h : '')); return; }
+  if (/^\/(index\.html)?$/.test(chemin) && (/[?&](cat|svc|pole|ref|offre|sel|pack|panier)=/.test(q) || /^#(filtre=|suivi|devis|rdv)/.test(h))) {
+    location.replace(/^#suivi/.test(h) || /[?&]ref=/.test(q) ? '/espace-client.html' + q : '/panier.html' + q + (/^#(rdv|devis)$/.test(h) ? h : '')); return;
+  }
 
   document.addEventListener('DOMContentLoaded', function () {
-    var ent = document.getElementById('ent'), bt = ent && ent.querySelector('.burger');
-    if (bt) {
-      bt.addEventListener('click', function () {
-        var ouvert = ent.classList.toggle('ouvert');
-        bt.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
-        bt.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
-      });
-      ent.addEventListener('click', function (e) { if (e.target.closest('.menu a')) { ent.classList.remove('ouvert'); bt.setAttribute('aria-expanded', 'false'); } });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ent.classList.contains('ouvert')) { ent.classList.remove('ouvert'); bt.setAttribute('aria-expanded', 'false'); bt.focus(); } });
-    }
-
+    navigation();
     reparation();
     selecteur();
-    panierBarre();
+    panierVues();
+    mesDemandes();
     var d = document.querySelector('#dispo[data-horaires]');   // sur devis.html, #dispo appartient à app.js
     if (!d) return;
     var H; try { H = JSON.parse(d.getAttribute('data-horaires')); } catch (e) { return; }
@@ -60,20 +57,16 @@
     return {
       lire: lire, prix: prix,
       a: function (id) { return lire().filter(function (x) { return x.id === id; })[0] || null; },
-      ajouter: function (art) { var l = lire().filter(function (x) { return x.id !== art.id && !(art.pk && x.pk); }); l.push(art); ecrire(l); },   // une seule formule par demande
+      ajouter: function (art) { var l = lire().filter(function (x) { return x.id !== art.id && !(art.pk && x.pk) && !(art.ids && art.ids.indexOf(x.id) >= 0); }); l.push(art); ecrire(l); },   // une seule formule par demande ; la formule remplace les services qu'elle contient
       remplacer: function (items) { ecrire(items); },
       retirer: function (id) { ecrire(lire().filter(function (x) { return x.id !== id; })); },
       options: function (id, o) { var l = lire(); l.forEach(function (x) { if (x.id === id) x.o = o; }); ecrire(l); },
       vider: function () { ecrire([]); },
-      totaux: function () { var t = { n: 0, once: 0, mois: 0 }; lire().forEach(function (a) { t.n++; if (a.m) t.mois += prix(a); else t.once += prix(a); }); return t; },
+      totaux: function () { var t = { n: 0, once: 0, mois: 0 }, l = lire(), inc = []; l.forEach(function (a) { if (a.ids) inc = inc.concat(a.ids); }); l.forEach(function (a) { if (!a.pk && inc.indexOf(a.id) >= 0) return; t.n++; if (a.m) t.mois += prix(a); else t.once += prix(a); }); return t; },
       surChangement: function (f) { ecouteurs.push(f); },
       sel: function (avecFormule) { return lire().filter(function (x) { return avecFormule || !x.pk; }).map(function (x) { return x.id + (x.o.length ? ':' + x.o.map(function (o) { return o[0]; }).join('+') : ''); }).join(','); },
-      lien: function (kind) {
-        var l = lire(), app = l.filter(function (x) { return x.app; })[0], pk = l.filter(function (x) { return x.pk; })[0];
-        return '/devis.html?sel=' + this.sel(false) + (pk ? '&pack=' + encodeURIComponent(pk.pk) : '') + '&kind=' + kind
-          + (app ? '&app=' + encodeURIComponent(app.app) + '&panne=' + encodeURIComponent(app.panne || '') : '');
-      },
-      lienPartage: function () { return location.origin + '/?panier=' + encodeURIComponent(this.sel(true)).replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%2B/g, '+'); },
+      lien: function (kind) { return '/panier.html' + (kind ? '?kind=' + kind : ''); },
+      lienPartage: function () { return location.origin + '/panier.html?panier=' + encodeURIComponent(this.sel(true)).replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%2B/g, '+'); },
       message: function () {
         var l = lire(), t = this.totaux();
         return 'Bonjour IloTech, voici ma demande :\n' + l.map(function (a) { return '- ' + a.n + (a.o.length ? ' (' + a.o.map(function (o) { return o[1]; }).join(', ') + ')' : '') + (a.app ? ' [' + a.app + ' : ' + (a.panne || '') + ']' : '') + ' : dès ' + eur(prix(a)) + (a.m ? '/mois' : ''); }).join('\n')
@@ -88,83 +81,125 @@
     return t.once ? 'dès ' + eur(t.once) : 'gratuit';
   };
 
-  /* Barre fixe en bas d'écran dès qu'il y a un article ; le détail s'ouvre en touchant le compteur. Absente de devis.html (l'outil de devis
-     reprend la sélection) et de la boutique (qui a son propre panier). */
-  function panierBarre() {
-    if (/\/(devis|boutique)\.html$/.test(location.pathname)) return;
-    var b = document.createElement('div');
-    b.className = 'panier'; b.id = 'panier'; b.hidden = true;
-    b.innerHTML = '<div class="panier-detail" id="panierDetail" role="region" aria-label="Détail du panier" tabindex="-1" hidden>'
-      + '<div class="panier-tete"><h2>Mon panier</h2><button type="button" class="panier-vider">Vider le panier</button><button type="button" class="panier-fermer" aria-label="Fermer le panier">' + ICO('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></div>'
-      + '<ul class="panier-liste"></ul><p class="panier-totaux"></p>'
-      + '<div class="panier-outils"><a class="bt bt-wa panier-wa" target="_blank" rel="noopener" data-mesure="Panier : WhatsApp" href="#">Envoyer mon panier sur WhatsApp</a><button type="button" class="bt bt-ligne panier-copier">Copier le lien du panier</button></div>'
-      + '<p class="panier-urgence">Urgence : <a href="#" class="panier-appel">appeler maintenant</a></p></div>'
-      + '<div class="panier-barre"><button type="button" class="panier-compteur" aria-expanded="false" aria-controls="panierDetail">' + ICO(PANIER_ICO) + '<span class="panier-txt"></span></button>'
-      + '<a class="bt bt-ligne" data-kind="devis" data-mesure="Panier : devis" href="/devis.html">Devis gratuit</a><a class="bt bt-plein" data-kind="rdv" data-mesure="Panier : rendez-vous" href="/devis.html">Rendez-vous</a></div>'
-      + '<p class="sr" id="panierVoix" aria-live="polite"></p>';
-    document.body.appendChild(b);
-    var det = b.querySelector('.panier-detail'), cpt = b.querySelector('.panier-compteur'), voix = b.querySelector('#panierVoix'), dernier = -1;
-    var ouvrir = function (oui, focus) {
-      det.hidden = !oui; cpt.setAttribute('aria-expanded', oui ? 'true' : 'false');
-      if (oui) det.focus(); else if (focus) cpt.focus();
-      calage();
+  /* ---------- NAVIGATION D'APPLI ---------- */
+  function navigation() {
+    var ent = document.getElementById('ent'), bt = ent && ent.querySelector('.burger');
+    if (bt) {   // menu des univers sur ordinateur moyen (le téléphone a la barre du bas)
+      var fermer = function () { ent.classList.remove('ouvert'); bt.setAttribute('aria-expanded', 'false'); bt.setAttribute('aria-label', 'Ouvrir le menu'); };
+      bt.addEventListener('click', function () { var o = ent.classList.toggle('ouvert'); bt.setAttribute('aria-expanded', o ? 'true' : 'false'); bt.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu'); });
+      ent.addEventListener('click', function (e) { if (e.target.closest('.menu a')) fermer(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ent.classList.contains('ouvert')) { fermer(); bt.focus(); } });
+    }
+    // flèche Retour : la page précédente du site si on en vient, sinon la page parente
+    var r = document.querySelector('[data-retour]');
+    if (r) r.addEventListener('click', function (e) {
+      var ref = document.referrer; if (!ref) return;
+      try { if (new URL(ref).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); } } catch (x) {}
+    });
+    // feuille Contact (barre du bas et en-tête)
+    var f = document.getElementById('contactFeuille');
+    if (f && typeof f.showModal === 'function') {
+      document.addEventListener('click', function (e) { var b = e.target.closest('[data-contact]'); if (b) { e.preventDefault(); f.showModal(); } });
+      f.addEventListener('click', function (e) { if (e.target === f || e.target.closest('[data-fermer]')) f.close(); });
+    } else document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { location.href = 'tel:' + (document.querySelector('.feuille-act a') || {}).href; }); });
+    // la loupe de l'en-tête : sur l'accueil, aller directement au champ de recherche
+    var aller = function () { if (location.hash === '#recherche') { var c = document.getElementById('choixQ'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); } } };
+    window.addEventListener('hashchange', aller); aller();
+  }
+
+  /* ---------- PANIER : pastilles, panier sur le côté (ordinateur), barre résumée (téléphone) ---------- */
+  function panierVues() {
+    var pastilles = document.querySelectorAll('[data-pastille]'), lienPanier = document.querySelector('.ent-panier');
+    var cote = document.getElementById('panierCote'), surPanier = /\/panier\.html$/.test(location.pathname), boutique = /\/boutique\.html$/.test(location.pathname);
+    var mini = null, voix = document.createElement('p'), dernier = -1;
+    voix.className = 'sr'; voix.setAttribute('aria-live', 'polite'); document.body.appendChild(voix);
+    if (!surPanier && !boutique) {
+      mini = document.createElement('a'); mini.className = 'panier-mini'; mini.href = '/panier.html'; mini.hidden = true; mini.setAttribute('data-mesure', 'Panier : barre');
+      mini.innerHTML = ICO(PANIER_ICO) + '<span class="panier-mini-txt"></span><b>Voir le panier</b>' + ICO(FLECHE);
+      document.body.appendChild(mini);
+    }
+    var tel = function () { var a = document.querySelector('a[href^="tel:"]'); return a ? a.getAttribute('href') : ''; };
+    var dessinerCote = function (l, t) {
+      if (!cote) return;
+      if (!l.length) { cote.innerHTML = '<div class="pc-tete"><h2>' + ICO(PANIER_ICO) + ' Mon panier</h2></div><p class="pc-vide">Ajoutez des services avec le bouton <b>Ajouter</b> : ils s’affichent ici, de tous les univers.</p><a class="bt bt-ligne pc-libre" href="/panier.html?kind=devis">Décrire mon besoin sans choisir</a>'; return; }
+      cote.innerHTML = '<div class="pc-tete"><h2>' + ICO(PANIER_ICO) + ' Mon panier <span>(' + t.n + ')</span></h2><button type="button" class="pc-vider">Vider</button></div>'
+        + '<ul class="pc-liste">' + l.map(function (a) {
+          var det = (a.inc ? a.inc.join(' · ') : '') + a.o.map(function (o) { return o[1]; }).join(', ') + (a.app ? (a.o.length ? ' · ' : '') + a.app + ' : ' + (a.panne || '') : '');
+          return '<li><span class="pc-nom">' + ech(a.n) + (det ? '<small>' + ech(det) + '</small>' : '') + '</span><span class="pc-px">' + (a.pk ? '' : 'dès ') + '<b>' + eur(Panier.prix(a)) + '</b>' + (a.m ? '/mois' : '') + '</span>'
+            + '<button type="button" class="pc-retirer" data-id="' + ech(a.id) + '" aria-label="Retirer ' + ech(a.n) + '">' + ICO('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></li>';
+        }).join('') + '</ul>'
+        + '<p class="pc-total">' + (t.once || !t.mois ? '<span>Une fois <b>' + (t.once ? 'dès ' + eur(t.once) : 'gratuit') + '</b></span>' : '') + (t.mois ? '<span>Par mois <b>' + eur(t.mois) + '/mois</b></span>' : '') + '</p>'
+        + '<div class="pc-act"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Panier côté : rendez-vous">Prendre rendez-vous</a><a class="bt bt-ligne" href="/panier.html?kind=devis" data-mesure="Panier côté : devis">Devis gratuit</a></div>'
+        + '<p class="pc-pied"><a href="/panier.html">Voir le panier en détail</a> · <a href="https://wa.me/' + tel().replace(/^tel:\+?/, '') + '?text=' + encodeURIComponent(Panier.message()) + '" target="_blank" rel="noopener">WhatsApp</a></p>';
     };
-    var calage = function () { document.body.style.paddingBottom = b.hidden ? '' : b.querySelector('.panier-barre').offsetHeight + 'px'; };
     var dessiner = function () {
       var l = Panier.lire(), t = Panier.totaux();
-      b.hidden = !l.length;
-      document.body.classList.toggle('a-panier', !!l.length);
-      if (!l.length) { ouvrir(false, false); calage(); dernier = 0; return; }
-      b.querySelector('.panier-txt').textContent = 'Mon panier (' + t.n + ') · ' + texteTotal(t);
-      b.querySelector('[data-kind="devis"]').href = Panier.lien('devis');
-      b.querySelector('[data-kind="rdv"]').href = Panier.lien('rdv');
-      var tel = document.querySelector('a.ent-tel'), num = tel ? tel.getAttribute('href').replace(/^tel:\+?/, '') : '';
-      b.querySelector('.panier-wa').href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(Panier.message());
-      b.querySelector('.panier-appel').href = tel ? tel.getAttribute('href') : '#';
-      b.querySelector('.panier-liste').innerHTML = l.map(function (a) {
-        var det2 = (a.inc ? ech(a.inc.join(' · ')) : '') + a.o.map(function (o) { return ech(o[1]); }).join(', ') + (a.app ? (a.o.length ? ' · ' : '') + ech(a.app + ' : ' + (a.panne || '')) : '');
-        return '<li><span class="panier-nom">' + ech(a.n) + (det2 ? '<small>' + det2 + '</small>' : '') + '</span><span class="panier-px">dès <b>' + eur(Panier.prix(a)) + '</b>' + (a.m ? '/mois' : '') + '</span>'
-          + '<button type="button" class="panier-retirer" data-id="' + ech(a.id) + '" aria-label="Retirer ' + ech(a.n) + ' du panier">' + ICO('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></li>';
-      }).join('');
-      b.querySelector('.panier-totaux').innerHTML = (t.once || !t.mois ? '<span>Une fois : <b>' + (t.once ? 'dès ' + eur(t.once) : 'gratuit') + '</b></span>' : '') + (t.mois ? '<span>Par mois : <b>' + eur(t.mois) + '/mois</b></span>' : '')
-        + '<small>Prix de départ : le devis précise le total, devis gratuit et sans engagement.</small>';
+      pastilles.forEach(function (p) { p.hidden = !t.n; p.textContent = t.n; });
+      if (lienPanier) lienPanier.setAttribute('aria-label', 'Mon panier' + (t.n ? ', ' + t.n + (t.n > 1 ? ' articles' : ' article') : ', vide'));
+      document.body.classList.toggle('a-panier', !!t.n);
+      if (mini) { mini.hidden = !t.n; mini.querySelector('.panier-mini-txt').textContent = t.n + (t.n > 1 ? ' services' : ' service') + ' · ' + texteTotal(t); }
+      dessinerCote(l, t);
       if (t.n !== dernier) { if (dernier >= 0) voix.textContent = 'Panier : ' + t.n + (t.n > 1 ? ' articles' : ' article') + ', ' + texteTotal(t); dernier = t.n; }
-      calage();
     };
-    cpt.addEventListener('click', function () { ouvrir(det.hidden, false); });
-    b.querySelector('.panier-fermer').addEventListener('click', function () { ouvrir(false, true); });
-    b.querySelector('.panier-vider').addEventListener('click', function () { Panier.vider(); });
-    b.querySelector('.panier-copier').addEventListener('click', function () {
-      var url = Panier.lienPartage(), fin = function () { voix.textContent = ''; setTimeout(function () { voix.textContent = 'Lien du panier copié'; }, 30); b.querySelector('.panier-copier').textContent = '✓ Lien copié'; setTimeout(function () { b.querySelector('.panier-copier').textContent = 'Copier le lien du panier'; }, 2500); };
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(fin, function () { window.prompt('Copiez ce lien :', url); });
-      else window.prompt('Copiez ce lien :', url);
+    if (cote) cote.addEventListener('click', function (e) {
+      var r = e.target.closest('.pc-retirer'); if (r) { Panier.retirer(r.getAttribute('data-id')); var s = cote.querySelector('.pc-retirer') || cote.querySelector('h2'); if (s) s.focus && s.focus(); return; }
+      if (e.target.closest('.pc-vider') && window.confirm('Vider tout le panier ?')) Panier.vider();
     });
-    b.addEventListener('click', function (e) { var r = e.target.closest('.panier-retirer'); if (r) Panier.retirer(r.getAttribute('data-id')); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !det.hidden) { e.preventDefault(); ouvrir(false, true); } });
-    window.addEventListener('resize', calage);
     Panier.surChangement(dessiner);
     dessiner();
   }
 
-  /* ---------- SÉLECTEUR PAR CATÉGORIE ----------
-     Ligne 1 : recherche (mots de tous les jours, fautes de frappe). Ligne 2 : domaines. Ligne 3 : sous-catégories du domaine.
-     Puis la liste : « Ajouter » / « Préciser » (options) sur chaque ligne ; le panier est celui de toute la page.
-     Sans JavaScript : les domaines sont des liens et la liste de repli du serveur reste visible. */
+  /* ---------- MES DEMANDES : demandes envoyées depuis cet appareil + suivi par référence ---------- */
+  function mesDemandes() {
+    var liste = document.getElementById('mesDemandes'), form = document.getElementById('suiviForm');
+    if (liste) {
+      var l = []; try { l = JSON.parse(localStorage.getItem('iloDemandes') || '[]'); } catch (e) {}
+      liste.innerHTML = l.length ? l.map(function (d) {
+        return '<li><span class="md-ref">' + ech(d.ref) + '</span><b>' + (d.kind === 'rdv' ? 'Rendez-vous' : 'Devis') + ' · ' + ech(d.services || '') + '</b><small>' + (d.quand ? ech(d.quand) + ' · ' : '') + 'envoyée le ' + ech(new Date(d.le).toLocaleDateString('fr-FR')) + ' · ' + ech(d.total || '') + '</small>'
+          + '<button type="button" class="pn-lien" data-suivre="' + ech(d.ref) + '">Voir où elle en est</button></li>';
+      }).join('') : '<li class="md-vide">Aucune demande envoyée depuis cet appareil. <a href="/">Choisir un service</a></li>';
+      liste.addEventListener('click', function (e) { var b = e.target.closest('[data-suivre]'); if (!b || !form) return; form.ref.value = b.getAttribute('data-suivre'); form.tel.focus(); form.scrollIntoView({ block: 'center' }); });
+    }
+    if (!form) return;
+    var res = document.getElementById('suiviRes'), fin = form.getAttribute('data-endpoint'), sv = {};
+    try { sv = JSON.parse(form.getAttribute('data-statuts') || '{}'); } catch (e) {}
+    var r0 = new URLSearchParams(location.search).get('ref'); if (r0) form.ref.value = r0.toUpperCase().slice(0, 30);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ref = form.ref.value.trim().toUpperCase(), tel = form.tel.value.replace(/\D/g, '');
+      if (!/^(RDV|DEV)-\d{6}-[A-Z0-9]{4}$/.test(ref)) { res.innerHTML = '<p class="pn-err">Référence non reconnue. Elle ressemble à RDV-261204-AB12.</p>'; return; }
+      if (tel.length !== 4) { res.innerHTML = '<p class="pn-err">Indiquez les 4 derniers chiffres de votre téléphone.</p>'; return; }
+      res.innerHTML = '<p class="note">Recherche…</p>';
+      fetch(fin + '?action=suivi&ref=' + encodeURIComponent(ref) + '&tel=' + tel).then(function (r) { return r.json(); }).then(function (j) {
+        res.innerHTML = j && j.ok ? '<div class="suivi-res"><span class="md-ref">' + ech(ref) + '</span><b>' + ech(j.statut) + '</b><p>' + ech(sv[j.statut] || '') + '</p>' + (j.rdv ? '<p>Rendez-vous : <b>' + ech(j.rdv) + '</b></p>' : '') + '</div>'
+          : '<p class="pn-err">Aucune demande trouvée avec ces informations.</p>';
+      }).catch(function () { res.innerHTML = '<p class="pn-err">Connexion impossible. Réessayez dans un instant.</p>'; });
+    });
+  }
+
+  /* ---------- SÉLECTEUR ----------
+     Accueil (data-univers vide) : 7 tuiles d'univers + recherche dans tous les services (le nom de l'univers s'affiche sur chaque résultat).
+     Page d'univers : puces des sous-catégories (« Tout », chacune, « Formules »), recherche limitée à l'univers ;
+     « voir » = lien vers un service rangé dans un autre univers ; « bientôt » = annoncé, pas encore en vente.
+     Chaque ligne : « Ajouter » / « Préciser » (options) ; le panier est unique pour tout le site.
+     Sans JavaScript : les tuiles sont des liens et la liste de repli du serveur reste visible. */
   function selecteur() {
     var bloc = document.getElementById('choix'), src = document.getElementById('catalogueDonnees');
     if (!bloc || !src) return;
     var D; try { D = JSON.parse(src.textContent); } catch (e) { return; }
-    var champ = document.getElementById('choixQ'), liste = document.getElementById('choixRes'), aide = document.getElementById('choixAide'), puces = document.getElementById('choixSous');
-    var onglets = bloc.querySelectorAll('.choix-pole');
-    var dom = bloc.getAttribute('data-domaine') || D.dom[0].id, sous = '', coches = {}, enRepa = false;
-    liste.setAttribute('tabindex', '0'); liste.setAttribute('aria-label', 'Services proposés');
+    var champ = document.getElementById('choixQ'), liste = document.getElementById('choixRes'), aide = document.getElementById('choixAide'), puces = document.getElementById('choixSous'), tuiles = document.getElementById('tuiles');
+    var univ = bloc.getAttribute('data-univers') || '', coches = {}, enRepa = false;
     var domaine = function (id) { return D.dom.filter(function (x) { return x.id === id; })[0]; };
+    var U = univ ? domaine(univ) : null;
+    var ids0 = U ? [].concat.apply([], U.sous.map(function (s) { return s.svc.concat(s.voir || []); })) : [];
+    var sous = (function () { var v = new URLSearchParams(location.search).get('sous'); return U && v && (v === 'formules' || U.sous.some(function (s) { return s.id === v; })) ? v : ''; })();
+    liste.setAttribute('tabindex', '0'); liste.setAttribute('aria-label', 'Services proposés');
     var packsDe = function (d) { return (d.packs || []).filter(function (k) { return D.packs[k]; }); };
-    var nomDom = {}; D.dom.forEach(function (d) { d.sous.forEach(function (s) { s.svc.forEach(function (id) { if (!nomDom[id]) nomDom[id] = d.nom; }); }); });
+    var nomDom = {}; Object.keys(D.svc).forEach(function (id) { var d = domaine(D.svc[id].u); if (d) nomDom[id] = d.nom; });
 
     // index de recherche : nom, description, formulations de INTENTIONS
     var index = {};
-    Object.keys(D.svc).forEach(function (id) { index[id] = norm(D.svc[id].n + ' ' + D.svc[id].d); });
+    Object.keys(D.svc).forEach(function (id) { if (!univ || ids0.indexOf(id) >= 0) index[id] = norm(D.svc[id].n + ' ' + D.svc[id].d); });
     D.mots.forEach(function (m) { m[1].forEach(function (id) { if (index[id] !== undefined) index[id] += ' ' + m[0].map(norm).join(' '); }); });
     var proche = function (a, b) {   // une faute de frappe au plus (« camra », « strlink »)
       if (Math.abs(a.length - b.length) > 1) return false;
@@ -208,14 +243,14 @@
         var note = o[3] ? ech(o[3]) : (o[2] ? '+' + eur(o[2]) : 'inclus');
         return '<label class="sel-opt"><input type="checkbox" value="' + ech(o[0]) + '"' + (ch.indexOf(o[0]) >= 0 ? ' checked' : '') + '><span>' + ech(o[1]) + '</span><em>' + (o[3] && o[2] ? '+' + eur(o[2]) + ' · ' : '') + note + '</em></label>';
       }).join('');
-      return '<li class="sel-svc" data-id="' + id + '"><div class="sel-lig"><div class="sel-txt"><b>' + nom + '</b><small>' + ech(x.d) + (avecDom ? ' · ' + ech(nomDom[id]) : '') + '</small></div>' + prixLigne(id) + '</div>'
+      return '<li class="sel-svc" data-id="' + id + '"><div class="sel-lig"><div class="sel-txt"><b>' + nom + '</b><small>' + ech(x.d) + (avecDom && nomDom[id] ? ' · ' + ech(nomDom[id]) : '') + '</small></div>' + prixLigne(id) + '</div>'
         + '<div class="sel-act">' + (x.o.length ? '<button type="button" class="sel-prec" aria-expanded="false" aria-controls="opt-' + id + '">Préciser</button>' : '')
         + (x.r ? '<button type="button" class="sel-repa" data-groupes="' + x.r + '">Choisir mon modèle et ma panne</button>' : '')
         + (x.l ? '<a class="sel-plus" href="' + ech(x.l) + '" aria-label="En savoir plus sur ' + nom + '">En savoir plus</a>' : '')
         + '<button type="button" class="sel-add" aria-pressed="' + dedans + '" aria-label="' + (dedans ? 'Retirer ' : 'Ajouter ') + nom + (dedans ? ' du panier' : ' au panier') + '" data-mesure="Sélecteur : ajouter">' + (dedans ? '✓ Ajouté' : 'Ajouter') + '</button></div>'
         + (x.o.length ? '<div class="sel-opts" id="opt-' + id + '" hidden>' + opts + '</div>' : '') + '</li>';
     };
-    var articleFormule = function (k) { var x = D.packs[k]; return { id: 'pack-' + k, pk: k, n: 'Formule « ' + x.n + ' »', b: x.p, m: 0, o: [], inc: x.i }; };
+    var articleFormule = function (k) { var x = D.packs[k]; return { id: 'pack-' + k, pk: k, n: 'Formule « ' + x.n + ' »', b: x.p, m: 0, o: [], inc: x.i, ids: x.s || [] }; };
     var majLigne = function (li) {
       if (li.getAttribute('data-pack')) { var k = li.getAttribute('data-pack'), ok = !!Panier.a('pack-' + k), bt2 = li.querySelector('.sel-add'); bt2.setAttribute('aria-pressed', ok); bt2.textContent = ok ? '✓ Ajouté' : 'Ajouter'; return; }
       var id = li.getAttribute('data-id'), dedans = !!Panier.a(id), a = li.querySelector('.sel-add'), x = D.svc[id];
@@ -231,60 +266,66 @@
         + '<span class="px">' + (x.v ? '<s>' + eur(x.v) + '</s> ' : '') + '<b>' + eur(x.p) + '</b><small>prix fixe</small></span></div>'
         + '<div class="sel-act"><button type="button" class="sel-add" aria-pressed="' + dedans + '" aria-label="' + (dedans ? 'Retirer la formule ' : 'Ajouter la formule ') + ech(x.n) + '" data-mesure="Sélecteur : formule">' + (dedans ? '✓ Ajouté' : 'Ajouter') + '</button></div></li>';
     };
-    var tracer = function () {   // domaine + sous-catégorie → liste
-      var d = domaine(dom), ids = [], html = '', fm = packsDe(d || {});
-      if (!d || !d.sous.length) return;
+    var ligneVoir = function (id) {   // service rangé dans un autre univers : un lien, pas de doublon
+      var x = D.svc[id], d = domaine(x.u), s = d && d.sous.filter(function (z) { return z.svc.indexOf(id) >= 0; })[0];
+      return '<li class="sel-svc sel-voir"><a href="' + ech(d ? d.lien + (s ? '?sous=' + s.id : '') : '/') + '"><span class="sel-txt"><b>' + ech(x.n) + '</b><small>' + ech(x.d) + '</small></span><span class="sel-voir-u">Dans ' + ech(d ? d.nom : '') + ' ' + ICO(FLECHE) + '</span></a></li>';
+    };
+    var ligneBientot = function (b) {
+      return '<li class="sel-svc sel-bientot"><div class="sel-lig"><div class="sel-txt"><b>' + ech(b.n) + '</b><small>' + ech(b.d) + '</small></div><span class="sel-badge">Bientôt</span></div></li>';
+    };
+    var tracer = function () {   // univers + sous-catégorie → liste
+      var ids = [], html = '', fm = packsDe(U), n = 0;
       if (sous === 'formules') {
         liste.innerHTML = fm.map(ligneFormule).join(''); liste.scrollTop = 0;
         aide.textContent = 'Formules à prix fixe : ' + fm.length + ' (une seule formule par demande)'; return;
       }
-      d.sous.forEach(function (s) {
+      U.sous.forEach(function (s) {
         if (sous && s.id !== sous) return;
-        var l = s.svc.filter(function (id) { return ids.indexOf(id) < 0; }); ids = ids.concat(l);
-        if (!sous && l.length) html += '<li class="sel-grp" role="presentation">' + ICO(D.ico[s.ico] || '') + '<span>' + ech(s.nom) + '</span></li>';
-        html += l.map(function (id) { return ligne(id, false); }).join('');
+        var l = s.svc.filter(function (id) { return ids.indexOf(id) < 0; }); ids = ids.concat(l); n += l.length;
+        if (!sous) html += '<li class="sel-grp" role="presentation">' + ICO(D.ico[s.ico] || '') + '<span>' + ech(s.nom) + '</span></li>';
+        html += l.map(function (id) { return ligne(id, false); }).join('') + (s.voir || []).map(ligneVoir).join('') + (s.bientot ? ligneBientot(s.bientot) : '');
       });
       if (!sous && fm.length) html += '<li class="sel-grp" role="presentation">' + ICO(PANIER_ICO) + '<span>Formules à prix fixe</span></li>' + fm.map(ligneFormule).join('');
       liste.innerHTML = html; liste.scrollTop = 0;
-      aide.textContent = d.nom + ' : ' + ids.length + (ids.length > 1 ? ' services' : ' service');
+      var s0 = sous && U.sous.filter(function (s) { return s.id === sous; })[0];
+      aide.textContent = (s0 ? s0.nom : U.nom) + ' : ' + (n ? n + (n > 1 ? ' services' : ' service') : 'bientôt disponible');
     };
     var tracerPuces = function () {
-      var d = domaine(dom);
-      if (!d || !d.sous.length || champ.value.trim()) { puces.hidden = true; puces.innerHTML = ''; return; }
+      if (!puces) return;
+      if (champ.value.trim()) { puces.hidden = true; return; }
       puces.hidden = false;
-      puces.innerHTML = '<button type="button" class="sel-puce" data-sous="" aria-pressed="' + (sous === '') + '">Tout</button>' + d.sous.map(function (s) {
-        return '<button type="button" class="sel-puce" data-sous="' + s.id + '" aria-pressed="' + (sous === s.id) + '">' + ICO(D.ico[s.ico] || '') + '<span>' + ech(s.nom) + '</span></button>';
-      }).join('') + (packsDe(d).length ? '<button type="button" class="sel-puce sel-puce-f" data-sous="formules" aria-pressed="' + (sous === 'formules') + '">' + ICO(PANIER_ICO) + '<span>Formules</span></button>' : '');
+      puces.innerHTML = '<button type="button" class="sel-puce" data-sous="" aria-pressed="' + (sous === '') + '">Tout</button>' + U.sous.map(function (s) {
+        return '<button type="button" class="sel-puce" data-sous="' + s.id + '" aria-pressed="' + (sous === s.id) + '">' + ICO(D.ico[s.ico] || '') + '<span>' + ech(s.nom) + '</span>' + (s.bientot ? '<em>bientôt</em>' : '') + '</button>';
+      }).join('') + (packsDe(U).length ? '<button type="button" class="sel-puce sel-puce-f" data-sous="formules" aria-pressed="' + (sous === 'formules') + '">' + ICO(PANIER_ICO) + '<span>Formules</span></button>' : '');
     };
-    var appuyer = function () { for (var i = 0; i < onglets.length; i++) onglets[i].setAttribute('aria-pressed', !champ.value.trim() && onglets[i].getAttribute('data-pole') === dom ? 'true' : 'false'); };
     var afficher = function () {
-      enRepa = false; appuyer(); tracerPuces();
+      enRepa = false; tracerPuces();
       var q = champ.value.trim();
-      if (!q) return tracer();
+      if (tuiles) tuiles.hidden = !!q;
+      if (!q) { if (U) return tracer(); liste.hidden = true; liste.innerHTML = ''; aide.textContent = ''; return; }
+      liste.hidden = false;
       var r = chercher(q);
-      if (!r.length) { liste.innerHTML = '<li class="choix-vide">Rien de précis pour « ' + ech(q) + ' ». <a href="/devis.html">Décrivez-nous votre besoin</a>, on vous répond avec un prix.</li>'; aide.textContent = 'Aucun service trouvé'; return; }
-      liste.innerHTML = r.map(function (id) { return ligne(id, true); }).join(''); liste.scrollTop = 0;
+      if (!r.length) { liste.innerHTML = '<li class="choix-vide">Rien de précis pour « ' + ech(q) + ' »' + (U ? ' dans ' + ech(U.nom) + '. <a href="/#recherche">Chercher dans tout le site</a> ou <a href="/panier.html?kind=devis">décrivez-nous votre besoin</a>.' : '. <a href="/panier.html?kind=devis">Décrivez-nous votre besoin</a>, on vous répond avec un prix.') + '</li>'; aide.textContent = 'Aucun service trouvé'; return; }
+      liste.innerHTML = r.map(function (id) { return U && ids0.indexOf(id) >= 0 && !U.sous.some(function (s) { return s.svc.indexOf(id) >= 0; }) ? ligneVoir(id) : ligne(id, !U); }).join(''); liste.scrollTop = 0;
       aide.textContent = r.length === 1 ? '1 service correspond' : r.length + ' services correspondent';
     };
 
-    for (var i = 0; i < onglets.length; i++) onglets[i].addEventListener('click', function (e) {
-      var id = this.getAttribute('data-pole'), d = domaine(id);
-      if (!d || !d.sous.length) return;   // Boutique : vrai lien
-      e.preventDefault(); champ.value = ''; dom = id; sous = ''; afficher();
+    if (puces) puces.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sous]'); if (!b) return; sous = b.getAttribute('data-sous'); afficher();
+      try { var u = new URL(location.href); if (sous) u.searchParams.set('sous', sous); else u.searchParams.delete('sous'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (x) {}
     });
-    puces.addEventListener('click', function (e) { var b = e.target.closest('[data-sous]'); if (!b) return; sous = b.getAttribute('data-sous'); afficher(); });
-    champ.addEventListener('input', function () { sous = ''; afficher(); });
+    champ.addEventListener('input', function () { if (U) sous = ''; afficher(); });
     champ.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { champ.value = ''; afficher(); }
-      if (e.key === 'ArrowDown') { var a = liste.querySelector('.sel-add'); if (a) { e.preventDefault(); a.focus(); } }
+      if (e.key === 'ArrowDown') { var a = liste.querySelector('.sel-add, .sel-voir a'); if (a) { e.preventDefault(); a.focus(); } }
     });
     bloc.querySelector('form').addEventListener('submit', function (e) {   // Entrée : se placer sur le premier résultat
       e.preventDefault();
-      var a = liste.querySelector('.sel-add');
-      if (champ.value.trim() && a) a.focus(); else if (champ.value.trim()) location.href = '/devis.html';
+      var a = liste.querySelector('.sel-add, .sel-voir a');
+      if (champ.value.trim() && a) a.focus(); else if (champ.value.trim()) location.href = '/panier.html?kind=devis';
     });
     liste.addEventListener('click', function (e) {
-      var li = e.target.closest('.sel-svc'); if (!li) return;
+      var li = e.target.closest('.sel-svc'); if (!li || li.classList.contains('sel-voir') || li.classList.contains('sel-bientot')) return;
       var pk = li.getAttribute('data-pack');
       if (pk) {
         if (!e.target.closest('.sel-add')) return;
@@ -313,7 +354,7 @@
       coches[id] = ids;
       if (Panier.a(id)) Panier.options(id, optionsDe(id, ids)); else majLigne(li);
     });
-    Panier.surChangement(function () { if (enRepa) return; liste.querySelectorAll('.sel-svc').forEach(majLigne); });
+    Panier.surChangement(function () { if (enRepa) return; liste.querySelectorAll('.sel-svc[data-id], .sel-svc[data-pack]').forEach(majLigne); });
 
     /* « Je ne sais pas quoi choisir » : pour qui ? quel sujet ? que se passe-t-il ? → le bon service, à ajouter ou à voir dans sa catégorie */
     var SUJETS = {
@@ -327,7 +368,7 @@
     var lieu = function (id) { for (var i = 0; i < D.dom.length; i++) for (var j = 0; j < D.dom[i].sous.length; j++) if (D.dom[i].sous[j].svc.indexOf(id) >= 0) return [D.dom[i].id, D.dom[i].sous[j].id]; return [D.dom[0].id, '']; };
     var guide = function () {
       var avant = { champ: champ.value }, g = { pour: '', sujet: -1, svc: '' }, bouton = function (a, t) { return '<button type="button" class="sel-choix" ' + a + '>' + ech(t) + '</button>'; };
-      enRepa = true; puces.hidden = true;
+      enRepa = true; if (puces) puces.hidden = true; if (tuiles) tuiles.hidden = true; liste.hidden = false;
       var tracerGuide = function () {
         var h = '<li class="sel-guide-zone"><p class="repa-etapes"><button type="button" data-g="fermer">← Revenir au choix des services</button></p>';
         if (!g.pour) h += '<p class="repa-q" tabindex="-1">Pour qui ?</p><div class="sel-choix-liste">' + bouton('data-g="pour" data-v="moi"', 'Pour moi, à la maison') + bouton('data-g="pour" data-v="pro"', 'Pour mon entreprise ou mon commerce') + '</div>';
@@ -341,7 +382,7 @@
         liste.innerHTML = h + '</li>'; aide.textContent = 'Aide au choix';
         var q = liste.querySelector('.repa-q'); if (q) q.focus();
       };
-      var fermer = function () { enRepa = false; liste.removeEventListener('click', clic); afficher(); var b = document.getElementById('choixGuide'); if (b) b.focus(); };
+      var fermer = function () { enRepa = false; liste.removeEventListener('click', clic, true); afficher(); var b = document.getElementById('choixGuide'); if (b) b.focus(); };
       var clic = function (e) {
         var b = e.target.closest('[data-g]'); if (!b) return; e.stopPropagation();
         var a = b.getAttribute('data-g'), v = b.getAttribute('data-v');
@@ -349,32 +390,13 @@
         if (a === 'pour') g.pour = v; else if (a === 'sujet') g.sujet = +v; else if (a === 'cas') g.svc = SUJETS[g.pour][g.sujet][1][+v];
         else if (a === 'refaire') g = { pour: '', sujet: -1, svc: '' };
         else if (a === 'ajouter') { var x = D.svc[g.svc]; if (Panier.a(g.svc)) Panier.retirer(g.svc); else Panier.ajouter({ id: g.svc, n: x.n, b: x.b, m: x.m ? 1 : 0, o: [] }); }
-        else if (a === 'voir') { var l = lieu(g.svc); dom = l[0]; sous = l[1]; champ.value = ''; fermer(); return; }
+        else if (a === 'voir') { var l = lieu(g.svc), dd = domaine(l[0]); if (dd) location.href = dd.lien + (l[1] ? '?sous=' + l[1] : ''); return; }
         tracerGuide();
       };
       liste.addEventListener('click', clic, true);
       tracerGuide();
     };
     var gb = document.getElementById('choixGuide'); if (gb) gb.addEventListener('click', function () { champ.value = ''; guide(); });
-
-    /* panier partagé : /?panier=id:opt+opt,pack-x → proposition de remplacer le panier */
-    (function () {
-      var par = new URLSearchParams(location.search).get('panier'); if (!par) return;
-      var items = [];
-      par.split(',').forEach(function (part) {
-        var t = part.split(':'), id = t[0], ops = t[1] ? t[1].split(/[+ ]/) : [];
-        if (/^pack-/.test(id)) { var k = id.slice(5), x = D.packs[k]; if (x && !items.some(function (a) { return a.pk; })) items.push({ id: id, pk: k, n: 'Formule « ' + x.n + ' »', b: x.p, m: 0, o: [], inc: x.i }); return; }
-        var s = D.svc[id]; if (!s || items.some(function (a) { return a.id === id; })) return;
-        items.push({ id: id, n: s.n, b: s.b, m: s.m ? 1 : 0, o: s.o.filter(function (o) { return ops.indexOf(o[0]) >= 0; }).map(function (o) { return [o[0], o[1], o[2] || 0]; }) });
-      });
-      var nettoyer = function () { try { var u = new URL(location.href); u.searchParams.delete('panier'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} };
-      if (!items.length) return nettoyer();
-      var ba = document.createElement('div'); ba.className = 'sel-partage'; ba.setAttribute('role', 'alertdialog'); ba.setAttribute('aria-label', 'Panier partagé'); ba.tabIndex = -1;
-      ba.innerHTML = '<p><b>Remplacer mon panier par celui-ci ?</b><span>' + items.map(function (a) { return ech(a.n); }).join(', ') + '</span></p><div><button type="button" class="bt bt-plein" data-p="oui">Remplacer mon panier</button><button type="button" class="bt bt-ligne" data-p="non">Non, garder le mien</button></div>';
-      bloc.insertBefore(ba, bloc.firstChild);
-      ba.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; if (b.getAttribute('data-p') === 'oui') Panier.remplacer(items); ba.remove(); nettoyer(); });
-      ba.addEventListener('keydown', function (e) { if (e.key === 'Escape') { ba.remove(); nettoyer(); } });
-    })();
     afficher();
   }
 
@@ -426,7 +448,7 @@
           h += question('Quelle panne ?') + '<div class="repa-liste">' + R.pannes[st.app.pannes].map(function (p, i) { return '<button type="button" data-panne="' + i + '"><span>' + ech(p[1]) + '</span><span>dès <b>' + eur(p[2]) + '</b></span></button>'; }).join('') + '</div>';
         } else {
           var p = st.panne, app = nomAppareil();
-          var lien = p[4] + '&app=' + encodeURIComponent(app) + '&panne=' + encodeURIComponent(p[1]);
+          var lien = p[4] + '&app=' + encodeURIComponent(app) + '&panne=' + encodeURIComponent(p[1]) + '&kind=rdv';
           var msg = 'Bonjour IloTech, ' + p[1].toLowerCase() + ' sur mon ' + app + '. Pouvez-vous me dire le prix exact de la pièce ?';
           h += '<div class="repa-res"><h3 tabindex="-1">' + ech(app) + ' : ' + ech(p[1].toLowerCase()) + '</h3><dl>'
             + '<dt>Main-d’œuvre</dt><dd><b>' + eur(p[2]) + '</b></dd>'

@@ -53,8 +53,8 @@ Object.keys(LEGALES).forEach(pageLegale);
       <p class="sur">Erreur 404</p>
       <h1>Cette page n’existe pas</h1>
       <p class="chapo">Elle a peut-être été déplacée. Voici où trouver ce que vous cherchez.</p>
-      <div class="actions"><a class="bt bt-plein" href="/">Retour à l’accueil</a><a class="bt bt-ligne" href="/devis.html">Demander un devis</a></div>
-      <ul class="liens-detail">${['depannage', 'installation', 'formation', 'entreprises'].map(id => `<li><a href="${POLE_PAGE[id]}"><span>${esc(CHOIX_POLES.find(p => p.id === id).nom)}</span>${ico('fleche')}</a></li>`).join('')}</ul>
+      <div class="actions"><a class="bt bt-plein" href="/">Retour à l’accueil</a><a class="bt bt-ligne" href="/panier.html?kind=devis">Demander un devis</a></div>
+      <ul class="liens-detail">${['informatique', 'reseau', 'energie', 'securite', 'formation', 'entreprises', 'digital'].map(id => `<li><a href="${POLE_PAGE[id]}"><span>${esc(CHOIX_POLES.find(p => p.id === id).nom)}</span>${ico('fleche')}</a></li>`).join('')}</ul>
     </div>
   </section>
 </main>`;
@@ -77,7 +77,7 @@ const guideDe = g => PAGES.find(p => p.slug === g.service);
     <ul class="liens-detail liens-guides">${GUIDES.map(g => `<li><a href="/${g.slug}.html"><span><b>${esc(g.h1)}</b><small>${esc(g.chapo)}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
     <p class="suite-outils"><a href="/outils-gratuits.html">Outils gratuits : QR code, mot de passe, onduleur ${ico('fleche')}</a></p>
   </div></section>
-  ${finale('Une question ? On vous répond.', '/devis.html')}
+  ${finale('Une question ? On vous répond.', '/panier.html?kind=devis')}
 </main>`;
   ecrire('conseils.html', { url: 'conseils.html', titre: 'Conseils informatique, Starlink et sécurité en Martinique | IloTech',
     desc: 'Guides pratiques IloTech : Starlink en Martinique, coupures de courant, arnaques par SMS. Des conseils simples pour vos appareils, votre internet et votre sécurité.', ld: [filLd(ariane)], corps });
@@ -95,7 +95,7 @@ GUIDES.forEach(g => {
       <p class="sur">Guide pratique</p>
       <h1>${esc(g.h1)}</h1>
       <p class="chapo">${esc(g.chapo)}</p>
-      ${srv ? `<div class="actions"><a class="bt bt-plein" href="/${srv.slug}.html">${esc(srv.h1)} ${ico('fleche')}</a><a class="bt bt-ligne" href="/devis.html?cat=${g.cat}">Demander un devis</a></div>` : ''}
+      ${srv ? `<div class="actions"><a class="bt bt-plein" href="/${srv.slug}.html">${esc(srv.h1)} ${ico('fleche')}</a><a class="bt bt-ligne" href="${srv.services ? '/panier.html?svc=' + srv.services[0] : '/panier.html?kind=devis'}">Demander un devis</a></div>` : ''}
     </div>
   </section>
   <article class="bloc bloc-blanc"><div class="cadre">
@@ -110,7 +110,7 @@ GUIDES.forEach(g => {
     <div class="tete"><h2>Autres conseils</h2><p>D’autres guides pratiques, pensés pour la Martinique.</p></div>
     <ul class="liens-detail">${GUIDES.filter(x => x !== g).map(x => `<li><a href="/${x.slug}.html"><span>${esc(x.h1)}</span>${ico('fleche')}</a></li>`).join('')}<li><a href="/services.html"><span>Tous nos services et tarifs</span>${ico('fleche')}</a></li></ul>
   </div></section>
-  ${finale(srv ? 'Besoin d’un coup de main ?' : 'Une question ? On vous répond.', srv ? '/devis.html' + (g.cat ? '?cat=' + g.cat : '') : '/devis.html')}
+  ${finale(srv ? 'Besoin d’un coup de main ?' : 'Une question ? On vous répond.', srv && srv.services ? '/panier.html?svc=' + srv.services[0] : '/panier.html?kind=devis')}
 </main>`;
   ecrire(url, { url, titre: g.titre, desc: g.desc, ld, corps });
 });
@@ -138,7 +138,7 @@ GUIDES.forEach(g => {
     </div>
   </section>
   ${sections.join('\n  ')}
-  ${finale('Pas sûr de ce qu’il vous faut ?', '/devis.html')}
+  ${finale('Pas sûr de ce qu’il vous faut ?', '/panier.html?kind=devis')}
 </main>`;
   ecrire('services.html', { url: 'services.html', titre: 'Services et tarifs informatique en Martinique | IloTech',
     desc: 'Tous les services d’IloTech avec leurs prix : dépannage, installation Starlink, Wi-Fi, caméras, cours, maintenance entreprise, sites et marketing. Devis gratuit.',

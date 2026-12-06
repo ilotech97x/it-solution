@@ -1,54 +1,62 @@
-/* Catalogue du site : 7 domaines → sous-catégories → services de data.js (refonte du sélecteur, 05/12/2026).
-   Sert au sélecteur de l'accueil et des pages de domaine (embarqué par generer-site.js) et aux tests.
-   Un service peut figurer dans deux domaines (ex. iapro : Formation et Digital). Tout service publié doit être rangé au moins une fois
-   (generer-site.js vérifie). « ico » = nom d'un pictogramme défini dans generer-site.js (PICTO). */
+/* Catalogue du site : 7 univers → sous-catégories → services de data.js (plan du site v3, docs/PLAN-SITE-V3.md, 05/12/2026).
+   Sert à l'accueil (7 tuiles + recherche), aux pages d'univers (un sélecteur par univers), au panier et aux tests.
+   Règle : un service publié est rangé dans UN SEUL univers (generer-site.js vérifie et bloque sinon).
+   « voir » = renvoi vers un service rangé ailleurs (lien, pas de doublon) ; « bientot » = service annoncé, pas encore en vente.
+   « ico » = nom d'un pictogramme défini dans generer-site.js (PICTO). */
 (function (racine) {
-  // court = nom affiché dans les onglets ; nom = nom complet (titre de la page) ; lien = page de la catégorie
+  // court = nom affiché sur les tuiles et le menu ; nom = titre de la page ; accroche = phrase de la tuile
   var CATALOGUE = [
-    { id: 'depannage', nom: 'Dépannage', court: 'Dépannage', ico: 'cle', lien: '/depannage.html', sous: [
-      { id: 'ordinateur', nom: 'Ordinateur', ico: 'portable', svc: ['repair', 'boost', 'hwportable', 'hwfixe'] },
+    { id: 'informatique', nom: 'Informatique', court: 'Informatique', ico: 'portable', lien: '/informatique.html',
+      accroche: 'Dépannage, téléphone, virus, fichiers, gaming', sous: [
+      { id: 'ordinateur', nom: 'Dépannage ordinateur', ico: 'portable', svc: ['repair', 'boost', 'hwportable', 'hwfixe', 'abonnement'] },
       { id: 'telephone', nom: 'Téléphone et tablette', ico: 'telephone', svc: ['mobile'] },
-      { id: 'recyclage', nom: 'Recyclage', ico: 'recycler', svc: ['recyclage'] } ] },
-    { id: 'donnees', nom: 'Données et sécurité', court: 'Données', ico: 'bouclier', lien: '/donnees-securite.html', sous: [
       { id: 'virus', nom: 'Virus et piratage', ico: 'bouclier', svc: ['antivirus', 'comptes'] },
       { id: 'fichiers', nom: 'Fichiers et sauvegarde', ico: 'disque', svc: ['recup', 'stockage', 'sauvegarde'] },
-      { id: 'controle', nom: 'Contrôle de sécurité', ico: 'document', svc: ['cyberexpress'] } ] },
-    { id: 'installation', nom: 'Installation', court: 'Installation', ico: 'antenne', lien: '/installation.html', sous: [
-      { id: 'internet', nom: 'Internet et Wi-Fi', ico: 'wifi', svc: ['starlink', 'network'] },
-      { id: 'energie', nom: 'Énergie et coupures', ico: 'batterie', svc: ['ups', 'energie'] },
-      { id: 'poste', nom: 'Ordinateur et imprimante', ico: 'imprimante', svc: ['install', 'reconditionne', 'printer'] },
-      { id: 'ecrans', nom: 'Écrans, TV et son', ico: 'ecran', svc: ['multimedia'] } ] },
-    { id: 'cameras', nom: 'Caméras et alarmes', court: 'Caméras', ico: 'camera', lien: '/cameras-alarmes.html', sous: [
-      { id: 'camera', nom: 'Vidéosurveillance', ico: 'camera', svc: ['camera'] },
+      { id: 'poste', nom: 'Installer un PC ou une imprimante', ico: 'imprimante', svc: ['install', 'reconditionne', 'printer'] },
+      { id: 'gaming', nom: 'Gaming', ico: 'manette', svc: ['console', 'emulation', 'gamer'] },
+      { id: 'recyclage', nom: 'Recyclage', ico: 'recycler', svc: ['recyclage'] } ] },
+    { id: 'reseau', nom: 'Réseau et Wi-Fi', court: 'Réseau, Wi-Fi', ico: 'wifi', lien: '/reseau-wifi.html',
+      accroche: 'Starlink, Wi-Fi partout, box, TV et son', sous: [
+      { id: 'starlink', nom: 'Starlink', ico: 'antenne', svc: ['starlink'] },
+      { id: 'wifi', nom: 'Wi-Fi dans toute la maison', ico: 'wifi', svc: ['network'] },
+      { id: 'tv', nom: 'Box, TV et son', ico: 'ecran', svc: ['multimedia'] } ] },
+    { id: 'energie', nom: 'Énergie', court: 'Énergie', ico: 'eclair', lien: '/energie.html',
+      accroche: 'Coupures, onduleurs, facture d’électricité', sous: [
+      { id: 'onduleurs', nom: 'Onduleurs et batteries de secours', ico: 'batterie', svc: ['ups'] },
+      { id: 'suivi', nom: 'Suivi de consommation et clim', ico: 'eclair', svc: ['energie'] },
+      { id: 'solaire', nom: 'Panneaux solaires', ico: 'soleil', svc: [], bientot: { n: 'Panneaux solaires', d: 'Étude et pose avec un installateur certifié RGE : bientôt disponible.' } },
+      { id: 'bornes', nom: 'Bornes de recharge voiture', ico: 'prise', svc: [], bientot: { n: 'Borne de recharge pour voiture électrique', d: 'Pose par un électricien certifié IRVE : bientôt disponible.' } } ] },
+    { id: 'securite', nom: 'Sécurité et maison connectée', court: 'Sécurité, maison', ico: 'camera', lien: '/securite-maison.html',
+      accroche: 'Caméras, alarme, domotique, gîtes connectés', sous: [
+      { id: 'cameras', nom: 'Caméras', ico: 'camera', svc: ['camera'] },
       { id: 'alarme', nom: 'Alarme et accès', ico: 'cloche', svc: ['alarme'] },
-      { id: 'maison', nom: 'Maison connectée', ico: 'maison', svc: ['domotique'] },
-      { id: 'gites', nom: 'Gîtes et locations', ico: 'cle', svc: ['locsaison'] } ] },
-    { id: 'gaming', nom: 'Gaming', court: 'Gaming', ico: 'manette', lien: '/gaming.html', sous: [
-      { id: 'consoles', nom: 'Consoles', ico: 'manette', svc: ['console'] },
-      { id: 'retro', nom: 'Rétro', ico: 'joystick', svc: ['emulation'] },
-      { id: 'pcgamer', nom: 'PC gamer', ico: 'tour', svc: ['gamer'] } ] },
-    { id: 'formation', nom: 'Formation', court: 'Formation', ico: 'chapeau', lien: '/formation.html', sous: [
-      { id: 'cours', nom: 'Cours particuliers', ico: 'tableau', svc: ['cours'] },
+      { id: 'domotique', nom: 'Domotique', ico: 'maison', svc: ['domotique'] },
+      { id: 'gites', nom: 'Gîtes et locations connectés', ico: 'cle', svc: ['locsaison'] } ] },
+    { id: 'formation', nom: 'Formation', court: 'Formation', ico: 'chapeau', lien: '/formation.html',
+      accroche: 'Cours à domicile, seniors, démarches, IA', sous: [
+      { id: 'cours', nom: 'Cours à domicile', ico: 'tableau', svc: ['cours'] },
       { id: 'seniors', nom: 'Seniors', ico: 'coeur', svc: ['seniors'] },
-      { id: 'ia', nom: 'Intelligence artificielle', ico: 'etincelle', svc: ['iapro'] },
-      { id: 'equipes', nom: 'Équipes et arnaques', ico: 'equipe', svc: ['formation'] },
-      { id: 'suivi', nom: 'Suivi mensuel', ico: 'calendrier', svc: ['abonnement'] } ] },
-    { id: 'entreprises', nom: 'Entreprises', court: 'Entreprises', ico: 'mallette', lien: '/entreprises.html', sous: [
-      { id: 'parc', nom: 'Parc et maintenance', ico: 'portable', svc: ['maintenance', 'locationpc', 'dsi'] },
+      { id: 'demarches', nom: 'Démarches en ligne (CAF, impôts, Ameli)', ico: 'document', svc: ['demarches'] },
+      { id: 'ia', nom: 'Intelligence artificielle', ico: 'etincelle', svc: [], voir: ['iapro'] },
+      { id: 'equipes', nom: 'Salariés : arnaques et bons réflexes', ico: 'equipe', svc: ['formation'] } ] },
+    { id: 'entreprises', nom: 'Entreprises', court: 'Entreprises', ico: 'mallette', lien: '/entreprises.html',
+      accroche: 'Parc, réseau, caisse, cybersécurité, cyclone', sous: [
+      { id: 'parc', nom: 'Maintenance du parc', ico: 'portable', svc: ['maintenance', 'locationpc'] },
       { id: 'reseau', nom: 'Réseau et téléphonie', ico: 'reseau', svc: ['reseaupro', 'telephonie', 'cloudpro'] },
-      { id: 'caisse', nom: 'Commerce et caisse', ico: 'caisse', svc: ['pos'] },
-      { id: 'cyber', nom: 'Cybersécurité', ico: 'bouclier', svc: ['cyberexpress', 'cyber', 'rgpd'] },
-      { id: 'gestion', nom: 'Gestion et obligations', ico: 'document', svc: ['efacture', 'erp', 'data', 'conseil'] },
-      { id: 'continuite', nom: 'Continuité et cyclones', ico: 'orage', svc: ['cyclone'] } ] },
-    { id: 'digital', nom: 'Digital', court: 'Digital', ico: 'globe', lien: '/digital/', sous: [
-      { id: 'sites', nom: 'Sites internet', ico: 'globe', svc: ['siteweb', 'maintweb', 'sitepirate'] },
-      { id: 'applis', nom: 'Applications et logiciels', ico: 'application', svc: ['appmobile', 'devsurmesure', 'erp'] },
+      { id: 'caisse', nom: 'Caisse', ico: 'caisse', svc: ['pos'] },
+      { id: 'cyber', nom: 'Cybersécurité et RGPD', ico: 'bouclier', svc: ['cyberexpress', 'cyber', 'rgpd'] },
+      { id: 'gestion', nom: 'Facture électronique et gestion', ico: 'document', svc: ['efacture', 'erp', 'data'] },
+      { id: 'cyclone', nom: 'Plan cyclone et continuité', ico: 'orage', svc: ['cyclone'] },
+      { id: 'conseil', nom: 'Conseil et DSI', ico: 'equipe', svc: ['conseil', 'dsi'] } ] },
+    { id: 'digital', nom: 'Digital et marketing', court: 'Digital', ico: 'globe', lien: '/digital-marketing.html',
+      accroche: 'Site, application, réseaux sociaux, IA, drone', sous: [
+      { id: 'sites', nom: 'Site internet', ico: 'globe', svc: ['siteweb', 'maintweb', 'sitepirate'] },
+      { id: 'applis', nom: 'Application', ico: 'application', svc: ['appmobile', 'devsurmesure'] },
+      { id: 'reseaux', nom: 'Réseaux sociaux et contenus', ico: 'partage', svc: ['reseaux', 'contenuia'] },
+      { id: 'pub', nom: 'Publicité et visibilité Google', ico: 'loupe', svc: ['marketing'] },
       { id: 'ia', nom: 'IA et automatisation', ico: 'etincelle', svc: ['iapro'] },
-      { id: 'reseaux', nom: 'Réseaux sociaux', ico: 'partage', svc: ['reseaux', 'contenuia', 'marketing'] } ] },
-    { id: 'drone', nom: 'Drone et photo', court: 'Drone, photo', ico: 'photo', lien: '/drone-photo.html', sous: [
-      { id: 'drone', nom: 'Drone', ico: 'photo', svc: ['drone'] },
-      { id: 'immo', nom: 'Immobilier', ico: 'maison', svc: ['immobilier'] } ] },
-    { id: 'boutique', nom: 'Boutique', court: 'Boutique', ico: 'sac', lien: '/boutique.html', sous: [] }
+      { id: 'photo', nom: 'Photo, vidéo et drone', ico: 'photo', svc: ['drone', 'immobilier'] } ] },
+    { id: 'boutique', nom: 'Boutique', court: 'Boutique', ico: 'sac', lien: '/boutique.html', accroche: 'Matériel : Starlink, caméras, onduleurs, vélos', sous: [] }
   ];
   var api = { CATALOGUE: CATALOGUE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.CATALOGUE = CATALOGUE;
