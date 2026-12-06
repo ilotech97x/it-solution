@@ -100,7 +100,7 @@ const APP = {
       corps = `<div class="cotes">${boutonCote(e, e.option_a)}<span class="vs" aria-hidden="true">VS</span>${boutonCote(e, e.option_b)}</div>${moi ? '' : '<a class="lien petit" href="#/connexion">Connectez-vous pour pronostiquer →</a>'}`;
     }
     return `<article class="evt evt-match" style="--sport:${s.couleur}">
-      <div class="evt-entete"><span class="badge-sport"><span class="badge-emoji" aria-hidden="true">${s.emoji}</span><span>${esc(s.nom)}</span></span>${statut}</div>
+      <div class="evt-bandeau"><span class="evt-emoji" aria-hidden="true">${s.emoji}</span><span class="evt-sport">${esc(s.nom)}</span>${statut}</div>
       <h3 class="evt-titre">${esc(e.title)}</h3>
       ${e.description ? `<p class="muted petit evt-desc">${esc(e.description)}</p>` : ''}
       <p class="evt-meta"><span>📍 ${esc(e.location || 'Lieu à confirmer')}</span><span>📅 ${esc(mesure(e.event_date))}</span></p>
