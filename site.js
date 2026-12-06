@@ -1,12 +1,55 @@
 /* Script commun du site ilo-tech.com (gabarit unique ; plan du site v3 du 05/12/2026).
    1) Anciens liens (/?cat=…, /?svc=…, /?panier=…, devis.html…) : envoyés vers le panier unique (panier.html) ou « Mes demandes ».
-   2) Navigation d'appli : flèche Retour, feuille Contact, pastille du panier, menu (ordinateur moyen).
+   2) Navigation d'appli (V4, 06/12) : menu déroulant « Services », mode jour/nuit, glisser entre les pages sur téléphone, flèche Retour, feuille Contact, bulle d'ajout.
    3) Panier unique (localStorage « iloPanier ») : sur le côté sur ordinateur, barre résumée au-dessus de la barre du bas sur téléphone.
    4) Sélecteur : accueil (7 univers + recherche dans tout) et pages d'univers (sous-catégories, recherche limitée à l'univers).
    5) « Ouvert maintenant » (heure de Martinique), réparation appareil → modèle → panne, suivi d'une demande. */
 (function () {
   'use strict';
   var q = location.search, h = location.hash, chemin = location.pathname;
+  /* Mode jour / nuit, posé AVANT l'affichage (ce script est dans <head>) : pas de flash blanc. */
+  function appliquerTheme(t) {
+    var racine = document.documentElement;
+    if (racine.hasAttribute('data-clair-seul')) t = 'light';
+    racine.setAttribute('data-theme', t);
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', t === 'dark' ? '#0f141b' : '#f5f3ee');
+  }
+  (function () { var t = null; try { t = localStorage.getItem('iloTheme'); } catch (x) {} appliquerTheme(t === 'dark' || t === 'light' ? t : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); })();
+  /* Glissement entre les pages (transition de page du navigateur) : sens donné par la page d'avant. */
+  var ORDRE_ONGLETS = ['/', '/panier.html', '/espace-client.html'];   // ordre des onglets de la barre du bas (Rechercher reste sur l'accueil)
+  var ongletCourant = function () { return ORDRE_ONGLETS.indexOf(chemin === '/index.html' ? '/' : chemin); };
+  function sens(s) { try { sessionStorage.setItem('iloSens', s); } catch (x) {} }
+  (function () { var s = null; try { s = sessionStorage.getItem('iloSens'); sessionStorage.removeItem('iloSens'); } catch (x) {} if (s) { document.documentElement.setAttribute('data-sens', s); setTimeout(function () { document.documentElement.removeAttribute('data-sens'); }, 700); } })();
+  /* Sur téléphone : glisser à gauche = page suivante, à droite = page précédente (onglets du bas, ou univers voisins sur une page d'univers). */
+  function glisser() {
+    if (!('ontouchstart' in window) || !window.matchMedia || !matchMedia('(max-width: 900px)').matches) return;
+    var univers = [].slice.call(document.querySelectorAll('#menuUnivers li a')).map(function (a) { return a.getAttribute('href'); }).filter(function (u) { return u !== '/boutique.html'; });
+    var liste = univers.indexOf(chemin) >= 0 ? univers : ongletCourant() >= 0 ? ORDRE_ONGLETS : null;
+    if (!liste) return;
+    var ici = liste === univers ? univers.indexOf(chemin) : ongletCourant(), x0 = 0, y0 = 0, t0 = 0, actif = false;
+    var bloque = function (el) {
+      if (el.closest('input, textarea, select, dialog, .menu-univers, [data-no-swipe]')) return true;
+      for (var n = el; n && n !== document.body; n = n.parentElement) { var o = getComputedStyle(n).overflowX; if ((o === 'auto' || o === 'scroll') && n.scrollWidth > n.clientWidth + 2) return true; }
+      return false;
+    };
+    var menuOuvert = function () { var m = document.getElementById('menuUnivers'); return m && !m.hidden; };
+    document.addEventListener('touchcancel', function () { actif = false; }, { passive: true });
+    document.addEventListener('touchstart', function (e) {
+      var t = e.touches[0]; actif = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24 && !bloque(e.target) && !menuOuvert()
+        && !(window.visualViewport && visualViewport.scale > 1.01);
+      x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!actif) return; actif = false;
+      if (String(window.getSelection ? getSelection() : '').length || menuOuvert()) return;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy) || Date.now() - t0 > 700) return;
+      var j = ici + (dx < 0 ? 1 : -1); if (j < 0 || j >= liste.length) return;
+      sens(dx < 0 ? 'suivant' : 'precedent');
+      location.href = liste[j];
+    }, { passive: true });
+  }
   if (/^\/devis\.html$/.test(chemin)) { location.replace(/^#suivi/.test(h) ? '/espace-client.html' : '/panier.html' + q + (/^#(rdv|devis)$/.test(h) ? h : '')); return; }
   if (/^\/(index\.html)?$/.test(chemin) && (/[?&](cat|svc|pole|ref|offre|sel|pack|panier)=/.test(q) || /^#(filtre=|suivi|devis|rdv)/.test(h))) {
     location.replace(/^#suivi/.test(h) || /[?&]ref=/.test(q) ? '/espace-client.html' + q : '/panier.html' + q + (/^#(rdv|devis)$/.test(h) ? h : '')); return;
@@ -83,13 +126,26 @@
 
   /* ---------- NAVIGATION D'APPLI ---------- */
   function navigation() {
-    var ent = document.getElementById('ent'), bt = ent && ent.querySelector('.burger');
-    if (bt) {   // menu des univers sur ordinateur moyen (le téléphone a la barre du bas)
-      var fermer = function () { ent.classList.remove('ouvert'); bt.setAttribute('aria-expanded', 'false'); bt.setAttribute('aria-label', 'Ouvrir le menu'); };
-      bt.addEventListener('click', function () { var o = ent.classList.toggle('ouvert'); bt.setAttribute('aria-expanded', o ? 'true' : 'false'); bt.setAttribute('aria-label', o ? 'Fermer le menu' : 'Ouvrir le menu'); });
-      ent.addEventListener('click', function (e) { if (e.target.closest('.menu a')) fermer(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ent.classList.contains('ouvert')) { fermer(); bt.focus(); } });
+    // menu déroulant « Services » : les 7 univers et la boutique
+    var bt = document.querySelector('.ent-services'), mu = document.getElementById('menuUnivers');
+    if (bt && mu) {
+      var ouvrirMenu = function (oui) { mu.hidden = !oui; bt.setAttribute('aria-expanded', oui ? 'true' : 'false'); document.body.classList.toggle('menu-ouvert', oui); };
+      bt.addEventListener('click', function (e) { e.stopPropagation(); ouvrirMenu(mu.hidden); if (!mu.hidden) { var a = mu.querySelector('a'); if (a) a.focus(); } });
+      document.addEventListener('click', function (e) { if (!mu.hidden && !e.target.closest('#menuUnivers')) ouvrirMenu(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mu.hidden) { ouvrirMenu(false); bt.focus(); } });
+      document.addEventListener('focusin', function (e) { if (!mu.hidden && !e.target.closest('.ent')) ouvrirMenu(false); });
     }
+    // mode jour / nuit (le choix est gardé ; par défaut celui du téléphone)
+    var tb = document.querySelector('[data-theme-bascule]');
+    if (tb) {
+      var majBouton = function () { var nuit = document.documentElement.getAttribute('data-theme') === 'dark'; tb.setAttribute('aria-label', nuit ? 'Passer en mode jour' : 'Passer en mode nuit'); tb.setAttribute('aria-pressed', nuit ? 'true' : 'false'); };
+      if (document.documentElement.hasAttribute('data-clair-seul')) tb.hidden = true;
+      tb.addEventListener('click', function () { var nuit = document.documentElement.getAttribute('data-theme') !== 'dark'; appliquerTheme(nuit ? 'dark' : 'light'); try { localStorage.setItem('iloTheme', nuit ? 'dark' : 'light'); } catch (x) {} majBouton(); });
+      majBouton();
+    }
+    // onglets de la barre du bas : glissement dans le bon sens
+    document.querySelectorAll('.barre-app a').forEach(function (a) { a.addEventListener('click', function () { var i = ORDRE_ONGLETS.indexOf(a.getAttribute('href')), j = ongletCourant(); if (i >= 0 && j >= 0 && i !== j) sens(i > j ? 'suivant' : 'precedent'); }); });
+    glisser();
     // flèche Retour : la page précédente du site si on en vient, sinon la page parente
     var r = document.querySelector('[data-retour]');
     if (r) r.addEventListener('click', function (e) {
@@ -101,7 +157,7 @@
     if (f && typeof f.showModal === 'function') {
       document.addEventListener('click', function (e) { var b = e.target.closest('[data-contact]'); if (b) { e.preventDefault(); f.showModal(); } });
       f.addEventListener('click', function (e) { if (e.target === f || e.target.closest('[data-fermer]')) f.close(); });
-    } else document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { location.href = 'tel:' + (document.querySelector('.feuille-act a') || {}).href; }); });
+    } else document.querySelectorAll('[data-contact]').forEach(function (b) { b.addEventListener('click', function () { var a = document.querySelector('.feuille-act a[href^="tel:"]'); if (a) location.href = a.getAttribute('href'); }); });
     // la loupe de l'en-tête : sur l'accueil, aller directement au champ de recherche
     var aller = function () { if (location.hash === '#recherche') { var c = document.getElementById('choixQ'); if (c) { c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' }); } } };
     window.addEventListener('hashchange', aller); aller();
@@ -147,6 +203,15 @@
     });
     Panier.surChangement(dessiner);
     dessiner();
+  }
+
+  /* ---------- bulle de confirmation (ajout au panier) ---------- */
+  var bulleMinuteur = null;
+  function annonce(txt) {
+    var b = document.getElementById('bulle');
+    if (!b) { b = document.createElement('div'); b.id = 'bulle'; b.className = 'bulle'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+    b.innerHTML = ICO('<path d="M5 12.5l4.2 4.2L19 7"/>') + '<span>' + ech(txt) + '</span>' + (/\/panier\.html$/.test(location.pathname) ? '' : '<a href="/panier.html">Voir le panier</a>');
+    b.classList.add('visible'); clearTimeout(bulleMinuteur); bulleMinuteur = setTimeout(function () { b.classList.remove('visible'); }, 2600);
   }
 
   /* ---------- MES DEMANDES : demandes envoyées depuis cet appareil + suivi par référence ---------- */
@@ -329,13 +394,13 @@
       var pk = li.getAttribute('data-pack');
       if (pk) {
         if (!e.target.closest('.sel-add')) return;
-        if (Panier.a('pack-' + pk)) Panier.retirer('pack-' + pk); else Panier.ajouter(articleFormule(pk));
+        if (Panier.a('pack-' + pk)) Panier.retirer('pack-' + pk); else { Panier.ajouter(articleFormule(pk)); annonce('Formule ajoutée au panier'); }
         return;
       }
       var id = li.getAttribute('data-id'), x = D.svc[id];
       if (e.target.closest('.sel-add')) {
         if (Panier.a(id)) Panier.retirer(id);
-        else Panier.ajouter({ id: id, n: x.n, b: x.b, m: x.m ? 1 : 0, o: optionsDe(id, cochees(id)) });
+        else { Panier.ajouter({ id: id, n: x.n, b: x.b, m: x.m ? 1 : 0, o: optionsDe(id, cochees(id)) }); annonce(x.n + ' ajouté au panier'); }
         return;
       }
       var p = e.target.closest('.sel-prec');
@@ -470,7 +535,7 @@
       zone.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         if (b.hasAttribute('data-fermer')) { auRetour(); return; }
-        if (b.hasAttribute('data-ajouter-repa')) { ajouterRepa(st, nomAppareil()); st.ajoute = true; afficher(); return; }
+        if (b.hasAttribute('data-ajouter-repa')) { ajouterRepa(st, nomAppareil()); st.ajoute = true; afficher(); annonce('Réparation ajoutée au panier'); return; }
         if (b.hasAttribute('data-app')) { st.app = R.appareils.filter(function (a) { return a.id === b.getAttribute('data-app'); })[0]; }
         else if (b.hasAttribute('data-modele')) { var m = b.getAttribute('data-modele'); st.modele = m === '?' ? 'modèle à préciser' : m; }
         else if (b.hasAttribute('data-marque')) { var k = b.getAttribute('data-marque'); st.marque = k === '?' ? 'marque à préciser' : k; }

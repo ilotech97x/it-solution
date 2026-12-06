@@ -421,6 +421,8 @@
   var dessiner = function (focus) {
     racine.innerHTML = st.e === 'finaliser' ? ecranFinaliser() : st.e === 'ok' ? ecranOk() : ecranPanier();
     document.body.classList.toggle('pn-final', st.e === 'finaliser');
+    var titre = document.querySelector('.ent-titre');   // titre de l'en-tête (téléphone) : suit l'écran
+    if (titre) titre.textContent = st.e === 'finaliser' ? (st.kind === 'rdv' ? 'Prendre rendez-vous' : 'Devis gratuit') : st.e === 'ok' ? 'Demande envoyée' : 'Mon panier';
     if (st.e === 'finaliser') { recap(); zoneCreneaux(); if (st.kind === 'rdv' && st.d.date) chargerCreneaux(st.d.date); }
     if (focus) { var t = racine.querySelector('h1'); if (t) t.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   };
@@ -467,6 +469,9 @@
     }
   });
   racine.addEventListener('submit', function (e) { e.preventDefault(); envoyer(); });
+  // flèche Retour de l'en-tête : pendant « finaliser », revenir au panier (un seul retour, pas celui de site.js)
+  var fl = document.querySelector('[data-retour]');
+  if (fl) fl.addEventListener('click', function (e) { if (st.e !== 'finaliser') return; e.preventDefault(); e.stopImmediatePropagation(); history.back(); }, true);
 
   // photo réduite à 1280 px dans le navigateur avant l'envoi (comme l'ancien configurateur)
   var ajouterPhoto = function (f) {

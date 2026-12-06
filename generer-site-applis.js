@@ -16,7 +16,7 @@ const CSP_SUPABASE = "default-src 'self'; script-src 'self' 'unsafe-inline'; sty
 {
   const corps = '<div id="contenu" tabindex="-1"></div>\n' + lire(path.join(src, 'boutique-corps.html'));
   const scripts = [['data.js', vDe('data.js')], ['outils.js', vDe('outils.js')], ['boutique.js', vDe('boutique.js')]].map(([f, v]) => `<script src="/${f}?v=${v}" defer></script>`).join('\n');
-  ecrire('boutique.html', { url: 'boutique.html',
+  ecrire('boutique.html', { url: 'boutique.html', clairSeul: true,
     titre: 'Boutique IloTech — vélos et trottinettes électriques, Starlink, caméras, onduleurs | Martinique',
     desc: 'Boutique IloTech en Martinique : vélos à assistance électrique, trottinettes et motos électriques sur commande, kits Starlink, Wi-Fi mesh, caméras, alarmes, onduleurs, PC reconditionnés. Retrait à Ducos ou au Robert, livraison et pose possibles.',
     ogTitre: 'Boutique IloTech — mobilité électrique et matériel tech en Martinique',
@@ -96,7 +96,7 @@ function portee(css, p) {
   const scripts = [...apres.matchAll(/<script(?: src="([^"]*)")?[^>]*>([\s\S]*?)<\/script>/g)].filter(m => !/appli\.js/.test(m[1] || '')).map(m => m[0]);
   fs.writeFileSync(path.join(dir, 'digital', 'digital-portee.css'), '/* généré par generer-site-applis.js depuis la sortie de build.py : feuille de /digital/ limitée à .dg */\n' + portee(css, '.dg'));
   const v = n => (lire(path.join(dir, n)).length % 9973) + 1;
-  ecrire('digital/index.html', { url: 'digital/', titre, desc,
+  ecrire('digital/index.html', { url: 'digital/', clairSeul: true, titre, desc,
     ogTitre: titre, ogDesc: desc, image: 'digital/img/studio.jpg', ld, csp,
     cssAvant: ['/digital/digital-portee.css?v=' + v('digital/digital-portee.css')], css: '/digital/digital-clair.css?v=' + v('digital/digital-clair.css'),
     corps: main.replace('<main>', '<main class="dg" id="contenu">') + '\n' + scripts.join('\n') });

@@ -98,6 +98,8 @@ const PICTO = {
   liste: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4 6.5l1 1 2-2M4 12l1 1 2-2M4 17.5l1 1 2-2"/>',
   fermer: '<path d="M6 6l12 12M18 6L6 18"/>',
   horloge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  chevron: '<path d="M7 10l5 5 5-5"/>',
+  lune: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
 };
 Object.assign(P, PICTO);
 
@@ -152,8 +154,6 @@ const ldFaq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
 const RES = Object.entries(CONFIG.reseaux || {}).filter(([k, u]) => u && P[k]);
-const MENU_COURT = { informatique: 'Informatique', reseau: 'Réseau', energie: 'Énergie', securite: 'Sécurité', formation: 'Formation', entreprises: 'Entreprises', digital: 'Digital', boutique: 'Boutique' };
-const MENU = CATALOGUE.map(d => [d.lien, MENU_COURT[d.id] || d.court, d.nom]);
 
 // ---------- gabarit commun à toutes les pages du site ----------
 const APPLIS = [['Woolib', 'https://woolib.ilo-tech.com/', 'repas, courses, colis'], ['Sousou', 'https://sousou.ilo-tech.com/', 'tontine entre proches'], ['Kaz An Nou', 'https://immo.ilo-tech.com/', 'logements et gîtes'],
@@ -161,7 +161,7 @@ const APPLIS = [['Woolib', 'https://woolib.ilo-tech.com/', 'repas, courses, coli
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://mocntvrlwdndyuiwrxen.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
 const CSP_ENVOI = CSP.replace("connect-src 'self'", "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co");
 const tete = o => `<!doctype html>
-<html lang="fr" data-app="site" data-gabarit="site" data-theme="light" class="page-claire">
+<html lang="fr" data-app="site" data-gabarit="site" data-theme="light" class="page-claire"${o.clairSeul ? ' data-clair-seul' : ''}>
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="${o.csp || CSP}">
@@ -172,7 +172,8 @@ const tete = o => `<!doctype html>
   <link rel="canonical" href="${SITE}${o.url}">
   <meta name="robots" content="${o.robots || 'index,follow,max-image-preview:large'}">
   <meta name="google-site-verification" content="ri9KXFOI63E6awmfpb_6r0VXlEF12sMn3t8WI2xOZtA">
-  <meta name="theme-color" content="#f5f3ee">
+  <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f141b" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="/img/favicon.png">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -203,22 +204,25 @@ const entete = o => {
     ${interieur ? `<a class="ent-retour" href="${o.parent || '/'}" data-retour aria-label="Retour">${ico('retour')}</a>` : ''}
     ${logo}
     ${interieur ? `<p class="ent-titre">${esc(court)}</p>` : ''}
-    <nav class="ent-nav" id="menu" aria-label="Univers">
-      <ul class="menu">${MENU.map(([h, t, n]) => `<li><a href="${h}"${o.univers && POLE_PAGE[o.univers] === h ? ' aria-current="page"' : ''} title="${esc(n)}">${esc(t)}</a></li>`).join('')}</ul>
-    </nav>
     <div class="ent-act">
-      <a class="ent-ico" href="/#recherche" aria-label="Rechercher un service">${ico('loupe')}</a>
+      <button class="ent-services" type="button" aria-expanded="false" aria-controls="menuUnivers">${ico('grille')}<span>Services</span>${ico('chevron')}</button>
+      <a class="ent-ico ent-loupe" href="/#recherche" aria-label="Rechercher un service">${ico('loupe')}</a>
+      <button class="ent-ico ent-theme" type="button" data-theme-bascule aria-label="Passer en mode nuit">${ico('lune')}${ico('soleil')}</button>
       <button class="ent-ico ent-contact" type="button" data-contact aria-label="Nous contacter">${ico('tel')}</button>
-      <a class="ent-ico ent-panier" href="/panier.html" aria-label="Mon panier">${ico('panier')}<span class="pastille" data-pastille hidden></span></a>
       <a class="bt bt-plein bt-petit ent-rdv" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (en-tête)">Prendre rendez-vous</a>
-      <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">${ico('menu')}</button>
     </div>
   </div>
+  <nav class="menu-univers" id="menuUnivers" aria-label="Nos services" hidden>
+    <div class="cadre">
+      <ul>${CATALOGUE.map(d => `<li><a href="${d.lien}"${o.univers === d.id ? ' aria-current="page"' : ''}>${ico(d.ico)}<span><b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></span></a></li>`).join('')}</ul>
+      <p><a href="/services.html">Tous les services et tarifs</a> · <a href="/panier.html">Mon panier</a> · <a href="/espace-client.html">Mes demandes</a></p>
+    </div>
+  </nav>
 </header>`;
 };
 const ENTETE = entete({ url: '' });
-// Barre du bas (téléphone et appli installée) : Accueil · Services · Panier · Mes demandes · Contact ; feuille Contact.
-const ONGLETS = [['accueil', '/', 'maison', 'Accueil'], ['services', '/services.html', 'grille', 'Services'], ['panier', '/panier.html', 'panier', 'Panier'], ['demandes', '/espace-client.html', 'liste', 'Mes demandes']];
+// Barre du bas (téléphone et appli installée) : Accueil · Rechercher · Panier · Mes demandes · Contact ; feuille Contact.
+const ONGLETS = [['accueil', '/', 'maison', 'Accueil'], ['recherche', '/#recherche', 'loupe', 'Rechercher'], ['panier', '/panier.html', 'panier', 'Panier'], ['demandes', '/espace-client.html', 'liste', 'Mes demandes']];   // « Services » est le menu déroulant du haut
 const barreApp = onglet => `<nav class="barre-app" aria-label="Navigation principale">
   ${ONGLETS.map(([id, h, i, t]) => `<a href="${h}" data-onglet="${id}"${onglet === id ? ' aria-current="page"' : ''}>${ico(i)}<span>${t}</span>${id === 'panier' ? '<b class="pastille" data-pastille hidden></b>' : ''}</a>`).join('\n  ')}
   <button type="button" data-contact>${ico('tel')}<span>Contact</span></button>
@@ -246,8 +250,8 @@ const pied = o => `<footer class="pied2">
         <li><a href="/services.html">Tous les services et tarifs</a></li>
       </ul></nav>
       <nav aria-label="IloTech"><h2>IloTech</h2><ul>
-        <li><a href="/panier.html">Mon panier, devis et rendez-vous</a></li>
-        <li><a href="/espace-client.html">Mes demandes et suivi</a></li>
+        <li><a href="/panier.html">Mon panier</a></li>
+        <li><a href="/espace-client.html">Mes demandes</a></li>
         <li><a href="/digital/">Nos réalisations Digital</a></li>
         <li><a href="/conseils.html">Conseils et guides</a></li>
         <li><a href="/outils-gratuits.html">Outils gratuits</a></li>
