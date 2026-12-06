@@ -48,6 +48,24 @@ const APP = {
   };
   APP.icones = () => IC;
 
+  // ---------------------------------------------------------------- registre des sports locaux (événements fictifs)
+  // Le champ DB `category` stocke le nom du sport. Côté front : chaque sport porte son emoji et sa couleur ;
+  // toute catégorie absente du registre est affichée « Autre » avec un emoji générique.
+  const SPORTS = [
+    { id: 'yoles', nom: 'Tour des Yoles', emoji: '🛶', couleur: '#1D4ED8' },      // bleu
+    { id: 'rallye', nom: 'Rallye', emoji: '🏎️', couleur: '#B91C1C' },             // rouge
+    { id: 'football', nom: 'Football', emoji: '⚽', couleur: '#15803D' },          // vert
+    { id: 'dominos', nom: 'Dominos', emoji: '🎲', couleur: '#B45309' },           // ambre
+    { id: 'boeufs', nom: 'Bœufs tirants', emoji: '🐂', couleur: '#78350F' },      // marron
+    { id: 'cyclisme', nom: 'Cyclisme', emoji: '🚴', couleur: '#C2410C' },         // orange
+    { id: 'trail', nom: 'Trail / Grand Raid', emoji: '🏔️', couleur: '#6D28D9' },  // violet
+    { id: 'athletisme', nom: 'Athlétisme', emoji: '🏃', couleur: '#BE185D' }      // rose
+  ];
+  const AUTRE = { id: 'autre', nom: 'Autre', emoji: '🎯', couleur: '#475569' };
+  const sportDe = cat => SPORTS.find(s => s.nom === String(cat || '').trim()) || AUTRE;
+  // cote décorative, stable pour chaque événement (aspect « bookmaker », purement fictive)
+  const cote = (id, opt) => { let h = 0; for (const c of String(id + opt)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (1.1 + (h % 190) / 100).toFixed(2); };
+
   const mesure = d => { try { return fmt(d + 'T12:00:00', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (x) { return ''; } };
   const pts = n => (Number(n) || 0).toLocaleString('fr-FR') + ' pts';
   const initiale = s => (String(s || '?').trim()[0] || '?').toUpperCase();
@@ -62,17 +80,33 @@ const APP = {
   const ouvert = () => dispo || (dispo = Promise.resolve(sb.rpc('annouparis_version')).then(r => !r.error, () => false));
   const prochainement = () => vue(`<div class="wrap anp"><div class="vide-etat"><span class="ico">${IC.trophee}</span><h3>Ouverture prochaine</h3><p class="muted">An Nou Paris, les pronostics fictifs et gratuits, ouvre très bientôt.</p></div></div>`);
 
-  const avertissement = () => `<div class="avert" role="note"><b>Simulation gratuite.</b> Les événements, équipes et résultats sont fictifs. Les points sont virtuels : jamais achetables, jamais convertibles en argent, jamais retirables. Aucun dépôt, aucun paiement, aucune mise.</div>`;
+  const avertissement = () => `<div class="avert" role="note"><span class="avert-ico" aria-hidden="true">${svg('M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}</span><div class="avert-txt"><b>Simulation gratuite.</b> Les événements, équipes et résultats sont fictifs. Les points sont virtuels : jamais achetables, jamais convertibles en argent, jamais retirables. Aucun dépôt, aucun paiement, aucune mise.</div></div>`;
 
   // ---------------------------------------------------------------- cartes
+  const boutonCote = (e, opt) => `<button type="button" class="cote" data-prono="${esc(e.id)}" data-choix="${esc(opt)}" aria-label="Pronostiquer : ${esc(opt)}"><span class="cote-nom">${esc(opt)}</span><span class="cote-val" aria-hidden="true">${cote(e.id, opt)}</span></button>`;
+
   function carteEvenement(e) {
+    const s = sportDe(e.category);
     const fini = e.status === 'Terminé', deja = e.mon_choix;
-    let corps;
-    if (fini) corps = `<div class="resultat">Résultat fictif : <b>${esc(e.option_a)} ${e.score_a} — ${e.score_b} ${esc(e.option_b)}</b></div>`;
-    else if (deja) corps = `<div class="mon-choix">${IC.coche} Ton choix : <b>${esc(deja)}</b> (gratuit)</div>`;
-    else corps = `<div class="choix"><button type="button" class="choix-b" data-prono="${esc(e.id)}" data-choix="${esc(e.option_a)}">${esc(e.option_a)}</button><b class="vs">VS</b><button type="button" class="choix-b" data-prono="${esc(e.id)}" data-choix="${esc(e.option_b)}">${esc(e.option_b)}</button></div>${moi ? '' : '<a class="lien petit" href="#/connexion">Connectez-vous pour pronostiquer →</a>'}`;
-    return `<article class="evt"><div class="evt-top"><span class="tag gris">${esc(e.category || 'Autre')}</span><span class="muted petit">${esc(mesure(e.event_date))} · ${esc(e.location || '')}</span></div><h3>${esc(e.title)}</h3>${e.description ? `<p class="muted petit" style="margin:0 0 8px">${esc(e.description)}</p>` : ''}${corps}</article>`;
+    let statut, corps;
+    if (fini) {
+      statut = `<span class="statut statut-fini">Terminé</span>`;
+      corps = `<div class="resultat">${IC.trophee} Résultat fictif : <b>${esc(e.option_a)} ${e.score_a} — ${e.score_b} ${esc(e.option_b)}</b></div>`;
+    } else if (deja) {
+      statut = `<span class="statut statut-choix">Pronostic fait</span>`;
+      corps = `<div class="mon-choix">${IC.coche} Ton choix : <b>${esc(deja)}</b> · gratuit</div>`;
+    } else {
+      statut = `<span class="statut statut-ouvert">Ouvert</span>`;
+      corps = `<div class="cotes">${boutonCote(e, e.option_a)}<span class="vs" aria-hidden="true">VS</span>${boutonCote(e, e.option_b)}</div>${moi ? '' : '<a class="lien petit" href="#/connexion">Connectez-vous pour pronostiquer →</a>'}`;
+    }
+    return `<article class="evt evt-match" style="--sport:${s.couleur}">
+      <div class="evt-entete"><span class="badge-sport"><span class="badge-emoji" aria-hidden="true">${s.emoji}</span><span>${esc(s.nom)}</span></span>${statut}</div>
+      <h3 class="evt-titre">${esc(e.title)}</h3>
+      ${e.description ? `<p class="muted petit evt-desc">${esc(e.description)}</p>` : ''}
+      <p class="evt-meta"><span>📍 ${esc(e.location || 'Lieu à confirmer')}</span><span>📅 ${esc(mesure(e.event_date))}</span></p>
+      ${corps}</article>`;
   }
+
   function carteProno(p) {
     const gagne = p.gagne;
     return `<article class="evt"><div class="evt-top"><span class="tag ${p.status === 'Terminé' ? (gagne ? 'ok' : 'gris') : 'info'}">${p.status === 'Terminé' ? (gagne ? 'Gagné' : 'Terminé') : 'Ouvert'}</span><span class="muted petit">${esc(mesure(p.event_date))}</span></div>
@@ -88,19 +122,41 @@ const APP = {
   }
 
   // ---------------------------------------------------------------- accueil
+  let evenementsMemo = [];
+  let filtreSport = '';
+  function chipsSports() {
+    const bouton = (s, nom, emoji, couleur, sel) => `<button type="button" class="chip-sport ${sel ? 'on' : ''}" data-sport="${esc(s)}" aria-pressed="${sel}"${couleur ? ` style="--sport:${couleur}"` : ''}><span class="chip-emoji" aria-hidden="true">${emoji}</span>${esc(nom)}</button>`;
+    return `<div class="chips-sport" role="group" aria-label="Filtrer les événements par sport">
+      ${bouton('', 'Tous', '🏆', '', filtreSport === '')}
+      ${SPORTS.map(s => bouton(s.nom, s.nom, s.emoji, s.couleur, filtreSport === s.nom)).join('')}
+    </div>`;
+  }
+  function afficherEvenements() {
+    const res = $('#res'); if (!res) return;
+    const evts = filtreSport ? evenementsMemo.filter(e => String(e.category || '').trim() === filtreSport) : evenementsMemo;
+    const ouverts = evts.filter(e => e.status === 'Ouvert');
+    const finis = evts.filter(e => e.status === 'Terminé');
+    res.innerHTML = ouverts.length ? ouverts.map(carteEvenement).join('') : `<div class="vide-etat"><h3>Aucun événement ouvert</h3><p class="muted">Revenez bientôt : de nouveaux événements fictifs seront proposés.</p></div>`;
+    if (finis.length) res.insertAdjacentHTML('beforeend', `<h2 class="sous-titre">Résultats</h2>` + finis.map(carteEvenement).join(''));
+    res.setAttribute('aria-busy', 'false');
+    document.querySelectorAll('.chip-sport').forEach(b => { const on = b.dataset.sport === filtreSport; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  }
+
   async function accueil() {
     if (!await ouvert()) return prochainement();
-    let evenements = [];
-    vue(`<div class="wrap anp"><section class="hero-anp"><p class="eyebrow">LA COMPÉTITION NOUS RASSEMBLE</p><h1>La passion du jeu.<br><em>L’esprit local.</em></h1><p>Pronostiquez gratuitement des événements de démonstration, gagnez des points virtuels et grimpez dans le classement.</p></section>${avertissement()}
+    evenementsMemo = [];
+    vue(`<div class="wrap anp">${avertissement()}
+      <section class="hero-anp"><p class="eyebrow">LA COMPÉTITION NOUS RASSEMBLE</p><h1>La passion du jeu.<br><em>L’esprit local.</em></h1><p>Pronostiquez gratuitement des événements de démonstration, gagnez des points virtuels et grimpez dans le classement.</p></section>
+      ${chipsSports()}
       <div class="titre-s"><h2>À l’affiche</h2><span class="tag gris">ÉVÉNEMENTS FICTIFS</span></div><div class="liste-anp" id="res" aria-busy="true"></div></div>`);
-    try { evenements = await q(sb.rpc('anp_evenements')); }
+    try { evenementsMemo = await q(sb.rpc('anp_evenements')); }
     catch (e) { $('#res').innerHTML = `<div class="vide-etat"><h3>Oups</h3><p>${esc(erreur(e))}</p></div>`; return; }
-    const ouverts = evenements.filter(e => e.status === 'Ouvert');
-    const finis = evenements.filter(e => e.status === 'Terminé');
-    $('#res').innerHTML = ouverts.length ? ouverts.map(carteEvenement).join('') : `<div class="vide-etat"><h3>Aucun événement ouvert</h3><p class="muted">Revenez bientôt : de nouveaux événements fictifs seront proposés.</p></div>`;
-    $('#res').setAttribute('aria-busy', 'false');
-    if (finis.length) $('#res').insertAdjacentHTML('beforeend', `<h2 style="margin-top:20px">Résultats</h2>` + finis.map(carteEvenement).join(''));
-    $('#app').onclick = e => { const c = e.target.closest('[data-prono]'); if (c) pronostiquer(c.dataset.prono, c.dataset.choix); };
+    afficherEvenements();
+    $('#app').onclick = e => {
+      const chip = e.target.closest('.chip-sport');
+      if (chip) { filtreSport = chip.dataset.sport || ''; afficherEvenements(); return; }
+      const c = e.target.closest('[data-prono]'); if (c) pronostiquer(c.dataset.prono, c.dataset.choix);
+    };
   }
 
   // ---------------------------------------------------------------- classement
@@ -110,8 +166,18 @@ const APP = {
     vue(`<div class="wrap anp"><p class="eyebrow">COMMUNAUTÉ</p><h1>Classement des joueurs</h1><p class="muted">Les points sont fictifs et ne peuvent pas être échangés.</p><div class="classement" id="res" aria-busy="true"></div></div>`);
     try { l = await q(sb.rpc('anp_classement')); }
     catch (e) { $('#res').innerHTML = `<div class="vide-etat"><h3>Oups</h3><p>${esc(erreur(e))}</p></div>`; return; }
-    $('#res').innerHTML = l.length ? l.map((j, i) => `<div class="ligne-c ${j.moi ? 'moi' : ''}"><span class="rang">${i + 1}</span><b>${esc((j.prenom || '') + (j.nom ? ' ' + j.nom + '.' : ''))}</b><strong>${pts(j.points)}</strong></div>`).join('')
-      : `<div class="vide-etat"><h3>Pas encore de joueurs</h3><p class="muted">Faites votre premier pronostic pour apparaître ici.</p></div>`;
+    if (!l.length) { $('#res').innerHTML = `<div class="vide-etat"><h3>Pas encore de joueurs</h3><p class="muted">Faites votre premier pronostic pour apparaître ici.</p></div>`; return; }
+    const medailles = ['🥇', '🥈', '🥉'];
+    const nom = j => esc((j.prenom || '') + (j.nom ? ' ' + j.nom + '.' : ''));
+    // podium visuel : 2e à gauche, 1er au centre, 3e à droite
+    const podium = [1, 0, 2].map((idx, col) => {
+      const j = l[idx];
+      if (!j) return `<div class="podium-el vide" style="grid-column:${col + 1}"></div>`;
+      const rang = idx + 1;
+      return `<div class="podium-el p${rang} ${j.moi ? 'moi' : ''}" style="grid-column:${col + 1}"><span class="podium-emoji" aria-hidden="true">${medailles[rang - 1]}</span><b>${nom(j)}</b><strong>${pts(j.points)}</strong></div>`;
+    }).join('');
+    const reste = l.slice(3).map((j, i) => `<div class="ligne-c ${j.moi ? 'moi' : ''}"><span class="rang">${i + 4}</span><b>${nom(j)}</b><strong>${pts(j.points)}</strong></div>`).join('');
+    $('#res').innerHTML = `<div class="podium">${podium}</div>${reste}`;
     $('#res').setAttribute('aria-busy', 'false');
   }
 
@@ -134,10 +200,14 @@ const APP = {
     if (!await ouvert()) return prochainement();
     if (profil?.role !== 'admin') return vue(`<div class="wrap anp"><div class="vide-etat"><h3>Réservé aux administrateurs</h3><p class="muted">Cette page sert à ajouter des événements fictifs et à enregistrer les résultats de démonstration.</p><a class="btn btn-p" href="#/">Accueil</a></div></div>`);
     let evenements = [];
+    const optionsSport = SPORTS.map(s => `<option value="${esc(s.nom)}">${s.emoji} ${esc(s.nom)}</option>`).join('');
     vue(`<div class="wrap anp"><h1>Gérer les événements fictifs</h1>
       <section class="carte"><h2>Ajouter un événement de démonstration</h2><form class="f" id="fCreer">
         <label>Titre<input name="titre" required maxlength="140"></label>
-        <label>Catégorie<input name="categorie" placeholder="Dominos, football…" maxlength="60"></label>
+        <label>Catégorie<select name="categorie" required>
+          <option value="" disabled selected>Choisir un sport…</option>
+          ${optionsSport}<option value="Autre">🎯 Autre</option>
+        </select></label>
         <div class="ligne2"><label>Lieu<input name="lieu" required maxlength="80"></label><label>Date<input type="date" name="date_e" required></label></div>
         <div class="ligne2"><label>Option A<input name="option_a" required maxlength="80"></label><label>Option B<input name="option_b" required maxlength="80"></label></div>
         <label>Description<textarea name="description" rows="3"></textarea></label>

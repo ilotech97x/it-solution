@@ -66,10 +66,17 @@ const APP = {
 
   // ---------------------------------------------------------------- accueil : services par catégorie + formulaire de demande
   const NOTICE = `<div class="notice" role="note"><b>Important :</b> La Kay Nou est une plateforme de mise en relation et de coordination. Les services ne comprennent pas les soins médicaux, les actes infirmiers ni les actes réglementés. Les tarifs affichés sont indicatifs et ne constituent pas un devis.</div>`;
-  const carteService = s => `<article class="svc"><span class="pill ${s[1] === 'POU MOUN AN' ? 'vert' : ''}">${esc(s[1])}</span>
-    <h3>${esc(s[0])}</h3><p class="muted">${esc(s[2])}</p><div class="prix">${prix(s[3])} <small>/ heure indicative</small></div>
-    ${moi ? `<button class="btn btn-p btn-s" data-demander="${esc(s[0])}">Demander ce service</button>`
-      : `<a class="btn btn-sec btn-s" href="#/connexion?retour=${encodeURIComponent('#/')}">Se connecter pour réserver</a>`}</article>`;
+  // une icône par service (les 9 noms sont ceux de SERVICES ; aucun service ajouté)
+  const ICONES_SERVICE = { 'Ménage régulier': '🧹', 'Grand nettoyage': '🧽', 'Repassage': '👕', 'Jardinage': '🌿', 'Petit bricolage': '🔧',
+    'Visite de compagnie': '☕', 'Accompagnement rendez-vous': '🤝', 'Aide aux courses': '🛒', 'Lavage auto': '🚗' };
+  const carteService = s => {
+    const vert = s[1] === 'POU MOUN AN';
+    return `<article class="svc ${vert ? 'svc-moun' : 'svc-kaz'}">
+      <div class="svc-haut"><span class="svc-ico" aria-hidden="true">${ICONES_SERVICE[s[0]] || '✨'}</span><span class="pill ${vert ? 'vert' : ''}">${esc(s[1])}</span></div>
+      <h3>${esc(s[0])}</h3><p class="muted">${esc(s[2])}</p><div class="prix">${prix(s[3])} <small>/ heure indicative</small></div>
+      ${moi ? `<button class="btn btn-p btn-s" data-demander="${esc(s[0])}">Demander ce service</button>`
+        : `<a class="btn btn-sec btn-s" href="#/connexion?retour=${encodeURIComponent('#/')}">Se connecter pour réserver</a>`}</article>`;
+  };
 
   function demander(service) {
     if (!exigeCompte()) return;
@@ -100,19 +107,29 @@ const APP = {
 
   async function accueil() {
     if (!await ouvert()) return prochainement();
-    const groupes = [['POU KAZ LA', 'Pour la maison', 'Ménage, repassage, jardinage, petit bricolage, lavage auto.'], ['POU MOUN AN', 'Pour les personnes', 'Visite de compagnie, courses, accompagnement non médical.']];
+    const groupes = [
+      ['POU KAZ LA', 'Pour la maison', 'Ménage, grand nettoyage, repassage, jardinage, petit bricolage et lavage auto.', '🏠', 'univ-maison', 'cat-kaz-la'],
+      ['POU MOUN AN', 'Pour les personnes', 'Visite de compagnie, accompagnement de rendez-vous et aide aux courses.', '❤️', 'univ-moun', 'cat-moun-an']
+    ];
     vue(`<div class="wrap lkn">
       <section class="hero-lkn"><p class="eyebrow">LA MAISON ET LES PROCHES, ENSEMBLE</p><h1>La vie quotidienne, <em>plus simple</em>.</h1>
         <p class="chapo">Réservez un service pour votre logement ou organisez une aide de proximité pour un proche.</p>
-        <div class="univers">${groupes.map(([c, t, d], i) => `<div class="univ"><span class="pill ${c === 'POU MOUN AN' ? 'vert' : ''}">0${i + 1} · ${esc(c)}</span><h2>${esc(t)}</h2><p class="muted">${esc(d)}</p></div>`).join('')}</div></section>
+        <div class="univers">${groupes.map(([c, t, d, ico, cls, id]) => `<button type="button" class="univ ${cls}" data-defiler="${id}">
+          <span class="univ-ico" aria-hidden="true">${ico}</span>
+          <span class="univ-corps"><span class="pill ${c === 'POU MOUN AN' ? 'vert' : ''}">${esc(c)}</span><strong>${esc(t)}</strong><span class="muted">${esc(d)}</span></span>
+          <span class="univ-fleche" aria-hidden="true">↓</span>
+        </button>`).join('')}</div></section>
       ${NOTICE}
-      <section><h2>Les services disponibles</h2><div class="svc-groupe">
-        ${groupes.map(([c]) => `<div class="svc-bloc"><h3 class="svc-cat ${c === 'POU MOUN AN' ? 'vert' : ''}">${esc(c)}</h3><div class="svc-grille">${SERVICES.filter(s => s[1] === c).map(carteService).join('')}</div></div>`).join('')}
+      <section class="svc-section"><div class="svc-tete"><h2>Les services disponibles</h2><p class="muted">Neuf services, deux univers : votre logement ou un proche à accompagner.</p></div><div class="svc-groupe">
+        ${groupes.map(([c, t, d, ico, cls, id]) => `<div class="svc-bloc" id="${id}"><div class="svc-cat-tete"><span class="svc-cat-ico ${c === 'POU MOUN AN' ? 'vert' : ''}" aria-hidden="true">${ico}</span><h3 class="svc-cat ${c === 'POU MOUN AN' ? 'vert' : ''}">${esc(t)}</h3><span class="svc-cat-nb">${SERVICES.filter(s => s[1] === c).length} services</span></div><div class="svc-grille">${SERVICES.filter(s => s[1] === c).map(carteService).join('')}</div></div>`).join('')}
       </div></section>
       <section class="panneau presta-appel"><h2>Vous proposez des services à domicile ?</h2><p class="muted" style="margin:0 0 10px">La Kay Nou réunit les demandes des particuliers et les prestataires de proximité. Pour devenir prestataire, écrivez-nous :</p>
         <a class="btn btn-wa" href="${wa(WA, 'Bonjour IloTech, je propose des services à domicile et je voudrais devenir prestataire La Kay Nou.')}" target="_blank" rel="noopener">Contacter IloTech sur WhatsApp</a></section>
       </div>`);
-    $('#app').onclick = ev => { const b = ev.target.closest('[data-demander]'); if (b) demander(b.dataset.demander); };
+    $('#app').onclick = ev => {
+      const b = ev.target.closest('[data-demander]'); if (b) return demander(b.dataset.demander);
+      const u = ev.target.closest('[data-defiler]'); if (u) { const el = document.getElementById(u.dataset.defiler); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+    };
   }
 
   // ---------------------------------------------------------------- cartes de demandes et gestion (espace)
