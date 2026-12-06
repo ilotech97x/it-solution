@@ -564,8 +564,9 @@ p { margin: 0 0 1em; }
 .sel-global { padding: 22px; }
 .sel-global .choix-rech { margin-bottom: 16px; }
 .tuiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.tuile { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 128px; padding: 16px; border: 1px solid var(--trait); border-radius: 14px; background: var(--blanc); color: var(--encre); text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
-.tuile svg { width: 42px; height: 42px; padding: 9px; margin-bottom: 6px; border-radius: 12px; background: var(--marque-pale); color: var(--marque); }
+.tuile { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 128px; padding: 16px; border: 1px solid var(--trait); border-top: 3px solid var(--t, var(--marque)); border-radius: 14px; background: var(--blanc); color: var(--encre); text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.tuile svg { width: 42px; height: 42px; padding: 9px; margin-bottom: 6px; border-radius: 12px; background: color-mix(in srgb, var(--t, var(--marque)) 14%, var(--blanc)); color: var(--t, var(--marque)); }
+.tuile-photo { display: block; width: 100%; height: 72px; object-fit: cover; border-radius: 9px; margin-bottom: 8px; }
 .tuile b { font: 700 18px/1.2 var(--titres); letter-spacing: -.01em; }
 .tuile small { color: var(--gris); font-size: 14px; line-height: 1.35; }
 .tuile:hover { border-color: var(--marque); color: var(--encre); box-shadow: 0 14px 30px -20px rgba(11, 79, 174, .55); transform: translateY(-1px); }

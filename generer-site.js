@@ -337,7 +337,7 @@ const idsDomaine = id => CHOIX_POLES.find(p => p.id === id).svc;
 // Sélecteur. o.univers : sélecteur d'un univers (sous-catégories, recherche limitée) ; sinon accueil (7 tuiles + recherche dans tout).
 // o.cote : panier visible sur le côté (ordinateur) ; o.repli : liste affichée sans JavaScript.
 const tuiles = () => `<ul class="tuiles" id="tuiles" aria-label="Nos univers">
-          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" data-mesure="Tuile : ${esc(d.court)}">${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
+          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<img class="tuile-photo" src="img/photos/${d.photo}" alt="" loading="lazy" width="246" height="278">` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
         </ul>`;
 const selecteurHtml = o => {
   const d = o.univers && CATALOGUE.find(x => x.id === o.univers);
