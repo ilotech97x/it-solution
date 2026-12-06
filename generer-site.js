@@ -440,10 +440,12 @@ const UNIV_TXT = {
     chapo: 'Coupures, surtensions, facture qui grimpe : onduleurs et batteries de secours, suivi de la consommation et de la clim. Solaire et bornes de recharge : bientôt.' },
   securite: { titre: 'Caméras, alarme, domotique et gîtes connectés en Martinique | IloTech', h1: 'Sécurité et maison connectée',
     chapo: 'Vidéosurveillance, alarme, accès, domotique et gîtes connectés : posés, réglés et expliqués, à prix annoncé.' },
-  formation: { titre: 'Cours d’informatique, seniors et démarches en ligne en Martinique | IloTech', h1: 'Formation et accompagnement',
+  formation: { titre: 'Accompagnement, cours d’informatique et démarches en ligne en Martinique | IloTech', h1: 'Accompagnement et formation',
     chapo: 'Cours à domicile à votre rythme, suivi des seniors, aide aux démarches en ligne (CAF, impôts, Ameli), formation des équipes aux arnaques.' },
-  entreprises: { titre: 'Informatique pour entreprises en Martinique : maintenance, réseau, cybersécurité | IloTech', h1: 'Entreprises',
-    chapo: 'Un seul interlocuteur pour le parc informatique, le réseau, la caisse, la cybersécurité, la facture électronique et le plan cyclone.' },
+  entreprises: { titre: 'Informatique pour entreprises en Martinique : maintenance, réseau, facturation | IloTech', h1: 'Entreprises',
+    chapo: 'Un seul interlocuteur pour le parc informatique, le réseau, la caisse, la facture électronique et le plan cyclone.' },
+  cyberdonnees: { titre: 'Cybersécurité, virus, sauvegarde et données en Martinique | IloTech', h1: 'Cybersécurité et données',
+    chapo: 'Virus et arnaques, protection des comptes, sauvegarde et récupération de données, mise en conformité RGPD et tableaux de bord : protégez et retrouvez vos données.' },
   digital: { titre: 'Site internet, application, réseaux sociaux, IA et drone en Martinique | IloTech', h1: 'Digital et marketing',
     chapo: 'Site internet, application, réseaux sociaux, publicité, intelligence artificielle, photo et drone : pour trouver des clients et gagner du temps.' },
 };
@@ -481,7 +483,7 @@ const renvoi = (fichier, cible, titre) => fs.writeFileSync(path.join(dir, fichie
 <body><p>Cette page a déménagé : <a href="${esc(cible)}">${esc(titre)}</a>.</p></body></html>
 `);
 const RENVOIS = [['depannage.html', '/informatique.html', 'Informatique'], ['gaming.html', '/informatique.html?sous=gaming', 'Gaming'],
-  ['donnees-securite.html', '/informatique.html?sous=virus', 'Virus et fichiers'], ['installation.html', '/reseau-wifi.html', 'Réseau et Wi-Fi'],
+  ['donnees-securite.html', '/cybersecurite-donnees.html?sous=virus', 'Virus et fichiers'], ['installation.html', '/reseau-wifi.html', 'Réseau et Wi-Fi'],
   ['cameras-alarmes.html', '/securite-maison.html', 'Sécurité et maison connectée'], ['drone-photo.html', '/digital-marketing.html?sous=photo', 'Photo, vidéo et drone'],
   ['devis.html', '/panier.html', 'Devis et rendez-vous']];
 RENVOIS.forEach(([f, c, t]) => renvoi(f, c, t));

@@ -1,5 +1,5 @@
-/* Catalogue du site : 7 univers → sous-catégories → services de data.js (plan du site v3, docs/PLAN-SITE-V3.md, 05/12/2026).
-   Sert à l'accueil (7 tuiles + recherche), aux pages d'univers (un sélecteur par univers), au panier et aux tests.
+/* Catalogue du site : 8 univers → sous-catégories → services de data.js (plan du site v3, docs/PLAN-SITE-V3.md, 05/12/2026).
+   Sert à l'accueil (tuiles + recherche), aux pages d'univers (un sélecteur par univers), au panier et aux tests.
    Règle : un service publié est rangé dans UN SEUL univers (generer-site.js vérifie et bloque sinon).
    « voir » = renvoi vers un service rangé ailleurs (lien, pas de doublon) ; « bientot » = service annoncé, pas encore en vente.
    « ico » = nom d'un pictogramme défini dans generer-site.js (PICTO).
@@ -8,11 +8,9 @@
   // court = nom affiché sur les tuiles et le menu ; nom = titre de la page ; accroche = phrase de la tuile
   var CATALOGUE = [
     { id: 'informatique', nom: 'Informatique', court: 'Informatique', ico: 'portable', lien: '/informatique.html', couleur: '#2b8cff', photo: 'reparation-s.webp',
-      accroche: 'Dépannage, téléphone, virus, fichiers, gaming', sous: [
+      accroche: 'Dépannage, téléphone, gaming', sous: [
       { id: 'ordinateur', nom: 'Dépannage ordinateur', ico: 'portable', svc: ['repair', 'boost', 'hwportable', 'hwfixe', 'abonnement'] },
       { id: 'telephone', nom: 'Téléphone et tablette', ico: 'telephone', svc: ['mobile'] },
-      { id: 'virus', nom: 'Virus et piratage', ico: 'bouclier', svc: ['antivirus', 'comptes'] },
-      { id: 'fichiers', nom: 'Fichiers et sauvegarde', ico: 'disque', svc: ['recup', 'stockage', 'sauvegarde'] },
       { id: 'poste', nom: 'Installer un PC ou une imprimante', ico: 'imprimante', svc: ['install', 'reconditionne', 'printer'] },
       { id: 'gaming', nom: 'Gaming', ico: 'manette', svc: ['console', 'emulation', 'gamer'] },
       { id: 'recyclage', nom: 'Recyclage', ico: 'recycler', svc: ['recyclage'] } ] },
@@ -33,22 +31,27 @@
       { id: 'alarme', nom: 'Alarme et accès', ico: 'cloche', svc: ['alarme'] },
       { id: 'domotique', nom: 'Domotique', ico: 'maison', svc: ['domotique'] },
       { id: 'gites', nom: 'Gîtes et locations connectés', ico: 'cle', svc: ['locsaison'] } ] },
-    { id: 'formation', nom: 'Formation', court: 'Formation', ico: 'chapeau', lien: '/formation.html', couleur: '#8b5cf6', photo: 'seniors-s.webp',
-      accroche: 'Cours à domicile, seniors, démarches, IA', sous: [
+    { id: 'formation', nom: 'Accompagnement et formation', court: 'Accompagnement', ico: 'chapeau', lien: '/formation.html', couleur: '#8b5cf6', photo: 'seniors-s.webp',
+      accroche: 'Cours à domicile, seniors, démarches, formation des équipes', sous: [
       { id: 'cours', nom: 'Cours à domicile', ico: 'tableau', svc: ['cours'] },
       { id: 'seniors', nom: 'Seniors', ico: 'coeur', svc: ['seniors'] },
       { id: 'demarches', nom: 'Démarches en ligne (CAF, impôts, Ameli)', ico: 'document', svc: ['demarches'] },
       { id: 'ia', nom: 'Intelligence artificielle', ico: 'etincelle', svc: [], voir: ['iapro'] },
       { id: 'equipes', nom: 'Salariés : arnaques et bons réflexes', ico: 'equipe', svc: ['formation'] } ] },
     { id: 'entreprises', nom: 'Entreprises', court: 'Entreprises', ico: 'mallette', lien: '/entreprises.html', couleur: '#0ea5e9', photo: 'pro-s.webp',
-      accroche: 'Parc, réseau, caisse, cybersécurité, cyclone', sous: [
+      accroche: 'Parc, réseau, caisse, facturation, cyclone', sous: [
       { id: 'parc', nom: 'Maintenance du parc', ico: 'portable', svc: ['maintenance', 'locationpc'] },
       { id: 'reseau', nom: 'Réseau et téléphonie', ico: 'reseau', svc: ['reseaupro', 'telephonie', 'cloudpro'] },
       { id: 'caisse', nom: 'Caisse', ico: 'caisse', svc: ['pos'] },
-      { id: 'cyber', nom: 'Cybersécurité et RGPD', ico: 'bouclier', svc: ['cyberexpress', 'cyber', 'rgpd'] },
-      { id: 'gestion', nom: 'Facture électronique et gestion', ico: 'document', svc: ['efacture', 'erp', 'data'] },
+      { id: 'gestion', nom: 'Facture électronique et gestion', ico: 'document', svc: ['efacture', 'erp'] },
       { id: 'cyclone', nom: 'Plan cyclone et continuité', ico: 'orage', svc: ['cyclone'] },
       { id: 'conseil', nom: 'Conseil et DSI', ico: 'equipe', svc: ['conseil', 'dsi'] } ] },
+    { id: 'cyberdonnees', nom: 'Cybersécurité et données', court: 'Cybersécurité', ico: 'bouclier', lien: '/cybersecurite-donnees.html', couleur: '#dc2626', photo: 'cyber-s.webp',
+      accroche: 'Virus, arnaques, sauvegarde, récupération, RGPD, données', sous: [
+      { id: 'virus', nom: 'Virus et arnaques', ico: 'bouclier', svc: ['antivirus', 'comptes'] },
+      { id: 'cyber', nom: 'Cybersécurité et RGPD', ico: 'bouclier', svc: ['cyberexpress', 'cyber', 'rgpd'] },
+      { id: 'fichiers', nom: 'Sauvegarde et récupération', ico: 'disque', svc: ['recup', 'stockage', 'sauvegarde'] },
+      { id: 'donnees', nom: 'Données et tableaux de bord', ico: 'document', svc: ['data'] } ] },
     { id: 'digital', nom: 'Digital et marketing', court: 'Digital', ico: 'globe', lien: '/digital-marketing.html', couleur: '#6366f1', photo: 'web-s.webp',
       accroche: 'Site, application, réseaux sociaux, IA, drone', sous: [
       { id: 'sites', nom: 'Site internet', ico: 'globe', svc: ['siteweb', 'maintweb', 'sitepirate'] },
