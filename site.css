@@ -581,6 +581,17 @@ p { margin: 0 0 1em; }
 .univ-photo { width: 220px; height: 220px; flex: none; object-fit: cover; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--t, var(--marque)) 35%, var(--trait)); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--t, var(--marque)) 60%, transparent); }
 .sel-univ { padding: 22px; }
 .sel-univ .choix-res { max-height: none; overflow: visible; }
+/* thème de l'univers sur le sélecteur + grille sur ordinateur */
+.sel-univ .sel-grp { color: var(--t, var(--marque-fonce)); }
+.sel-univ .sel-grp svg { color: var(--t, var(--marque)); }
+.sel-univ .sel-puce svg { color: var(--t, var(--marque)); }
+.sel-univ .sel-puce[aria-pressed="true"] { border-color: var(--t, var(--marque)); color: var(--t, var(--marque-fonce)); background: color-mix(in srgb, var(--t, var(--marque)) 11%, #fff); }
+@media (min-width: 900px) {
+  .sel-univ .choix-res { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; row-gap: 12px; }
+  .sel-univ .choix-res > li { border-top: 0 !important; }
+  .sel-univ .choix-res > li.sel-grp { grid-column: 1 / -1; border-top: 1px solid var(--trait) !important; margin-top: 6px; padding-top: 16px; }
+  .sel-univ .choix-res > li.sel-svc { border: 1px solid var(--trait); border-left: 3px solid var(--t, var(--marque)); border-radius: 14px; padding: 14px; background: var(--blanc); }
+}
 .sel-puce em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: #fdecc8; color: #7a4b00; }
 .sel-voir a { display: flex; align-items: center; gap: 12px; padding: 4px 2px; color: var(--encre); text-decoration: none; }
 .sel-voir-u { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--marque); font-weight: 600; font-size: 14.5px; }
