@@ -484,15 +484,28 @@ RENVOIS.forEach(([f, c, t]) => renvoi(f, c, t));
 console.log(RENVOIS.length + ' anciennes adresses renvoyées');
 
 // ---------- accueil : « Que voulez-vous faire ? » → 7 univers + une recherche ----------
+const FORMULES_ACCUEIL = ['boost', 'phone', 'virus', 'starlink', 'cyclonemaison', 'wifi'];   // une par grand besoin ; prix et contenu lus dans data.js (PACKS)
 const ACCUEIL = `<main id="contenu">
   <section class="ouv ouv-v3">
     <div class="cadre">
       <div class="ouv-titre">
-        <p class="sur">Ducos · Le Robert · toute la Martinique</p>
         <h1>Que voulez-vous faire&nbsp;?</h1>
+        <p class="ouv-promesse">Choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
+        <ul class="ouv-garanties"><li>${ico('ok')} Prix affiché avant</li><li>${ico('ok')} Rendez-vous dès demain</li><li>${ico('ok')} Chez vous, en agence ou à distance</li></ul>
       </div>
       ${selecteurHtml({ cote: true })}
       <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
+    </div>
+  </section>
+
+  <section class="bloc formules-bloc" aria-labelledby="formulesTitre">
+    <div class="cadre">
+      <div class="tete"><h2 id="formulesTitre">Formules à prix fixe</h2><p>Le prix ne bouge pas : tout ce qui est écrit est compris. Déplacement selon la commune.</p></div>
+      <ul class="formules">${FORMULES_ACCUEIL.map(k => { const x = CATALOGUE_JSON.packs[k], pk = PACKS.find(z => z.id === k); return `<li class="formule">
+        <p class="formule-pour">${esc(pk.pour)}</p><h3>${esc(x.n)}</h3>
+        <ul>${x.i.map(t => `<li>${ico('ok')}${esc(t)}</li>`).join('')}</ul>
+        <p class="formule-px">${x.v ? `<s>${eur(x.v)}</s> ` : ''}<b>${eur(x.p)}</b></p>
+        <a class="bt bt-plein" href="/panier.html?pack=${k}" data-mesure="Formule accueil : ${k}">Ajouter au panier</a></li>`; }).join('\n      ')}</ul>
     </div>
   </section>
 

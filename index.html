@@ -23,8 +23,8 @@
   <meta property="og:locale" content="fr_FR">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site.css?v=91fa289c">
-  <script src="/site.js?v=91fa289c"></script>
+  <link rel="stylesheet" href="/site.css?v=97e9d5bb">
+  <script src="/site.js?v=97e9d5bb"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://ilo-tech.com/#site","name":"IloTech","url":"https://ilo-tech.com/","inLanguage":"fr-FR","publisher":{"@id":"https://ilo-tech.com/#ilotech"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","@id":"https://ilo-tech.com/#ilotech","name":"IloTech","alternateName":["Ilo Tech","Ilo-Tech","ILOTECH","Ilotech","ilo-tech.com","IloTech Martinique"],"legalName":"EI Erwan Labiche","url":"https://ilo-tech.com/","logo":"https://ilo-tech.com/img/logo-ilo.png","image":"https://ilo-tech.com/img/og-ilotech.jpg","telephone":"+596696482678","email":"ilotech.contact@gmail.com","priceRange":"€€","taxID":"10470243600015","address":{"@type":"PostalAddress","streetAddress":"Route de Duchesne","postalCode":"97231","addressLocality":"Le Robert","addressRegion":"Martinique","addressCountry":"MQ"},"areaServed":{"@type":"AdministrativeArea","name":"Martinique"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"17:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"12:00"}],"sameAs":["https://www.instagram.com/ilo.tech.97/","https://www.tiktok.com/@ilo.tech","https://www.youtube.com/@Ilo_Tech"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Combien coûte un dépannage ?","acceptedAnswer":{"@type":"Answer","text":"La main-d’œuvre commence à 49 €. S’y ajoute le déplacement selon votre commune (de 0 à 25 €), ou rien si vous passez en agence. Le prix vous est annoncé avant l’intervention, jamais après."}},{"@type":"Question","name":"Vous venez partout en Martinique ?","acceptedAnswer":{"@type":"Answer","text":"Oui, dans les 34 communes. Nos deux agences, à Ducos et au Robert, couvrent le Centre, le Sud, l’Atlantique et le Nord. Beaucoup de pannes se règlent aussi à distance, sans déplacement."}},{"@type":"Question","name":"Quand pouvez-vous intervenir ?","acceptedAnswer":{"@type":"Answer","text":"Les rendez-vous se prennent en ligne à partir du lendemain, le matin ou l’après-midi. Pour une urgence, appelez ou écrivez sur WhatsApp : on vous dit tout de suite ce qui est possible."}},{"@type":"Question","name":"Comment se passe le paiement ?","acceptedAnswer":{"@type":"Answer","text":"À la fin de l’intervention, ou selon l’échéancier prévu sur le devis. Les projets à partir de 500 € peuvent se régler en 3 fois sans frais. TVA non applicable, art. 293 B du CGI : les prix affichés sont ceux que vous payez."}},{"@type":"Question","name":"Vous travaillez avec les entreprises ?","acceptedAnswer":{"@type":"Answer","text":"Oui : commerces, cabinets, associations, collectivités. Contrat de maintenance, réseau, caisse, cybersécurité, facture électronique. Le devis détaillé arrive par email, à valider en ligne."}},{"@type":"Question","name":"Mes données restent-elles privées ?","acceptedAnswer":{"@type":"Answer","text":"Nous n’accédons qu’à ce qui est nécessaire pour la réparation, et uniquement avec votre accord. Les disques repris pour recyclage sont effacés de façon sécurisée."}}]}</script>
@@ -53,8 +53,9 @@
   <section class="ouv ouv-v3">
     <div class="cadre">
       <div class="ouv-titre">
-        <p class="sur">Ducos · Le Robert · toute la Martinique</p>
         <h1>Que voulez-vous faire&nbsp;?</h1>
+        <p class="ouv-promesse">Choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
+        <ul class="ouv-garanties"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg> Prix affiché avant</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg> Rendez-vous dès demain</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg> Chez vous, en agence ou à distance</li></ul>
       </div>
       <div class="sel-zone avec-cote">
       <div class="choix sel sel-global" id="choix" role="search" aria-label="Trouver un service" data-univers="">
@@ -83,6 +84,42 @@
       <aside class="panier-cote" id="panierCote" aria-label="Mon panier"></aside>
     </div>
       <p class="dispo" id="dispo" data-horaires='{&quot;1&quot;:[8,17],&quot;2&quot;:[8,17],&quot;3&quot;:[8,17],&quot;4&quot;:[8,17],&quot;5&quot;:[8,17],&quot;6&quot;:[8,12]}'><i></i><span>Lundi au vendredi, 8 h – 17 h · Samedi, 8 h – 12 h</span></p>
+    </div>
+  </section>
+
+  <section class="bloc formules-bloc" aria-labelledby="formulesTitre">
+    <div class="cadre">
+      <div class="tete"><h2 id="formulesTitre">Formules à prix fixe</h2><p>Le prix ne bouge pas : tout ce qui est écrit est compris. Déplacement selon la commune.</p></div>
+      <ul class="formules"><li class="formule">
+        <p class="formule-pour">Ordinateur</p><h3>Rendre mon PC rapide</h3>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Nettoyage de Windows</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Démarrage plus rapide</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Mises à jour et pilotes</li></ul>
+        <p class="formule-px"><s>100 €</s> <b>79 €</b></p>
+        <a class="bt bt-plein" href="/panier.html?pack=boost" data-mesure="Formule accueil : boost">Ajouter au panier</a></li>
+      <li class="formule">
+        <p class="formule-pour">Mobile</p><h3>Mon téléphone comme neuf</h3>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Transfert de l’ancien téléphone</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Photos et contacts sauvegardés</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Applications réglées</li></ul>
+        <p class="formule-px"><s>76 €</s> <b>59 €</b></p>
+        <a class="bt bt-plein" href="/panier.html?pack=phone" data-mesure="Formule accueil : phone">Ajouter au panier</a></li>
+      <li class="formule">
+        <p class="formule-pour">Sécurité</p><h3>Supprimer un virus</h3>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Virus et pubs supprimés</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Antivirus installé</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Analyse complète du PC</li></ul>
+        <p class="formule-px"><s>99 €</s> <b>79 €</b></p>
+        <a class="bt bt-plein" href="/panier.html?pack=virus" data-mesure="Formule accueil : virus">Ajouter au panier</a></li>
+      <li class="formule">
+        <p class="formule-pour">Starlink</p><h3>Starlink installé, Wi-Fi partout</h3>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Antenne posée sur le toit</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>2 bornes Wi-Fi fournies</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Kit : le vôtre ou fourni (en plus)</li></ul>
+        <p class="formule-px"><b>319 €</b></p>
+        <a class="bt bt-plein" href="/panier.html?pack=starlink" data-mesure="Formule accueil : starlink">Ajouter au panier</a></li>
+      <li class="formule">
+        <p class="formule-pour">Maison</p><h3>Ma maison prête pour les cyclones</h3>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Onduleur 600 VA fourni et réglé</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Sauvegarde automatique</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Copie en ligne de vos photos</li></ul>
+        <p class="formule-px"><b>199 €</b></p>
+        <a class="bt bt-plein" href="/panier.html?pack=cyclonemaison" data-mesure="Formule accueil : cyclonemaison">Ajouter au panier</a></li>
+      <li class="formule">
+        <p class="formule-pour">Maison</p><h3>Wi-Fi partout chez moi</h3>
+        <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>2 bornes Wi-Fi fournies</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Signal mesuré partout</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Box et appareils réglés</li></ul>
+        <p class="formule-px"><b>299 €</b></p>
+        <a class="bt bt-plein" href="/panier.html?pack=wifi" data-mesure="Formule accueil : wifi">Ajouter au panier</a></li></ul>
     </div>
   </section>
 

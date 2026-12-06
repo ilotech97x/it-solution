@@ -806,3 +806,32 @@ p { margin: 0 0 1em; }
   .sel-act .sel-plus { order: 4; flex: 1 1 100%; justify-content: flex-start; min-height: 36px; padding: 0 !important; }
   .barre-app a, .barre-app button { font-size: 11px; }
 }
+
+/* accueil : promesse, garanties, formules à prix fixe (05/12/2026, inspiré des offres claires de Digital Boost et WeFix) */
+.ouv-promesse { margin: 10px 0 0; max-width: 46em; font-size: 19px; line-height: 1.5; color: var(--encre-2); }
+.ouv-garanties { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ouv-garanties li { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px 0 10px; border: 1px solid var(--trait-2); border-radius: 999px; background: var(--blanc); font-size: 15px; font-weight: 600; color: var(--encre); }
+.ouv-garanties svg { width: 18px; height: 18px; color: var(--marque); }
+.formules-bloc { padding-top: 8px; }
+.formules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.formule { display: flex; flex-direction: column; padding: 20px; border: 1px solid var(--trait); border-radius: var(--rayon-l); background: var(--blanc); }
+.formule-pour { margin: 0 0 4px; color: var(--marque); font-weight: 600; font-size: 14.5px; }
+.formule h3 { font-size: 21px; line-height: 1.2; }
+.formule ul { list-style: none; margin: 12px 0 16px; padding: 0; display: grid; gap: 6px; flex: 1; align-content: start; }
+.formule li { display: flex; gap: 8px; font-size: 15px; color: var(--encre-2); }
+.formule li svg { width: 17px; height: 17px; flex: none; margin-top: 3px; color: var(--marque); }
+.formule-px { margin: 0 0 12px; color: var(--gris); }
+.formule-px s { font-size: 15px; }
+.formule-px b { font: 800 30px/1 var(--titres); color: var(--encre); letter-spacing: -.02em; }
+@media (max-width: 900px) {
+  .ouv-promesse { font-size: 16.5px; }
+  .ouv-garanties li { font-size: 13.5px; min-height: 34px; padding: 0 11px 0 8px; }
+  .formules { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 18px; gap: 10px; margin: 0 -18px; padding: 0 18px 6px; scrollbar-width: none; }
+  .formules::-webkit-scrollbar { display: none; }
+  .formule { flex: 0 0 82%; scroll-snap-align: start; }
+}
+@media (max-width: 640px) {
+  .ouv-garanties { flex-wrap: nowrap; overflow-x: auto; margin: 12px -18px 0; padding: 0 18px 2px; scrollbar-width: none; }
+  .ouv-garanties::-webkit-scrollbar { display: none; }
+  .ouv-garanties li { flex: none; }
+}
