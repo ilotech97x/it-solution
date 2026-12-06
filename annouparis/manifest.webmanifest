@@ -1,0 +1,21 @@
+{
+  "name": "An Nou Paris — pronostics fictifs et gratuits",
+  "short_name": "An Nou Paris",
+  "description": "Démonstrateur de pronostics fictifs et gratuits : événements inventés, points virtuels sans valeur monétaire, aucun argent réel, aucun dépôt ni retrait.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "shortcuts": [
+    { "name": "Les pronostics", "short_name": "Pronostics", "url": "./#/", "icons": [{ "src": "img/logo.svg", "sizes": "any" }] },
+    { "name": "Classement", "short_name": "Classement", "url": "./#/classement", "icons": [{ "src": "img/logo.svg", "sizes": "any" }] }
+  ],
+  "background_color": "#F7F5FB",
+  "theme_color": "#6D28D9",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

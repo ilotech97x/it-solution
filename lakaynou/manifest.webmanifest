@@ -1,0 +1,23 @@
+{
+  "name": "La Kay Nou — services à domicile et accompagnement",
+  "short_name": "La Kay Nou",
+  "description": "Services à domicile et accompagnement non médical en Martinique : ménage, repassage, jardinage, bricolage, courses, visite de compagnie. Mise en relation, sans soin médical ni acte réglementé.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "shortcuts": [
+    { "name": "Les services", "short_name": "Services", "url": "./#/", "icons": [{ "src": "img/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Mon espace", "short_name": "Espace", "url": "./#/espace", "icons": [{ "src": "img/icone-192.png", "sizes": "192x192" }] }
+  ],
+  "background_color": "#FFF8F3",
+  "theme_color": "#C2410C",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [
+    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icone-512-masque.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
