@@ -452,10 +452,10 @@ CATALOGUE.filter(d => d.sous.length).forEach(d => {
   const ids = idsDomaine(d.id), ariane = [[t.h1]];
   const pagesLiees = PAGES.filter(p => ids.includes(p.services[0]));
   const corps = `<main id="contenu">
-  <section class="sp-ouv univ-ouv">
+  <section class="sp-ouv univ-ouv" style="--t:${d.couleur || ''}">
     <div class="cadre">
       ${fil(ariane)}
-      <div class="dom-tete"><span class="univ-ico">${ico(d.ico)}</span><div><h1>${esc(t.h1)}</h1><p class="chapo">${esc(t.chapo)}</p></div></div>
+      <div class="dom-tete"><div class="dom-txt"><span class="univ-ico">${ico(d.ico)}</span><div><h1>${esc(t.h1)}</h1><p class="chapo">${esc(t.chapo)}</p></div></div>${d.photo ? `<img class="univ-photo" src="img/photos/${d.photo}" alt="" width="246" height="278">` : ''}</div>
     </div>
   </section>
   <section class="bloc sel-bloc" aria-label="Choisir vos services"><div class="cadre">${selecteurHtml({ univers: d.id, cote: true, repli: ids.map(x => `<li><a href="${lienSvc(x)}"><span>${esc(S(x).nom)}<small>${esc(S(x).desc || '')}</small></span><span class="px">${prixTxt(S(x))}</span></a></li>`).join('') })}</div></section>

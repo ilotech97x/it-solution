@@ -575,8 +575,10 @@ p { margin: 0 0 1em; }
 
 /* pages d'univers */
 .univ-ouv { padding-bottom: 8px; }
-.univ-ouv .dom-tete { display: flex; align-items: flex-start; gap: 18px; }
-.univ-ico svg { width: 60px; height: 60px; padding: 13px; border-radius: 16px; background: var(--marque); color: #fff; flex: none; }
+.univ-ouv .dom-tete { display: flex; align-items: center; gap: 28px; }
+.dom-txt { display: flex; align-items: flex-start; gap: 18px; flex: 1; min-width: 0; }
+.univ-ico svg { width: 60px; height: 60px; padding: 13px; border-radius: 16px; background: var(--t, var(--marque)); color: #fff; flex: none; }
+.univ-photo { width: 220px; height: 220px; flex: none; object-fit: cover; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--t, var(--marque)) 35%, var(--trait)); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--t, var(--marque)) 60%, transparent); }
 .sel-univ { padding: 22px; }
 .sel-univ .choix-res { max-height: none; overflow: visible; }
 .sel-puce em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: #fdecc8; color: #7a4b00; }
@@ -797,7 +799,8 @@ p { margin: 0 0 1em; }
   .ouv-v3 .sur { margin-bottom: 8px; }
   .sel-global, .sel-univ { padding: 14px 12px; margin: 0 -6px; }
   .univ-ico svg { width: 48px; height: 48px; padding: 10px; }
-  .univ-ouv .dom-tete { gap: 12px; }
+  .univ-ouv .dom-tete { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .univ-photo { width: 100%; height: 160px; }
 }
 @media (max-width: 640px) {
   .ouv-v3 h1 { font-size: 30px; }
