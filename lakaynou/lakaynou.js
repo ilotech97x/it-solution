@@ -50,10 +50,15 @@ const APP = {
     ['Repassage', 'POU KAZ LA', 'Collecte ou intervention à domicile', 22],
     ['Jardinage', 'POU KAZ LA', 'Entretien courant des espaces verts', 30],
     ['Petit bricolage', 'POU KAZ LA', 'Petites réparations non réglementées', 32],
+    ['Lavage auto', 'POU KAZ LA', 'Nettoyage intérieur et extérieur', 28],
+    ['Nettoyage de vitres', 'POU KAZ LA', 'Fenêtres, baies et miroirs', 28],
+    ['Débarras et tri', 'POU KAZ LA', 'Tri, rangement, mise aux encombrants', 30],
     ['Visite de compagnie', 'POU MOUN AN', 'Présence, discussion et lien social', 20],
     ['Accompagnement rendez-vous', 'POU MOUN AN', 'Accompagnement non médical', 24],
     ['Aide aux courses', 'POU MOUN AN', 'Courses et livraison de proximité', 18],
-    ['Lavage auto', 'POU KAZ LA', 'Nettoyage intérieur et extérieur', 28]
+    ['Préparation de repas', 'POU MOUN AN', 'Repas simples préparés à domicile', 22],
+    ['Aide aux démarches simples', 'POU MOUN AN', 'Papiers, courrier, prise de rendez-vous', 20],
+    ['Promenade / sortie', 'POU MOUN AN', 'Marche accompagnée, sortie de proximité', 18]
   ];
   const STATUTS = ['Nouvelle demande', 'À confirmer', 'Acceptée', 'En cours', 'Terminée', 'Annulée'];
   const COULEUR_STATUT = { 'Nouvelle demande': 'att', 'À confirmer': 'att', 'Acceptée': 'info', 'En cours': 'info', 'Terminée': 'ok', 'Annulée': 'ko' };
@@ -70,8 +75,9 @@ const APP = {
   // ---------------------------------------------------------------- accueil : services par catégorie + formulaire de demande
   const NOTICE = `<div class="notice" role="note"><b>Important :</b> La Kay Nou est une plateforme de mise en relation et de coordination. Les services ne comprennent pas les soins médicaux, les actes infirmiers ni les actes réglementés. Les tarifs affichés sont indicatifs et ne constituent pas un devis.</div>`;
   // une icône par service (les 9 noms sont ceux de SERVICES ; aucun service ajouté)
-  const ICONES_SERVICE = { 'Ménage régulier': '🧹', 'Grand nettoyage': '🧽', 'Repassage': '👕', 'Jardinage': '🌿', 'Petit bricolage': '🔧',
-    'Visite de compagnie': '☕', 'Accompagnement rendez-vous': '🤝', 'Aide aux courses': '🛒', 'Lavage auto': '🚗' };
+  const ICONES_SERVICE = { 'Ménage régulier': '🧹', 'Grand nettoyage': '🧽', 'Repassage': '👕', 'Jardinage': '🌿', 'Petit bricolage': '🔧', 'Lavage auto': '🚗',
+    'Nettoyage de vitres': '🪟', 'Débarras et tri': '📦',
+    'Visite de compagnie': '☕', 'Accompagnement rendez-vous': '🤝', 'Aide aux courses': '🛒', 'Préparation de repas': '🍲', 'Aide aux démarches simples': '📄', 'Promenade / sortie': '🚶' };
   const carteService = s => {
     const vert = s[1] === 'POU MOUN AN';
     return `<article class="svc ${vert ? 'svc-moun' : 'svc-kaz'}">
@@ -116,8 +122,8 @@ const APP = {
     const moun = cat === 'POU MOUN AN';
     const liste = SERVICES.filter(s => s[1] === cat);
     const t = moun
-      ? { titre: 'Pour les personnes', phrase: 'Visite de compagnie, accompagnement de rendez-vous et aide aux courses : une présence de proximité pour un proche.', ico: '❤️', cls: 'hero-moun' }
-      : { titre: 'Pour la maison', phrase: 'Ménage, grand nettoyage, repassage, jardinage, petit bricolage et lavage auto : votre logement entre de bonnes mains.', ico: '🏠', cls: 'hero-maison' };
+      ? { titre: 'Pour les personnes', phrase: 'Visite de compagnie, aide aux courses, préparation de repas, aide aux démarches et promenade : une présence de proximité pour un proche.', ico: '❤️', cls: 'hero-moun' }
+      : { titre: 'Pour la maison', phrase: 'Ménage, repassage, jardinage, petit bricolage, vitres, débarras et lavage auto : votre logement entre de bonnes mains.', ico: '🏠', cls: 'hero-maison' };
     vue(`<div class="wrap lkn">
       <section class="hero-lkn hero-univ ${t.cls}">
         <p class="eyebrow">${esc(cat)}</p>
