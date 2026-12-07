@@ -948,3 +948,8 @@ body.menu-ouvert .panier-mini { display: none; }
 html[data-theme="dark"] .final { background: #0b4fae; }
 html[data-theme="dark"] .req, html[data-theme="dark"] .pn-err { color: #ff8a80; }
 html[data-theme="dark"] { --wa: #167a43; }
+/* images créées avec l'IA : toujours marquées « Illustration » (règle d'or, 07/12/2026) */
+.illu { position: relative; display: block; flex: none; }
+.illu small { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 6px; background: rgba(8, 11, 16, .72); color: #fff; font: 600 11px/1.4 var(--texte); letter-spacing: .01em; pointer-events: none; }
+.illu-tuile small { bottom: 14px; }
+@media (max-width: 900px) { .illu-univ { width: 100%; } }

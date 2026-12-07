@@ -337,7 +337,7 @@ const idsDomaine = id => CHOIX_POLES.find(p => p.id === id).svc;
 // Sélecteur. o.univers : sélecteur d'un univers (sous-catégories, recherche limitée) ; sinon accueil (7 tuiles + recherche dans tout).
 // o.cote : panier visible sur le côté (ordinateur) ; o.repli : liste affichée sans JavaScript.
 const tuiles = () => `<ul class="tuiles" id="tuiles" aria-label="Nos univers">
-          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<img class="tuile-photo" src="img/photos/${d.photo}" alt="" loading="lazy" width="246" height="278">` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
+          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<span class="illu illu-tuile"><img class="tuile-photo" src="img/photos/${d.photo}" alt="" loading="lazy" width="246" height="278"><small>Illustration</small></span>` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
         </ul>`;
 const selecteurHtml = o => {
   const d = o.univers && CATALOGUE.find(x => x.id === o.univers);
@@ -457,7 +457,7 @@ CATALOGUE.filter(d => d.sous.length).forEach(d => {
   <section class="sp-ouv univ-ouv" style="--t:${d.couleur || ''}">
     <div class="cadre">
       ${fil(ariane)}
-      <div class="dom-tete"><div class="dom-txt"><span class="univ-ico">${ico(d.ico)}</span><div><h1>${esc(t.h1)}</h1><p class="chapo">${esc(t.chapo)}</p></div></div>${d.photo ? `<img class="univ-photo" src="img/photos/${d.photo}" alt="" width="246" height="278">` : ''}</div>
+      <div class="dom-tete"><div class="dom-txt"><span class="univ-ico">${ico(d.ico)}</span><div><h1>${esc(t.h1)}</h1><p class="chapo">${esc(t.chapo)}</p></div></div>${d.photo ? `<span class="illu illu-univ"><img class="univ-photo" src="img/photos/${d.photo}" alt="" width="246" height="278"><small>Illustration</small></span>` : ''}</div>
     </div>
   </section>
   <section class="bloc sel-bloc" aria-label="Choisir vos services"><div class="cadre">${selecteurHtml({ univers: d.id, cote: true, repli: ids.map(x => `<li><a href="${lienSvc(x)}"><span>${esc(S(x).nom)}<small>${esc(S(x).desc || '')}</small></span><span class="px">${prixTxt(S(x))}</span></a></li>`).join('') })}</div></section>
