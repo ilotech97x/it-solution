@@ -336,8 +336,9 @@ const CATALOGUE_JSON = {
 const idsDomaine = id => CHOIX_POLES.find(p => p.id === id).svc;
 // Sélecteur. o.univers : sélecteur d'un univers (sous-catégories, recherche limitée) ; sinon accueil (7 tuiles + recherche dans tout).
 // o.cote : panier visible sur le côté (ordinateur) ; o.repli : liste affichée sans JavaScript.
+const PHOTO_UNIV = f => f.replace('-s.webp', '.webp');   // grande version (≈ 20 Ko) pour les cartes ; la petite sert au mobile
 const tuiles = () => `<ul class="tuiles" id="tuiles" aria-label="Nos univers">
-          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<span class="illu illu-tuile"><img class="tuile-photo" src="img/photos/${d.photo}" alt="" loading="lazy" width="246" height="278"><small>Illustration</small></span>` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
+          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<span class="illu illu-tuile"><img class="tuile-photo" src="/img/photos/${d.photo}" srcset="/img/photos/${d.photo} 246w, /img/photos/${PHOTO_UNIV(d.photo)} 410w" sizes="(max-width: 900px) 45vw, 260px" alt="" loading="lazy" width="246" height="278"><small>Illustration</small></span>` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
         </ul>`;
 const selecteurHtml = o => {
   const d = o.univers && CATALOGUE.find(x => x.id === o.univers);
@@ -491,27 +492,50 @@ console.log(RENVOIS.length + ' anciennes adresses renvoyées');
 
 // ---------- accueil : « Que voulez-vous faire ? » → 7 univers + une recherche ----------
 const FORMULES_ACCUEIL = ['boost', 'phone', 'virus', 'starlink', 'cyclonemaison', 'wifi'];   // une par grand besoin ; prix et contenu lus dans data.js (PACKS)
+const COLLAGE = [['starlink-carre', 'Starlink'], ['reparation', 'Dépannage'], ['wifi', 'Wi-Fi']];
+const CONFIANCE = [['document', 'Prix affiché avant', 'Vous validez le prix avant que l’on commence'], ['calendrier', 'Rendez-vous dès demain', 'Chez vous, en agence ou à distance'],
+  ['maison', '2 agences', 'Ducos et Le Robert, partout en Martinique'], ['horloge', 'Suivi et garantie', 'Facture et garantie dans « Mes demandes »']];
+const FORMULE_PHOTO = { boost: 'reparation', phone: 'mobile', virus: 'cyber', starlink: 'starlink-carre', cyclonemaison: 'domo', wifi: 'wifi' };
+const APPLIS_CARTES = [['Woolib', 'https://woolib.ilo-tech.com/', '/img/woolib-logo.svg', 'Repas, courses et colis.'], ['Sousou', 'https://sousou.ilo-tech.com/', '/img/sousou-logo.svg', 'Une tontine entre proches.'],
+  ['La Kay Nou', '/lakaynou/', '/lakaynou/img/logo.svg', 'Services à domicile, réservation sans compte.'], ['EventPass', '/pass/', '/img/events-logo.svg', 'Sorties et billets.'],
+  ['Kaz An Nou', 'https://immo.ilo-tech.com/', '/img/immo-logo.svg', 'Logements et gîtes.'], ['NEXORA', '/nexora/', '/nexora/img/logo.svg', 'Gestion pour entreprises.']];
+const CARTE_ILE = `<svg class="carte-ile" viewBox="0 0 210 240" role="img" aria-labelledby="carteTitre"><title id="carteTitre">Carte stylisée de la Martinique avec les agences de Ducos et du Robert (positions approximatives)</title>
+  <path class="ile" d="M62 8L82 14L104 34L126 50L142 66L132 78L148 92L160 108L156 124L172 140L168 158L176 178L160 198L132 206L112 222L90 214L78 196L60 190L52 172L62 158L44 150L40 128L50 116L38 96L44 72L36 52Z"/>
+  <g class="pt"><circle cx="100" cy="152" r="7"/><text x="112" y="157">Ducos</text></g><g class="pt"><circle cx="140" cy="104" r="7"/><text x="64" y="94" class="g">Le Robert</text></g></svg>`;
 const ACCUEIL = `<main id="contenu">
   <section class="ouv ouv-v3">
     <div class="cadre">
-      <div class="ouv-titre">
-        <h1>Que voulez-vous faire&nbsp;?</h1>
-        <p class="ouv-promesse">Choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
-        <ul class="ouv-garanties"><li>${ico('ok')} Prix affiché avant</li><li>${ico('ok')} Rendez-vous dès demain</li><li>${ico('ok')} Chez vous, en agence ou à distance</li></ul>
+      <div class="ouv-haut">
+        <div class="ouv-titre">
+          <h1>Que voulez-vous faire&nbsp;?</h1>
+          <p class="ouv-promesse">Choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
+          <p class="ouv-actions"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (accueil)">Prendre rendez-vous ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}" data-mesure="Appel (accueil)">${TEL}</a></p>
+          <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
+        </div>
+        <div class="collage">${COLLAGE.map(([f, n], i) => `<span class="illu collage-${i + 1}"><img src="/img/photos/${f}.webp" srcset="/img/photos/${f}-s.webp 246w, /img/photos/${f}.webp 410w" sizes="(max-width: 900px) 40vw, 220px" alt="" width="410" height="464"${i ? ' loading="lazy"' : ' fetchpriority="high"'}><small>Illustration</small></span>`).join('')}</div>
       </div>
       ${selecteurHtml({ cote: true })}
-      <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
     </div>
   </section>
+
+  <section class="confiance" aria-label="Nos engagements"><div class="cadre"><ul>${CONFIANCE.map(([i, t, d]) => `<li>${ico(i)}<span><b>${esc(t)}</b><small>${esc(d)}</small></span></li>`).join('')}</ul></div></section>
 
   <section class="bloc formules-bloc" aria-labelledby="formulesTitre">
     <div class="cadre">
       <div class="tete"><h2 id="formulesTitre">Formules à prix fixe</h2><p>Le prix ne bouge pas : tout ce qui est écrit est compris. Déplacement selon la commune.</p></div>
-      <ul class="formules">${FORMULES_ACCUEIL.map(k => { const x = CATALOGUE_JSON.packs[k], pk = PACKS.find(z => z.id === k); return `<li class="formule">
-        <p class="formule-pour">${esc(pk.pour)}</p><h3>${esc(x.n)}</h3>
+      <ul class="formules">${FORMULES_ACCUEIL.map(k => { const x = CATALOGUE_JSON.packs[k], pk = PACKS.find(z => z.id === k), u = CATALOGUE.find(d => d.id === univDe(x.s[0])) || {}, f = FORMULE_PHOTO[k]; return `<li class="formule" style="--t:${u.couleur || ''}">
+        <span class="illu formule-vis"><img src="/img/photos/${f}-s.webp" alt="" width="246" height="278" loading="lazy"><small>Illustration</small></span>
+        <div class="formule-corps"><p class="formule-pour">${esc(pk.pour)}</p><h3>${esc(x.n)}</h3>
         <ul>${x.i.map(t => `<li>${ico('ok')}${esc(t)}</li>`).join('')}</ul>
         <p class="formule-px">${x.v ? `<s>${eur(x.v)}</s> ` : ''}<b>${eur(x.p)}</b></p>
-        <a class="bt bt-plein" href="/panier.html?pack=${k}" data-mesure="Formule accueil : ${k}">Ajouter au panier</a></li>`; }).join('\n      ')}</ul>
+        <a class="bt bt-plein" href="/panier.html?pack=${k}" data-mesure="Formule accueil : ${k}">Ajouter au panier</a></div></li>`; }).join('\n      ')}</ul>
+    </div>
+  </section>
+
+  <section class="bloc bloc-blanc" id="applis" aria-labelledby="applisTitre">
+    <div class="cadre">
+      <div class="tete"><h2 id="applisTitre">Nos applis</h2><p>Les applications du groupe, gratuites à ouvrir depuis votre téléphone.</p></div>
+      <ul class="applis">${APPLIS_CARTES.map(([n, u, l, t]) => `<li><a class="appli-carte" href="${u}" data-mesure="Appli : ${esc(n)}"><img src="${l}" alt="" width="56" height="56" loading="lazy"><span><b>${esc(n)}</b><small>${esc(t)}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
     </div>
   </section>
 
@@ -552,9 +576,12 @@ const ACCUEIL = `<main id="contenu">
 
   <section class="bloc bloc-blanc" id="agences" aria-labelledby="agencesTitre">
     <div class="cadre">
-      <div class="tete">
-        <h2 id="agencesTitre">Deux agences, toute l’île</h2>
-        <p>Déposez votre appareil, venez chercher votre commande ou prenez rendez-vous pour une intervention à domicile.</p>
+      <div class="ag-haut">
+        <div class="tete">
+          <h2 id="agencesTitre">Deux agences, toute l’île</h2>
+          <p>Déposez votre appareil, venez chercher votre commande ou prenez rendez-vous pour une intervention à domicile.</p>
+        </div>
+        ${CARTE_ILE}
       </div>
       <div class="agences">
         ${Object.values(AGENCES).map(a => `<div class="agence"><h3>${esc(a.nom)}</h3><p class="zone">${esc(a.detail)}</p><dl><dt>Horaires</dt><dd>${horaires}</dd><dt>Téléphone</dt><dd><a href="tel:${TEL_INT}">${esc(a.tel)}</a></dd></dl></div>`).join('')}
@@ -569,6 +596,7 @@ const ACCUEIL = `<main id="contenu">
       <div class="faq">${FAQ.map(([q, r], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${r}</p></details>`).join('')}</div>
     </div>
   </section>
+  <a class="cta-collant" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (bouton collant)">${ico('calendrier')} Prendre rendez-vous</a>
 </main>`;
 console.log('index.html', ecrire('index.html', { url: '', titre: 'IloTech | Dépannage informatique, Starlink et Wi-Fi en Martinique',
   desc: `Dépannage informatique dès ${eur(S('repair').base)}, Starlink, Wi-Fi, énergie, caméras, cours, démarches en ligne, entreprises et digital en Martinique. Agences à Ducos et au Robert, prix annoncé avant l’intervention.`,

@@ -91,13 +91,18 @@ const APP = {
   const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx6NsIGVdNgkN7TdYYP6R_Y6Ds2gr9fXp8PZOz-lIF632DDhaFFuZICs7cDB9VawkrJ/exec';   // moteur Google d'IloTech (même que data.js)
   const VILLES = (typeof TERRITOIRES !== 'undefined' && TERRITOIRES.Martinique && TERRITOIRES.Martinique.villes) || [];
   const maCommune = () => { try { return localStorage.getItem('lknCommune') || ''; } catch (x) { return ''; } };
+  // vignettes : illustrations Open Peeps (CC0), une par service ; toute la carte ouvre la réservation (bouton étiré sur le titre)
+  const VIGNETTES = { 'Ménage régulier': 'menage', 'Grand nettoyage': 'grand-nettoyage', 'Repassage': 'repassage', 'Jardinage': 'jardinage', 'Petit bricolage': 'bricolage',
+    'Lavage auto': 'lavage-auto', 'Nettoyage de vitres': 'vitres', 'Débarras et tri': 'debarras', 'Visite de compagnie': 'compagnie', 'Accompagnement rendez-vous': 'accompagnement',
+    'Aide aux courses': 'courses', 'Préparation de repas': 'repas', 'Aide aux démarches simples': 'demarches', 'Promenade / sortie': 'promenade' };
   const carteService = s => {
-    const vert = s[1] === 'POU MOUN AN', d = DETAILS[s[0]] || ['', 1];
+    const vert = s[1] === 'POU MOUN AN', d = DETAILS[s[0]] || ['', 1], v = VIGNETTES[s[0]];
     return `<article class="svc ${vert ? 'svc-moun' : 'svc-kaz'}">
-      <div class="svc-haut"><span class="svc-ico" aria-hidden="true">${ICONES_SERVICE[s[0]] || '✨'}</span><div class="prix">${s[3]} € <small>de l’heure</small></div></div>
-      <h3>${esc(s[0])}</h3><p class="muted">${esc(d[0] || s[2])}</p>
-      <p class="svc-ex">${d[1] > 1 ? `${d[1]} h minimum, soit dès ${d[1] * s[3]} €` : `Dès 1 h, soit ${s[3]} €`}</p>
-      <button class="btn btn-p btn-s" data-demander="${esc(s[0])}">Réserver</button></article>`;
+      <span class="svc-vis">${v ? `<img src="img/svc-${v}-s.webp" srcset="img/svc-${v}-s.webp 240w, img/svc-${v}.webp 480w" sizes="(min-width:1024px) 230px, 45vw" alt="" width="480" height="300" loading="lazy">` : ''}<span class="svc-ico" aria-hidden="true">${ICONES_SERVICE[s[0]] || '✨'}</span></span>
+      <div class="svc-corps"><h3><button type="button" class="svc-lien" data-demander="${esc(s[0])}" aria-label="Réserver : ${esc(s[0])}, ${d[1] > 1 ? `${d[1]} h minimum, soit dès ${d[1] * s[3]} €` : `dès 1 h, soit ${s[3]} €`}">${esc(s[0])}</button></h3>
+      <p class="muted svc-desc">${esc(d[0] || s[2])}</p>
+      <p class="prix">${s[3]} € <small>de l’heure</small></p>
+      <p class="svc-ex">${d[1] > 1 ? `${d[1]} h min., dès ${d[1] * s[3]} €` : `Dès 1 h, soit ${s[3]} €`}</p></div></article>`;
   };
 
   // Réserver : jour, moment, durée, commune ; avec un compte → la demande va dans l'espace ;
@@ -172,9 +177,9 @@ const APP = {
 
   // comment ça marche, confiance, questions fréquentes (faits vrais seulement)
   const ETAPES = `<section class="lkn-etapes" aria-labelledby="lknComment"><h2 id="lknComment">Comment ça marche</h2><ol>
-    <li><b>Vous choisissez</b><span>Le service, le jour, le moment et la durée. Sans compte si vous voulez.</span></li>
-    <li><b>On vous rappelle</b><span>IloTech confirme l’heure, la personne qui vient et le prix avant l’intervention.</span></li>
-    <li><b>On intervient</b><span>Chez vous, au moment convenu. Vous suivez vos demandes dans votre espace.</span></li></ol></section>`;
+    <li><i class="et-ico" aria-hidden="true">👆</i><b>Vous choisissez</b><span>Le service, le jour, le moment et la durée. Sans compte si vous voulez.</span></li>
+    <li><i class="et-ico" aria-hidden="true">📞</i><b>On vous rappelle</b><span>IloTech confirme l’heure, la personne qui vient et le prix avant l’intervention.</span></li>
+    <li><i class="et-ico" aria-hidden="true">🏠</i><b>On intervient</b><span>Chez vous, au moment convenu. Vous suivez vos demandes dans votre espace.</span></li></ol></section>`;
   const CONFIANCE = `<ul class="lkn-confiance"><li>✓ Prix annoncé avant l’intervention</li><li>✓ Rien à payer pour demander</li><li>✓ Un interlocuteur IloTech, agences de Ducos et du Robert</li></ul>`;
   const FAQ = [
     ['Faut-il créer un compte ?', 'Non. Vous pouvez demander avec votre nom et votre téléphone. Un compte sert seulement à suivre vos demandes en ligne.'],
@@ -196,16 +201,20 @@ const APP = {
       : { titre: 'Pour la maison', phrase: 'Ménage, repassage, jardinage, petit bricolage, vitres, débarras et lavage auto : votre logement entre de bonnes mains.', ico: '🏠', cls: 'hero-maison' };
     vue(`<div class="wrap lkn">
       <section class="hero-lkn hero-univ ${t.cls}">
+        <div class="hero-visuel"><img src="img/hero-s.webp" srcset="img/hero-s.webp 480w, img/hero.webp 960w" sizes="(min-width:700px) 400px, 92vw" alt="Deux habitants devant une case créole fleurie, sous le soleil" width="960" height="600" fetchpriority="high"></div>
+        <div class="hero-txt">
         <h1><span class="hero-ico" aria-hidden="true">${t.ico}</span> ${esc(t.titre)}</h1>
         <p class="chapo">${esc(t.phrase)}</p>
         <form class="lkn-commune" id="lknCommune"><label for="lknC">Votre commune</label><input id="lknC" list="lknVilles2" value="${esc(maCommune())}" placeholder="Ex. Le Lamentin" autocomplete="address-level2"><datalist id="lknVilles2">${VILLES.map(v => `<option value="${esc(v)}">`).join('')}</datalist></form>
         ${CONFIANCE}
+        </div>
       </section>
+      ${moun ? `<aside class="encart-ctm" role="note"><span aria-hidden="true">ℹ️</span><p>Pour une personne âgée, en situation de handicap ou malade, nous vous orientons vers un service d’aide à domicile autorisé par la CTM.</p></aside>` : ''}
       <section class="svc-section"><div class="svc-tete"><h2>Nos services ${moun ? 'aux personnes' : 'à domicile'}</h2><p class="muted">${liste.length} service${liste.length > 1 ? 's' : ''} · tarifs indicatifs à l’heure, confirmés avant l’intervention.</p></div><div class="svc-grille">${liste.map(carteService).join('')}</div></section>
       ${ETAPES}
       ${BLOC_FAQ}
       ${NOTICE}
-      <section class="panneau presta-appel"><h2>Vous proposez des services à domicile ?</h2><p class="muted" style="margin:0 0 10px">La Kay Nou réunit les demandes des particuliers et les prestataires de proximité. Pour devenir prestataire, écrivez-nous :</p>
+      <section class="panneau presta-appel presta-mis"><h2>Vous proposez des services à domicile ?</h2><p class="muted" style="margin:0 0 10px">La Kay Nou réunit les demandes des particuliers et les prestataires de proximité. Pour devenir prestataire, écrivez-nous :</p>
         <a class="btn btn-wa" href="${wa(WA, 'Bonjour IloTech, je propose des services à domicile et je voudrais devenir prestataire La Kay Nou.')}" target="_blank" rel="noopener">Contacter IloTech sur WhatsApp</a></section>
       </div>`);
     const fc = $('#lknCommune'); if (fc) { fc.onsubmit = e => e.preventDefault(); fc.querySelector('input').onchange = e => { try { localStorage.setItem('lknCommune', e.target.value.trim()); } catch (x) {} toast('Commune enregistrée : elle sera proposée à chaque réservation.'); }; }

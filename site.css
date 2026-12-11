@@ -953,3 +953,90 @@ html[data-theme="dark"] { --wa: #167a43; }
 .illu small { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 6px; background: rgba(8, 11, 16, .72); color: #fff; font: 600 11px/1.4 var(--texte); letter-spacing: .01em; pointer-events: none; }
 .illu-tuile small { bottom: 14px; }
 @media (max-width: 900px) { .illu-univ { width: 100%; } }
+
+/* accueil v4 (10/12/2026) : héros avec visuel, grille 3×3 à grandes photos, bande de confiance, applis, carte des agences */
+.ouv-haut { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-bottom: 28px; }
+.ouv-haut .ouv-titre { margin: 0; grid-area: auto; }
+.ouv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+.ouv-actions .bt { min-height: 48px; }
+.collage { display: grid; grid-template-columns: 1.1fr .9fr; grid-template-rows: 1fr 1fr; gap: 12px; height: 300px; }
+.collage .illu { overflow: hidden; border-radius: 16px; border: 1px solid var(--trait); box-shadow: 0 22px 44px -28px rgba(17, 22, 29, .45); }
+.collage img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.collage-1 { grid-row: 1 / 3; }
+.confiance { background: var(--blanc); border-block: 1px solid var(--trait); }
+.confiance ul { list-style: none; margin: 0; padding: 18px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.confiance li { display: flex; align-items: flex-start; gap: 12px; }
+.confiance li > svg { width: 38px; height: 38px; padding: 8px; flex: none; border-radius: 11px; background: var(--marque-pale); color: var(--marque); }
+.confiance b { display: block; font: 700 16px/1.25 var(--titres); color: var(--encre); }
+.confiance small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--gris); }
+
+/* grille des univers : 3×3, grande photo en haut de carte */
+.tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tuile { position: relative; padding: 0 0 16px; overflow: hidden; gap: 4px; min-height: 0; border-top-width: 1px; }
+.tuile .illu-tuile { aspect-ratio: 16 / 10; overflow: hidden; margin: 0 0 8px; border-bottom: 3px solid var(--t, var(--marque)); }
+.tuile .tuile-photo { width: 100%; height: 100%; margin: 0; border-radius: 0; transition: transform .35s ease; }
+.tuile:hover .tuile-photo { transform: scale(1.04); }
+.tuile > svg { position: absolute; top: 10px; left: 10px; width: 38px; height: 38px; margin: 0; padding: 8px; background: var(--t, var(--marque)); color: #fff; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .5); }
+.tuile > b, .tuile > small { margin: 0 16px; }
+.tuile:focus-visible { outline-offset: 3px; }
+/* panier sur le côté : seulement s'il contient quelque chose */
+.panier-cote:empty, .panier-cote:has(.pc-vide) { display: none !important; }
+@media (min-width: 1100px) { .sel-zone.avec-cote:not(:has(.pc-liste)) { grid-template-columns: minmax(0, 1fr); } }
+
+/* formules : visuel et en-tête de couleur par catégorie */
+.formule { padding: 0; overflow: hidden; border-top: 4px solid var(--t, var(--marque)); }
+.formule-vis { aspect-ratio: 16 / 7; overflow: hidden; background: color-mix(in srgb, var(--t, var(--marque)) 16%, var(--blanc)); }
+.formule-vis img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.formule-corps { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
+.formule-corps > ul { flex: 1; }
+.formule-pour { color: color-mix(in srgb, var(--t, var(--marque)) 55%, #000); }
+
+/* nos applis */
+.applis { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.appli-carte { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: 14px; background: var(--papier); color: var(--encre); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+.appli-carte:hover { border-color: var(--marque); color: var(--encre); box-shadow: 0 14px 30px -22px rgba(11, 79, 174, .6); }
+.appli-carte img { width: 56px; height: 56px; flex: none; border-radius: 14px; object-fit: contain; background: var(--blanc); }
+.appli-carte span { flex: 1; min-width: 0; }
+.appli-carte b { display: block; font: 700 18px/1.2 var(--titres); }
+.appli-carte small { display: block; color: var(--gris); font-size: 14.5px; line-height: 1.35; }
+.appli-carte > svg { width: 20px; height: 20px; flex: none; color: var(--marque); transition: transform .15s; }
+.appli-carte:hover > svg { transform: translateX(3px); }
+
+/* agences : carte stylisée */
+.ag-haut { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 8px; }
+.ag-haut .tete { margin-bottom: 0; }
+.carte-ile { width: 170px; height: auto; flex: none; }
+.carte-ile .ile { fill: color-mix(in srgb, var(--marque) 14%, var(--blanc)); stroke: var(--marque); stroke-width: 2.5; stroke-linejoin: round; }
+.carte-ile .pt circle { fill: var(--soleil); stroke: var(--encre); stroke-width: 2.5; }
+.carte-ile text { font: 700 15px var(--texte); fill: var(--encre); paint-order: stroke; stroke: var(--blanc); stroke-width: 4px; }
+.carte-ile text.g { text-anchor: end; }
+
+.cta-collant { display: none; }
+@media (max-width: 900px) {
+  .ouv-haut { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+  .collage { height: 150px; order: -1; }
+  .collage-1 { grid-row: auto; }
+  .collage { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr; }
+  .ouv-actions .bt { flex: 1 1 auto; min-height: 48px; }
+  .confiance ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .confiance small { display: none; }
+  .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tuile { padding: 0 0 12px; }
+  .tuile > b { font-size: 16px; margin: 0 12px; }
+  .tuile > small { font-size: 13px; margin: 0 12px; }
+  .tuile > svg { width: 34px; height: 34px; padding: 7px; top: 8px; left: 8px; }
+  .applis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .appli-carte { flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 14px; }
+  .appli-carte > svg { display: none; }
+  .appli-carte span { flex: 1 1 100%; }
+  .ag-haut { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .carte-ile { width: 120px; }
+  .cta-collant { display: inline-flex; align-items: center; justify-content: center; gap: 9px; position: fixed; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 79; min-height: 48px; border-radius: 12px; background: var(--marque); color: #fff; font: 700 16px/1 var(--texte); text-decoration: none; box-shadow: 0 12px 28px -10px rgba(8, 60, 134, .7); }
+  .cta-collant:hover { color: #fff; background: var(--marque-fonce); }
+  .cta-collant svg { width: 20px; height: 20px; }
+  body.a-panier .cta-collant { display: none; }
+  .formule { flex-basis: 78%; }
+  body:has(.cta-collant) { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 901px) and (max-width: 1099px) { .tuiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .tuile .tuile-photo { transition: none; } .tuile:hover .tuile-photo { transform: none; } }

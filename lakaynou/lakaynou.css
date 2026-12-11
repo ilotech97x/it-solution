@@ -357,3 +357,41 @@ html[data-sens] #app>*{animation:none}
 .feuille .check{display:flex;gap:10px;align-items:flex-start;font-size:14.5px}.feuille .check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--action)}
 @media (min-width:900px){.lkn-etapes ol{grid-template-columns:repeat(3,1fr)}}
 .svc .svc-haut .prix{border:0;padding:0;margin:0}
+/* 10/12 : visuels (illustrations Open Peeps, CC0), grille compacte de services cliquables, étapes en icônes, rien de caché par la barre du bas */
+@media (max-width:1023px){body{padding-bottom:var(--bas-h)}}
+.hero-univ{display:grid;gap:14px;padding:0;overflow:hidden;background:linear-gradient(150deg,var(--action-doux) 0%,var(--surface) 72%)}
+.hero-univ.hero-moun{background:linear-gradient(150deg,var(--lagon-doux) 0%,var(--surface) 72%)}
+.hero-visuel img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.hero-txt{display:grid;gap:10px;padding:0 20px 20px}
+@media (min-width:700px){.hero-univ{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;gap:0}.hero-visuel{order:2}.hero-visuel img{height:100%;aspect-ratio:auto}.hero-txt{padding:24px;align-content:center}}
+.encart-ctm{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-carte);background:var(--lagon-doux);border:1.5px solid color-mix(in srgb,var(--lagon) 45%,var(--ligne));color:var(--encre)}
+.encart-ctm span{font-size:22px;line-height:1.3}.encart-ctm p{margin:0;font-weight:700;font-size:15.5px;line-height:1.45}
+/* services : 2 colonnes sur mobile, 4 sur ordinateur ; toute la carte ouvre la réservation */
+.svc-grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.svc-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.lkn{max-width:1080px}.svc-grille{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+.svc{position:relative;display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;transition:transform .12s,box-shadow var(--t-court),border-color var(--t-court)}
+.svc:hover{transform:translateY(-2px);box-shadow:var(--ombre-2);border-color:var(--action)}
+.svc-moun:hover{border-color:var(--lagon)}
+.svc-vis{position:relative;display:block;aspect-ratio:16/10;background:var(--action-doux);overflow:hidden}
+.svc-moun .svc-vis{background:var(--lagon-doux)}
+.svc-vis img{display:block;width:100%;height:100%;object-fit:cover}
+.svc .svc-ico{position:absolute;left:8px;bottom:8px;width:36px;height:36px;border-radius:11px;font-size:20px;background:var(--surface);box-shadow:var(--ombre-1)}
+.svc-corps{display:grid;gap:4px;padding:10px 12px 12px;align-content:start;flex:1}
+.svc h3{font-size:15.5px;line-height:1.25}
+.svc-lien{all:unset;cursor:pointer;color:var(--encre);font:inherit;font-weight:800}
+.svc-lien::after{content:"";position:absolute;inset:0;z-index:1}
+.svc-lien:focus-visible{outline:none}.svc:has(.svc-lien:focus-visible){outline:3px solid var(--soleil);outline-offset:2px}
+.svc .svc-desc{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.svc .prix{padding:6px 0 0;border:0;font-size:15px;color:var(--action-survol)}.svc-moun .prix{color:var(--lagon-fonce)}
+.svc .svc-ex{margin:0;font-size:12.5px;font-weight:600;color:var(--texte-2)}.svc-moun .svc-ex{color:var(--texte-2)}
+/* étapes en icônes */
+.lkn-etapes li{position:relative;grid-template-columns:52px 1fr;gap:2px 12px;align-items:center;padding:14px}
+.lkn-etapes li::before{grid-row:auto;position:absolute;top:8px;left:8px;width:22px;height:22px;font-size:13px;z-index:1}
+.et-ico{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--action-doux);font-size:26px;font-style:normal}
+.lkn-etapes b{align-self:end}.lkn-etapes span{align-self:start}
+/* appel prestataire mis en avant */
+.presta-mis{padding:22px 20px;border-radius:var(--r-carte);background:linear-gradient(150deg,var(--lagon) 0%,var(--lagon-fonce) 100%);color:#fff;box-shadow:var(--ombre-2)}
+.presta-mis h2{color:#fff;font-size:21px}.presta-mis p{color:#fff;opacity:.95}
+.presta-mis .btn{min-height:48px;background:#fff;color:var(--lagon-fonce);border-color:#fff}
+@media (prefers-reduced-motion:reduce){.svc,.svc:hover{transition:none;transform:none}}
