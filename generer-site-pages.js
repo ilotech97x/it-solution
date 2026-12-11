@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const G = require('./generer-site.js');
-const { dir, ecrire, esc, ico, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, fil, filLd, faqLd, finale, lignesSvc, CHOIX_POLES, POLE_PAGE, V } = G;
+const { dir, ecrire, esc, ico, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, fil, filLd, faqLd, finale, lignesSvc, CHOIX_POLES, POLE_PAGE, V, CATALOGUE, PH_PAGE, PH_SVC, illuHero, illuCarte, collant, bandeConfiance } = G;
 const { PAGES, GUIDES } = require('./contenu-pages.js');
 const SRC = path.join(dir, '..', '..', 'source', 'site');
 const slugger = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -74,10 +74,11 @@ const guideDe = g => PAGES.find(p => p.slug === g.service);
     </div>
   </section>
   <section class="bloc bloc-blanc"><div class="cadre">
-    <ul class="liens-detail liens-guides">${GUIDES.map(g => `<li><a href="/${g.slug}.html"><span><b>${esc(g.h1)}</b><small>${esc(g.chapo)}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
+    <ul class="cartes-detail">${GUIDES.map(g => `<li><a href="/${g.slug}.html">${PH_PAGE[g.service] ? illuCarte(PH_PAGE[g.service]) : ''}<span class="cd-txt"><b>${esc(g.h1)}</b><small>${esc(g.chapo)}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
     <p class="suite-outils"><a href="/outils-gratuits.html">Outils gratuits : QR code, mot de passe, onduleur ${ico('fleche')}</a></p>
   </div></section>
   ${finale('Une question ? On vous répond.', '/panier.html?kind=devis')}
+  ${collant()}
 </main>`;
   ecrire('conseils.html', { url: 'conseils.html', titre: 'Conseils informatique, Starlink et sécurité en Martinique | IloTech',
     desc: 'Guides pratiques IloTech : Starlink en Martinique, coupures de courant, arnaques par SMS. Des conseils simples pour vos appareils, votre internet et votre sécurité.', ld: [filLd(ariane)], corps });
@@ -89,15 +90,18 @@ GUIDES.forEach(g => {
       author: { '@type': 'Organization', name: 'IloTech', url: SITE }, publisher: { '@type': 'Organization', name: 'IloTech', logo: { '@type': 'ImageObject', url: SITE + 'img/logo-ilo.png' } } },
     filLd(ariane), faqLd(g.faq)];
   const corps = `<main id="contenu">
-  <section class="sp-ouv page-texte">
+  <section class="sp-ouv page-texte sp-v4">
     <div class="cadre">
       ${fil(ariane)}
+      <div class="sp-haut${srv && PH_PAGE[srv.slug] ? ' avec-photo' : ''}"><div>
       <p class="sur">Guide pratique</p>
       <h1>${esc(g.h1)}</h1>
       <p class="chapo">${esc(g.chapo)}</p>
       ${srv ? `<div class="actions"><a class="bt bt-plein" href="/${srv.slug}.html">${esc(srv.h1)} ${ico('fleche')}</a><a class="bt bt-ligne" href="${srv.services ? '/panier.html?svc=' + srv.services[0] : '/panier.html?kind=devis'}">Demander un devis</a></div>` : ''}
+      </div>${srv && PH_PAGE[srv.slug] ? illuHero(PH_PAGE[srv.slug], 'illu-hero') : ''}</div>
     </div>
   </section>
+  ${bandeConfiance()}
   <article class="bloc bloc-blanc"><div class="cadre">
     <nav class="sommaire" aria-label="Sommaire"><b>Sommaire</b><ol>${g.sections.map(([t], i) => `<li><a href="#s${i + 1}">${esc(t)}</a></li>`).join('')}<li><a href="#faq">Questions fréquentes</a></li></ol></nav>
     <div class="prose">
@@ -111,6 +115,7 @@ GUIDES.forEach(g => {
     <ul class="liens-detail">${GUIDES.filter(x => x !== g).map(x => `<li><a href="/${x.slug}.html"><span>${esc(x.h1)}</span>${ico('fleche')}</a></li>`).join('')}<li><a href="/services.html"><span>Tous nos services et tarifs</span>${ico('fleche')}</a></li></ul>
   </div></section>
   ${finale(srv ? 'Besoin d’un coup de main ?' : 'Une question ? On vous répond.', srv && srv.services ? '/panier.html?svc=' + srv.services[0] : '/panier.html?kind=devis')}
+  ${collant()}
 </main>`;
   ecrire(url, { url, titre: g.titre, desc: g.desc, ld, corps });
 });
@@ -124,8 +129,8 @@ GUIDES.forEach(g => {
     if (!p.svc.length) return `<section class="bloc${CHOIX_POLES.indexOf(p) % 2 ? ' bloc-blanc' : ''}" id="${p.id}" aria-labelledby="t-${p.id}"><div class="cadre">
       <div class="tete"><h2 id="t-${p.id}">${esc(p.nom)}</h2><p>Vélos et trottinettes électriques, kits Starlink, caméras, ordinateurs reconditionnés.</p></div>
       <p><a class="bt bt-ligne" href="/boutique.html">Voir la boutique ${ico('fleche')}</a></p></div></section>`;
-    return `<section class="bloc${CHOIX_POLES.indexOf(p) % 2 ? ' bloc-blanc' : ''}" id="${p.id}" aria-labelledby="t-${p.id}"><div class="cadre">
-      <div class="tete"><h2 id="t-${p.id}">${esc(p.nom)}</h2><p>${p.svc.length} services. <a href="${POLE_PAGE[p.id]}">Voir la page ${esc(p.nom.toLowerCase())}</a>.</p></div>
+    return `<section class="bloc${CHOIX_POLES.indexOf(p) % 2 ? ' bloc-blanc' : ''}" id="${p.id}" aria-labelledby="t-${p.id}" style="--t:${(CATALOGUE.find(x => x.id === p.id) || {}).couleur || ''}"><div class="cadre">
+      <div class="tete tete-univ">${(d => d && d.photo ? illuCarte(d.photo.replace('-s.webp', ''), 'illu-carte illu-entete') : '')(CATALOGUE.find(x => x.id === p.id))}<h2 id="t-${p.id}">${esc(p.nom)}</h2><p>${p.svc.length} services. <a href="${POLE_PAGE[p.id]}">Voir la page ${esc(p.nom.toLowerCase())}</a>.</p></div>
       <table class="table table-svc"><tbody>${lignesSvc(p.svc)}</tbody></table></div></section>`;
   });
   const corps = `<main id="contenu">
@@ -137,8 +142,10 @@ GUIDES.forEach(g => {
       <ul class="ancres">${CHOIX_POLES.map(p => `<li><a href="#${p.id}">${esc(p.nom)}</a></li>`).join('')}</ul>
     </div>
   </section>
+  ${bandeConfiance()}
   ${sections.join('\n  ')}
   ${finale('Pas sûr de ce qu’il vous faut ?', '/panier.html?kind=devis')}
+  ${collant()}
 </main>`;
   ecrire('services.html', { url: 'services.html', titre: 'Services et tarifs informatique en Martinique | IloTech',
     desc: 'Tous les services d’IloTech avec leurs prix : dépannage, installation Starlink, Wi-Fi, caméras, cours, maintenance entreprise, sites et marketing. Devis gratuit.',

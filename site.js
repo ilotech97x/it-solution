@@ -308,7 +308,7 @@
         var note = o[3] ? ech(o[3]) : (o[2] ? '+' + eur(o[2]) : 'inclus');
         return '<label class="sel-opt"><input type="checkbox" value="' + ech(o[0]) + '"' + (ch.indexOf(o[0]) >= 0 ? ' checked' : '') + '><span>' + ech(o[1]) + '</span><em>' + (o[3] && o[2] ? '+' + eur(o[2]) + ' · ' : '') + note + '</em></label>';
       }).join('');
-      return '<li class="sel-svc" data-id="' + id + '"><div class="sel-lig"><div class="sel-txt"><b>' + nom + '</b><small>' + ech(x.d) + (avecDom && nomDom[id] ? ' · ' + ech(nomDom[id]) : '') + '</small></div>' + prixLigne(id) + '</div>'
+      return '<li class="sel-svc" data-id="' + id + '"><div class="sel-lig' + (x.i ? ' sel-lig-ph' : '') + '">' + (x.i ? '<span class="illu illu-vig"><img src="/img/photos/' + x.i + '-s.webp" alt="" width="246" height="278" loading="lazy"><small>Illustration</small></span>' : '') + '<div class="sel-txt"><b>' + nom + '</b><small>' + ech(x.d) + (avecDom && nomDom[id] ? ' · ' + ech(nomDom[id]) : '') + '</small></div>' + prixLigne(id) + '</div>'
         + '<div class="sel-act">' + (x.o.length ? '<button type="button" class="sel-prec" aria-expanded="false" aria-controls="opt-' + id + '">Préciser</button>' : '')
         + (x.r ? '<button type="button" class="sel-repa" data-groupes="' + x.r + '">Choisir mon modèle et ma panne</button>' : '')
         + (x.l ? '<a class="sel-plus" href="' + ech(x.l) + '" aria-label="En savoir plus sur ' + nom + '">En savoir plus</a>' : '')

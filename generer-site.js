@@ -316,12 +316,45 @@ const inconnus = [...DANS_CATALOGUE].filter(id => !SERVICES.some(x => x.id === i
 if (inconnus.length) throw new Error('catalogue.js : services inconnus : ' + inconnus.join(', '));
 const REPA_GROUPES = { mobile: 'iphone,samsung,android,tablette', hwportable: 'portable,mac', hwfixe: 'fixe' };
 const univDe = id => (CATALOGUE.find(d => d.sous.some(x => x.svc.includes(id))) || {}).id;
+// ---------- images des services et des pages (img/photos, toutes marquées « Illustration ») ----------
+// PH_SVC : une image par service (miniature des cartes) ; PH_PAGE : l'image d'en-tête de chaque page de service (une version 410 px existe)
+const PH_SVC = { repair: 'reparation', boost: 'svc-boost', hwfixe: 'svc-hwfixe', hwportable: 'svc-hwportable', antivirus: 'cyber', comptes: 'svc-comptes', sauvegarde: 'cloud', recup: 'svc-recup', stockage: 'svc-stockage',
+  recyclage: 'install', install: 'install', printer: 'svc-printer', ups: 'reseau', console: 'gaming', emulation: 'svc-emulation', gamer: 'svc-gamer', camera: 'camera', alarme: 'svc-alarme', domotique: 'domo',
+  multimedia: 'multimedia', starlink: 'starlink-carre', network: 'wifi', cours: 'securite', demarches: 'seniors', abonnement: 'svc-abonnement', mobile: 'mobile', siteweb: 'web', appmobile: 'appli',
+  maintweb: 'svc-maintweb', sitepirate: 'svc-sitepirate', cyberexpress: 'cyber', cyber: 'svc-cyber', drone: 'drone', impression3d: 'prog', immobilier: 'immo', devsurmesure: 'prog', iapro: 'ia',
+  marketing: 'reseaux', reseaux: 'svc-reseaux', contenuia: 'svc-contenuia', reseaupro: 'reseau', cloudpro: 'cloud', pos: 'caisse', maintenance: 'pro', cyclone: 'donnees', telephonie: 'pro',
+  efacture: 'caisse', erp: 'pro', rgpd: 'donnees', seniors: 'seniors', formation: 'cyber', locsaison: 'immo', reconditionne: 'mobile', locationpc: 'pro', conseil: 'pro', dsi: 'pro', data: 'donnees', energie: 'install' };
+const PH_PAGE = { 'installation-starlink-martinique': 'starlink-carre', 'depannage-informatique-martinique': 'reparation', 'reparation-ordinateur-portable-martinique': 'install', 'virus-arnaque-compte-pirate-martinique': 'securite',
+  'recuperation-donnees-sauvegarde-martinique': 'donnees', 'reparation-telephone-tablette-martinique': 'mobile', 'installation-wifi-internet-martinique': 'wifi', 'installation-camera-surveillance-martinique': 'camera',
+  'domotique-maison-connectee-martinique': 'domo', 'onduleur-coupure-courant-martinique': 'reseau', 'plan-cyclone-continuite-informatique-martinique': 'donnees', 'facturation-electronique-martinique': 'caisse',
+  'accompagnement-numerique-seniors-domicile-martinique': 'seniors', 'location-saisonniere-connectee-martinique': 'immo', 'formation-cybersecurite-salaries-martinique': 'cyber', 'conseil-informatique-dsi-externalise-martinique': 'pro',
+  'suivi-consommation-electrique-climatisation-martinique': 'appli', 'cours-informatique-seniors-martinique': 'securite', 'intelligence-artificielle-ia-martinique': 'ia', 'creation-site-internet-martinique': 'web',
+  'application-mobile-martinique': 'appli', 'marketing-digital-reseaux-sociaux-martinique': 'reseaux', 'maintenance-informatique-entreprise-martinique': 'pro', 'cybersecurite-entreprise-martinique': 'cyber',
+  'caisse-enregistreuse-martinique': 'caisse', 'drone-photo-video-martinique': 'drone', 'pc-gamer-console-martinique': 'gaming', 'installation-tv-box-martinique': 'multimedia',
+  'assistant-ia-chatbot-entreprise-martinique': 'prog', 'starlink-gite-entreprise-bateau-martinique': 'drone', 'agence-reseaux-sociaux-contenu-ia-martinique': 'studio', 'automatisation-entreprise-ia-martinique': 'cloud',
+  'photo-video-immobilier-martinique': 'immo', 'creation-site-internet-guadeloupe-guyane': 'prog', 'facturation-electronique-guadeloupe-guyane': 'caisse' };
+const PH_ALT = { appli: 'Une main tient un téléphone qui affiche une application', caisse: 'Commerçante devant sa caisse enregistreuse tactile', camera: 'Caméra de surveillance sur une façade fleurie', cloud: 'Équipe en visioconférence autour d’un ordinateur',
+  cyber: 'Technicienne devant un écran de sécurité informatique', domo: 'Femme qui pilote sa maison depuis son téléphone', donnees: 'Technicien qui sauvegarde des données sur un disque externe', drone: 'Vue aérienne d’une baie de Martinique',
+  gaming: 'Joueur avec un casque devant un PC gamer', ia: 'Femme qui travaille avec un ordinateur portable et un téléphone', immo: 'Photographe et son trépied dans un salon qui donne sur la mer', install: 'Technicien qui installe un ordinateur et une imprimante',
+  mobile: 'Smartphone ouvert pendant une réparation', multimedia: 'Technicien qui installe la télévision et le son d’un salon', pro: 'Deux collègues devant des écrans de bureau', prog: 'Développeur devant des écrans de code',
+  reparation: 'Technicien qui répare un ordinateur portable', reseau: 'Technicien qui câble une baie réseau', reseaux: 'Créatrice de contenu avec une perche à selfie et un ordinateur', securite: 'Technicien et cliente devant un ordinateur protégé',
+  seniors: 'Technicien qui aide une dame âgée avec une tablette', 'starlink-carre': 'Installateur qui pose une antenne Starlink sur un toit', studio: 'Studio de montage vidéo', web: 'Commerçante qui gère sa boutique en ligne depuis son ordinateur',
+  wifi: 'Technicien qui fixe une borne Wi-Fi au mur' };
+for (const [k, b] of [...Object.entries(PH_SVC), ...Object.entries(PH_PAGE)]) if (!fs.existsSync(path.join(dir, 'img', 'photos', b + '-s.webp'))) throw new Error('image manquante : ' + k + ' → ' + b);
+const aGrande = b => fs.existsSync(path.join(dir, 'img', 'photos', b + '.webp'));
+// vignette de carte (88×64, pas de grande version nécessaire) ; héros = grande version 410 px quand elle existe
+const illuHero = (b, cls) => { const g = aGrande(b); return `<span class="illu ${cls}"><img src="/img/photos/${g ? b + '.webp' : b + '-s.webp'}"${g ? ` srcset="/img/photos/${b}-s.webp 246w, /img/photos/${b}.webp 410w" sizes="(max-width: 900px) 100vw, 440px"` : ''} alt="${esc(PH_ALT[b] || '')}" width="410" height="464" fetchpriority="high"><small>Illustration</small></span>`; };
+const illuCarte = (b, cls = 'illu-carte') => `<span class="illu ${cls}"><img src="/img/photos/${b}-s.webp" alt="" width="246" height="278" loading="lazy"><small>Illustration</small></span>`;
+const CONFIANCE = [['document', 'Prix affiché avant', 'Vous validez le prix avant que l’on commence'], ['calendrier', 'Rendez-vous dès demain', 'Chez vous, en agence ou à distance'],
+  ['maison', '2 agences', 'Ducos et Le Robert, partout en Martinique'], ['horloge', 'Suivi et garantie', 'Facture et garantie dans « Mes demandes »']];
+const bandeConfiance = () => `<section class="confiance" aria-label="Nos engagements"><div class="cadre"><ul>${CONFIANCE.map(([i, t, d]) => `<li>${ico(i)}<span><b>${esc(t)}</b><small>${esc(d)}</small></span></li>`).join('')}</ul></div></section>`;
+const collant = (txt = 'Prendre rendez-vous') => `<a class="cta-collant" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (bouton collant)">${ico('calendrier')} ${txt}</a>`;
 const CATALOGUE_JSON = {
   dom: CATALOGUE.map(d => ({ id: d.id, nom: d.nom, court: d.court, ico: d.ico, lien: d.lien, packs: PACKS.filter(k => d.sous.some(x => x.svc.includes(Object.keys(k.items)[0]))).map(k => k.id),
     sous: d.sous.map(x => Object.assign({ id: x.id, nom: x.nom, ico: x.ico, svc: x.svc }, x.voir ? { voir: x.voir } : {}, x.bientot ? { bientot: x.bientot } : {})) })),
   svc: Object.fromEntries([...DANS_CATALOGUE].map(id => {
     const x = S(id), page = PAGES_SEL.find(p => p.services.includes(id)), o = {
-      n: x.nom, d: x.desc || '', b: x.base, u: univDe(id), o: (x.options || []).map(op => op.slice(0, 4).filter((v, i) => i < 3 || v)) };
+      n: x.nom, d: x.desc || '', b: x.base, u: univDe(id), i: PH_SVC[id] || '', o: (x.options || []).map(op => op.slice(0, 4).filter((v, i) => i < 3 || v)) };
     if (x.mensuel) o.m = 1;
     if (page) o.l = '/' + page.slug + '.html';
     if (REPA_GROUPES[id]) o.r = REPA_GROUPES[id];
@@ -370,21 +403,21 @@ const poleDe = ids => CHOIX_POLES.find(p => ids.some(id => p.svc.includes(id))) 
 const fil = items => `<nav class="fil" aria-label="Fil d’Ariane"><a href="/">Accueil</a>${items.map(([t, h]) => h ? ` <span>›</span> <a href="${h}">${esc(t)}</a>` : ` <span>›</span> <span aria-current="page">${esc(t)}</span>`).join('')}</nav>`;
 const filLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['IloTech', '/'], ...items].map(([t, h], i) => ({ '@type': 'ListItem', position: i + 1, name: t, ...(h ? { item: SITE + h.replace(/^\//, '') } : {}) })) });
 const faqLd = l => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: l.map(([q, r]) => ({ '@type': 'Question', name: remplir(q), acceptedAnswer: { '@type': 'Answer', text: remplir(r) } })) });
-const lignesSvc = ids => ids.map(id => { const s = S(id); return `<tr><th scope="row">${esc(s.nom)}<small>${esc(s.desc || '')}</small></th><td>${prixTxt(s)}</td><td class="choisir"><a href="${lienSvc(id)}" aria-label="Choisir ${esc(s.nom)}">Choisir ${ico('fleche')}</a></td></tr>`; }).join('');
+const lignesSvc = ids => ids.map(id => { const s = S(id); return `<tr><th scope="row">${PH_SVC[id] ? illuCarte(PH_SVC[id], 'illu-vig') : ''}<span class="th-txt">${esc(s.nom)}<small>${esc(s.desc || '')}</small></span></th><td>${prixTxt(s)}</td><td class="choisir"><a href="${lienSvc(id)}" aria-label="Choisir ${esc(s.nom)}">Choisir ${ico('fleche')}</a></td></tr>`; }).join('');
 const finale = (titre, lien) => `<section class="final" aria-label="Demander un devis"><div class="cadre"><div><h2>${esc(titre)}</h2><p>Devis gratuit, prix annoncé avant l’intervention.</p></div>
     <div class="actions"><a class="bt bt-plein" href="${lien}" data-mesure="Devis (bas de page)">Demander un devis ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}">${ico('tel')} ${TEL}</a></div></div></section>`;
 const REPA_PAGES = { 'reparation-telephone-tablette-martinique': 'iphone,samsung,android,tablette', 'reparation-ordinateur-portable-martinique': 'portable,mac,fixe', 'depannage-informatique-martinique': 'portable,mac,fixe' };
 
 const pageService = p => {
-  const pole = poleDe(p.services), s0 = S(p.services[0]), devis = lienSvc(p.services[0]);
+  const pole = Object.assign({}, poleDe(p.services), { couleur: (CATALOGUE.find(d => d.id === poleDe(p.services).id) || {}).couleur }), s0 = S(p.services[0]), devis = lienSvc(p.services[0]);
   const ariane = [[pole.nom, POLE_PAGE[pole.id]], [p.h1]];
   const corps = `<main id="contenu">
-  <section class="sp-ouv">
+  <section class="sp-ouv sp-v4" style="--t:${pole.couleur || ''}">
     <div class="cadre">
       ${fil(ariane)}
       <div class="sp-grille">
         <div>
-          ${p.nouveau ? '<p class="sur">Nouveau</p>' : ''}
+          <p class="sur sur-univ">${p.nouveau ? 'Nouveau · ' : ''}${esc(pole.nom)}</p>
           <h1>${esc(p.h1)}</h1>
           <p class="chapo">${esc(remplir(p.accroche))}</p>
           <div class="actions">
@@ -393,14 +426,18 @@ const pageService = p => {
           </div>
           <ul class="garanties"><li>${ico('ok')} Devis gratuit</li><li>${ico('ok')} Prix annoncé avant</li><li>${ico('ok')} Chez vous, en agence${s0.modes && s0.modes.includes('distance') ? ' ou à distance' : ''}</li></ul>
         </div>
+        <div class="sp-cote">
+        ${PH_PAGE[p.slug] ? illuHero(PH_PAGE[p.slug], 'illu-hero') : ''}
         <aside class="sp-tarifs" aria-label="Tarifs">
           <h2>Tarifs</h2>
           <table class="table"><tbody>${lignesSvc(p.services)}</tbody></table>
           <p class="note">${esc(CONFIG.mentionPrix)}. Matériel et déplacement en plus s’il y en a, toujours indiqués sur le devis.</p>
         </aside>
+        </div>
       </div>
     </div>
   </section>
+  ${bandeConfiance()}
   ${REPA_PAGES[p.slug] ? `<section class="bloc bloc-blanc"><div class="cadre">${blocRepa(REPA_PAGES[p.slug], 'Votre appareil, votre panne, votre prix', 'Trois clics : le modèle, la panne, et vous voyez le prix de la main-d’œuvre.')}${repaDonnees}</div></section>` : ''}
   <section class="bloc${REPA_PAGES[p.slug] ? '' : ' bloc-blanc'}">
     <div class="cadre sp-texte">
@@ -422,6 +459,7 @@ const pageService = p => {
     </div>
   </section>
   ${finale('Un besoin ? On s’en occupe.', devis)}
+  ${collant()}
 </main>`;
   const ldSvc = { '@context': 'https://schema.org', '@type': 'Service', name: p.h1, serviceType: s0.nom, provider: { '@id': SITE + '#ilotech' }, url: SITE + p.slug + '.html',
     areaServed: [{ '@type': 'AdministrativeArea', name: 'Martinique' }, ...(p.distance ? ['Guadeloupe', 'Guyane', 'Saint-Martin', 'Saint-Barthélemy'].map(n => ({ '@type': 'AdministrativeArea', name: n })) : [])],
@@ -461,14 +499,16 @@ CATALOGUE.filter(d => d.sous.length).forEach(d => {
       <div class="dom-tete"><div class="dom-txt"><span class="univ-ico">${ico(d.ico)}</span><div><h1>${esc(t.h1)}</h1><p class="chapo">${esc(t.chapo)}</p></div></div>${d.photo ? `<span class="illu illu-univ"><img class="univ-photo" src="img/photos/${d.photo}" alt="" width="246" height="278"><small>Illustration</small></span>` : ''}</div>
     </div>
   </section>
+  ${bandeConfiance()}
   <section class="bloc sel-bloc" aria-label="Choisir vos services"><div class="cadre">${selecteurHtml({ univers: d.id, cote: true, repli: ids.map(x => `<li><a href="${lienSvc(x)}"><span>${esc(S(x).nom)}<small>${esc(S(x).desc || '')}</small></span><span class="px">${prixTxt(S(x))}</span></a></li>`).join('') })}</div></section>
   ${t.repa ? `<section class="bloc bloc-blanc"><div class="cadre">${blocRepa(t.repa, 'Réparer un appareil', 'Choisissez l’appareil, le modèle et la panne : le prix de la main-d’œuvre s’affiche tout de suite.')}</div></section>` : ''}
   ${d.id === 'digital' ? `<section class="bloc${t.repa ? '' : ' bloc-blanc'}"><div class="cadre"><a class="lien-large" href="/digital/"><span><b>Nos réalisations et l’offre Digital en détail</b><small>Exemples de sites, d’applications et de contenus, étapes d’un projet</small></span>${ico('fleche')}</a></div></section>` : ''}
   ${pagesLiees.length ? `<section class="bloc${t.repa || d.id === 'digital' ? '' : ' bloc-blanc'}" aria-labelledby="guidesTitre"><div class="cadre">
       <div class="tete"><h2 id="guidesTitre">En détail</h2><p>Comment on travaille, exemples et questions fréquentes.</p></div>
-      <ul class="liens-detail">${pagesLiees.map(p => `<li><a href="/${p.slug}.html"><span>${esc(p.h1)}</span>${ico('fleche')}</a></li>`).join('')}</ul>
+      <ul class="cartes-detail">${pagesLiees.map(p => `<li><a href="/${p.slug}.html">${PH_PAGE[p.slug] ? illuCarte(PH_PAGE[p.slug]) : ''}<span class="cd-txt"><b>${esc(p.h1)}</b><small>${esc(S(p.services[0]).desc || '')}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
     </div></section>` : ''}
   ${finale('Pas sûr de ce qu’il vous faut ?', '/panier.html?kind=devis')}
+  ${collant()}
 </main>`;
   const fichier = d.lien.slice(1);
   ecrire(fichier, { url: fichier, univers: d.id, court: t.h1, titre: t.titre, desc: t.chapo, ld: [filLd(ariane)], corps });
@@ -493,8 +533,6 @@ console.log(RENVOIS.length + ' anciennes adresses renvoyées');
 // ---------- accueil : « Que voulez-vous faire ? » → 7 univers + une recherche ----------
 const FORMULES_ACCUEIL = ['boost', 'phone', 'virus', 'starlink', 'cyclonemaison', 'wifi'];   // une par grand besoin ; prix et contenu lus dans data.js (PACKS)
 const COLLAGE = [['starlink-carre', 'Starlink'], ['reparation', 'Dépannage'], ['wifi', 'Wi-Fi']];
-const CONFIANCE = [['document', 'Prix affiché avant', 'Vous validez le prix avant que l’on commence'], ['calendrier', 'Rendez-vous dès demain', 'Chez vous, en agence ou à distance'],
-  ['maison', '2 agences', 'Ducos et Le Robert, partout en Martinique'], ['horloge', 'Suivi et garantie', 'Facture et garantie dans « Mes demandes »']];
 const FORMULE_PHOTO = { boost: 'reparation', phone: 'mobile', virus: 'cyber', starlink: 'starlink-carre', cyclonemaison: 'domo', wifi: 'wifi' };
 const APPLIS_CARTES = [['Woolib', 'https://woolib.ilo-tech.com/', '/img/woolib-logo.svg', 'Repas, courses et colis.'], ['Sousou', 'https://sousou.ilo-tech.com/', '/img/sousou-logo.svg', 'Une tontine entre proches.'],
   ['La Kay Nou', '/lakaynou/', '/lakaynou/img/logo.svg', 'Services à domicile, réservation sans compte.'], ['EventPass', '/pass/', '/img/events-logo.svg', 'Sorties et billets.'],
@@ -518,7 +556,7 @@ const ACCUEIL = `<main id="contenu">
     </div>
   </section>
 
-  <section class="confiance" aria-label="Nos engagements"><div class="cadre"><ul>${CONFIANCE.map(([i, t, d]) => `<li>${ico(i)}<span><b>${esc(t)}</b><small>${esc(d)}</small></span></li>`).join('')}</ul></div></section>
+  ${bandeConfiance()}
 
   <section class="bloc formules-bloc" aria-labelledby="formulesTitre">
     <div class="cadre">
@@ -596,7 +634,7 @@ const ACCUEIL = `<main id="contenu">
       <div class="faq">${FAQ.map(([q, r], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${r}</p></details>`).join('')}</div>
     </div>
   </section>
-  <a class="cta-collant" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (bouton collant)">${ico('calendrier')} Prendre rendez-vous</a>
+  ${collant()}
 </main>`;
 console.log('index.html', ecrire('index.html', { url: '', titre: 'IloTech | Dépannage informatique, Starlink et Wi-Fi en Martinique',
   desc: `Dépannage informatique dès ${eur(S('repair').base)}, Starlink, Wi-Fi, énergie, caméras, cours, démarches en ligne, entreprises et digital en Martinique. Agences à Ducos et au Robert, prix annoncé avant l’intervention.`,
@@ -632,5 +670,5 @@ console.log('site.css?v=' + V);
 
 // Outils du gabarit, réutilisés par les générateurs des autres pages (generer-site-pages.js, generer-site-applis.js).
 // Attention : require('./generer-site.js') régénère aussi l'accueil, le devis et les pages de service (rapide, sans effet de bord).
-module.exports = { dir, ecrire, tete, ENTETE, PIED, CSP, CSP_ENVOI, CATALOGUE, SUIVI, esc, eur, ico, P, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, ENTREPRISE, AGENCES, ZONES, HORAIRES,
+module.exports = { PH_SVC, PH_PAGE, PH_ALT, illuHero, illuCarte, collant, bandeConfiance, dir, ecrire, tete, ENTETE, PIED, CSP, CSP_ENVOI, CATALOGUE, SUIVI, esc, eur, ico, P, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, ENTREPRISE, AGENCES, ZONES, HORAIRES,
   fil, filLd, faqLd, remplir, finale, prixTxt, lignesSvc, lienSvc, CHOIX_POLES, POLE_PAGE, V };
