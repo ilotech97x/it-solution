@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr" data-app="tropik" data-adulte="1">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Espace 18+ — Tropik</title>
+  <meta name="description" content="Espace réservé aux adultes.">
+  <meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+  <meta name="theme-color" content="#FAF7F2">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://mocntvrlwdndyuiwrxen.supabase.co" crossorigin>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/icone-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Tropik">
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tropik.css?v=7">
+</head>
+<body>
+  <header class="haut" id="haut"><div class="wrap">
+    <button class="retour-app" id="retourApp" type="button" aria-label="Retour" hidden>‹</button>
+    <a class="logo" href="#/" aria-label="Tropik, accueil"><span>Tropik</span></a>
+    <span class="titre-app" id="titreApp" aria-hidden="true"></span>
+    <form class="rch-t" id="fRechHaut" role="search" autocomplete="off"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input name="q" type="search" placeholder="Une marque, un article, une pointure…" aria-label="Rechercher sur Tropik" enterkeyhint="search"><div class="sugg" id="sugg" role="listbox" hidden></div></form>
+    <nav class="nav" id="nav" aria-label="Menu principal"></nav>
+    <button class="theme-t" id="themeT" type="button" aria-label="Passer en mode sombre" title="Mode clair ou sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <a class="cloche-app" id="clocheApp" href="#/notifs" aria-label="Notifications" hidden></a>
+  </div><div class="rayons-h" id="rayonsH" aria-label="Rayons"></div></header>
+  <main id="app"><div class="demarrage" aria-hidden="true"><b>Tropik</b></div><noscript><div class="wrap" style="padding:40px 20px"><h1>Tropik — la boutique des vendeurs des Antilles</h1><p>Activez JavaScript pour utiliser Tropik. Contact : WhatsApp 0696 48 26 78.</p></div></noscript></main>
+  <footer class="pied"><div class="wrap">
+    <div><b class="logo-pied">Tropik</b><p>Tropik est une place de marché : les produits sont vendus par des commerçants indépendants, identifiés sur chaque fiche. Tropik met en relation et ne vend pas lui-même. Un service d’IloTech (Martinique).</p></div>
+    <div><b>Acheter et vendre</b><br><a href="#/rayons">Les rayons</a><br><a href="#/encheres">Les enchères</a><br><a href="#/locations-a-louer">Location d’articles</a><br><a href="#/atelier">Atelier sur mesure</a><br><a href="#/roue">Roue du jour (gratuite)</a><br><a href="#/fidelite">Fidélité</a><br><a href="#/tailles">Guide des tailles</a><br><a href="#/faq">Questions fréquentes</a><br><a href="#/devenir-vendeur">Vendre sur Tropik</a><br><a href="#/aide">Vos droits, le classement, la commission</a></div>
+    <div><b>Infos</b><br><a href="cgu.html">Conditions générales</a><br><a href="confidentialite.html">Confidentialité</a><br><a href="https://ilo-tech.com/mentions-legales.html">Mentions légales</a></div>
+  </div></footer>
+  <nav class="bas" id="bas" aria-label="Navigation"></nav>
+  <script src="pwa.js?v=1" defer></script>
+  <script src="config.js?v=1" defer></script>
+  <script src="mesure.js?v=2" defer></script>
+  <script src="lib/supabase.js?v=2.45.4" defer></script>
+  <script src="territoires.js?v=1" defer></script>
+  <script src="base.js?v=13" defer></script>
+  <script src="lib/gsap.min.js?v=3.15.1" defer></script>
+  <script src="tropik.js?v=5" defer></script>
+  <script src="tropik-vitrine.js?v=6" defer></script>
+  <script src="tropik-plus.js?v=4" defer></script>
+  <script src="tropik-vendeur.js?v=3" defer></script>
+  <script src="tropik-langues.js?v=1" defer></script>
+  <script src="tropik-reliquats.js?v=1" defer></script>
+  <script src="tropik-adulte.js?v=2" defer></script>
+  <script src="tropik-ui.js?v=4" defer></script>
+</body>
+</html>

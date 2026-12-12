@@ -572,3 +572,21 @@ h1,h2{letter-spacing:-.02em}.tk h1{font-size:clamp(26px,4vw,38px);font-weight:90
 .doc-totaux{display:grid;gap:4px;justify-content:end;margin:12px 0}.doc-totaux div{display:flex;gap:24px;justify-content:space-between}.doc-totaux .gros{font-size:18px}
 .ligne-l{display:flex;flex-wrap:wrap;gap:8px}
 @media print{.tk-facture .doc-f{box-shadow:none;border:0}#bas,.no-print,.rappel-panier{display:none!important}}
+/* ---- Espace Adulte 18+ (adulte.html) : sobre, calme, pictogrammes seulement ---- */
+.ad-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.ad-nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);text-decoration:none;font-weight:600}
+.ad-nav a[aria-current=page]{background:var(--lagon-doux);border-color:var(--lagon);color:var(--lagon-fonce)}.ad-nav .ad-quitter{margin-left:auto;color:var(--texte-2)}
+.ad-garanties{list-style:none;margin:14px 0;padding:0;display:grid;gap:6px}.ad-garanties li{background:var(--lagon-doux);color:var(--lagon-fonce);border-radius:12px;padding:10px 12px;font-size:14px}
+[data-theme=dark] .ad-garanties li{color:var(--encre)}
+.ad-porte{max-width:520px;margin:40px auto;text-align:center}.ad-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ad-filtres{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.ad-filtres button{min-height:44px;flex:none;padding:0 14px;border-radius:999px;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);font:inherit;cursor:pointer}
+.ad-filtres button[aria-pressed=true]{background:var(--lagon);border-color:var(--lagon);color:#fff}
+.ad-grille{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ad-carte{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--ligne);border-radius:var(--r-carte);padding:14px;box-shadow:var(--ombre-1)}
+.ad-pic{display:grid;place-items:center;height:84px;border-radius:14px;background:var(--doux-fond);font-size:38px}.ad-pic-s{height:44px;width:44px;flex:none;font-size:22px;border-radius:12px}
+.ad-corps{flex:1}.ad-corps h3{margin:0 0 4px}.ad-corps p{margin:2px 0}.ad-bas{display:flex;align-items:center;justify-content:space-between;gap:10px}.ad-prix{font-size:20px}
+.ad-lignes{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ad-lignes li{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--ligne);border-radius:14px;padding:10px}
+.ad-l-t{flex:1;min-width:0}.ad-qte{display:inline-flex;align-items:center;gap:8px}.ad-qte button{width:44px;height:44px;border-radius:12px;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);font-size:20px;cursor:pointer}
+.ad-total{display:flex;justify-content:space-between;font-size:18px;margin:14px 0}.ad-form{display:grid;gap:12px;margin-top:10px}.ad-form label{display:grid;gap:4px;font-weight:600}
+.ad-form input:not([type=checkbox]),.ad-form select{min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--bord-champ);background:var(--surface);color:var(--encre);font:inherit}
+.ad-form .ad-coche{display:flex;gap:10px;align-items:flex-start;font-weight:400}.ad-form .ad-coche input{width:24px;height:24px;flex:none;margin-top:2px}
+.ad-mentions{margin-top:22px}.ad-cmds{list-style:none;padding:0;display:grid;gap:10px}.ad-nav a:focus-visible,.ad-filtres button:focus-visible,.ad-qte button:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}

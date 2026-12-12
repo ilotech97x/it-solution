@@ -86,7 +86,7 @@
   const pageRayons = ouverte(async () => {
     const rs = await rayons();
     vue(`<div class="wrap tk"><h1>Les rayons</h1><div class="rayons-liste">${familles(rs).map(f => `<section class="rayon-bloc"><h2><a href="#/recherche?rayon=${f.code}"><span aria-hidden="true">${esc(f.icone)}</span> ${esc(f.nom)}</a></h2>
-      <div class="sous-r">${rs.filter(s => s.parent === f.code).map(s => `<a href="#/recherche?rayon=${s.code}">${esc(s.nom)}</a>`).join('')}</div></section>`).join('')}</div></div>`);
+      <div class="sous-r">${rs.filter(s => s.parent === f.code).map(s => `<a href="#/recherche?rayon=${s.code}">${esc(s.nom)}</a>`).join('')}</div></section>`).join('')}</div><p class="petit muted" style="margin-top:28px"><a href="adulte.html" rel="nofollow noindex">Espace réservé aux adultes (18+)</a></p></div>`);
   });
 
   // ---------------------------------------------------------------- recherche à facettes (tout est gardé dans l'adresse)
