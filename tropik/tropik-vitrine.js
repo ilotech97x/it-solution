@@ -30,7 +30,7 @@
   };
   const carte = p => `<article class="prod-c"><button type="button" class="coeur" data-act="fav" data-id="${p.id}" aria-pressed="${!!p.favori}" aria-label="${p.favori ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(p.titre)}">${IC.coeur}</button>
     <a class="prod-l" href="#/p/${p.id}"><span class="im-w"><span class="im ${p.photo ? '' : 'vide'}"${fond(p.photo)}>${p.photo ? '' : '👟'}</span>${badges(p)}${p.enchere ? `<span class="chrono" data-fin="${esc(p.enchere.fin)}" data-debut="${esc(p.enchere.debut)}"><span>⏱</span><b>…</b></span>` : ''}</span>
-      ${p.marque ? `<span class="marque">${esc(p.marque)}</span>` : ''}<span class="titre">${esc(p.titre)}</span><span class="px-l">${prixCarte(p)}</span>
+      ${p.marque ? `<span class="marque">${esc(p.marque)}</span>` : ''}<span class="titre">${esc(p.titre)}</span><span class="px-l">${prixCarte(p)}</span>${(() => { const f = TK.faits ? TK.faits(p) : ''; return f ? `<span class="faits">${esc(f)}</span>` : ''; })()}
       <span class="vend">${esc(p.vendeur_nom)} · ${p.vendeur_type === 'professionnel' ? 'Pro' : 'Particulier'}${p.etat === 'occasion' ? ' · Occasion' : ''}${p.commune ? ' · ' + esc(p.commune) : ''}</span>
       ${p.nb_avis ? `<span class="note-m"><b>★ ${dec(p.note)}</b> (${p.nb_avis})</span>` : ''}</a><button type="button" class="apercu-b" data-act="apercu" data-id="${p.id}" aria-label="Aperçu rapide : ${esc(p.titre)}">Aperçu</button></article>`;
   const grille = l => `<div class="prod-g">${l.map(carte).join('')}</div>`;
@@ -61,6 +61,7 @@
     const bq = a.boutiques.length ? `<div class="rail-h boutiques-r" style="gap:18px">${a.boutiques.map(b => `<a href="#/boutique/${b.id}" style="width:92px"><span class="lg"${b.logo ? fond(b.logo) : ''}>${b.logo ? '' : '🏪'}</span>${esc(b.nom)}</a>`).join('')}</div>` : '';
     vue(`<div class="wrap tk accueil-t">${heros(a)}
       <div class="bandeau-t" aria-label="Nos engagements"><span>✔ Vendeurs identifiés</span><span>💶 Paiement à la remise</span><span>🏷️ Prix barrés honnêtes</span><span>🎡 Roue gratuite chaque jour</span><span>⭐ Avis d’acheteurs réels</span></div>
+      ${TK.blocUnivers ? await TK.blocUnivers() : ''}
       <section class="sect-s" aria-labelledby="hR"><div class="sect-t"><h2 id="hR">Les rayons</h2><a href="#/rayons">Tout voir</a></div>
         <div class="rayons-g">${familles(rs).map(r => `<a class="rayon-c" href="#/recherche?rayon=${r.code}"><span aria-hidden="true">${esc(r.icone)}</span>${esc(r.nom)}</a>`).join('')}</div></section>
       ${a.flash.length ? `<section class="flash-b en-vue" aria-labelledby="hF"><div class="sect-t"><h2 id="hF">⚡ Ventes flash</h2><a href="#/recherche?promo=1&tri=promos">Tout voir</a></div>${rail(a.flash)}</section>` : ''}
@@ -84,9 +85,12 @@
 
   // ---------------------------------------------------------------- rayons
   const pageRayons = ouverte(async () => {
-    const rs = await rayons();
-    vue(`<div class="wrap tk"><h1>Les rayons</h1><div class="rayons-liste">${familles(rs).map(f => `<section class="rayon-bloc"><h2><a href="#/recherche?rayon=${f.code}"><span aria-hidden="true">${esc(f.icone)}</span> ${esc(f.nom)}</a></h2>
-      <div class="sous-r">${rs.filter(s => s.parent === f.code).map(s => `<a href="#/recherche?rayon=${s.code}">${esc(s.nom)}</a>`).join('')}</div></section>`).join('')}</div><p class="petit muted" style="margin-top:28px"><a href="adulte.html" rel="nofollow noindex">Espace réservé aux adultes (18+)</a></p></div>`);
+    const rs = await rayons(), bout = familles(rs).filter(f => (f.univers || 'boutique') === 'boutique');
+    const unis = TK.univers ? (await TK.univers()).filter(u => u.mode === 'contact') : [];
+    vue(`<div class="wrap tk"><h1>Les rayons</h1><div class="rayons-liste">${bout.map(f => `<section class="rayon-bloc"><h2><a href="#/recherche?rayon=${f.code}"><span aria-hidden="true">${esc(f.icone)}</span> ${esc(f.nom)}</a></h2>
+      <div class="sous-r">${rs.filter(s => s.parent === f.code).map(s => `<a href="#/recherche?rayon=${s.code}">${esc(s.nom)}</a>`).join('')}</div></section>`).join('')}</div>
+      ${unis.length ? `<section class="sect-s" aria-labelledby="hUa"><div class="sect-t"><h2 id="hUa">Les autres univers</h2></div><div class="rayons-g">${unis.map(u => `<a class="rayon-c" href="#/u/${esc(u.code)}"><span aria-hidden="true">${esc(u.icone || '•')}</span>${esc(u.nom)}</a>`).join('')}</div></section>` : ''}
+      <p class="petit muted" style="margin-top:28px"><a href="adulte.html" rel="nofollow noindex">Espace réservé aux adultes (18+)</a></p></div>`);
   });
 
   // ---------------------------------------------------------------- recherche à facettes (tout est gardé dans l'adresse)
@@ -94,24 +98,24 @@
   const LISTES = ['marque', 'taille', 'pointure', 'couleur', 'mode'];
   const filtresDe = p => {
     const f = {}, l = k => (p[k] || '').split('|').filter(Boolean);
-    if (p.q) f.q = p.q; if (p.rayon) f.rayon = p.rayon; if (p.vendeur) f.vendeur = p.vendeur; if (p.etat) f.etat = p.etat; if (p.public) f.public = p.public;
+    if (p.q) f.q = p.q; if (p.rayon) f.rayon = p.rayon; if (p.univers) f.univers = p.univers; if (p.vendeur) f.vendeur = p.vendeur; if (p.etat) f.etat = p.etat; if (p.public) f.public = p.public;
     if (l('marque').length) f.marques = l('marque'); if (l('taille').length) f.tailles = l('taille'); if (l('pointure').length) f.pointures = l('pointure'); if (l('couleur').length) f.couleurs = l('couleur'); if (l('mode').length) f.modes = l('mode');
     if (p.pmin) f.prix_min = Number(p.pmin); if (p.pmax) f.prix_max = Number(p.pmax); if (p.dispo) f.dispo = true; if (p.promo) f.promo = true; if (p.tri) f.tri = p.tri;
     return f;
   };
   const TRIS2 = [...TRIS, ['fin_proche', 'Enchères : fin proche']];
   const pageRecherche = ouverte(async () => {
-    const p = param(), rs = await rayons(), f = filtresDe(p), lim = 24;
+    const p = param(), rs = await rayons(), f = filtresDe(p), lim = 24, unis = TK.univers ? await TK.univers() : [], uni = p.univers ? TK.universDe(unis, p.univers) : null;
     const r = await rpc('tk_catalogue', { f: { ...f, limite: lim, decalage: 0 } }), fa = r.facettes, sel = k => (p[k] || '').split('|').filter(Boolean);
     const coches = (k, liste, nom, coul) => liste && liste.length ? `<fieldset><legend>${nom}</legend><div class="f-liste ${coul ? 'coul' : ''}">${liste.map(x => `<label><input type="checkbox" data-xf="${k}" value="${esc(x.v)}" ${sel(k).includes(x.v) ? 'checked' : ''}>${coul ? pastille(x.v) : ''}${esc(MODES[x.v] || x.v)} <i>${x.n}</i></label>`).join('')}</div></fieldset>` : '';
     const radios = (k, liste, nom, noms) => liste && liste.length > 0 ? `<fieldset><legend>${nom}</legend><div class="f-liste"><label><input type="radio" name="r-${k}" data-xfu="${k}" value="" ${!p[k] ? 'checked' : ''}>Tous</label>${liste.map(x => `<label><input type="radio" name="r-${k}" data-xfu="${k}" value="${esc(x.v)}" ${p[k] === x.v ? 'checked' : ''}>${esc(noms[x.v] || x.v)} <i>${x.n}</i></label>`).join('')}</div></fieldset>` : '';
     const actifs = [];
     for (const k of LISTES) for (const v of sel(k)) actifs.push([k, v, MODES[v] || v]);
-    for (const [k, t] of [['etat', p.etat === 'occasion' ? 'Occasion' : 'Neuf'], ['public', PUBLICS[p.public]], ['pmin', 'Dès ' + p.pmin + ' €'], ['pmax', 'Jusqu’à ' + p.pmax + ' €'], ['dispo', 'En stock'], ['promo', 'Promotions'], ['vendeur', 'Un vendeur'], ['rayon', nomRayon(rs, p.rayon)], ['q', '« ' + p.q + ' »']]) if (p[k]) actifs.push([k, '', t]);
+    for (const [k, t] of [['etat', p.etat === 'occasion' ? 'Occasion' : 'Neuf'], ['public', PUBLICS[p.public]], ['pmin', 'Dès ' + p.pmin + ' €'], ['pmax', 'Jusqu’à ' + p.pmax + ' €'], ['dispo', 'En stock'], ['promo', 'Promotions'], ['vendeur', 'Un vendeur'], ['rayon', nomRayon(rs, p.rayon)], ['univers', uni ? uni.nom : ''], ['q', '« ' + p.q + ' »']]) if (p[k]) actifs.push([k, '', t]);
     const total = r.total, fam = p.rayon ? (rs.find(x => x.code === p.rayon) || {}) : {}, famCode = fam.parent || fam.code || '';
     const seul = sel('mode').length === 1 ? sel('mode')[0] : '';   // Enchères, Location et Promotions : la même page, avec les mêmes filtres
-    const titre = p.rayon ? nomRayon(rs, p.rayon) : p.q ? 'Recherche' : seul === 'enchere' ? 'Enchères' : seul === 'location' ? 'Location' : seul === 'vente' ? 'En vente' : p.promo ? 'Promotions' : p.vendeur ? 'Articles de la boutique' : 'Tous les articles';
-    const intro = seul === 'enchere' ? `<p class="muted">Le prix de départ, le pas minimum et le gagnant sont décidés par Tropik. Une offre dans les 2 dernières minutes repousse la fin de 2 minutes. Le gagnant reçoit une commande à payer à la remise ou au retrait.${moi ? ' <a href="#/mes-encheres">Mes enchères</a>' : ''}</p>`
+    const titre = uni ? uni.nom : p.rayon ? nomRayon(rs, p.rayon) : p.q ? 'Recherche' : seul === 'enchere' ? 'Enchères' : seul === 'location' ? 'Location' : seul === 'vente' ? 'En vente' : p.promo ? 'Promotions' : p.vendeur ? 'Articles de la boutique' : 'Tous les articles';
+    const intro = uni && uni.mode === 'contact' ? `<p class="muted">${esc(uni.chapo || '')} Ici, on ne commande pas en ligne : ouvrez une annonce pour écrire au vendeur (photos, visite, devis).</p>` : seul === 'enchere' ? `<p class="muted">Le prix de départ, le pas minimum et le gagnant sont décidés par Tropik. Une offre dans les 2 dernières minutes repousse la fin de 2 minutes. Le gagnant reçoit une commande à payer à la remise ou au retrait.${moi ? ' <a href="#/mes-encheres">Mes enchères</a>' : ''}</p>`
       : seul === 'location' ? `<p class="muted">Louez pour quelques jours : choisissez vos dates sur la fiche, le vendeur accepte ou refuse.${moi ? ' <a href="#/locations">Mes locations</a>' : ''}</p>` : '';
     const sous = famCode ? rs.filter(s => s.parent === famCode) : [];
     const cnt = Object.fromEntries((fa.rayons || []).map(x => [x.v, x.n]));
@@ -162,7 +166,7 @@
         ${!enVente ? `<div class="avert avert-ko"><b>${esc((TK.STATUT_P[p.statut] || [0, p.statut])[1])}</b> : ce produit n’est pas visible par le public.</div>` : ''}
         <div><div class="badges" style="position:static;flex-direction:row;flex-wrap:wrap;margin-bottom:6px">${[p.sponsorise ? '<span class="bdg spon">Sponsorisé</span>' : '', `<span class="bdg ${p.mode === 'enchere' ? 'enc' : p.mode === 'location' ? 'loc' : ''}">${MODES[p.mode]}</span>`, p.annonce ? '<span class="bdg gris">Annonce de particulier</span>' : '', p.precommande ? `<span class="bdg">Précommande${p.date_dispo ? ' · dispo le ' + esc(jourLong(p.date_dispo)) : ''}</span>` : ''].join('')}</div>
           ${p.marque ? `<span class="marque" style="font-weight:800;text-transform:uppercase;font-size:13px;color:var(--texte-2)">${esc(p.marque)}</span>` : ''}<h1>${esc(p.titre)}</h1>
-          <div class="note-m">${p.nb_avis ? `${etoiles(p.note)} <b>${dec(p.note)}</b> · ${pluriel(p.nb_avis, 'avis', 'avis')}` : 'Pas encore d’avis'} · ${esc(p.rayon_nom)} · ${p.etat === 'occasion' ? 'Occasion' : 'Neuf'} · ${esc(PUBLICS[p.public])}</div></div>
+          <div class="note-m">${p.nb_avis ? `${etoiles(p.note)} <b>${dec(p.note)}</b> · ${pluriel(p.nb_avis, 'avis', 'avis')}` : 'Pas encore d’avis'} · ${esc(p.rayon_nom)}${TK.contactUnivers && TK.contactUnivers(p) ? '' : ` · ${p.etat === 'occasion' ? 'Occasion' : 'Neuf'} · ${esc(PUBLICS[p.public])}`}</div>${(() => { const f = TK.faits ? TK.faits(p) : ''; return f ? `<div class="faits-f">${esc(f)}</div>` : ''; })()}</div>
         <div id="zonePrix"></div>
         ${p.marque ? `<p class="petit">🛡️ ${p.authentique ? '<b>Authenticité déclarée par le vendeur.</b>' : 'Authenticité non déclarée.'} En cas de doute, utilisez « Signaler ».</p>` : ''}
         <div id="choixV"></div><div id="zoneMode"></div>
@@ -181,6 +185,11 @@
       <section class="carte"><h2>Avis des acheteurs</h2>${p.avis.length ? `<div class="avis-l">${p.avis.map(a => `<article>${etoiles(a.note)} <b>${esc(a.auteur)}</b> <small class="muted">${esc(jourLong(a.date))}</small>${a.texte ? `<p style="margin:4px 0 0">${esc(a.texte)}</p>` : ''}</article>`).join('')}</div>` : '<p class="muted">Pas encore d’avis. Seuls les acheteurs d’une commande terminée peuvent en laisser.</p>'}</section>
       ${p.similaires.length ? `<section class="sect-s" aria-labelledby="hS"><h2 id="hS">Dans le même rayon</h2>${rail(p.similaires)}</section>` : ''}</div>`);
     zoneG(); zonePrix(); rendreChoix(); zoneMode();
+    // automobile, immobilier, services : pas de taille, pas de panier, on écrit au vendeur
+    if (TK.contactUnivers && TK.contactUnivers(p) && TK.blocContact) {
+      const zc = document.querySelector('#choixV'), zm = document.querySelector('#zoneMode');
+      if (zc) zc.innerHTML = ''; if (zm) zm.innerHTML = TK.blocContact(p);
+    }
     TK.apresVue && TK.apresVue('fiche');
   });
   // galerie : photos (zoom au clic), vue 360° (glisser pour tourner), vidéo

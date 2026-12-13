@@ -253,16 +253,31 @@ const APP = {
       ${p && p.statut === 'retire' ? `<div class="avert avert-ko"><b>Retiré par la modération :</b> ${esc(p.motif_retrait || '')}</div>` : ''}
       <form class="f carte" id="fProd"><label>Titre<input name="titre" required minlength="3" maxlength="120" value="${esc(p ? p.titre : '')}"></label>
         <label>Rayon<select name="rayon" required><option value="">Choisir…</option>${familles(rs).map(fm => `<optgroup label="${esc(fm.nom)}">${rs.filter(s => s.parent === fm.code).map(s => `<option value="${s.code}" ${p && p.rayon === s.code ? 'selected' : ''}>${esc(s.nom)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        </label>
+        <div id="zAttr" hidden></div>
         <div class="ligne2"><label>Marque <span class="aide">(vide si sans marque)</span><input name="marque" maxlength="40" value="${esc(p ? p.marque || '' : '')}"></label><label>Prix (€)<input name="prix" type="number" min="1" max="20000" step="0.01" required value="${p ? p.prix : ''}"></label></div>
         <label id="lAuth" ${p && p.marque ? '' : 'hidden'} style="display:${p && p.marque ? 'flex' : 'none'};gap:8px;font-weight:700;background:var(--soleil-doux);padding:10px;border-radius:10px"><input type="checkbox" name="authentique" ${p && p.authentique ? 'checked' : ''} style="width:auto"> <span>Je certifie que ce produit de marque est <b>authentique</b>. Les contrefaçons sont interdites.</span></label>
         <div class="ligne2"><label>Pour qui<select name="public_cible">${Object.entries(PUBLICS).map(([k, t]) => `<option value="${k}" ${p && p.public_cible === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>État<select name="etat"><option value="neuf" ${p && p.etat === 'neuf' ? 'selected' : ''}>Neuf</option><option value="occasion" ${p && p.etat === 'occasion' ? 'selected' : ''}>Occasion</option></select></label></div>
         <label>Description<textarea name="description" maxlength="2000">${esc(p ? p.description : '')}</textarea></label>
         <div><b>Photos</b> <span class="aide">(au moins une pour publier, 8 au plus)</span><div class="photos-f" id="photosF">${photosHtml()}</div><label class="btn btn-sec btn-s" style="margin-top:8px;cursor:pointer">Ajouter une photo<input type="file" accept="image/*" id="phIn" hidden></label></div>
-        <div><b>Tailles, couleurs et stock</b><div class="var-l" id="varL">${(p && p.tk_variantes.length ? p.tk_variantes : [{}]).map(ligneVar).join('')}</div><button type="button" class="btn btn-sec btn-s" data-act="var-ajoute" style="margin-top:8px">+ Ajouter une taille ou une couleur</button></div>
+        <div id="zVar"><b>Tailles, couleurs et stock</b><div class="var-l" id="varL">${(p && p.tk_variantes.length ? p.tk_variantes : [{}]).map(ligneVar).join('')}</div><button type="button" class="btn btn-sec btn-s" data-act="var-ajoute" style="margin-top:8px">+ Ajouter une taille ou une couleur</button></div></div>
         <div class="actions-r"><button class="btn btn-sec" value="brouillon" ${p && p.statut === 'publie' ? 'hidden' : ''}>Enregistrer en brouillon</button><button class="btn btn-p" value="publie">${p && p.statut === 'publie' ? 'Enregistrer' : 'Publier'}</button></div></form>
       ${p && p.statut === 'publie' ? `<section class="carte"><h2>Vente flash</h2><p class="petit muted">Un prix plus bas pendant une durée limitée (14 jours au plus). Le prix barré sera le plus bas des 30 derniers jours : Tropik le calcule, vous ne le saisissez pas.</p>
         ${flashs.map(f => `<div class="total-l"><span>${eur(f.prix)} du ${esc(jourHeure(f.debut))} au ${esc(jourHeure(f.fin))}</span><button class="btn btn-sec btn-s" data-act="flash-ote" data-id="${f.id}">Annuler</button></div>`).join('')}
         <form class="f" id="fFlash" data-id="${p.id}"><div class="ligne3"><label>Prix flash (€)<input name="prix" type="number" min="1" step="0.01" required></label><label>Début<input name="debut" type="datetime-local" required></label><label>Fin<input name="fin" type="datetime-local" required></label></div><button class="btn btn-sec">Programmer la vente flash</button></form></section>` : ''}</div>`);
+    // l'univers du rayon choisi décide des champs : une voiture demande année et kilométrage, une robe des tailles
+    const majAttr = () => {
+      const zA = document.querySelector('#zAttr'), zV = document.querySelector('#zVar'), s = document.querySelector('#fProd [name=rayon]');
+      if (!zA || !s) return;
+      const u = TK.universDuRayon ? TK.universDuRayon(rs, s.value) : 'boutique';
+      const html = TK.champsHtml ? TK.champsHtml(u, p ? p.attributs : null) : '';
+      zA.innerHTML = html; zA.hidden = !html;
+      if (zV) zV.hidden = !!html;
+      const lA = document.querySelector('#lAuth'); if (lA && html) { lA.hidden = true; lA.style.display = 'none'; }
+    };
+    majAttr();
+    const selRayon = document.querySelector('#fProd [name=rayon]');
+    if (selRayon) selRayon.addEventListener('change', majAttr);
   };
   const vendeurCommandes = async (v, i) => {
     const f = param().f || 'traiter', l = await q(sb.from('tk_commandes').select('*, tk_lignes(*), tk_retractations(*)').eq('vendeur_id', v.id).order('created_at', { ascending: false }).limit(100));
@@ -382,8 +397,9 @@ const APP = {
         toast('Demande envoyée : la modération la vérifie.'); rendre();
       } else if (f.id === 'fProd') {
         const d = Object.fromEntries(new FormData(f)), st = bouton ? bouton.value : 'brouillon';
-        const variantes = [...f.querySelectorAll('#varL .ligne')].map(l => ({ id: l.dataset.var || null, taille: l.querySelector('[name=taille]').value.trim(), couleur: l.querySelector('[name=couleur]').value, stock: Number(l.querySelector('[name=stock]').value) }));
-        const id = await rpc('tk_produit_enregistrer', { d: { id: formP.id, statut: st, titre: d.titre, rayon: d.rayon, marque: d.marque, prix: Number(d.prix), authentique: !!d.authentique, public_cible: d.public_cible, etat: d.etat, description: d.description, photos: formP.photos, variantes } });
+        const variantes = [...f.querySelectorAll('#varL .ligne')].map(l => ({ id: l.dataset.var || null, taille: l.querySelector('[name=taille]').value.trim(), couleur: l.querySelector('[name=couleur]').value, stock: Number(l.querySelector('[name=stock]').value) })).filter(x => x.taille);
+        const attributs = TK.lireChamps ? TK.lireChamps(f) : {};
+        const id = await rpc('tk_produit_enregistrer', { d: { id: formP.id, statut: st, titre: d.titre, rayon: d.rayon, marque: d.marque, prix: Number(d.prix), authentique: !!d.authentique, public_cible: d.public_cible, etat: d.etat, description: d.description, photos: formP.photos, variantes, attributs } });
         toast(st === 'publie' ? 'Produit publié.' : 'Brouillon enregistré.'); aller('#/vendeur/produits'); return id;
       } else if (f.id === 'fFlash') {
         const d = Object.fromEntries(new FormData(f));

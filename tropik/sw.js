@@ -5,14 +5,14 @@
    Fichiers versionnés (?v=) : cache d'abord (l'adresse change avec le contenu). Autres fichiers : cache puis mise à jour en arrière-plan.
    Jamais les données (Supabase), ni les cartes, ni les vidéos. CACHE à monter à chaque publication. */
 const PREFIXE = 'tropik-';
-const CACHE = PREFIXE + 'v9';
+const CACHE = PREFIXE + 'v12';
 const PORTEE = new URL('./', self.registration.scope).pathname;
 const MAX = 220;   // nombre maximal de fichiers gardés
 const API = /\/(rest|auth|storage|functions|realtime)\/v1\//;   // données : jamais gardées, même si l'API est sur la même adresse (tests locaux)
-const SECOURS = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0B6B6A"><title>Tropik — hors connexion</title></head>'
-  + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#FBF7F0;color:#1f2937;font:16px/1.5 system-ui,sans-serif;text-align:center"><main style="max-width:420px;padding:24px">'
-  + '<h1 style="margin:0 0 8px;font-size:24px;color:#0B6B6A">Tropik</h1><p><b>Vous êtes hors connexion.</b></p><p>Cette page n’a pas encore été enregistrée sur votre appareil. Elle s’ouvrira dès que le réseau reviendra.</p>'
-  + '<p><a href="./" style="display:inline-block;margin-top:8px;padding:12px 22px;border-radius:12px;background:#0B6B6A;color:#fff;font-weight:700;text-decoration:none">Réessayer</a></p></main></body></html>';
+const SECOURS = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#F97316"><title>Tropik — hors connexion</title></head>'
+  + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#FAF7F2;color:#16161F;font:16px/1.5 system-ui,sans-serif;text-align:center"><main style="max-width:420px;padding:24px">'
+  + '<h1 style="margin:0 0 8px;font-size:24px;color:#C2410C">Tropik</h1><p><b>Vous êtes hors connexion.</b></p><p>Cette page n’a pas encore été enregistrée sur votre appareil. Elle s’ouvrira dès que le réseau reviendra.</p>'
+  + '<p><a href="./" style="display:inline-block;margin-top:8px;padding:12px 22px;border-radius:12px;background:#C2410C;color:#fff;font-weight:700;text-decoration:none">Réessayer</a></p></main></body></html>';
 
 const garder = (r, rep) => {
   if (!rep || rep.status !== 200 || rep.type === 'opaque') return Promise.resolve();

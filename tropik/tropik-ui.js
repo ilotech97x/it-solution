@@ -7,12 +7,12 @@
   const g = () => window.gsap;
 
   // ---------------------------------------------------------------- menu du haut (ordinateur) et rayons
-  APP.menu = () => [['#/', 'Accueil'], ['#/recherche?mode=enchere&tri=fin_proche', 'Enchères'], ['#/recherche?mode=location', 'Location'], ['#/atelier', 'Atelier'], ['#/roue', '🎡 Roue'], ['#/fidelite', 'Fidélité'], ['#/favoris', '♥'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], [moi ? '#/compte' : '#/inscription', moi ? 'Mon compte' : 'Créer un compte']];
+  APP.menu = () => [['#/', 'Accueil'], ['#/recherche?mode=enchere&tri=fin_proche', 'Enchères'], ['#/recherche?mode=location', 'Location'], ['#/atelier', 'Atelier'], ['#/roue', '🎡 Roue'], ['#/fidelite', 'Fidélité'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], ...(moi ? [['#/compte', 'Mon compte']] : [])];   // « Connexion » et « Commencer » sont ajoutés par base.js : pas de doublon
   const chips = [['#/recherche?mode=enchere&tri=fin_proche', '🔨 Enchères', 'hot'], ['#/recherche?mode=location', '📅 Location'], ['#/recherche?promo=1&tri=promos', '⚡ Promos'], ['#/roue', '🎡 Roue gratuite'], ['#/atelier', '🧵 Sur mesure']];
   let rayonsFaits = false;
   APP.apresNav = async () => {
     const z = $('#rayonsH'); if (!z) return;
-    if (!rayonsFaits) { rayonsFaits = true; let rs = []; try { rs = TK.familles(await TK.rayons()); } catch (e) { /* la base n'est pas installée */ }
+    if (!rayonsFaits) { rayonsFaits = true; let rs = []; try { rs = TK.familles(await TK.rayons()).filter(r => (r.univers || 'boutique') === 'boutique'); } catch (e) { /* la base n'est pas installée */ }
       z.innerHTML = chips.map(([h, t, c]) => `<a href="${h}" class="${c || ''}">${t}</a>`).join('') + rs.map(r => `<a href="#/recherche?rayon=${r.code}">${esc(r.icone)} ${esc(r.nom)}</a>`).join(''); }
     // lien éclairé : la base ne compare que le début de l'adresse (« Location » s'allumait sur « Tous les articles ») ; ici on compare aussi le mode, les promos et le rayon
     const sig = h => { const [c, q = ''] = (h || '#/').split('?'), u = new URLSearchParams(q); if (c === '#/encheres') return '#/recherche|enchere||';
