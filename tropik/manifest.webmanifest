@@ -36,6 +36,17 @@
   ],
   "shortcuts": [
     {
+      "name": "Recherche",
+      "short_name": "Recherche",
+      "url": "./#/recherche",
+      "icons": [
+        {
+          "src": "img/icone-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Rayons",
       "short_name": "Rayons",
       "url": "./#/rayons",
@@ -67,6 +78,30 @@
           "sizes": "192x192"
         }
       ]
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "img/ecran-tel.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "L'accueil : les univers et les rayons"
+    },
+    {
+      "src": "img/ecran-large.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Tropik sur ordinateur"
     }
   ]
 }

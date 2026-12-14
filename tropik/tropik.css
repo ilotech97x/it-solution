@@ -602,3 +602,85 @@ h1,h2{letter-spacing:-.02em}.tk h1{font-size:clamp(26px,4vw,38px);font-weight:90
 .faits-f{margin-top:6px;font-size:14.5px;font-weight:800;color:var(--encre)}
 .contact-v h3{margin:0 0 6px}
 .contact-v p{margin:0 0 10px;color:var(--texte-2)}
+
+
+/* ================================================================ refonte du 13/12/2026 : lisibilité, cibles tactiles, PWA
+   Le socle (ds.css) reste commun aux applis IloTech ; ici, uniquement ce que Tropik change. */
+:root{--r-pilule:999px;--ombre-carte:0 1px 2px rgba(11,16,32,.05),0 10px 30px rgba(11,16,32,.06)}
+body{-webkit-tap-highlight-color:transparent}
+::selection{background:var(--action-doux);color:var(--action-survol)}
+:focus-visible{outline:3px solid var(--action);outline-offset:2px;border-radius:6px}
+.btn:focus-visible,.nav a:focus-visible,.rayons-h a:focus-visible{outline-offset:3px}
+
+/* bandeau de rayons : une seule famille de liens, qui s'efface sur les bords quand elle défile */
+.rayons-h{mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
+.rayons-h a{min-height:40px;font-size:13.5px}
+.rayons-h a.on{background:var(--encre);border-color:var(--encre);color:var(--surface)}
+
+/* menu du haut : des cibles franches, un état actif net */
+.nav a{min-height:40px;display:inline-flex;align-items:center}
+.nav a.on{background:var(--encre);color:var(--surface)}
+.nav .btn.btn-p{color:#fff}
+
+/* cartes : elles se soulèvent, le prix passe devant */
+.prod-c{background:var(--surface);border-radius:20px;padding:8px 8px 12px;border:1px solid var(--ligne);transition:transform var(--t-court),box-shadow var(--t-court),border-color var(--t-court)}
+.prod-c:hover,.prod-c:focus-within{transform:translateY(-3px);box-shadow:var(--ombre-carte);border-color:color-mix(in srgb,var(--action) 35%,var(--ligne))}
+.prod-c .im-w{border-radius:14px;overflow:hidden}
+.prod-c .px-l{font-size:17px;font-weight:900;letter-spacing:-.01em}
+.prod-c .titre{font-size:14.5px;line-height:1.3}
+.prod-c .faits{margin-top:2px;line-height:1.3}
+.prod-c .vend{font-size:12.5px;color:var(--texte-2)}
+
+/* états vides : une phrase, une action, jamais une page nue */
+.vide-etat{max-width:560px;margin:8px auto;border-style:solid;border-width:1px;border-color:var(--ligne);background:linear-gradient(180deg,var(--surface),var(--doux-fond))}
+.vide-etat .ico{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--action-doux);font-size:26px;margin-bottom:2px}
+.vide-etat h3{margin:0}
+.vide-etat p{margin:0;color:var(--texte-2);max-width:44ch}
+
+/* pied de page : moins de liens, plus d'air, contact et installation */
+.pied{gap:28px;padding-top:32px;padding-bottom:34px}
+.pied .wrap{gap:28px}
+.pied b{display:block;margin-bottom:6px}
+.pied a{color:inherit;text-decoration:none;line-height:1.9}
+.pied a:hover{color:var(--action);text-decoration:underline}
+.pied .logo-pied{font-size:22px}
+.pied p{max-width:46ch}
+.pied-contact{margin-top:8px!important;font-weight:700}
+#installeTropik{margin-top:10px}
+.astuce-installe{margin:8px 0 0;font-size:13.5px;color:var(--texte-2)}
+
+/* nouvelle version prête */
+#majTropik{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:12px;align-items:center;justify-content:center;
+  padding:12px 16px;border-radius:14px;background:var(--encre);color:var(--surface);font-weight:800;box-shadow:0 12px 30px rgba(11,16,32,.3)}
+#majTropik button{min-height:38px;padding:0 14px;border-radius:var(--r-pilule);border:0;background:var(--marque);color:#1B0A00;font-weight:900;cursor:pointer}
+@media (min-width:1024px){#majTropik{left:auto;right:24px;bottom:24px}}
+
+/* téléphone : le héros respire moins haut, les cibles restent grandes */
+@media (max-width:600px){
+  .hero-s{min-height:clamp(300px,72vw,420px)}
+  .pied{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .sect-s{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .prod-c,.univers-c{transition:none}.prod-c:hover{transform:none}
+}
+
+/* équilibres de la refonte : héros moins haut, tuiles d'univers égales, deux colonnes sur téléphone */
+.hero-s{min-height:clamp(340px,44vw,470px)}
+.hs h1,.hs h2{font-size:clamp(30px,4.6vw,56px);max-width:18ch}
+.hs p{max-width:52ch}
+.univers-c{align-content:start;min-height:150px}
+.univers-c .chapo{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:600px){
+  .univers-g{grid-template-columns:1fr 1fr;gap:10px}
+  .univers-c{padding:12px;min-height:0}
+  .univers-c b{font-size:15px}
+  .univers-c .chapo{display:none}
+  .hero-s{min-height:clamp(300px,66vw,400px)}
+}
+
+/* moins de doublons d'écran en écran : un seul champ de recherche, pas de bandeau sur les pages intérieures */
+body[data-page=recherche] .rch-t,body[data-page=recherche] .rayons-h{display:none}
+@media (min-width:1024px){body[data-page=recherche] .haut .logo{display:flex}}
+body[data-page=recherche] .rech .champ{min-height:48px;font-size:16px}
+@media (max-width:1023px){body[data-racine=non] .rayons-h{display:none}}
