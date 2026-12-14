@@ -10,11 +10,12 @@
 
   // ordre d'affichage des informations d'une annonce ; les valeurs viennent de la base (aucune n'est calculée ici)
   const CHAMPS = {
-    automobile: [['annee', ''], ['kilometrage', 'km'], ['carburant', ''], ['boite', ''], ['places', 'places']],
-    immobilier: [['surface', 'm²'], ['pieces', 'pièces'], ['terrain', 'm² de terrain'], ['dpe', 'DPE']],
+    automobile: [['annee', ''], ['kilometrage', 'km'], ['carburant', ''], ['boite', ''], ['places', 'places'], ['commune', '']],
+    immobilier: [['bien', ''], ['commune', ''], ['surface', 'm²'], ['pieces', 'pièces'], ['chambres', 'ch.'], ['sdb', 'sdb'], ['terrain', 'm² de terrain'], ['dpe', 'DPE']],
     services: [['duree', 'min'], ['zone', ''], ['deplacement', 'se déplace']]
   };
-  const MOTS = { essence: 'Essence', diesel: 'Diesel', hybride: 'Hybride', electrique: 'Électrique', gpl: 'GPL', manuelle: 'Manuelle', automatique: 'Automatique' };
+  const MOTS = { essence: 'Essence', diesel: 'Diesel', hybride: 'Hybride', electrique: 'Électrique', gpl: 'GPL', manuelle: 'Manuelle', automatique: 'Automatique',
+    villa: 'Villa', maison: 'Maison', appartement: 'Appartement', studio: 'Studio', terrain: 'Terrain', local: 'Local', commerce: 'Commerce' };
   const nf = n => Number(n).toLocaleString('fr-FR');
 
   let cache = null;
@@ -35,10 +36,10 @@
         const v = a[k];
         if (k === 'kilometrage' || k === 'surface' || k === 'terrain') return nf(v) + ' ' + u;
         if (k === 'dpe') return 'DPE ' + String(v).toUpperCase();
-        if (k === 'annee' || k === 'pieces') return v + (u ? ' ' + u : '');
+        if (k === 'annee' || k === 'pieces' || k === 'chambres' || k === 'sdb') return v + (u ? ' ' + u : '');
         if (k === 'deplacement') return MOTS[k] || 'se déplace';
         return (MOTS[v] || v) + (u ? ' ' + u : '');
-      }).slice(0, 4).join(' · ');
+      }).slice(0, 5).join(' · ');
   };
 
   // tuiles des univers, en haut de l'accueil (rien tant que la base n'a pas les univers)
@@ -92,8 +93,11 @@
       ['kilometrage', 'Kilométrage', 'nombre', { min: 0, max: 2000000, requis: true }],
       ['carburant', 'Carburant', 'choix', [['', '—'], ['essence', 'Essence'], ['diesel', 'Diesel'], ['hybride', 'Hybride'], ['electrique', 'Électrique'], ['gpl', 'GPL']]],
       ['boite', 'Boîte', 'choix', [['', '—'], ['manuelle', 'Manuelle'], ['automatique', 'Automatique']]],
-      ['places', 'Places', 'nombre', { min: 1, max: 9 }]],
-    immobilier: [['surface', 'Surface (m²)', 'nombre', { min: 5, max: 5000, requis: true }],
+      ['places', 'Places', 'nombre', { min: 1, max: 9 }],
+      ['commune', 'Commune du véhicule', 'texte', { max: 60 }]],
+    immobilier: [['bien', 'Type de bien', 'choix', [['', '—'], ['villa', 'Villa'], ['maison', 'Maison'], ['appartement', 'Appartement'], ['studio', 'Studio'], ['terrain', 'Terrain'], ['local', 'Local'], ['commerce', 'Commerce']]],
+      ['commune', 'Commune', 'texte', { max: 60 }],
+      ['surface', 'Surface (m²)', 'nombre', { min: 5, max: 5000, requis: true }],
       ['pieces', 'Pièces', 'nombre', { min: 1, max: 30 }],
       ['terrain', 'Terrain (m²)', 'nombre', { min: 0, max: 500000 }],
       ['dpe', 'DPE', 'choix', [['', '—'], ['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E'], ['f', 'F'], ['g', 'G']]]],
@@ -111,9 +115,10 @@
         const v = a[k] === undefined || a[k] === null ? '' : a[k];
         if (typ === 'choix') return `<label>${lib}<select name="att-${k}" data-att="${k}">${o.map(([x, n]) => `<option value="${x}" ${String(v) === x ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
         if (typ === 'case') return `<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-att="${k}" ${v ? 'checked' : ''} style="width:auto"> ${lib}</label>`;
-        const attrs = [o.min !== undefined ? `min="${o.min}"` : '', o.max !== undefined ? `max="${o.max}"` : '', o.requis ? 'required' : ''].join(' ');
+        const attrs = [o.min !== undefined ? `min="${o.min}"` : '', o.max !== undefined ? `max="${o.max}"` : '', o.requis ? 'required' : '',
+          k === 'zone' || k === 'commune' ? 'list="lstCommunes"' : ''].join(' ');
         return `<label>${lib}${o.requis ? '' : ' <span class="aide">(facultatif)</span>'}<input data-att="${k}" ${typ === 'nombre' ? 'type="number" inputmode="numeric"' : `maxlength="${o.max || 60}"`} ${attrs} value="${esc(v)}"></label>`;
-      }).join('')}</div></div>`;
+      }).join('')}</div>${typeof COMMUNES_TOUTES !== 'undefined' ? `<datalist id="lstCommunes">${COMMUNES_TOUTES.map(c => `<option value="${esc(c)}"></option>`).join('')}</datalist>` : ''}</div>`;
   };
   TK.lireChamps = form => {
     const o = {};
