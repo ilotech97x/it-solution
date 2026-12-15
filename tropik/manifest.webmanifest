@@ -1,7 +1,7 @@
 {
-  "name": "Tropik — la boutique des vendeurs des Antilles",
+  "name": "Tropik — la marketplace des Antilles",
   "short_name": "Tropik",
-  "description": "Chaussures, vêtements et accessoires de marque, vendus par des commerçants des Antilles. Retrait chez le vendeur ou livraison, paiement à la remise.",
+  "description": "Mode, seconde main, automobile, immobilier et services : achetez, vendez, louez ou enchérissez chez des vendeurs identifiés aux Antilles.",
   "lang": "fr",
   "id": "./",
   "start_url": "./#/",
