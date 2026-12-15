@@ -102,6 +102,7 @@
 
   // ---------------------------------------------------------------- administration : lignes à transmettre au fournisseur (à la main, après règlement)
   const pageTransmettre = async () => {
+    if (!(await garde())) return;   // 15/12 : la page de transmission passe aussi par la porte (sinon OUVERT=false se contournait par #/adulte/transmettre)
     if (!exigeCompte()) return;
     let l;
     try { l = await q(sb.rpc('tk_adulte_a_transmettre')); } catch (e) { return vue(`<div class="wrap tk ad"><p class="muted">${esc(erreur(e))}</p></div>`); }
