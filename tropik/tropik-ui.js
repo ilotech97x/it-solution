@@ -55,6 +55,14 @@
   });
   document.addEventListener('click', e => { if (!e.target.closest('#fRechHaut')) cacherSugg(); else if (e.target.closest('#sugg a')) setTimeout(cacherSugg, 50); });
   $('#fRechHaut') && $('#fRechHaut').addEventListener('submit', e => { e.preventDefault(); const v = champ.value.trim(); cacherSugg(); champ.blur(); location.hash = '#/recherche' + (v ? '?q=' + encodeURIComponent(v) : ''); });
+  // recherche depuis le héros de l'accueil (même destination que celle du haut)
+  document.addEventListener('submit', e => {
+    const f = e.target; if (!f || f.id !== 'heroRech') return;
+    e.preventDefault();
+    const i = f.querySelector('input'), v = i ? i.value.trim() : '';
+    if (i) i.blur();
+    location.hash = '#/recherche' + (v ? '?q=' + encodeURIComponent(v) : '');
+  });
   addEventListener('keydown', e => { if (e.key === 'Escape') cacherSugg(); });
 
   // ---------------------------------------------------------------- héros animé

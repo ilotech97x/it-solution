@@ -546,13 +546,35 @@ const ACCUEIL = `<main id="contenu">
       <div class="ouv-haut">
         <div class="ouv-titre">
           <h1>Que voulez-vous faire&nbsp;?</h1>
-          <p class="ouv-promesse">Choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
+          <p class="ouv-promesse">Technologie, numérique et solutions professionnelles : choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
           <p class="ouv-actions"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (accueil)">Prendre rendez-vous ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}" data-mesure="Appel (accueil)">${TEL}</a></p>
           <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
         </div>
         <div class="collage">${COLLAGE.map(([f, n], i) => `<span class="illu collage-${i + 1}"><img src="/img/photos/${f}.webp" srcset="/img/photos/${f}-s.webp 246w, /img/photos/${f}.webp 410w" sizes="(max-width: 900px) 40vw, 220px" alt="" width="410" height="464"${i ? ' loading="lazy"' : ' fetchpriority="high"'}><small>Illustration</small></span>`).join('')}</div>
       </div>
       ${selecteurHtml({ cote: true })}
+    </div>
+  </section>
+
+  <section class="bloc parcours-bloc" aria-labelledby="parcoursTitre">
+    <div class="cadre">
+      <div class="tete"><h2 id="parcoursTitre">Vous êtes particulier ou professionnel&nbsp;?</h2><p>Deux parcours, la même équipe. On adapte la prestation, le prix et la facturation à votre situation.</p></div>
+      <ul class="parcours">
+        <li class="parcours-c part">
+          <span class="p-ico" aria-hidden="true">🏠</span>
+          <h3>Particuliers</h3>
+          <p>Dépannage, Wi-Fi, Starlink, caméras, formation et installations à la maison.</p>
+          <ul class="p-liste"><li>Dépannage ordinateur et téléphone</li><li>Wi-Fi et réseau à la maison</li><li>Starlink et connexion internet</li><li>Caméras, alarme et maison connectée</li><li>Formation et accompagnement</li></ul>
+          <a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Parcours particuliers">Réserver une intervention</a>
+        </li>
+        <li class="parcours-c pro">
+          <span class="p-ico" aria-hidden="true">🏢</span>
+          <h3>Professionnels</h3>
+          <p>Maintenance, réseaux, cybersécurité, sites web, marketing, automatisation et IA.</p>
+          <ul class="p-liste"><li>Maintenance et infogérance</li><li>Réseaux, serveurs et cybersécurité</li><li>Création de site et d’application</li><li>Marketing, réseaux sociaux et contenus</li><li>Automatisation et intelligence artificielle</li></ul>
+          <a class="bt bt-plein" href="/entreprises.html" data-mesure="Parcours professionnels">Développer mon entreprise</a>
+        </li>
+      </ul>
     </div>
   </section>
 
