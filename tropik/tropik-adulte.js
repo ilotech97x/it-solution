@@ -5,6 +5,10 @@
    Tout est dans une fonction : aucun nom global ajouté. Chargé AVANT tropik-ui.js (qui démarre l'appli). */
 (() => {
   'use strict';
+  // 15/12/2026 — FERMETURE de l'espace (audit sécurité) : la simple case « j'ai 18 ans » n'est pas un controle d'age fiable,
+  // et tk_adulte_declarer() peut etre appelee directement. L'espace reste ferme cote interface tant qu'une verification
+  // d'identite adaptee n'est pas mise en place et validee. Rien a toucher cote base : rouvrir = passer OUVERT a true.
+  const OUVERT = false;
   const CLE_AGE = 'tropik-18', CLE_PAN = 'tropik-adulte-panier';
   const TERR = ['Martinique', 'Guadeloupe', 'Guyane', 'La Réunion', 'Mayotte'];
   let version = null, famille = '';
@@ -33,6 +37,7 @@
   const majeur = async () => { if (lireAge()) return true; if (!moi) return false; try { const m = await q(sb.rpc('tk_adulte_majeur')); if (m) ecrireAge(); return !!m; } catch (e) { return false; } };
   const garde = async () => {
     attente();
+    if (!OUVERT) { vue('<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">🔒</span><h3>Espace momentanément fermé</h3><p>Cet espace n’est pas ouvert pour le moment.</p><a class="btn btn-p" href="#/">Retour à l’accueil</a></div></div>'); return false; }
     if (!(await v4())) { vue('<div class="wrap tk"><div class="vide-etat"><h3>Bientôt disponible</h3><a class="btn btn-p" href="#/">Retour</a></div></div>'); return false; }
     if (!(await majeur())) { porte(); return false; }
     return true;
