@@ -15,13 +15,12 @@
   <link rel="apple-touch-icon" href="img/icone-192.png">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Tropik">
   <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="tropik.css?v=18">
+  <link rel="stylesheet" href="tropik.css?v=19">
 </head>
 <body>
   <a class="skip-a" href="#app">Aller au contenu</a>
   <header class="haut" id="haut"><div class="wrap">
     <button class="retour-app" id="retourApp" type="button" aria-label="Retour" hidden>‹</button>
-    <button class="menu-t" id="menuT" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="tiroir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <a class="logo" href="#/" aria-label="Tropik, accueil"><span>Tropik</span></a>
     <span class="titre-app" id="titreApp" aria-hidden="true"></span>
     <form class="rch-t" id="fRechHaut" role="search" autocomplete="off"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input name="q" type="search" placeholder="Rechercher…" aria-label="Rechercher sur Tropik" enterkeyhint="search"><div class="sugg" id="sugg" role="listbox" hidden></div></form>
@@ -31,8 +30,6 @@
     <button class="theme-t" id="themeT" type="button" aria-label="Passer en mode sombre" title="Mode clair ou sombre"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <a class="cloche-app" id="clocheApp" href="#/notifs" aria-label="Notifications" hidden></a>
   </div><div class="rayons-h" id="rayonsH" aria-label="Rayons"></div></header>
-  <div class="tiroir-fond" id="tiroirFond" hidden></div>
-  <aside class="tiroir" id="tiroir" aria-label="Menu Tropik" hidden></aside>
   <main id="app" tabindex="-1"><div class="demarrage" aria-hidden="true"><b>Tropik</b></div><noscript><div class="wrap" style="padding:40px 20px"><h1>Tropik — la marketplace multi-univers des Antilles</h1><p>Activez JavaScript pour utiliser Tropik. Contact : WhatsApp 0696 48 26 78.</p></div></noscript></main>
   <footer class="pied"><div class="wrap">
     <div><b class="logo-pied">Tropik</b><p>Tropik est une place de marché : les produits sont vendus par des commerçants indépendants, identifiés sur chaque fiche. Tropik met en relation et ne vend pas lui-même. Un service d’IloTech (Martinique).</p>
@@ -50,7 +47,7 @@
   <script src="territoires.js?v=1" defer></script>
   <script src="base.js?v=13" defer></script>
   <script src="lib/gsap.min.js?v=3.15.1" defer></script>
-  <script src="tropik.js?v=8" defer></script>
+  <script src="tropik.js?v=9" defer></script>
   <script src="communes.js?v=1" defer></script>
   <script src="tropik-univers.js?v=5" defer></script>
   <script src="tropik-vitrine.js?v=13" defer></script>
@@ -59,6 +56,6 @@
   <script src="tropik-langues.js?v=1" defer></script>
   <script src="tropik-reliquats.js?v=1" defer></script>
   <script src="tropik-adulte.js?v=4" defer></script>
-  <script src="tropik-ui.js?v=10" defer></script>
+  <script src="tropik-ui.js?v=11" defer></script>
 </body>
 </html>

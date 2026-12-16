@@ -737,27 +737,3 @@ body[data-page=recherche] .rech .champ{min-height:48px;font-size:16px}
 @media (max-width:420px){.haut .logo{font-size:25px}.haut .wrap{gap:8px}}
 .haut .logo{flex:none;white-space:nowrap}   /* le logo ne se laisse plus écraser par la recherche quand panier et profil sont dans l'en-tête */
 
-/* ================================================================ 16/12 : la barre du bas laisse la place à un tiroir (menu ☰ en haut) */
-.menu-t{display:none;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);cursor:pointer}
-.menu-t:hover{border-color:var(--action)}
-.tiroir-fond{position:fixed;inset:0;z-index:180;background:rgba(11,16,32,.5)}
-.tiroir{position:fixed;top:0;bottom:0;left:0;z-index:190;width:min(86vw,340px);display:flex;flex-direction:column;background:var(--surface);border-right:1px solid var(--ligne);box-shadow:0 0 40px rgba(11,16,32,.28);overflow-y:auto;animation:tiroir-in .2s ease}
-@keyframes tiroir-in{from{transform:translateX(-100%)}to{transform:none}}
-.tiroir-tete{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 12px 18px;border-bottom:1px solid var(--ligne)}
-.tiroir-tete b{font-family:var(--police-titre,var(--police));font-size:26px;color:var(--marque);font-weight:900}
-.tiroir-x{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--ligne);border-radius:50%;background:var(--surface);color:var(--encre);cursor:pointer}
-.tiroir-corps{padding:8px 12px calc(28px + env(safe-area-inset-bottom))}
-.tiroir-h{margin:16px 6px 6px;font-size:12px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--texte-2)}
-.tiroir-us{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tiroir-u{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 10px;border-radius:14px;border:1px solid var(--ligne);background:var(--doux-fond);color:var(--encre);text-decoration:none;font-weight:800;font-size:14px;line-height:1.15}
-.tiroir-u:hover,.tiroir-u[aria-current=page]{border-color:var(--action);background:var(--action-doux)}
-.tiroir-ico{font-size:20px;flex:none}
-.tiroir-l{display:flex;align-items:center;min-height:46px;padding:0 10px;border-radius:12px;color:var(--encre);text-decoration:none;font-weight:700}
-.tiroir-l:hover{background:var(--action-doux);color:var(--action-survol)}
-body.tiroir-ouvert{overflow:hidden}
-@media (max-width:1023px){
-  .menu-t{display:grid}
-  .bas{display:none}
-  #app{padding-bottom:24px}
-  .sticky-ach{bottom:8px}
-}
