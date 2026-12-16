@@ -11,8 +11,7 @@
   // ordre d'affichage des informations d'une annonce ; les valeurs viennent de la base (aucune n'est calculée ici)
   const CHAMPS = {
     automobile: [['annee', ''], ['kilometrage', 'km'], ['carburant', ''], ['boite', ''], ['places', 'places'], ['commune', '']],
-    immobilier: [['bien', ''], ['commune', ''], ['surface', 'm²'], ['pieces', 'pièces'], ['chambres', 'ch.'], ['sdb', 'sdb'], ['terrain', 'm² de terrain'], ['dpe', 'DPE']],
-    services: [['duree', 'min'], ['zone', ''], ['deplacement', 'se déplace']]
+    immobilier: [['bien', ''], ['commune', ''], ['surface', 'm²'], ['pieces', 'pièces'], ['chambres', 'ch.'], ['sdb', 'sdb'], ['terrain', 'm² de terrain'], ['dpe', 'DPE']]
   };
   const MOTS = { essence: 'Essence', diesel: 'Diesel', hybride: 'Hybride', electrique: 'Électrique', gpl: 'GPL', manuelle: 'Manuelle', automatique: 'Automatique',
     villa: 'Villa', maison: 'Maison', appartement: 'Appartement', studio: 'Studio', terrain: 'Terrain', local: 'Local', commerce: 'Commerce' };
@@ -22,7 +21,9 @@
   TK.univers = async () => {
     if (cache) return cache;
     try { cache = await rpc('tk_univers_liste'); } catch (e) { cache = []; }
-    return Array.isArray(cache) ? cache : [];
+    // l'univers « services » est retiré de Tropik (décision du 15/12) : même si la base le renvoie encore, l'appli ne l'affiche pas
+    cache = Array.isArray(cache) ? cache.filter(z => z && z.code !== 'services') : [];
+    return cache;
   };
   TK.universDe = (l, code) => (l || []).find(u => u.code === code) || null;
   TK.contactUnivers = p => !!p && p.mode_univers === 'contact';
@@ -100,10 +101,7 @@
       ['surface', 'Surface (m²)', 'nombre', { min: 5, max: 5000, requis: true }],
       ['pieces', 'Pièces', 'nombre', { min: 1, max: 30 }],
       ['terrain', 'Terrain (m²)', 'nombre', { min: 0, max: 500000 }],
-      ['dpe', 'DPE', 'choix', [['', '—'], ['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E'], ['f', 'F'], ['g', 'G']]]],
-    services: [['duree', 'Durée (min)', 'nombre', { min: 10, max: 2880 }],
-      ['zone', 'Zone desservie', 'texte', { max: 60 }],
-      ['deplacement', 'Je peux me déplacer', 'case', []]]
+      ['dpe', 'DPE', 'choix', [['', '—'], ['a', 'A'], ['b', 'B'], ['c', 'C'], ['d', 'D'], ['e', 'E'], ['f', 'F'], ['g', 'G']]]]
   };
   TK.universDuRayon = (rs, rayon) => ((rs || []).find(r => r.code === rayon) || {}).univers || 'boutique';
   TK.champsHtml = (u, a) => {

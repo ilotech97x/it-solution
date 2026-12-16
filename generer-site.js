@@ -100,6 +100,8 @@ const PICTO = {
   horloge: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   chevron: '<path d="M7 10l5 5 5-5"/>',
   lune: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+  profil: '<circle cx="12" cy="8.2" r="3.7"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  sac: '<path d="M5.5 8h13l1.2 12H4.3z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>',
 };
 Object.assign(P, PICTO);
 
@@ -209,20 +211,21 @@ const entete = o => {
       <a class="ent-ico ent-loupe" href="/#recherche" aria-label="Rechercher un service">${ico('loupe')}</a>
       <button class="ent-ico ent-theme" type="button" data-theme-bascule aria-label="Passer en mode nuit">${ico('lune')}${ico('soleil')}</button>
       <button class="ent-ico ent-contact" type="button" data-contact aria-label="Nous contacter">${ico('tel')}</button>
+      <a class="ent-ico ent-profil" href="/espace-client.html" aria-label="Mon espace client : mes demandes et mes factures" title="Mon espace client"${o.url === 'espace-client.html' ? ' aria-current="page"' : ''}>${ico('profil')}</a>
       <a class="bt bt-plein bt-petit ent-rdv" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (en-tête)">Prendre rendez-vous</a>
     </div>
   </div>
   <nav class="menu-univers" id="menuUnivers" aria-label="Nos services" hidden>
     <div class="cadre">
       <ul>${CATALOGUE.map(d => `<li><a href="${d.lien}"${o.univers === d.id ? ' aria-current="page"' : ''}>${ico(d.ico)}<span><b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></span></a></li>`).join('')}</ul>
-      <p><a href="/services.html">Tous les services et tarifs</a> · <a href="/panier.html">Mon panier</a> · <a href="/espace-client.html">Mes demandes</a></p>
+      <p><a href="/services.html">Tous les services et tarifs</a> · <a href="/boutique.html">Boutique</a> · <a href="/panier.html">Mon panier</a> · <a href="/espace-client.html">Mes demandes</a></p>
     </div>
   </nav>
 </header>`;
 };
 const ENTETE = entete({ url: '' });
 // Barre du bas (téléphone et appli installée) : Accueil · Rechercher · Panier · Mes demandes · Contact ; feuille Contact.
-const ONGLETS = [['accueil', '/', 'maison', 'Accueil'], ['recherche', '/#recherche', 'loupe', 'Rechercher'], ['panier', '/panier.html', 'panier', 'Panier'], ['demandes', '/espace-client.html', 'liste', 'Mes demandes']];   // « Services » est le menu déroulant du haut
+const ONGLETS = [['accueil', '/', 'maison', 'Accueil'], ['boutique', '/boutique.html', 'sac', 'Boutique'], ['recherche', '/#recherche', 'loupe', 'Rechercher'], ['panier', '/panier.html', 'panier', 'Panier']];   // 15/12 : Boutique entre dans la barre ; « Mes demandes » passe dans l'en-tête (bouton profil). « Services » reste le menu déroulant du haut
 const barreApp = onglet => `<nav class="barre-app" aria-label="Navigation principale">
   ${ONGLETS.map(([id, h, i, t]) => `<a href="${h}" data-onglet="${id}"${onglet === id ? ' aria-current="page"' : ''}>${ico(i)}<span>${t}</span>${id === 'panier' ? '<b class="pastille" data-pastille hidden></b>' : ''}</a>`).join('\n  ')}
   <button type="button" data-contact>${ico('tel')}<span>Contact</span></button>
@@ -282,7 +285,7 @@ ${barreApp(o.onglet)}
 const PIED = pied({});
 // onglet actif de la barre du bas, d'après l'adresse
 const PAGES_SERVICES = new Set(['services.html', ...CATALOGUE.map(d => d.lien.slice(1))]);
-const ongletDe = o => o.onglet || (o.url === '' ? 'accueil' : o.url === 'panier.html' ? 'panier' : o.url === 'espace-client.html' ? 'demandes' : PAGES_SERVICES.has(o.url) || o.service ? 'services' : '');
+const ongletDe = o => o.onglet || (o.url === '' ? 'accueil' : o.url === 'panier.html' ? 'panier' : o.url === 'boutique.html' ? 'boutique' : o.url === 'espace-client.html' ? 'demandes' : PAGES_SERVICES.has(o.url) || o.service ? 'services' : '');
 const ecrire = (fichier, o) => { o.onglet = ongletDe(o); const html = tete(o) + entete(o) + '\n\n' + o.corps + '\n\n' + pied(o); fs.writeFileSync(path.join(dir, fichier), html); return html.length; };
 
 

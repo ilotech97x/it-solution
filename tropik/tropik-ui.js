@@ -9,17 +9,28 @@
   // ---------------------------------------------------------------- menu du haut (ordinateur) et rayons
   APP.menu = () => [['#/', 'Accueil'], ['#/recherche?mode=enchere&tri=fin_proche', 'Enchères'], ['#/recherche?mode=location', 'Location'], ['#/atelier', 'Atelier'], ['#/roue', '🎡 Roue'], ['#/fidelite', 'Fidélité'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], ...(moi ? [['#/compte', 'Mon compte']] : [])];   // « Connexion » et « Commencer » sont ajoutés par base.js : pas de doublon
   // rien d'autre que les rayons ici : enchères, location, roue et atelier sont déjà dans le menu du haut (pas de doublon)
-  let rayonsFaits = false;
+  let rayonsCache = null, chipKey = null;
   APP.apresNav = async () => {
     const z = $('#rayonsH'); if (!z) return;
-    if (!rayonsFaits) { rayonsFaits = true; let rs = []; try { rs = TK.familles(await TK.rayons()).filter(r => (r.univers || 'boutique') === 'boutique'); } catch (e) { /* la base n'est pas installée */ }
-      z.innerHTML = rs.map(r => `<a href="#/recherche?rayon=${r.code}">${esc(r.icone)} ${esc(r.nom)}</a>`).join(''); }
+    const mu = (location.hash || '#/').match(/^#\/u\/([a-z]+)/), code = mu ? mu[1] : 'boutique', key = mu ? mu[1] : 'accueil';
+    if (chipKey !== key) {
+      chipKey = key;
+      if (!rayonsCache) { try { rayonsCache = await TK.rayons(); } catch (e) { rayonsCache = []; } }
+      const src = code === 'occasion' ? 'boutique' : code;
+      const suf = code === 'occasion' ? '&univers=occasion' : code !== 'boutique' ? '&univers=' + code : '';
+      z.innerHTML = TK.familles(rayonsCache || []).filter(r => (r.univers || 'boutique') === src)
+        .map(r => `<a href="#/recherche?rayon=${r.code}${suf}">${esc(r.icone)} ${esc(r.nom)}</a>`).join('');
+    }
     // lien éclairé : la base ne compare que le début de l'adresse (« Location » s'allumait sur « Tous les articles ») ; ici on compare aussi le mode, les promos et le rayon
     const sig = h => { const [c, q = ''] = (h || '#/').split('?'), u = new URLSearchParams(q); if (c === '#/encheres') return '#/recherche|enchere||';
       return c === '#/recherche' ? `${c}|${u.get('mode') || ''}|${u.get('promo') || ''}|${u.get('rayon') || ''}` : c; };
     const ici = sig(location.hash || '#/');
     document.querySelectorAll('#nav a, #rayonsH a').forEach(a => { const on = sig(a.getAttribute('href')) === ici; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const t = $('#themeT'); if (t) t.setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre');
+    // en-tête : panier (pastille) et profil (compte ou connexion) — la barre du bas, elle, montre les univers
+    const pn = $('#panierH'), pf = $('#profilH');
+    if (pn) { const n = APP.nbPanier(), b = pn.querySelector('.pastille'); if (b) { b.hidden = !n; b.textContent = n ? String(n) : ''; } if (n) pn.setAttribute('aria-label', 'Mon panier, ' + n + (n > 1 ? ' articles' : ' article')); }
+    if (pf) { const h = moi ? '#/compte' : '#/connexion'; if (pf.getAttribute('href') !== h) pf.setAttribute('href', h); pf.setAttribute('aria-label', moi ? 'Mon compte' : 'Se connecter'); }
   };
   const q0 = APP.quitter; let minuteurs = [];
   APP.quitter = h => { if (q0) q0(h); minuteurs.forEach(clearInterval); minuteurs = []; cacherSugg(); document.body.dataset.page = h.split('?')[0].split('/')[1] || 'accueil'; $('#haut') && $('#haut').classList.remove('cache'); };

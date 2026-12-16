@@ -9,15 +9,16 @@ const APP = {
   texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/rayons', APP.icones().rayons, 'Rayons'], ['#/recherche', APP.icones().loupe, 'Recherche'],
-    ['#/panier', APP.icones().panier, 'Panier', APP.nbPanier()], [moi ? '#/compte' : '#/connexion', APP.icones().compte, 'Compte', nbNotifs || 0]],
+  // 15/12 : la barre du bas mène aux univers (Mode, Seconde main, Automobile, Immobilier) ; panier et profil passent dans l'en-tête
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Mode'], ['#/u/occasion', APP.icones().seconde, 'Seconde main'],
+    ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immo']],
   ongletDe: h => {
-    const p = h.split('?')[0];
-    if (p === '#/rayons') return '#/rayons';
-    if (p === '#/recherche') return '#/recherche';
-    if (/^#\/(panier|commander)/.test(p)) return '#/panier';
-    if (/^#\/(compte|connexion|inscription|commandes|commande|favoris|vendeur|devenir-vendeur|moderation|notifs)/.test(p)) return moi ? '#/compte' : '#/connexion';
-    return '#/';
+    const [p, q = ''] = (h || '#/').split('?');
+    if (p === '#/' || p === '') return '#/';
+    const m = p.match(/^#\/u\/([a-z]+)/);
+    if (m) return m[1] === 'services' ? '#/' : '#/u/' + m[1];
+    if (p === '#/recherche') { const u = new URLSearchParams(q).get('univers'); if (u && u !== 'services') return '#/u/' + u; }
+    return null;   // les autres pages n'allument aucun onglet
   },
   parent: h => /^#\/commande\//.test(h) ? '#/commandes' : /^#\/facture\//.test(h) ? h.replace('#/facture/', '#/commande/') : /^#\/import-produits/.test(h) ? '#/vendeur' : /^#\/mes-donnees/.test(h) ? '#/compte' : /^#\/vendeur\/.+/.test(h) ? '#/vendeur' : '#/'
 };
@@ -27,7 +28,11 @@ const APP = {
   const IC = {
     accueil: svg('M4 11l8-7 8 7M6 10v10h12V10'), rayons: svg('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'), loupe: svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'),
     panier: svg('M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01'), compte: svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'),
-    retour: svg('M15 6l-6 6 6 6'), cloche: svg('M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4'), coeur: svg('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z')
+    retour: svg('M15 6l-6 6 6 6'), cloche: svg('M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4'), coeur: svg('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z'),
+    mode: svg('M9 4L5 6 3 9l3 2 2-1v10h8V10l2 1 3-2-2-3-4-2a3 3 0 0 1-6 0z'),
+    seconde: svg('M3 12a9 9 0 0 1 15.5-6.4L21 8M21 4v4h-4M21 12a9 9 0 0 1-15.5 6.4L3 16M3 20v-4h4'),
+    auto: svg('M4 15v-3l2-5h12l2 5v3M4 15h16M6.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M14.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M4 12h16'),
+    immo: svg('M4 21V8l8-5 8 5v13M4 21h16M9 21v-5h6v5M9 12h.01M15 12h.01')
   };
   APP.icones = () => IC;
 

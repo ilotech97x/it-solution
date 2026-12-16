@@ -1,7 +1,7 @@
 {
   "name": "Tropik — la marketplace des Antilles",
   "short_name": "Tropik",
-  "description": "Mode, seconde main, automobile, immobilier et services : achetez, vendez, louez ou enchérissez chez des vendeurs identifiés aux Antilles.",
+  "description": "Mode, seconde main, automobile et immobilier : achetez, vendez, louez ou enchérissez chez des vendeurs identifiés aux Antilles.",
   "lang": "fr",
   "id": "./",
   "start_url": "./#/",
