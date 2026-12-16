@@ -127,5 +127,37 @@
   TK.apresVue = nom => { reveler(); tic(); if (nom === 'accueil') hero(); if (g() && !reduit()) { const c = document.querySelectorAll('.prod-g .prod-c:not(.vu)'); if (c.length) { c.forEach(x => x.classList.add('vu')); g().from(c, { y: 20, opacity: 0, duration: .55, stagger: .04, ease: 'power2.out', clearProps: 'all' }); } } };
   document.addEventListener('click', e => { const c = e.target.closest('.coeur'); if (c) TK.bump && setTimeout(() => TK.bump('.coeur[aria-pressed=true]'), 0); });
 
+  // ---------------------------------------------------------------- tiroir (16/12) : remplace la barre du bas sur téléphone
+  const TIROIR = document.getElementById('tiroir'), FOND = document.getElementById('tiroirFond'), BOUTON_MENU = document.getElementById('menuT');
+  const fermerTiroir = () => { if (!TIROIR || TIROIR.hidden) return; TIROIR.hidden = true; FOND.hidden = true; BOUTON_MENU.setAttribute('aria-expanded', 'false'); document.body.classList.remove('tiroir-ouvert'); };
+  const ouvrirTiroir = async () => {
+    if (!TIROIR) return;
+    let us = []; try { us = await TK.univers(); } catch (e) { /* base absente */ }
+    const ici = location.hash || '#/';
+    const L = (h, t) => `<a class="tiroir-l" href="${h}">${t}</a>`;
+    const U = us.map(u => `<a class="tiroir-u" href="#/u/${esc(u.code)}"${ici.startsWith('#/u/' + u.code) ? ' aria-current="page"' : ''}><span class="tiroir-ico" aria-hidden="true">${esc(u.icone || '•')}</span><b>${esc(u.nom)}</b></a>`).join('');
+    const n = APP.nbPanier();
+    TIROIR.innerHTML = `<div class="tiroir-tete"><b>Tropik</b><button type="button" class="tiroir-x" id="tiroirX" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tiroir-corps">
+        <p class="tiroir-h">Les univers</p>
+        <div class="tiroir-us">${U}${us.length ? '' : '<a class="tiroir-u" href="#/rayons"><b>Tous les rayons</b></a>'}</div>
+        <p class="tiroir-h">Acheter</p>
+        ${L('#/recherche', 'Rechercher')}${L('#/recherche?mode=enchere&tri=fin_proche', 'Enchères')}${L('#/recherche?mode=location', 'Location à la journée')}${L('#/rayons', 'Tous les rayons')}${L('#/panier', 'Mon panier' + (n ? ' (' + n + ')' : ''))}${L('#/favoris', 'Mes favoris')}
+        <p class="tiroir-h">Mon compte</p>
+        ${L(moi ? '#/compte' : '#/connexion', moi ? 'Mon compte' : 'Se connecter')}${moi ? L('#/commandes', 'Mes commandes') + L('#/notifs', 'Notifications') : L('#/inscription', 'Créer un compte')}
+        <p class="tiroir-h">Vendre et participer</p>
+        ${L('#/devenir-vendeur', 'Vendre sur Tropik')}${moi ? L('#/vendeur', 'Mon espace vendeur') : ''}${L('#/atelier', 'Atelier sur mesure')}${L('#/roue', 'Roue du jour')}${L('#/fidelite', 'Fidélité')}
+      </div>`;
+    TIROIR.hidden = false; FOND.hidden = false; BOUTON_MENU.setAttribute('aria-expanded', 'true'); document.body.classList.add('tiroir-ouvert');
+    const x = document.getElementById('tiroirX'); if (x) x.focus();
+  };
+  document.addEventListener('click', e => {
+    if (e.target.closest('#menuT')) { if (TIROIR && !TIROIR.hidden) fermerTiroir(); else ouvrirTiroir(); return; }
+    if (e.target.closest('#tiroirX') || e.target.id === 'tiroirFond') { fermerTiroir(); return; }
+    if (e.target.closest('#tiroir a')) { fermerTiroir(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fermerTiroir(); });
+  addEventListener('hashchange', fermerTiroir);
+
   demarrer();
 })();
