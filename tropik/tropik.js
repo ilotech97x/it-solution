@@ -10,8 +10,8 @@ const APP = {
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
   // 15/12 : la barre du bas mène aux univers (Mode, Seconde main, Automobile, Immobilier) ; panier et profil passent dans l'en-tête
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Mode'], ['#/recherche?mode=enchere&tri=fin_proche', APP.icones().enchere, 'Enchères'],
-    ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immo']],
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Mode'], ['#/u/automobile', APP.icones().auto, 'Auto'],
+    ['#/u/immobilier', APP.icones().immo, 'Immo'], ['#/recherche?mode=enchere&tri=fin_proche', APP.icones().enchere, 'Enchères']],
   ongletDe: h => {
     const [p, q = ''] = (h || '#/').split('?');
     if (p === '#/' || p === '') return '#/';
