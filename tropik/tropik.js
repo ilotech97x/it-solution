@@ -10,7 +10,7 @@ const APP = {
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
   // 15/12 : la barre du bas mène aux univers (Mode, Seconde main, Automobile, Immobilier) ; panier et profil passent dans l'en-tête
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Mode'], ['#/u/automobile', APP.icones().auto, 'Auto'],
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'],
     ['#/u/immobilier', APP.icones().immo, 'Immo'], ['#/recherche?mode=enchere&tri=fin_proche', APP.icones().enchere, 'Enchères']],
   ongletDe: h => {
     const [p, q = ''] = (h || '#/').split('?');
@@ -64,12 +64,16 @@ const APP = {
   const PUBLICS = { femme: 'Femme', homme: 'Homme', enfant: 'Enfant', mixte: 'Mixte' };
   const MOTIFS_SIG = [['faux', 'Contrefaçon ou faux produit'], ['arnaque', 'Arnaque'], ['illegal', 'Produit interdit ou illégal'], ['danger', 'Produit dangereux'], ['droits', 'Atteinte à mes droits'], ['choquant', 'Contenu choquant'], ['autre', 'Autre']];
   const tagStatut = s => tag(STATUT[s] || ['gris', s]);
-  const tagVendeur = t => tag(t === 'professionnel' ? ['info', 'Vendeur professionnel'] : ['gris', 'Vendeur particulier']);
+  const tagVendeur = t => t === 'professionnel' ? tag(['info', 'Vendeur professionnel']) : t === 'loueur' ? tag(['info', '🔑 Loueur']) : tag(['gris', 'Vendeur particulier']);
   const jourLong = d => fmt(d, { day: 'numeric', month: 'long', year: 'numeric' });
   const rpc = (nom, args) => q(sb.rpc(nom, args));
   const rayons = () => memo('tk-rayons', () => q(sb.from('tk_rayons').select('*').order('ordre')), 300000);
   const familles = rs => rs.filter(r => !r.parent);
   const nomRayon = (rs, code) => (rs.find(r => r.code === code) || {}).nom || '';
+
+  // le lot 7 (catégories à deux niveaux, inscription « Loueur ») est-il installé ?
+  let pret7P = null;
+  const pret7 = () => pret7P || (pret7P = rpc('tk_version').then(x => Number(x) >= 7, () => false));
 
   // la base Tropik est-elle installée ? sinon : « ouverture prochaine » (interrupteur)
   let infosP = null;
@@ -194,14 +198,15 @@ const APP = {
   // ---------------------------------------------------------------- devenir vendeur
   const pageDevenir = ouverte(async i => {
     if (!exigeCompte()) return;
-    const v = await q(sb.from('tk_vendeurs').select('*').eq('id', moi.id).maybeSingle());
+    const [v, p7] = await Promise.all([q(sb.from('tk_vendeurs').select('*').eq('id', moi.id).maybeSingle()), pret7()]);
     if (v && v.statut === 'valide') return aller('#/vendeur');
     if (v && v.statut === 'demande') return vue(`<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">⏳</span><h3>Demande en cours de vérification</h3><p>Votre boutique « ${esc(v.nom)} » est examinée par la modération. Vous serez prévenu ici dès la décision.</p><a class="btn btn-sec" href="#/compte">Retour</a></div></div>`);
     if (v && v.statut === 'suspendu') return vue(`<div class="wrap tk"><div class="vide-etat"><h3>Boutique suspendue</h3><p>${esc(v.motif_refus || '')}</p><p class="petit">Pour répondre, écrivez à ilotech.contact@gmail.com.</p></div></div>`);
     vue(`<div class="wrap tk"><h1>Vendre sur Tropik</h1>${v && v.statut === 'refuse' ? `<div class="avert avert-ko"><b>Votre demande n’a pas été validée</b> : ${esc(v.motif_refus || '')}. Corrigez puis renvoyez-la.</div>` : ''}
       <section class="carte"><p style="margin:0">Une commission de <b>${i.commission_pct} %</b> est prélevée sur chaque vente terminée (articles seulement). Chaque demande est vérifiée par la modération, qui peut la refuser en donnant le motif. <a href="#/aide">Détails</a></p></section>
-      <form class="f carte" id="fVend"><fieldset class="choix-2" style="border:0;padding:0;margin:0"><label><input type="radio" name="type_vendeur" value="professionnel" ${!v || v.type_vendeur === 'professionnel' ? 'checked' : ''}>Professionnel<small>Entreprise ou auto-entrepreneur : SIRET exigé</small></label>
-          <label><input type="radio" name="type_vendeur" value="particulier" ${v && v.type_vendeur === 'particulier' ? 'checked' : ''}>Particulier<small>Vide-dressing, occasion</small></label></fieldset>
+      <form class="f carte" id="fVend"><fieldset class="choix-2" style="${p7 ? 'border:0;padding:0;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))' : 'border:0;padding:0;margin:0'}"><label><input type="radio" name="type_vendeur" value="professionnel" ${!v || v.type_vendeur === 'professionnel' ? 'checked' : ''}>Professionnel<small>Entreprise ou auto-entrepreneur : SIRET exigé</small></label>
+          <label><input type="radio" name="type_vendeur" value="particulier" ${v && v.type_vendeur === 'particulier' ? 'checked' : ''}>Particulier<small>Vide-dressing, occasion</small></label>${p7 ? `
+          <label><input type="radio" name="type_vendeur" value="loueur" ${v && v.type_vendeur === 'loueur' ? 'checked' : ''}>Loueur<small>Location, par jour</small></label>` : ''}</fieldset>${p7 ? '<p class="petit muted" style="margin:0">Vous voulez louer vos articles ? Choisissez <b>Loueur</b> : c’est cette inscription qui ouvre la location (à la journée ou plus).</p>' : ''}
         <label>Nom de la boutique<input name="nom" required minlength="2" maxlength="60" value="${esc(v ? v.nom : '')}"></label>
         <div data-pro class="f"><label>SIRET (14 chiffres)<input name="siret" inputmode="numeric" pattern="[0-9 ]{14,20}" maxlength="20" value="${esc(v ? v.siret || '' : '')}"></label>
           <label>Adresse de l’établissement<input name="adresse" maxlength="200" value="${esc(v ? v.adresse || '' : '')}" autocomplete="street-address"></label></div>
@@ -338,6 +343,7 @@ const APP = {
       <section class="carte"><h2>Rétractation de 14 jours</h2><p style="margin:0">Chez un vendeur <b>professionnel</b>, vous pouvez vous rétracter 14 jours après la remise, depuis votre commande. Entre particuliers, ce droit n’existe pas : c’est indiqué avant de commander.</p></section>
       <section class="carte"><h2>Paiement</h2><p style="margin:0">À la remise ou au retrait, directement au vendeur. Aucun paiement en ligne pour l’instant.</p></section>
       <section class="carte"><h2>Contrefaçons et signalements</h2><p style="margin:0">Le vendeur déclare l’authenticité de chaque produit de marque. Le bouton « Signaler » de chaque fiche envoie votre signalement à la modération, qui décide et motive sa décision.</p></section>
+      <section class="carte"><h2>Louer ses articles</h2><p style="margin:0">La location (à la journée) est réservée aux vendeurs inscrits comme <b>loueurs</b> : on choisit « Loueur » en ouvrant sa boutique, ou on le devient depuis son espace vendeur. Un loueur ne peut mettre en location que ses propres articles ; la caution se règle directement avec lui.</p></section>
       <section class="carte"><h2>Pour les vendeurs</h2><p style="margin:0">Commission : <b>${i ? i.commission_pct + ' %' : 'publiée à l’ouverture'}</b> du prix des articles, à chaque vente terminée, sans effet sur le classement. Au-delà de 30 ventes ou 2 000 € par an, Tropik déclare vos ventes à l’administration fiscale (DAC7).</p></section>
       <section class="carte"><h2>Médiation</h2><p style="margin:0">En cas de litige avec un vendeur professionnel, écrivez d’abord au vendeur puis à Tropik ; vous pouvez ensuite saisir gratuitement un médiateur de la consommation.</p><p class="cgu-lien"><a href="cgu.html">Lire les conditions générales complètes</a></p></section></div>`);
   };
@@ -437,6 +443,6 @@ const APP = {
   Object.assign(APP.pages, { favoris: pageFavoris, panier: pagePanier, commander: pageCommander,
     commandes: pageCommandes, commande: pageCommande, compte: pageCompte, 'devenir-vendeur': pageDevenir, vendeur: pageVendeur, moderation: pageModeration, aide: pageAide });
 /* service worker : enregistré par pwa.js (commun/pwa.js) */
-  Object.assign(TK, { rpc, q, IC, svg, lirePanier, ecrirePanier, rayons, familles, nomRayon, infos, ouverte, erreurPage, prixHtml, etoiles, tagVendeur, tagStatut, pluriel, fond, occupe, rafraichir, vers, hashDe, jourLong, jourHeure, STATUT, STATUT_P, COULEURS, TERRITOIRES, PUBLICS, MOTIFS_SIG, TRIS, guideTailles, stockTexte, vendeurCommandes, monVendeur, menuVendeur, A, ligneVar, photosHtml});
+  Object.assign(TK, { rpc, q, IC, svg, lirePanier, ecrirePanier, rayons, familles, nomRayon, infos, ouverte, pret7, erreurPage, prixHtml, etoiles, tagVendeur, tagStatut, pluriel, fond, occupe, rafraichir, vers, hashDe, jourLong, jourHeure, STATUT, STATUT_P, COULEURS, TERRITOIRES, PUBLICS, MOTIFS_SIG, TRIS, guideTailles, stockTexte, vendeurCommandes, monVendeur, menuVendeur, A, ligneVar, photosHtml});
   Object.defineProperty(TK, 'formP', { get: () => formP, set: v => { formP = v; } });
 })();

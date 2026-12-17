@@ -31,7 +31,7 @@
   const carte = p => `<article class="prod-c"><button type="button" class="coeur" data-act="fav" data-id="${p.id}" aria-pressed="${!!p.favori}" aria-label="${p.favori ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(p.titre)}">${IC.coeur}</button>
     <a class="prod-l" href="#/p/${p.id}"><span class="im-w"><span class="im ${p.photo ? '' : 'vide'}"${fond(p.photo)}>${p.photo ? '' : '👟'}</span>${badges(p)}${p.enchere ? `<span class="chrono" data-fin="${esc(p.enchere.fin)}" data-debut="${esc(p.enchere.debut)}"><span>⏱</span><b>…</b></span>` : ''}</span>
       ${p.marque ? `<span class="marque">${esc(p.marque)}</span>` : ''}<span class="titre">${esc(p.titre)}</span><span class="px-l">${prixCarte(p)}</span>${(() => { const f = TK.faits ? TK.faits(p) : ''; return f ? `<span class="faits">${esc(f)}</span>` : ''; })()}
-      <span class="vend">${esc(p.vendeur_nom)} · ${p.vendeur_type === 'professionnel' ? 'Pro' : 'Particulier'}${p.etat === 'occasion' ? ' · Occasion' : ''}${p.commune ? ' · ' + esc(p.commune) : ''}</span>
+      <span class="vend">${esc(p.vendeur_nom)} · ${p.vendeur_type === 'professionnel' ? 'Pro' : p.vendeur_type === 'loueur' ? 'Loueur' : 'Particulier'}${p.etat === 'occasion' ? ' · Occasion' : ''}${p.commune ? ' · ' + esc(p.commune) : ''}</span>
       ${p.nb_avis ? `<span class="note-m"><b>★ ${dec(p.note)}</b> (${p.nb_avis})</span>` : ''}</a><button type="button" class="apercu-b" data-act="apercu" data-id="${p.id}" aria-label="Aperçu rapide : ${esc(p.titre)}">Aperçu</button></article>`;
   const grille = l => `<div class="prod-g">${l.map(carte).join('')}</div>`;
   const rail = l => `<div class="rail-h">${l.map(carte).join('')}</div>`;

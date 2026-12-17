@@ -67,7 +67,9 @@
       <section class="uni-tete"><span class="ic" aria-hidden="true">${esc(u.icone || '•')}</span>
         <div><h1>${esc(u.nom)}</h1><p>${esc(u.chapo || '')}</p>
         <p class="petit muted">${contact ? 'Ici, on ne commande pas en ligne : on prend contact avec le vendeur (prix, rendez-vous, devis).' : 'Ici, on commande en ligne : retrait chez le vendeur ou livraison, paiement à la remise.'}</p></div></section>
-      ${fam.length ? `<div class="rayons-g">${fam.map(x => `<a class="rayon-c" href="#/recherche?univers=${esc(u.code)}&rayon=${esc(x.code)}"><span aria-hidden="true">${esc(x.icone || '•')}</span>${esc(x.nom)}</a>`).join('')}</div>` : ''}
+      ${fam.length ? `<section class="sect-s" aria-labelledby="hCat"><div class="sect-t"><h2 id="hCat">Catégories</h2><a href="#/recherche?univers=${esc(u.code)}">Tout voir (${r.total})</a></div>
+        <div class="rayons-liste">${fam.map(x => { const sous = rs.filter(y => y.parent === x.code); return `<section class="rayon-bloc"><h2><a href="#/recherche?univers=${esc(u.code)}&rayon=${esc(x.code)}"><span aria-hidden="true">${esc(x.icone || '•')}</span> ${esc(x.nom)}</a></h2>
+          ${sous.length ? `<div class="sous-r">${sous.map(y => `<a href="#/recherche?univers=${esc(u.code)}&rayon=${esc(y.code)}">${esc(y.nom)}</a>`).join('')}</div>` : ''}</section>`; }).join('')}</div></section>` : ''}
       <section class="sect-s"><div class="sect-t"><h2>${r.total ? 'Dernières annonces' : 'Les annonces arrivent'}</h2>${r.total ? `<a href="#/recherche?univers=${esc(u.code)}">Tout voir (${r.total})</a>` : ''}</div>
         ${r.produits.length ? TK.rail(r.produits) : `<p class="vide-etat">Aucune annonce pour l’instant. ${contact ? 'Les premières annonces arriveront avec les vendeurs du territoire.' : ''}</p>`}</section>
       <p class="petit"><a href="#/devenir-vendeur">Vendre dans cet univers</a></p></div>`);

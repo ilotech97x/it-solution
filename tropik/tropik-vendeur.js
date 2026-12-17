@@ -6,7 +6,7 @@
   const menu = a => `<div class="puces tabs-v" role="group" aria-label="Espace vendeur">${ONG.map(([k, t]) => `<a href="#/vendeur${k ? '/' + k : ''}" class="${a === k ? 'on' : ''}" ${a === k ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
   TK.menuVendeur = menu;
   const csv = (nom, lignes) => { const t = lignes.map(l => l.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(';')).join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/csv;charset=utf-8' })); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
-  let f360 = [];
+  let f360 = [], rsForm = [];
   const photos360Html = () => f360.map((x, k) => `<span class="ph"${fond(x)}><button type="button" data-v="ph360-ote" data-k="${k}" aria-label="Retirer l’image ${k + 1}">✕</button></span>`).join('');
   const ligneOpt = (o = {}) => `<div class="ligne3 opt-l"><label>Choix<input name="o_groupe" maxlength="30" value="${esc(o.groupe || '')}" placeholder="Couleur, Broderie…"></label><label>Option<input name="o_libelle" maxlength="40" value="${esc(o.libelle || '')}" placeholder="Rouge, Prénom brodé…"></label>
     <label>Supplément (€)<input name="o_sup" type="number" min="0" max="500" step="0.5" value="${o.supplement ?? 0}"></label><label class="f-liste" style="display:flex;gap:6px"><input type="checkbox" name="o_txt" ${o.texte_libre ? 'checked' : ''} style="position:static;opacity:1;width:auto"> texte libre</label><label>Teinte<input name="o_col" type="color" value="${esc(o.couleur || '#cccccc')}"></label><button type="button" class="btn btn-sec" data-v="opt-ote" aria-label="Retirer cette option">✕</button></div>`;
@@ -51,14 +51,19 @@
   const produit = async (v, id) => {
     const rs = await rayons(), p = id && id !== 'nouveau' ? await q(sb.from('tk_produits').select('*, tk_variantes(*), tk_perso_options(*)').eq('id', id).eq('vendeur_id', v.id).maybeSingle()) : null;
     if (id && id !== 'nouveau' && !p) return vue('<div class="wrap tk"><div class="vide-etat"><h3>Produit introuvable</h3><a class="btn btn-p" href="#/vendeur/produits">Mes produits</a></div></div>');
-    TK.formP = { id: p ? p.id : null, photos: p ? [...p.photos] : [] }; f360 = p ? [...p.photos360] : [];
+    rsForm = rs; TK.formP = { id: p ? p.id : null, photos: p ? [...p.photos] : [] }; f360 = p ? [...p.photos360] : [];
+    const p7 = await TK.pret7();
     const md = p ? p.mode : (param().mode || 'vente'), flashs = p && p.statut === 'publie' ? await q(sb.from('tk_flash').select('*').eq('produit_id', p.id).gte('fin', new Date().toISOString()).order('debut')) : [];
-    const part = v.type_vendeur === 'particulier';
+    const part = v.type_vendeur === 'particulier', loueur = v.type_vendeur === 'loueur', locOk = loueur || !p7;
+    const fams = familles(rs), famDe = p && p.rayon ? ((rs.find(r => r.code === p.rayon) || {}).parent || '') : (param().famille || '');
     vue(`<div class="wrap tk"><h1>${p ? 'Modifier l’annonce' : part ? 'Nouvelle annonce' : 'Nouveau produit'}</h1>${menu('produits')}
       ${p && p.statut === 'retire' ? `<div class="avert avert-ko"><b>Retiré par la modération :</b> ${esc(p.motif_retrait || '')}</div>` : ''}
-      <form class="f carte" id="fAnn"><fieldset class="choix-2" style="border:0;padding:0;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))" role="radiogroup" aria-label="Type d’annonce">${[['vente', 'Vente', 'Prix fixe'], ['location', 'Location', 'Par jour'], ['enchere', 'Enchère', 'Meilleure offre']].map(([k, t, s]) => `<label><input type="radio" name="mode" value="${k}" ${md === k ? 'checked' : ''}>${t}<small>${s}</small></label>`).join('')}</fieldset>
+      <form class="f carte" id="fAnn"><fieldset class="choix-2" style="border:0;padding:0;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))" role="radiogroup" aria-label="Type d’annonce">${[['vente', 'Vente', 'Prix fixe'], ['location', 'Location', 'Par jour'], ['enchere', 'Enchère', 'Meilleure offre']].map(([k, t, s]) => `<label><input type="radio" name="mode" value="${k}" ${md === k ? 'checked' : ''} ${k === 'location' && !locOk ? 'disabled' : ''} ${k === 'location' && !locOk ? 'title="Réservé aux loueurs"' : ''}>${t}<small>${k === 'location' && !locOk ? 'Réservé aux loueurs' : s}</small></label>`).join('')}</fieldset>
+        ${p7 && !locOk && md !== 'location' ? `<p class="petit muted" id="noteLoueur" style="margin:0">🔑 La <b>location</b> est réservée aux comptes <b>loueurs</b>. ${v.type_vendeur === 'particulier' ? 'Vous voulez louer vos articles ? Devenez loueur : votre boutique et vos annonces restent, le mode Location s’ouvre.' : 'Un compte professionnel garde son statut : écrivez à ilotech.contact@gmail.com pour louer.'} ${v.type_vendeur === 'particulier' ? '<button type="button" class="btn btn-sec btn-s" data-v="devenir-loueur">Devenir loueur</button>' : ''}</p>` : ''}
         <label>Titre<input name="titre" required minlength="3" maxlength="120" value="${esc(p ? p.titre : '')}"></label>
-        <label>Rayon<select name="rayon" required><option value="">Choisir…</option>${familles(rs).map(fm => `<optgroup label="${esc(fm.nom)}">${rs.filter(s => s.parent === fm.code).map(s => `<option value="${s.code}" ${p && p.rayon === s.code ? 'selected' : ''}>${esc(s.nom)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <label>Grande catégorie<select id="catFam" name="categorie" required><option value="">Choisir…</option>${fams.map(fm => `<option value="${fm.code}" ${famDe === fm.code ? 'selected' : ''}>${esc(fm.icone ? fm.icone + ' ' : '')}${esc(fm.nom)}</option>`).join('')}</select></label>
+        <label>Sous-catégorie<select id="catSous" name="rayon" required><option value="">Choisir une grande catégorie d’abord…</option></select></label>
+        <div id="zAttr" hidden></div>
         <div class="ligne2"><label>Marque <span class="aide">(vide si sans marque)</span><input name="marque" maxlength="40" value="${esc(p ? p.marque || '' : '')}"></label><label><span id="lPrix">Prix (€)</span><input name="prix" type="number" min="1" max="20000" step="0.01" value="${p ? p.prix : ''}"></label></div>
         <div data-m="location" class="f" ${md === 'location' ? '' : 'hidden'}><div class="ligne3"><label>Prix par jour (€)<input name="prix_jour" type="number" min="1" max="2000" step="0.5" value="${p && p.prix_jour ? p.prix_jour : ''}"></label><label>Caution (€)<input name="caution" type="number" min="0" max="5000" step="1" value="${p && p.caution != null ? p.caution : 0}"></label><label>Jours min. / max.<span class="ligne-ds"><input name="location_min_jours" type="number" min="1" max="60" value="${p ? p.location_min_jours : 1}" style="width:50%"><input name="location_max_jours" type="number" min="1" max="90" value="${p ? p.location_max_jours : 30}" style="width:50%"></span></label></div><p class="petit muted" style="margin:0">La caution est affichée aux locataires et se règle entre vous, hors de l’application. La quantité de chaque taille = nombre d’exemplaires louables en même temps.</p></div>
         <p class="petit muted" data-m="enchere" ${md === 'enchere' ? '' : 'hidden'} style="margin:0">Enregistrez et publiez l’annonce, puis lancez l’enchère depuis l’onglet « Enchères » (prix de départ, pas minimum, durée). Le prix ci-dessus sera remplacé par le prix de départ.</p>
@@ -68,7 +73,7 @@
         <div><b>Photos</b> <span class="aide">(au moins une pour publier, 8 au plus)</span><div class="photos-f" id="photosF">${photosHtml()}</div><label class="btn btn-sec btn-s" style="margin-top:8px;cursor:pointer">Ajouter une photo<input type="file" accept="image/*" id="phIn" hidden></label></div>
         <div><b>Vue 360°</b> <span class="aide">(facultatif : 6 à 36 photos prises en tournant autour de l’article, dans l’ordre)</span><div class="photos-f" id="p360F">${photos360Html()}</div><label class="btn btn-sec btn-s" style="margin-top:8px;cursor:pointer">Ajouter des images 360°<input type="file" accept="image/*" id="p360In" multiple hidden></label></div>
         <label>Vidéo <span class="aide">(facultatif : adresse https d’un fichier .mp4)</span><input name="video" type="url" maxlength="280" value="${esc(p ? p.video || '' : '')}" placeholder="https://…"></label>
-        <div><b>Tailles, couleurs et stock</b><div class="var-l" id="varL">${(p && p.tk_variantes.length ? p.tk_variantes : [{}]).map(ligneVar).join('')}</div><button type="button" class="btn btn-sec btn-s" data-act="var-ajoute" style="margin-top:8px">+ Ajouter une taille ou une couleur</button></div>
+        <div id="zVar"><b>Tailles, couleurs et stock</b><div class="var-l" id="varL">${(p && p.tk_variantes.length ? p.tk_variantes : [{}]).map(ligneVar).join('')}</div><button type="button" class="btn btn-sec btn-s" data-act="var-ajoute" style="margin-top:8px">+ Ajouter une taille ou une couleur</button></div>
         <details class="plus-options" ${p && (p.personnalisable || p.precommande) ? 'open' : ''}><summary>Personnalisation et précommande</summary><div class="f">
           <label class="f-liste" style="display:flex;gap:8px"><input type="checkbox" name="personnalisable" ${p && p.personnalisable ? 'checked' : ''} style="position:static;opacity:1;width:auto"> Article personnalisable (couleurs, broderie, gravure…)</label>
           <div data-m="perso" ${p && p.personnalisable ? '' : 'hidden'} class="f"><label>Délai de fabrication (jours)<input name="delai_perso_jours" type="number" min="1" max="90" value="${p && p.delai_perso_jours ? p.delai_perso_jours : ''}"></label><div id="optL" class="f">${((p && p.tk_perso_options) || []).sort((a, b) => a.ordre - b.ordre).map(ligneOpt).join('')}</div><button type="button" class="btn btn-sec btn-s" data-v="opt-ajoute">+ Ajouter une option</button>
@@ -78,6 +83,26 @@
       ${p && p.statut === 'publie' && p.mode === 'vente' ? `<section class="carte"><h2>Vente flash</h2><p class="petit muted">Un prix plus bas pendant une durée limitée (14 jours au plus). Le prix barré sera le plus bas des 30 derniers jours : Tropik le calcule, vous ne le saisissez pas.</p>
         ${flashs.map(f => `<div class="total-l"><span>${eur(f.prix)} du ${esc(jourHeure(f.debut))} au ${esc(jourHeure(f.fin))}</span><button class="btn btn-sec btn-s" data-act="flash-ote" data-id="${f.id}">Annuler</button></div>`).join('')}
         <form class="f" id="fFlash" data-id="${p.id}"><div class="ligne3"><label>Prix flash (€)<input name="prix" type="number" min="1" step="0.01" required></label><label>Début<input name="debut" type="datetime-local" required></label><label>Fin<input name="fin" type="datetime-local" required></label></div><button class="btn btn-sec">Programmer</button></form></section>` : ''}</div>`);
+    // grande catégorie → sous-catégorie (lot 7) ; l'univers de la sous-catégorie choisie décide des champs de l'annonce
+    const fFam = document.querySelector('#catFam'), fSous = document.querySelector('#catSous');
+    const remplirSous = (code, choisi) => {
+      const l = rs.filter(x => x.parent === code);
+      fSous.innerHTML = `<option value="">${l.length ? 'Choisir…' : 'Choisir une grande catégorie d’abord…'}</option>` + l.map(x => `<option value="${x.code}" ${x.code === choisi ? 'selected' : ''}>${esc(x.nom)}</option>`).join('');
+    };
+    const majAttr = () => {
+      const zA = document.querySelector('#zAttr'), zV = document.querySelector('#zVar');
+      if (!zA || !fSous) return;
+      const u = TK.universDuRayon ? TK.universDuRayon(rs, fSous.value) : 'boutique';
+      const html = TK.champsHtml ? TK.champsHtml(u, p ? p.attributs : null) : '';
+      zA.innerHTML = html; zA.hidden = !html;
+      if (zV) zV.hidden = !!html;
+    };
+    if (fFam && fSous) {
+      remplirSous(famDe, p ? p.rayon : '');
+      fFam.addEventListener('change', () => { remplirSous(fFam.value, ''); majAttr(); });
+      fSous.addEventListener('change', majAttr);
+    }
+    majAttr();
   };
 
   // ---------------------------------------------------------------- enchères du vendeur
@@ -121,8 +146,8 @@
   };
   // ---------------------------------------------------------------- boutique
   const boutique = async v => {
-    const ps = await q(sb.from('tk_produits').select('id, titre').eq('vendeur_id', v.id).eq('statut', 'publie'));
-    vue(`<div class="wrap tk"><h1>Ma boutique</h1>${menu('boutique')}<section class="carte"><h2>Identité (non modifiable ici)</h2><p style="margin:0">${esc(v.nom)} · ${tagVendeur(v.type_vendeur)}<br>${v.siret ? 'SIRET ' + esc(v.siret) + '<br>' : ''}${esc(v.adresse || '')} ${esc(v.commune)}, ${esc(v.territoire)}</p>
+    const [ps, p7] = await Promise.all([q(sb.from('tk_produits').select('id, titre').eq('vendeur_id', v.id).eq('statut', 'publie')), TK.pret7()]);
+    vue(`<div class="wrap tk"><h1>Ma boutique</h1>${menu('boutique')}${p7 && v.type_vendeur === 'particulier' ? `<section class="carte"><h2>🔑 Louer vos articles</h2><p style="margin:0 0 8px">Vous voulez proposer vos articles à la location (robes, matériel, véhicules…) ? Devenez loueur : votre boutique garde son nom et ses annonces, et le mode « Location » s’ouvre dans vos annonces.</p><button class="btn btn-p" data-v="devenir-loueur">Devenir loueur</button></section>` : ''}<section class="carte"><h2>Identité (non modifiable ici)</h2><p style="margin:0">${esc(v.nom)} · ${tagVendeur(v.type_vendeur)}<br>${v.siret ? 'SIRET ' + esc(v.siret) + '<br>' : ''}${esc(v.adresse || '')} ${esc(v.commune)}, ${esc(v.territoire)}</p>
       <p class="petit muted" style="margin:0">Pour changer le nom, le SIRET ou l’adresse, écrivez à ilotech.contact@gmail.com : la modération revérifie.</p></section>
       <form class="f carte" id="fBout2"><label>Présentation<textarea name="description" maxlength="800">${esc(v.description)}</textarea></label>
         <div class="ligne2"><div><b>Logo</b><div class="photos-f" id="logoF">${v.logo ? `<span class="ph"${fond(v.logo)}></span>` : ''}</div><label class="btn btn-sec btn-s" style="margin-top:8px;cursor:pointer">Choisir un logo<input type="file" accept="image/*" id="logoIn2" hidden></label><input type="hidden" name="logo" value="${esc(v.logo || '')}"></div>
@@ -145,6 +170,7 @@
     async boost(b) { try { await rpc('tk_boost_demander', { p: b.dataset.id }); toast('Demande envoyée : la modération l’examine. Paiement en ligne à venir ; la mention « Sponsorisé » sera affichée.'); rendre(); } catch (e) { toast(erreur(e), true); } },
     async 'enc-annule'(b) { try { await rpc('tk_enchere_annuler', { e: b.dataset.id }); toast('Enchère annulée.'); rendre(); } catch (e) { toast(erreur(e), true); } },
     async 'loc-st'(b) { await occupe(b, async () => { try { await rpc('tk_location_statut', { loc: b.dataset.id, nouveau: b.dataset.st, motif_l: null }); toast('Étape enregistrée.'); rendre(); } catch (e) { toast(erreur(e), true); } }); },
+    async 'devenir-loueur'() { try { await rpc('tk_devenir_loueur'); toast('C’est fait : vous êtes loueur. Le mode Location est ouvert dans vos annonces.'); rendre(); } catch (e) { toast(erreur(e), true); } },
     async 'coll-suppr'(b) { try { await rpc('tk_collection_supprimer', { c: b.dataset.id }); rendre(); } catch (e) { toast(erreur(e), true); } },
     async 'export-prod'() { const l = await q(sb.from('tk_produits').select('titre, marque, mode, prix, statut, rayon, tk_variantes(taille, couleur, stock)').eq('vendeur_id', moi.id)); csv('tropik-produits.csv', [['Titre', 'Marque', 'Mode', 'Prix', 'Statut', 'Rayon', 'Taille', 'Couleur', 'Stock'], ...l.flatMap(p => (p.tk_variantes.length ? p.tk_variantes : [{}]).map(x => [p.titre, p.marque, p.mode, p.prix, p.statut, p.rayon, x.taille, x.couleur, x.stock]))]); },
     async 'export-cmd'() { const l = await q(sb.from('tk_commandes').select('numero, created_at, statut, origine, sous_total, frais, remise, total, tk_lignes(titre, qte)').eq('vendeur_id', moi.id).order('created_at')); csv('tropik-ventes.csv', [['Numéro', 'Date', 'Statut', 'Origine', 'Articles', 'Livraison', 'Réduction financée par Tropik', 'Total', 'Détail'], ...l.map(c => [c.numero, c.created_at.slice(0, 10), c.statut, c.origine, c.sous_total, c.frais, c.remise, c.total, c.tk_lignes.map(x => x.qte + ' × ' + x.titre).join(' ; ')])]); }
@@ -165,11 +191,13 @@
     const btn = e.submitter; if (btn) btn.disabled = true; const d = Object.fromEntries(new FormData(f));
     try {
       if (f.id === 'fAnn') {
-        const st = btn ? btn.value : 'brouillon', variantes = [...f.querySelectorAll('#varL .ligne')].map(l => ({ id: l.dataset.var || null, taille: l.querySelector('[name=taille]').value.trim(), couleur: l.querySelector('[name=couleur]').value, stock: Number(l.querySelector('[name=stock]').value) }));
+        const st = btn ? btn.value : 'brouillon';
+        const uRay = TK.universDuRayon ? TK.universDuRayon(rsForm, d.rayon) : 'boutique', contactU = uRay === 'automobile' || uRay === 'immobilier';
+        const variantes = contactU ? [] : [...f.querySelectorAll('#varL .ligne')].map(l => ({ id: l.dataset.var || null, taille: l.querySelector('[name=taille]').value.trim(), couleur: l.querySelector('[name=couleur]').value, stock: Number(l.querySelector('[name=stock]').value) })).filter(x => x.taille);
         const options = d.personnalisable ? [...f.querySelectorAll('#optL .opt-l')].map(l => ({ groupe: l.querySelector('[name=o_groupe]').value, libelle: l.querySelector('[name=o_libelle]').value, supplement: Number(l.querySelector('[name=o_sup]').value || 0), texte_libre: l.querySelector('[name=o_txt]').checked, couleur: l.querySelector('[name=o_col]').value })).filter(o => o.groupe && o.libelle) : [];
         const prix = d.mode === 'location' ? Number(d.prix_jour) : Number(d.prix);
         await rpc('tk_annonce_enregistrer', { d: { id: TK.formP.id, statut: st, mode: d.mode, titre: d.titre, rayon: d.rayon, marque: d.marque, prix, prix_jour: d.prix_jour || null, caution: d.caution || 0, location_min_jours: d.location_min_jours, location_max_jours: d.location_max_jours, authentique: !!d.authentique, public_cible: d.public_cible, etat: d.etat, description: d.description,
-          photos: TK.formP.photos, photos360: f360, video: d.video, personnalisable: !!d.personnalisable, delai_perso_jours: d.delai_perso_jours || null, options, precommande: !!d.precommande, date_dispo: d.date_dispo || null, variantes } });
+          photos: TK.formP.photos, photos360: f360, video: d.video, personnalisable: contactU ? false : !!d.personnalisable, delai_perso_jours: d.delai_perso_jours || null, options: contactU ? [] : options, precommande: !!d.precommande, date_dispo: d.date_dispo || null, variantes, attributs: TK.lireChamps ? TK.lireChamps(f) : {} } });
         toast(st === 'publie' ? 'Annonce publiée.' : 'Brouillon enregistré.'); aller(d.mode === 'enchere' && st === 'publie' ? '#/vendeur/encheres' : '#/vendeur/produits');
       } else if (f.id === 'fBout2') {
         await rpc('tk_maj_boutique', { d: { description: d.description, logo: d.logo, telephone: d.telephone, retrait_ok: !!d.retrait_ok, livraison_ok: !!d.livraison_ok, frais_livraison: Number(d.frais_livraison || 0), livraison_gratuite_des: d.livraison_gratuite_des || '', politique_retour: d.politique_retour } });
