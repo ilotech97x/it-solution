@@ -25,7 +25,7 @@
     if (p.annonce) b.push('<span class="bdg gris">Annonce</span>');
     if (p.a360) b.push('<span class="bdg">360°</span>');
     if (p.precommande) b.push('<span class="bdg">Précommande</span>');
-    if (!p.dispo && p.mode === 'vente') b.push('<span class="bdg gris">Épuisé</span>');
+    if (!p.dispo && p.mode === 'vente' && p.mode_univers !== 'contact') b.push('<span class="bdg gris">Épuisé</span>');
     return b.length ? `<span class="badges">${b.join('')}</span>` : '';
   };
   const carte = p => `<article class="prod-c"><button type="button" class="coeur" data-act="fav" data-id="${p.id}" aria-pressed="${!!p.favori}" aria-label="${p.favori ? 'Retirer des favoris' : 'Ajouter aux favoris'} : ${esc(p.titre)}">${IC.coeur}</button>
@@ -117,7 +117,7 @@
     const coches = (k, liste, nom, coul, noms) => liste && liste.length ? `<fieldset><legend>${nom}</legend><div class="f-liste ${coul ? 'coul' : ''}">${liste.map(x => `<label><input type="checkbox" data-xf="${k}" value="${esc(x.v)}" ${sel(k).includes(x.v) ? 'checked' : ''}>${coul ? pastille(x.v) : ''}${esc((noms && noms[x.v]) || MODES[x.v] || x.v)} <i>${x.n}</i></label>`).join('')}</div></fieldset>` : '';
     const radios = (k, liste, nom, noms) => liste && liste.length > 0 ? `<fieldset><legend>${nom}</legend><div class="f-liste"><label><input type="radio" name="r-${k}" data-xfu="${k}" value="" ${!p[k] ? 'checked' : ''}>Tous</label>${liste.map(x => `<label><input type="radio" name="r-${k}" data-xfu="${k}" value="${esc(x.v)}" ${p[k] === x.v ? 'checked' : ''}>${esc(noms[x.v] || x.v)} <i>${x.n}</i></label>`).join('')}</div></fieldset>` : '';
     const actifs = [];
-    for (const k of LISTES) for (const v of sel(k)) actifs.push([k, v, MODES[v] || v]);
+    for (const k of LISTES) if (!['bien', 'commune', 'carburant', 'boite'].includes(k)) for (const v of sel(k)) actifs.push([k, v, MODES[v] || v]);
     for (const k of ['bien', 'commune', 'carburant', 'boite']) for (const v of sel(k)) actifs.push([k, v, (k === 'bien' ? NOMS_BIEN[v] : k === 'carburant' ? NOMS_CARB[v] : k === 'boite' ? NOMS_BOITE[v] : v) || v]);
     for (const [k, t] of [['annee_min', 'Année dès ' + p.annee_min], ['annee_max', 'Année jusqu’à ' + p.annee_max], ['km_max', 'Jusqu’à ' + p.km_max + ' km'], ['surface_min', 'Dès ' + p.surface_min + ' m²'], ['chambres_min', 'Dès ' + p.chambres_min + ' chambre(s)'], ['etat', p.etat === 'occasion' ? 'Occasion' : 'Neuf'], ['public', PUBLICS[p.public]], ['pmin', 'Dès ' + p.pmin + ' €'], ['pmax', 'Jusqu’à ' + p.pmax + ' €'], ['dispo', 'En stock'], ['promo', 'Promotions'], ['vendeur', 'Un vendeur'], ['rayon', nomRayon(rs, p.rayon)], ['univers', uni ? uni.nom : ''], ['q', '« ' + p.q + ' »']]) if (p[k]) actifs.push([k, '', t]);
     const total = r.total, fam = p.rayon ? (rs.find(x => x.code === p.rayon) || {}) : {}, famCode = fam.parent || fam.code || '';
