@@ -131,8 +131,8 @@
   const universAccueil = () => {
     if (document.getElementById('universAccueil')) return;
     const app = document.getElementById('app'); if (!app) return;
-    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'univers-accueil';
-    sec.innerHTML = `<h2>Choisissez votre univers</h2><div class="univers-grille">
+    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'univers-accueil'; sec.style.cssText='padding:16px;max-width:1100px;margin:0 auto';
+    sec.innerHTML = `<h2>Choisissez votre univers</h2><div class="univers-grille" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
       <a href="#/u/boutique"><span>🛍️</span><b>Boutique</b><small>Mode, maison, loisirs</small></a>
       <a href="#/recherche?univers=occasion"><span>♻️</span><b>Seconde main</b><small>Bonnes affaires près de chez vous</small></a>
       <a href="#/u/automobile"><span>🚗</span><b>Auto</b><small>Filtres année, km, carburant</small></a>
