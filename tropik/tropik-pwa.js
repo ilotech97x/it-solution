@@ -44,25 +44,48 @@
   });
 
   // ---------------------------------------------------------------- mise à jour
+  // Bandeau seulement si la page ouverte est vraiment plus ancienne que le nouveau
+  // service worker. Le HTML est servi réseau d'abord : après une publication, la page
+  // est souvent déjà la nouvelle version quand le SW prend la main (controllerchange),
+  // donc on compare les versions avant d'afficher quoi que ce soit.
+  const VERSION_PAGE = 'tropik-v37';   // à monter avec CACHE dans sw.js à chaque publication
   if ('serviceWorker' in navigator) {
     const avaitUnSW = !!navigator.serviceWorker.controller;
     let dejaReload = false;
+    try { dejaReload = sessionStorage.getItem('tropik-maj-rechargee') === VERSION_PAGE; } catch (e) { /* stockage refusé */ }
 
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!avaitUnSW || dejaReload) return;   // première installation : rien à annoncer
-      previens();
+    const versionDuSW = sw => new Promise(resolve => {
+      if (!sw) return resolve(null);
+      const canal = new MessageChannel();
+      const minuteur = setTimeout(() => resolve(null), 800);
+      canal.port1.onmessage = e => { clearTimeout(minuteur); resolve(e.data && e.data.cache || null); };
+      try { sw.postMessage({ type: 'version' }, [canal.port2]); } catch (e) { clearTimeout(minuteur); resolve(null); }
     });
 
-    function previens() {
-      if ($('#majTropik')) { $('#majTropik').hidden = false; return; }
+    navigator.serviceWorker.addEventListener('controllerchange', async () => {
+      if (!avaitUnSW || dejaReload) return;   // première installation ou déjà rechargée : rien à annoncer
+      const versionSW = await versionDuSW(navigator.serviceWorker.controller);
+      if (!versionSW || versionSW === VERSION_PAGE) return;   // déjà la nouvelle version (ou inconnue) : pas de bandeau
+      try { if (sessionStorage.getItem('tropik-maj-vue') === versionSW) return; } catch (e) { /* stockage refusé */ }
+      previens(versionSW);
+    });
+
+    function previens(versionSW) {
+      const existant = $('#majTropik');
+      if (existant) { existant.hidden = false; return; }
       const d = document.createElement('div');
       d.id = 'majTropik';
       d.setAttribute('role', 'status');
-      d.innerHTML = '<span>Nouvelle version de Tropik.</span><button type="button" id="majRecharger">Recharger</button>';
+      d.innerHTML = '<span>Nouvelle version de Tropik.</span><button type="button" id="majRecharger">Recharger</button><button type="button" id="majFermer" aria-label="Fermer">×</button>';
       document.body.appendChild(d);
       $('#majRecharger').addEventListener('click', () => {
         dejaReload = true;
+        try { sessionStorage.setItem('tropik-maj-rechargee', versionSW || VERSION_PAGE); } catch (e) { /* stockage refusé */ }
         location.reload();
+      });
+      $('#majFermer').addEventListener('click', () => {
+        d.hidden = true;
+        try { sessionStorage.setItem('tropik-maj-vue', versionSW || VERSION_PAGE); } catch (e) { /* stockage refusé */ }
       });
     }
   }
