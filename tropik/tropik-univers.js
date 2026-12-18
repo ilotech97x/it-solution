@@ -16,6 +16,12 @@
   const MOTS = { essence: 'Essence', diesel: 'Diesel', hybride: 'Hybride', electrique: 'Électrique', gpl: 'GPL', manuelle: 'Manuelle', automatique: 'Automatique',
     villa: 'Villa', maison: 'Maison', appartement: 'Appartement', studio: 'Studio', terrain: 'Terrain', local: 'Local', commerce: 'Commerce' };
   const nf = n => Number(n).toLocaleString('fr-FR');
+  // 18/12 : raccourcis de filtres sur les pages Auto / Immobilier (valeurs du formulaire vendeur, aucun compteur inventé)
+  const RAPIDES = {
+    automobile: [['carburant', 'essence'], ['carburant', 'diesel'], ['carburant', 'hybride'], ['carburant', 'electrique'], ['boite', 'automatique'], ['etat', 'occasion']],
+    immobilier: [['bien', 'villa'], ['bien', 'maison'], ['bien', 'appartement'], ['bien', 'studio'], ['bien', 'terrain'], ['bien', 'local']]
+  };
+  MOTS.occasion = 'Occasion';
 
   let cache = null;
   TK.univers = async () => {
@@ -68,12 +74,13 @@
       <section class="uni-tete"><span class="ic" aria-hidden="true">${esc(u.icone || '•')}</span>
         <div><h1>${esc(u.nom)}</h1><p>${esc(u.chapo || '')}</p>
         <p class="petit muted">${contact ? 'Ici, on ne commande pas en ligne : on prend contact avec le vendeur (prix, rendez-vous, devis).' : 'Ici, on commande en ligne : retrait chez le vendeur ou livraison, paiement à la remise.'}</p></div></section>
-      ${(u.code==='automobile'||u.code==='immobilier') ? `<nav class="r8-nav uni-modes" aria-label="Type d’offre ${esc(u.nom)}"><a class="r8-cat on" href="#/recherche?univers=${esc(u.code)}">Tout</a><a class="r8-cat" href="#/recherche?univers=${esc(u.code)}&mode=vente">Vente</a><a class="r8-cat" href="#/recherche?univers=${esc(u.code)}&mode=location">🔑 Location</a><a class="r8-cat" href="#/recherche?univers=${esc(u.code)}&mode=enchere">🔨 Enchères</a></nav>` : ''}
+      ${TK.liensModes ? TK.liensModes({ univers: u.code }) : `<nav class="r8-nav uni-modes" aria-label="Type d’offre ${esc(u.nom)}"><a class="r8-cat" href="#/recherche?univers=${esc(u.code)}">Tout</a><a class="r8-cat" href="#/recherche?univers=${esc(u.code)}&mode=vente">Achat-Vente</a><a class="r8-cat" href="#/recherche?univers=${esc(u.code)}&mode=location">🔑 Location</a><a class="r8-cat" href="#/recherche?univers=${esc(u.code)}&mode=enchere">🔨 Enchères</a></nav>`}
+      ${RAPIDES[u.code] ? `<nav class="r8-nav uni-rapides" aria-label="Filtres rapides ${esc(u.nom)}">${RAPIDES[u.code].map(([k, v]) => `<a class="r8-cat" href="#/recherche?univers=${esc(u.code)}&${k}=${esc(v)}">${esc(MOTS[v] || v)}</a>`).join('')}<a class="r8-cat" href="#/recherche?univers=${esc(u.code)}">Tous les filtres ›</a></nav>` : ''}
+      <section class="sect-s"><div class="sect-t"><h2>${r.total ? 'Dernières annonces' : 'Les annonces arrivent'}</h2>${r.total ? `<a href="#/recherche?univers=${esc(u.code)}">Tout voir (${r.total})</a>` : ''}</div>
+        ${r.produits.length ? (TK.grille ? TK.grille(r.produits) : TK.rail(r.produits)) : `<p class="vide-etat">Aucune annonce pour l’instant. ${contact ? 'Les premières annonces arriveront avec les vendeurs du territoire.' : ''} <a href="#/recherche?univers=${esc(u.code)}">Préparer ma recherche avec les filtres</a></p>`}</section>
       ${fam.length ? `<section class="sect-s" aria-labelledby="hCat"><div class="sect-t"><h2 id="hCat">Catégories</h2><a href="#/recherche?univers=${esc(u.code)}">Tout voir (${r.total})</a></div>
         <div class="rayons-liste">${fam.map(x => { const sous = rs.filter(y => y.parent === x.code); return `<section class="rayon-bloc"><h2><a href="#/recherche?univers=${esc(u.code)}&rayon=${esc(x.code)}"><span aria-hidden="true">${esc(x.icone || '•')}</span> ${esc(x.nom)}</a></h2>
           ${sous.length ? `<div class="sous-r">${sous.map(y => `<a href="#/recherche?univers=${esc(u.code)}&rayon=${esc(y.code)}">${esc(y.nom)}</a>`).join('')}</div>` : ''}</section>`; }).join('')}</div></section>` : ''}
-      <section class="sect-s"><div class="sect-t"><h2>${r.total ? 'Dernières annonces' : 'Les annonces arrivent'}</h2>${r.total ? `<a href="#/recherche?univers=${esc(u.code)}">Tout voir (${r.total})</a>` : ''}</div>
-        ${r.produits.length ? TK.rail(r.produits) : `<p class="vide-etat">Aucune annonce pour l’instant. ${contact ? 'Les premières annonces arriveront avec les vendeurs du territoire.' : ''}</p>`}</section>
       <p class="petit"><a href="#/devenir-vendeur">Vendre dans cet univers</a></p></div>`);
   });
 
