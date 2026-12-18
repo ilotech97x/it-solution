@@ -245,6 +245,12 @@ body:not([data-page=accueil]) .pied,body:not([data-page=accueil]) .eco{display:n
 @media print{body{background:#fff!important;padding:0!important}.haut,.pied,.bas,.no-print,.toast{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* Accessibilité PWA (18/12) : cibles tactiles, texte mobile non tronqué */
+button,a.btn,.btn{min-height:44px}
+h1,h2,h3{overflow-wrap:break-word;text-wrap:balance}
+img{max-width:100%;height:auto}
+@media (max-width:400px){.bas a{font-size:11px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}}
+
 /* Tropik : boutique multi-vendeurs. Thème chaud et tropical mais pro (lagon profond, corail, sable), posé sur le design system commun (commun/ds.css).
    Contrastes : action #0A6B6A sur blanc 6,3:1 ; texte secondaire #566866 sur #FBF7F0 5,4:1 ; corail #B8431F sur blanc 5,3:1 (prix promo).
    Chaque état se lit par un mot, jamais par la couleur seule. */
