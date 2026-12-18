@@ -5,7 +5,7 @@
    Fichiers versionnés (?v=) : cache d'abord (l'adresse change avec le contenu). Autres fichiers : cache puis mise à jour en arrière-plan.
    Jamais les données (Supabase), ni les cartes, ni les vidéos. CACHE à monter à chaque publication. */
 const PREFIXE = 'tropik-';
-const CACHE = PREFIXE + 'v36';
+const CACHE = PREFIXE + 'v37';
 const PORTEE = new URL('./', self.registration.scope).pathname;
 const MAX = 220;   // nombre maximal de fichiers gardés
 const API = /\/(rest|auth|storage|functions|realtime)\/v1\//;   // données : jamais gardées, même si l'API est sur la même adresse (tests locaux)
@@ -16,13 +16,14 @@ const SECOURS = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><met
 
 const garder = (r, rep) => {
   if (!rep || rep.status !== 200 || rep.type === 'opaque') return Promise.resolve();
-  return caches.open(CACHE).then(c => c.put(r, rep).then(() => c.keys()).then(k => { if (k.length > MAX) return c.delete(k[0]); })).catch(() => {});
+  return caches.open(CACHE).then(c => c.put(r, rep).then(() => c.keys()).then(k => k.length > MAX ? Promise.all(k.slice(0, k.length - MAX).map(x => c.delete(x))) : null)).catch(() => {});
 };
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.add('./').catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith(PREFIXE) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(Promise.all([caches.keys().then(l => Promise.all(l.filter(k => k.startsWith(PREFIXE) && k !== CACHE).map(k => caches.delete(k)))), self.registration.navigationPreload ? self.registration.navigationPreload.enable().catch(() => {}) : null]).then(() => self.clients.claim()));
 });
 self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'version') { if (e.ports && e.ports[0]) e.ports[0].postMessage({ type: 'version', cache: CACHE }); return; }
   if (!e.data || e.data.type !== 'coquille' || !Array.isArray(e.data.urls)) return;
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(e.data.urls.slice(0, MAX).map(u => {
     const url = new URL(u, self.location.href);
@@ -32,7 +33,7 @@ self.addEventListener('message', e => {
 });
 const apres = (e, p) => { try { e.waitUntil(p); } catch (x) { /* l'événement est terminé : la copie se fait quand même */ } };
 const page = (e, r, u) => {
-  const reseau = fetch(r).then(rep => { if (rep.ok) apres(e, garder(r, rep.clone())); return rep; });
+  const reseau = Promise.resolve(e.preloadResponse).catch(() => null).then(pre => pre || fetch(r)).then(rep => { if (rep.ok) apres(e, garder(r, rep.clone())); return rep; });
   reseau.catch(() => {});
   const trop_long = new Promise((_, non) => setTimeout(non, 4000));
   const accueil = /\/(index\.html)?$/.test(u.pathname);
