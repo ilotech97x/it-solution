@@ -73,8 +73,10 @@
     + ['pmin', 'pmax', 'promo', 'dispo', 'crea', 'annee_min', 'annee_max', 'km_max', 'surface_min', 'chambres_min'].filter(k => p[k]).length;
 
   // ---------------------------------------------------------------- le contenu d'un panneau de filtre
+  const DEFAUTS = { public: Object.keys(PUBLICS), couleur: TK.COULEURS || [], taille: ['XS','S','M','L','XL','XXL'], pointure: ['36','37','38','39','40','41','42','43','44','45','46'], mode: ['vente','location','enchere'], etat: ['neuf','occasion'] };
   const coches = (k, liste, S) => {
     const sel = L(S.p, k);
+    if ((!liste || !liste.length) && DEFAUTS[k]) liste = DEFAUTS[k].map(v => ({ v, n: 0 }));
     if (!liste || !liste.length) return '<p class="muted f8-rien">Aucun choix possible avec les autres filtres.</p>';
     const coul = k === 'couleur';
     return `${(k === 'marque' || k === 'commune') && liste.length > 6 ? `<label class="f8-cherche"><span class="cache-visuel">Chercher dans la liste</span><input type="search" data-f8i="cherche" placeholder="${k === 'marque' ? 'Chercher une marque' : 'Chercher une commune'}" autocomplete="off"></label>` : ''}
@@ -84,12 +86,13 @@
   // catégories : les grandes catégories, et pour celles qu'on a cochées, leurs sous-catégories
   const categories = S => {
     const fa = S.r.facettes, sel = L(S.p, 'rayon'), sous = Object.fromEntries((fa.rayons || []).map(x => [x.v, x.n]));
-    const g = (fa.categories || []).filter(x => x.v);
+    let g = (fa.categories || []).filter(x => x.v);
+    if (!g.length) g = RS.filter(r => !r.parent).map(r => ({ v: r.code, n: 0 }));
     if (!g.length) return '<p class="muted f8-rien">Aucune catégorie avec les autres filtres.</p>';
     return `<div class="f8-liste" role="group" aria-label="Catégorie">${g.map(x => {
-      const enfants = RS.filter(r => r.parent === x.v && sous[r.code]);
+      const enfants = RS.filter(r => r.parent === x.v);
       return `<label class="f8-c"><input type="checkbox" data-f8c="rayon" value="${esc(x.v)}" ${sel.includes(x.v) ? 'checked' : ''}><span>${esc(nomRayon(RS, x.v) || x.v)}</span><i>${nb(x.n)}</i></label>
-        ${sel.includes(x.v) || enfants.some(e => sel.includes(e.code)) ? enfants.map(e => `<label class="f8-c f8-sous"><input type="checkbox" data-f8c="rayon" value="${esc(e.code)}" ${sel.includes(e.code) ? 'checked' : ''}><span>${esc(e.nom)}</span><i>${nb(sous[e.code])}</i></label>`).join('') : ''}`;
+        ${enfants.length ? enfants.map(e => `<label class="f8-c f8-sous"><input type="checkbox" data-f8c="rayon" value="${esc(e.code)}" ${sel.includes(e.code) ? 'checked' : ''}><span>${esc(e.nom)}</span><i>${nb(sous[e.code])}</i></label>`).join('') : ''}`;
     }).join('')}</div>`;
   };
   const prix = S => {
@@ -107,19 +110,17 @@
   // la liste des filtres proposés, selon ce que la base trouve (un filtre sans choix n'est pas montré)
   const proposes = (fa, p, contact) => {
     const a = [];
-    if ((fa.categories || []).filter(x => x.v).length > 1 || L(p, 'rayon').length) a.push('rayon');
-    if (!contact && (fa.publics || []).length) a.push('public');
+    a.push('rayon');
+    if (!contact) a.push('public');
     if ((fa.marques || []).length) a.push('marque');
-    if ((fa.pointures || []).length || L(p, 'pointure').length) a.push('pointure');
-    if ((fa.tailles || []).length || L(p, 'taille').length) a.push('taille');
-    if ((fa.couleurs || []).length || L(p, 'couleur').length) a.push('couleur');
+    if (!contact) a.push('pointure', 'taille', 'couleur');
     a.push('prix');
     for (const k of ['bien', 'carburant', 'boite']) if ((fa[LISTES[k][1]] || []).length || L(p, k).length) a.push(k);
     if (contact && fa.annees && fa.annees.max != null) a.push('annee');
     if (contact && fa.km && fa.km.max != null) a.push('km');
     if (contact && fa.surfaces && fa.surfaces.max != null) a.push('surface');
     if ((fa.etats || []).length) a.push('etat');
-    if ((fa.modes || []).length > 1 || L(p, 'mode').length) a.push('mode');
+    a.push('mode');
     if ((fa.types_vendeur || []).length) a.push('typev');
     if (!contact) a.push('livr');
     if ((fa.communes || []).length) a.push('commune');
@@ -197,8 +198,8 @@
     const sousNav = gcode ? rs.filter(x => x.parent === gcode) : [];
     const cnt = Object.fromEntries((fa.rayons || []).map(x => [x.v, x.n])), cntG = Object.fromEntries((fa.categories || []).map(x => [x.v, x.n]));
     let nav = '';
-    if (sousNav.length) nav = `<a class="r8-cat ${rays[0] === gcode ? 'on' : ''}" href="${hash8({ ...p, rayon: gcode })}">Tout</a>${sousNav.filter(x => cnt[x.code] || rays.includes(x.code)).map(x => `<a class="r8-cat ${rays.includes(x.code) ? 'on' : ''}" href="${hash8({ ...p, rayon: x.code })}">${esc(x.nom)} <i>${nb(cnt[x.code])}</i></a>`).join('')}`;
-    else if (!rays.length && (fams.length === 1 || contact)) { const gs = rs.filter(x => !x.parent && (contact ? x.univers === uni.code : x.famille === fams[0]) && cntG[x.code]); if (gs.length > 1) nav = gs.map(x => `<a class="r8-cat" href="${hash8({ ...p, rayon: x.code })}">${esc(x.nom)} <i>${nb(cntG[x.code])}</i></a>`).join(''); }
+    if (sousNav.length) nav = `<a class="r8-cat ${rays[0] === gcode ? 'on' : ''}" href="${hash8({ ...p, rayon: gcode })}">Tout</a>${sousNav.map(x => `<a class="r8-cat ${rays.includes(x.code) ? 'on' : ''}" href="${hash8({ ...p, rayon: x.code })}">${esc(x.nom)} <i>${nb(cnt[x.code])}</i></a>`).join('')}`;
+    else if (!rays.length && (fams.length === 1 || contact)) { const gs = rs.filter(x => !x.parent && (contact ? x.univers === uni.code : x.famille === fams[0])); if (gs.length) nav = gs.map(x => `<a class="r8-cat" href="${hash8({ ...p, rayon: x.code })}">${esc(x.nom)} <i>${nb(cntG[x.code])}</i></a>`).join(''); }
     const liste = proposes(fa, p, contact), n = nbActifs(p);
     const puces = `<button type="button" class="r8-p r8-tout ${n ? 'on' : ''}" data-f8="ouvrir" data-k="tout"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg>Filtres${n ? ` <b>${n}</b>` : ''}</button>`
       + liste.map(k => { const a = actifDe(k, p); return `<button type="button" class="r8-p ${a ? 'choisi' : ''}" data-f8="ouvrir" data-k="${k}" aria-haspopup="dialog">${esc(titreDe(k))}${a ? ' · ' + a : ''}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`; }).join('');
