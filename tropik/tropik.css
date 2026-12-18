@@ -745,11 +745,11 @@ body[data-page=recherche] .rech .champ{min-height:48px;font-size:16px}
 
 
 /* ============ lot 8 (17/12/2026) : refonte de la boutique — barre du bas, liste à filtres, panneaux, accueil boutique, Déposer ============ */
-/* barre du bas : « Déposer » au centre, en pastille pleine */
-.bas a[href="#/deposer"]{overflow:visible}
-.bas a[href="#/deposer"] span{width:44px;height:44px;margin-top:-14px;border-radius:50%;background:var(--action);color:#fff;box-shadow:0 6px 16px rgba(194,65,12,.35)}
-.bas a[href="#/deposer"] span svg{width:24px;height:24px;stroke-width:2.6}
-.bas a[href="#/deposer"].on{background:none}.bas a[href="#/deposer"].on span{background:var(--action-survol)}
+/* barre du bas : « Rechercher » au centre, en pastille pleine */
+.bas a[href="#/recherche"]{overflow:visible}
+.bas a[href="#/recherche"] span{width:44px;height:44px;margin-top:-14px;border-radius:50%;background:var(--action);color:#fff;box-shadow:0 6px 16px rgba(194,65,12,.35)}
+.bas a[href="#/recherche"] span svg{width:24px;height:24px;stroke-width:2.6}
+.bas a[href="#/recherche"].on{background:none}.bas a[href="#/recherche"].on span{background:var(--action-survol)}
 /* liste */
 .r8,.b8,.d8,.fa8{grid-template-columns:minmax(0,1fr)}.r8>*,.b8>*,.d8>*,.fa8>*{min-width:0}
 .r8{padding-top:0}
@@ -874,3 +874,7 @@ html,body{overflow-x:hidden;max-width:100%}
 
 /* 18/12 Tropik repensé : accès et filtres rapides visibles mobile/tablette */
 .puces-rapides{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.puces-rapides a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);font-weight:700;text-decoration:none}.puces-rapides a.on{background:var(--lagon);border-color:var(--lagon);color:#fff}.puces-rapides a:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}
+
+/* 18/12 navigation Erwan : Rechercher au centre, Profil à droite, tablette lisible */
+.bas a[href="#/recherche"]{font-weight:800}
+@media (min-width:768px) and (max-width:1023px){.bas a{font-size:13px;min-height:60px}.bas a span svg{width:26px;height:26px}}
