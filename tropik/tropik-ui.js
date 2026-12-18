@@ -9,7 +9,7 @@
   // ---------------------------------------------------------------- menu du haut (ordinateur) et rayons
   // 17/12 (lot 8) : même logique que la barre du bas (Boutique, Auto, Immo, Déposer) + Enchères et Location ; Atelier, Roue et Fidélité passent dans « Mon compte »
   // (connecté, l'ancien menu de 9 liens poussait la cloche hors de l'écran à 1366 px)
-  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?q=v%C3%AAtements&univers=boutique', 'Vêtements'], ['#/recherche?q=mobilier', 'Mobilier'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immo'], ['#/recherche', 'Rechercher'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], ...(moi ? [['#/compte', 'Profil']] : [])];   // Déposer : dans le Profil, espace créateur   // « Connexion » et « Commencer » sont ajoutés par base.js : pas de doublon
+  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?q=v%C3%AAtements&univers=boutique', 'Vêtements'], ['#/recherche?q=mobilier', 'Mobilier'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immobilier'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')]];   // Un seul Profil : barre du bas. Recherche : barre du haut. Déposer : Profil > espace créateur.
   // rien d'autre que les rayons ici : enchères, location, roue et atelier sont déjà dans le menu du haut (pas de doublon)
   let rayonsCache = null, chipKey = null;
   APP.apresNav = async () => {
