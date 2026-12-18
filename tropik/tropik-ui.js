@@ -9,7 +9,7 @@
   // ---------------------------------------------------------------- menu du haut (ordinateur) et rayons
   // 17/12 (lot 8) : même logique que la barre du bas (Boutique, Auto, Immo, Déposer) + Enchères et Location ; Atelier, Roue et Fidélité passent dans « Mon compte »
   // (connecté, l'ancien menu de 9 liens poussait la cloche hors de l'écran à 1366 px)
-  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?q=v%C3%AAtements&univers=boutique', 'Vêtements'], ['#/recherche?q=mobilier', 'Mobilier'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immobilier'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')]];   // Un seul Profil : barre du bas. Recherche : barre du haut. Déposer : Profil > espace créateur.
+  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?q=v%C3%AAtements&univers=boutique', 'Vêtements'], ['#/recherche?q=mobilier', 'Mobilier'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immobilier'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')]];   // Profil uniquement en haut. Recherche uniquement en haut. Déposer : Profil haut > espace créateur.
   // rien d'autre que les rayons ici : enchères, location, roue et atelier sont déjà dans le menu du haut (pas de doublon)
   let rayonsCache = null, chipKey = null;
   APP.apresNav = async () => {
@@ -127,22 +127,14 @@
     r && r.addEventListener('input', () => montre(Number(r.value)));
   };
 
-  // 18/12 refonte accueil : grandes entrées univers + jeux/fidélité, visibles mobile/tablette
+  // 18/12 Marketplace : grosses catégories compactes, annonces dès le premier écran (pas de tuiles géantes ni héros avant les produits)
   const universAccueil = () => {
     if (document.getElementById('universAccueil')) return;
     const app = document.getElementById('app'); if (!app) return;
-    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'univers-accueil'; 
-    sec.innerHTML = `<div class="univers-tete"><div><h2>Que cherchez-vous aujourd’hui ?</h2><p>Boutique, seconde main, auto et immobilier aux Antilles, avec des filtres simples et des vendeurs identifiés.</p></div></div><div class="univers-grille">
-      <a data-tone="orange" href="#/u/boutique"><span aria-hidden="true">🛍️</span><b>Boutique</b><small>Mode, maison, loisirs</small></a>
-      <a data-tone="rose" href="#/recherche?q=v%C3%AAtements&univers=boutique"><span aria-hidden="true">👕</span><b>Vêtements</b><small>Genre, taille, couleur, pointure</small></a>
-      <a data-tone="soleil" href="#/recherche?q=mobilier"><span aria-hidden="true">🛋️</span><b>Mobilier</b><small>Meubles et maison</small></a>
-      <a data-tone="vert" href="#/recherche?univers=occasion"><span aria-hidden="true">♻️</span><b>Seconde main</b><small>Bonnes affaires près de chez vous</small></a>
-      <a data-tone="lagon" href="#/u/automobile"><span aria-hidden="true">🚗</span><b>Auto</b><small>Année, kilomètres, carburant</small></a>
-      <a data-tone="violet" href="#/u/immobilier"><span aria-hidden="true">🏠</span><b>Immobilier</b><small>Surface, chambres, commune</small></a>
-      <a data-tone="soleil" href="#/recherche?promo=1"><span aria-hidden="true">🏷️</span><b>Promotions</b><small>Prix barrés honnêtes</small></a>
-      <a data-tone="lagon" href="#/compte"><span aria-hidden="true">🎡</span><b>Roue et fidélité</b><small>Roue du jour, points, avantages</small></a></div>
-      <div class="confiance" aria-label="Avantages Tropik"><span>✓ Vendeurs identifiés</span><span>✓ Paiement à la remise</span><span>✓ Filtres genre, taille, couleur</span><span>✓ Profil &gt; Espace créateur pour vendre</span></div>`;
-    app.prepend(sec);
+    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'mp-cats'; sec.setAttribute('aria-label','Catégories');
+    const cats = [['Tout','#/recherche','▦'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏠'],['Vêtements','#/recherche?q=v%C3%AAtements&univers=boutique','👕'],['Mobilier','#/recherche?q=mobilier','🛋️'],['Seconde main','#/recherche?univers=occasion','♻️'],['Boutique','#/u/boutique','🛍️'],['Promotions','#/recherche?promo=1','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere','🔨'],['Roue','#/roue','🎡'],['Toutes les catégories','#/rayons','☰']];
+    sec.innerHTML = `<div class="mp-cats-t"><h2>Catégories</h2><span>Martinique et Antilles · vendeurs identifiés · paiement à la remise</span></div><nav class="mp-cats-g">${cats.map(([t,h,i])=>`<a href="${h}"><span aria-hidden="true">${i}</span><b>${t}</b></a>`).join('')}</nav>`;
+    const wrap = app.querySelector('.accueil-t') || app; wrap.prepend(sec);
   };
   TK.apresVue = nom => { if (nom === 'accueil') universAccueil(); reveler(); tic(); if (nom === 'accueil') hero(); if (g() && !reduit()) { const c = document.querySelectorAll('.prod-g .prod-c:not(.vu)'); if (c.length) { c.forEach(x => x.classList.add('vu')); g().from(c, { y: 20, opacity: 0, duration: .55, stagger: .04, ease: 'power2.out', clearProps: 'all' }); } } };
   document.addEventListener('click', e => { const c = e.target.closest('.coeur'); if (c) TK.bump && setTimeout(() => TK.bump('.coeur[aria-pressed=true]'), 0); });
