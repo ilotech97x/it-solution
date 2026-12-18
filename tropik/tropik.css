@@ -745,11 +745,7 @@ body[data-page=recherche] .rech .champ{min-height:48px;font-size:16px}
 
 
 /* ============ lot 8 (17/12/2026) : refonte de la boutique — barre du bas, liste à filtres, panneaux, accueil boutique, Déposer ============ */
-/* barre du bas : « Rechercher » au centre, en pastille pleine */
-.bas a[href="#/recherche"]{overflow:visible}
-.bas a[href="#/recherche"] span{width:44px;height:44px;margin-top:-14px;border-radius:50%;background:var(--action);color:#fff;box-shadow:0 6px 16px rgba(194,65,12,.35)}
-.bas a[href="#/recherche"] span svg{width:24px;height:24px;stroke-width:2.6}
-.bas a[href="#/recherche"].on{background:none}.bas a[href="#/recherche"].on span{background:var(--action-survol)}
+/* barre du bas : Accueil Boutique Auto Immobilier Profil, recherche en haut */
 /* liste */
 .r8,.b8,.d8,.fa8{grid-template-columns:minmax(0,1fr)}.r8>*,.b8>*,.d8>*,.fa8>*{min-width:0}
 .r8{padding-top:0}
@@ -875,8 +871,7 @@ html,body{overflow-x:hidden;max-width:100%}
 /* 18/12 Tropik repensé : accès et filtres rapides visibles mobile/tablette */
 .puces-rapides{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.puces-rapides a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);font-weight:700;text-decoration:none}.puces-rapides a.on{background:var(--lagon);border-color:var(--lagon);color:#fff}.puces-rapides a:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}
 
-/* 18/12 navigation Erwan : Rechercher au centre, Profil à droite, tablette lisible */
-.bas a[href="#/recherche"]{font-weight:800}
+/* 18/12 navigation Erwan corrigée : aucun doublon, Immobilier remis */
 @media (min-width:768px) and (max-width:1023px){.bas a{font-size:13px;min-height:60px}.bas a span svg{width:26px;height:26px}}
 
 /* 18/12 audit UX/UI complet Tropik : plus stylée, belle, fonctionnelle */
@@ -890,8 +885,6 @@ html{scroll-behavior:smooth}body{background:radial-gradient(900px 420px at 85% -
 .rayons-h{scrollbar-width:none}.rayons-h a{border-radius:999px;font-weight:800}
 .bas{background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 -12px 34px rgba(58,20,8,.12)}
 .bas a{border-radius:16px;transition:transform .18s,background .18s,color .18s}.bas a:active{transform:scale(.96)}
-.bas a[href="#/recherche"]{background:linear-gradient(135deg,var(--action),var(--marque));color:#fff!important;box-shadow:0 10px 24px rgba(194,65,12,.35);margin:-14px 4px 0;min-height:64px}
-.bas a[href="#/recherche"] span svg{width:27px;height:27px}
 .univers-accueil{padding:22px 16px 8px!important;max-width:1200px!important;margin:0 auto!important}
 .univers-tete{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}.univers-tete h2{font-size:clamp(24px,4vw,38px);letter-spacing:-.03em;margin:0}.univers-tete p{margin:4px 0 0;color:var(--texte-2);max-width:560px}
 .univers-grille{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
@@ -909,6 +902,9 @@ html{scroll-behavior:smooth}body{background:radial-gradient(900px 420px at 85% -
 .carte,.panneau,.rayon-bloc{border-radius:22px}.hero-t{border-radius:28px;padding:30px 24px;box-shadow:var(--ombre-2)}
 .wa-flottant{bottom:96px!important;padding:13px 18px!important;box-shadow:0 14px 34px rgba(37,211,102,.35)!important}
 @media(min-width:700px){.univers-grille{grid-template-columns:repeat(4,minmax(0,1fr))!important}.prod-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1024px){.univers-grille{grid-template-columns:repeat(4,minmax(0,1fr))!important}.prod-g{grid-template-columns:repeat(4,minmax(0,1fr))}.bas a[href="#/recherche"]{margin:6px 0;min-height:52px}.wa-flottant{bottom:24px!important}}
+@media(min-width:1024px){.univers-grille{grid-template-columns:repeat(4,minmax(0,1fr))!important}.prod-g{grid-template-columns:repeat(4,minmax(0,1fr))}.wa-flottant{bottom:24px!important}}
 @media(max-width:430px){.univers-grille a{min-height:122px;padding:15px!important}.univers-tete{display:block}.wa-flottant{right:12px!important;padding:11px 14px!important}}
 @media(prefers-reduced-motion:reduce){.univers-grille a,.prod-c,.bas a{transition:none}}
+
+/* 18/12 correction : barre bas égale, aucun bouton central */
+.bas a{flex:1}.bas a span{width:auto;height:auto;margin:0;background:none;box-shadow:none}
