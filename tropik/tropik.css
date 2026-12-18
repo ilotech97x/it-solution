@@ -853,3 +853,21 @@ body.f8-ouvert{overflow:hidden}
 /* 17/12 (lot 8) : accueil de la boutique = sa propre recherche et ses familles ; pas de 2e champ ni de rangée de rayons dans l'en-tête */
 body:has(.b8) .haut .rch-t,body:has(.b8) .rayons-h,body:has(.d8) .rayons-h{display:none}
 @media (max-width:1023px){body:has(.b8) .haut .t-panier{margin-left:auto}}
+
+/* 18/12 mobile/tablette : navigation claire, filtres utilisables au doigt */
+html,body{overflow-x:hidden;max-width:100%}
+.filtres .f-liste label{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px}
+.filtres .f-liste input{width:22px;height:22px;flex:none}
+.btn-filtres{min-height:48px;font-weight:800}
+.rayons-h a{min-height:44px;display:inline-flex;align-items:center}
+.bas a{min-height:56px}
+@media (min-width:768px) and (max-width:1023px){
+ .prod-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .filtres{left:auto;width:min(480px,92vw);border-radius:26px 0 0 26px;inset:0 0 0 auto;max-height:100dvh}
+ .haut .wrap{gap:10px}
+}
+@media (max-width:767px){
+ .prod-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .tri-l{flex-wrap:wrap}
+ .filtres-btn .btn-filtres{flex:1}
+}
