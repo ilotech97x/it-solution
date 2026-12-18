@@ -245,6 +245,12 @@ body:not([data-page=accueil]) .pied,body:not([data-page=accueil]) .eco{display:n
 @media print{body{background:#fff!important;padding:0!important}.haut,.pied,.bas,.no-print,.toast{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* Accessibilité PWA (18/12) : cibles tactiles, texte mobile non tronqué */
+button,a.btn,.btn{min-height:44px}
+h1,h2,h3{overflow-wrap:break-word;text-wrap:balance}
+img{max-width:100%;height:auto}
+@media (max-width:400px){.bas a{font-size:11px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}}
+
 /* Espace client IloTech Studio : violet de la marque Studio, clair et rassurant, téléphone d'abord (390 px). Posé sur le design system commun (commun/ds.css).
    Contrastes : action #7E22CE sur blanc 7,1:1 ; texte secondaire #5B4F70 sur #FAF8FD 7,3:1 ; orangé #8A4B00 sur #FFF1D6 6,2:1.
    Chaque état se lit par un mot, jamais par la couleur seule. */
