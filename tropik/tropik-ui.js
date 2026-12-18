@@ -126,7 +126,23 @@
     el.addEventListener('dblclick', () => { zoom = !zoom; el.style.backgroundSize = zoom ? '230%' : 'contain'; });
     r && r.addEventListener('input', () => montre(Number(r.value)));
   };
-  TK.apresVue = nom => { reveler(); tic(); if (nom === 'accueil') hero(); if (g() && !reduit()) { const c = document.querySelectorAll('.prod-g .prod-c:not(.vu)'); if (c.length) { c.forEach(x => x.classList.add('vu')); g().from(c, { y: 20, opacity: 0, duration: .55, stagger: .04, ease: 'power2.out', clearProps: 'all' }); } } };
+
+  // 18/12 refonte accueil : grandes entrées univers + jeux/fidélité, visibles mobile/tablette
+  const universAccueil = () => {
+    if (document.getElementById('universAccueil')) return;
+    const app = document.getElementById('app'); if (!app) return;
+    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'univers-accueil';
+    sec.innerHTML = `<h2>Choisissez votre univers</h2><div class="univers-grille">
+      <a href="#/u/boutique"><span>🛍️</span><b>Boutique</b><small>Mode, maison, loisirs</small></a>
+      <a href="#/recherche?univers=occasion"><span>♻️</span><b>Seconde main</b><small>Bonnes affaires près de chez vous</small></a>
+      <a href="#/u/automobile"><span>🚗</span><b>Auto</b><small>Filtres année, km, carburant</small></a>
+      <a href="#/u/immobilier"><span>🏠</span><b>Immobilier</b><small>Surface, chambres, commune</small></a>
+      <a href="#/recherche?promo=1"><span>🏷️</span><b>Promotions</b><small>Prix barrés honnêtes</small></a>
+      <a href="#/compte"><span>🎡</span><b>Roue et fidélité</b><small>Roue du jour, points, avantages</small></a></div>
+      <p class="univers-note">Paiement à la remise, vendeurs identifiés, filtres genre, taille et couleur dans la Boutique.</p>`;
+    app.prepend(sec);
+  };
+  TK.apresVue = nom => { if (nom === 'accueil') universAccueil(); reveler(); tic(); if (nom === 'accueil') hero(); if (g() && !reduit()) { const c = document.querySelectorAll('.prod-g .prod-c:not(.vu)'); if (c.length) { c.forEach(x => x.classList.add('vu')); g().from(c, { y: 20, opacity: 0, duration: .55, stagger: .04, ease: 'power2.out', clearProps: 'all' }); } } };
   document.addEventListener('click', e => { const c = e.target.closest('.coeur'); if (c) TK.bump && setTimeout(() => TK.bump('.coeur[aria-pressed=true]'), 0); });
 
   demarrer();
