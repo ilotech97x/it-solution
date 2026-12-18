@@ -9,11 +9,9 @@ const APP = {
   texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
-  // 18/12 (Erwan) : Accueil · Boutique · Rechercher (au centre) · Auto · Profil. Poster ne prend plus le centre :
-  // Déposer vit dans le Profil, espace créateur, comme sur Instagram. Immobilier, Mobilier et Vêtements sont en
-  // accès accueil + menu du haut + rail ordinateur ; panier reste dans l'en-tête.
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/recherche', APP.icones().loupe, 'Rechercher'],
-    ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/compte', APP.icones().compte, 'Profil']],
+  // 18/12 (Erwan) : Accueil · Boutique · Auto · Immobilier · Profil (un seul). Recherche en haut, comme Leboncoin/Vinted/Airbnb. Poster :
+  // Déposer vit dans le Profil, espace créateur, comme sur Instagram. Mobilier et Vêtements en accès accueil + menu du haut ; panier en en-tête, aucun doublon Profil.
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/compte', APP.icones().compte, 'Profil']],
   menuRail: () => [['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/recherche?q=mobilier', APP.icones().rayons, 'Mobilier'],
     ['#/recherche?q=v%C3%AAtements&univers=boutique', APP.icones().mode, 'Vêtements']],
   ongletDe: h => {
@@ -23,7 +21,7 @@ const APP = {
     if (p === '#/fait-aux-antilles') return '#/u/boutique';
     const m = p.match(/^#\/u\/([a-z]+)/);
     if (m) return m[1] === 'automobile' || m[1] === 'immobilier' ? '#/u/' + m[1] : m[1] === 'services' ? '#/' : '#/u/boutique';
-    if (p === '#/recherche') { const w = new URLSearchParams(q).get('univers'); return w === 'automobile' ? '#/u/automobile' : '#/recherche'; }
+    if (p === '#/recherche') { const w = new URLSearchParams(q).get('univers'); return w === 'automobile' ? '#/u/automobile' : w === 'immobilier' ? '#/u/immobilier' : '#/'; }
     return null;   // les autres pages n'allument aucun onglet
   },
   parent: h => /^#\/commande\//.test(h) ? '#/commandes' : /^#\/facture\//.test(h) ? h.replace('#/facture/', '#/commande/') : /^#\/import-produits/.test(h) ? '#/vendeur' : /^#\/mes-donnees/.test(h) ? '#/compte' : /^#\/vendeur\/.+/.test(h) ? '#/vendeur' : '#/'
