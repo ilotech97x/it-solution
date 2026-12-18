@@ -9,9 +9,8 @@ const APP = {
   texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
-  // 18/12 (Erwan) : Accueil · Boutique · Auto · Immobilier · Profil (un seul). Recherche en haut, comme Leboncoin/Vinted/Airbnb. Poster :
-  // Déposer vit dans le Profil, espace créateur, comme sur Instagram. Mobilier et Vêtements en accès accueil + menu du haut ; panier en en-tête, aucun doublon Profil.
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/compte', APP.icones().compte, 'Profil']],
+  // 18/12 (Erwan, Marketplace) : bas = Accueil · Boutique · Auto · Immobilier · Catégories. Profil uniquement en haut (aucun doublon), recherche uniquement en haut, vendre via Profil haut > Espace créateur.
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/rayons', APP.icones().rayons || APP.icones().mode, 'Catégories']],
   menuRail: () => [['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/recherche?q=mobilier', APP.icones().rayons, 'Mobilier'],
     ['#/recherche?q=v%C3%AAtements&univers=boutique', APP.icones().mode, 'Vêtements']],
   ongletDe: h => {
