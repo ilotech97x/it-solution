@@ -9,7 +9,7 @@
   // ---------------------------------------------------------------- menu du haut (ordinateur) et rayons
   // 17/12 (lot 8) : même logique que la barre du bas (Boutique, Auto, Immo, Déposer) + Enchères et Location ; Atelier, Roue et Fidélité passent dans « Mon compte »
   // (connecté, l'ancien menu de 9 liens poussait la cloche hors de l'écran à 1366 px)
-  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?mode=enchere&tri=fin_proche', 'Enchères'], ['#/recherche?mode=location', 'Location'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immo'], ['#/deposer', '+ Déposer'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], ...(moi ? [['#/compte', 'Mon compte']] : [])];   // « Connexion » et « Commencer » sont ajoutés par base.js : pas de doublon
+  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?q=v%C3%AAtements&univers=boutique', 'Vêtements'], ['#/recherche?q=mobilier', 'Mobilier'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immo'], ['#/recherche', 'Rechercher'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], ...(moi ? [['#/compte', 'Profil']] : [])];   // Déposer : dans le Profil, espace créateur   // « Connexion » et « Commencer » sont ajoutés par base.js : pas de doublon
   // rien d'autre que les rayons ici : enchères, location, roue et atelier sont déjà dans le menu du haut (pas de doublon)
   let rayonsCache = null, chipKey = null;
   APP.apresNav = async () => {
@@ -134,6 +134,8 @@
     const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'univers-accueil'; sec.style.cssText='padding:16px;max-width:1100px;margin:0 auto';
     sec.innerHTML = `<h2>Choisissez votre univers</h2><div class="univers-grille" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
       <a href="#/u/boutique"><span>🛍️</span><b>Boutique</b><small>Mode, maison, loisirs</small></a>
+      <a href="#/recherche?q=v%C3%AAtements&univers=boutique"><span>👕</span><b>Vêtements</b><small>Genre, taille, couleur</small></a>
+      <a href="#/recherche?q=mobilier"><span>🛋️</span><b>Mobilier</b><small>Meubles et maison</small></a>
       <a href="#/recherche?univers=occasion"><span>♻️</span><b>Seconde main</b><small>Bonnes affaires près de chez vous</small></a>
       <a href="#/u/automobile"><span>🚗</span><b>Auto</b><small>Filtres année, km, carburant</small></a>
       <a href="#/u/immobilier"><span>🏠</span><b>Immobilier</b><small>Surface, chambres, commune</small></a>
