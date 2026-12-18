@@ -19,6 +19,7 @@
   const badges = p => {
     const b = [];
     if (p.sponsorise) b.push('<span class="bdg spon">Sponsorisé</span>');
+    if (p.createur) b.push(`<span class="bdg crea">${p.origine === 'artisanal' ? 'Fait main aux Antilles' : p.origine === 'fabrique' ? 'Fabriqué aux Antilles' : p.origine === 'concu' ? 'Conçu aux Antilles' : 'Créateur local'}</span>`);
     if (p.mode === 'enchere') b.push('<span class="bdg enc">Enchère</span>');
     if (p.mode === 'location') b.push('<span class="bdg loc">Location</span>');
     if (p.barre) b.push(`<span class="bdg promo">−${p.reduction} %</span>`);

@@ -9,15 +9,18 @@ const APP = {
   texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
-  // 15/12 : la barre du bas mène aux univers (Mode, Seconde main, Automobile, Immobilier) ; panier et profil passent dans l'en-tête
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'],
-    ['#/u/immobilier', APP.icones().immo, 'Immo'], ['#/recherche?mode=enchere&tri=fin_proche', APP.icones().enchere, 'Enchères']],
+  // 17/12 (lot 8) : Accueil · Boutique · Déposer (au centre, mis en avant) · Auto · Immo. L'occasion n'est plus un univers à part :
+  // c'est le filtre « État » partout ; enchères et location ont leurs espaces (accueil, boutique) ; panier et profil restent dans l'en-tête.
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/deposer', APP.icones().deposer, 'Déposer'],
+    ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immo']],
   ongletDe: h => {
     const [p, q = ''] = (h || '#/').split('?');
     if (p === '#/' || p === '') return '#/';
+    if (p === '#/deposer' || p === '#/createur') return '#/deposer';
+    if (p === '#/fait-aux-antilles') return '#/u/boutique';
     const m = p.match(/^#\/u\/([a-z]+)/);
-    if (m) return m[1] === 'services' ? '#/' : '#/u/' + m[1];
-    if (p === '#/recherche') { const u = new URLSearchParams(q); if (u.get('mode') === 'enchere') return '#/recherche'; const w = u.get('univers'); if (w && w !== 'services') return '#/u/' + w; }
+    if (m) return m[1] === 'automobile' || m[1] === 'immobilier' ? '#/u/' + m[1] : m[1] === 'services' ? '#/' : '#/u/boutique';
+    if (p === '#/recherche') { const w = new URLSearchParams(q).get('univers'); return w === 'automobile' || w === 'immobilier' ? '#/u/' + w : '#/u/boutique'; }
     return null;   // les autres pages n'allument aucun onglet
   },
   parent: h => /^#\/commande\//.test(h) ? '#/commandes' : /^#\/facture\//.test(h) ? h.replace('#/facture/', '#/commande/') : /^#\/import-produits/.test(h) ? '#/vendeur' : /^#\/mes-donnees/.test(h) ? '#/compte' : /^#\/vendeur\/.+/.test(h) ? '#/vendeur' : '#/'
@@ -33,7 +36,8 @@ const APP = {
     seconde: svg('M3 12a9 9 0 0 1 15.5-6.4L21 8M21 4v4h-4M21 12a9 9 0 0 1-15.5 6.4L3 16M3 20v-4h4'),
     auto: svg('M4 15v-3l2-5h12l2 5v3M4 15h16M6.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M14.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M4 12h16'),
     immo: svg('M4 21V8l8-5 8 5v13M4 21h16M9 21v-5h6v5M9 12h.01M15 12h.01'),
-    enchere: svg('M14 4l6 6M10.5 7.5l6 6M14.5 3.5l6 6-2.5 2.5-6-6zM4 20l6.5-6.5 3 3L7 23z')
+    enchere: svg('M14 4l6 6M10.5 7.5l6 6M14.5 3.5l6 6-2.5 2.5-6-6zM4 20l6.5-6.5 3 3L7 23z'),
+    deposer: svg('M12 5v14M5 12h14')
   };
   APP.icones = () => IC;
 
@@ -191,7 +195,7 @@ const APP = {
     const [vend, mod] = await Promise.all([q(sb.from('tk_vendeurs').select('id, statut, nom').eq('id', moi.id).maybeSingle()).catch(() => null), rpc('tk_moderation_file').then(() => true, () => false)]);
     vue(`<div class="wrap tk"><h1>Bonjour ${esc((profil && profil.prenom) || '')}</h1><div class="menu-v"><a href="#/commandes">📦 Mes commandes<small>Suivi et avis</small></a><a href="#/favoris">♥ Mes favoris<small>Produits gardés</small></a>
       <a href="#/${vend && vend.statut === 'valide' ? 'vendeur' : 'devenir-vendeur'}">🏪 ${vend ? 'Mon espace vendeur' : 'Vendre sur Tropik'}<small>${vend ? esc(vend.nom) : 'Ouvrir une boutique'}</small></a><a href="#/notifs">🔔 Notifications<small>${nbNotifs ? pluriel(nbNotifs, 'nouvelle', 'nouvelles') : 'Aucune nouvelle'}</small></a>
-      ${mod ? '<a href="#/moderation">🛡️ Modération<small>Signalements</small></a>' : ''}<a href="#/aide">ℹ️ Vos droits<small>Classement, commission, retours</small></a></div>
+      ${mod ? '<a href="#/moderation">🛡️ Modération<small>Signalements</small></a><a href="#/createurs-file">🌴 Créateurs à vérifier<small>Badge Fait aux Antilles</small></a>' : ''}<a href="#/aide">ℹ️ Vos droits<small>Classement, commission, retours</small></a></div>
       <p><a class="btn btn-sec" href="#/deconnexion">Se déconnecter</a></p></div>`);
   });
 

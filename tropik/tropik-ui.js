@@ -7,7 +7,9 @@
   const g = () => window.gsap;
 
   // ---------------------------------------------------------------- menu du haut (ordinateur) et rayons
-  APP.menu = () => [['#/', 'Accueil'], ['#/recherche?mode=enchere&tri=fin_proche', 'Enchères'], ['#/recherche?mode=location', 'Location'], ['#/atelier', 'Atelier'], ['#/roue', '🎡 Roue'], ['#/fidelite', 'Fidélité'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], ...(moi ? [['#/compte', 'Mon compte']] : [])];   // « Connexion » et « Commencer » sont ajoutés par base.js : pas de doublon
+  // 17/12 (lot 8) : même logique que la barre du bas (Boutique, Auto, Immo, Déposer) + Enchères et Location ; Atelier, Roue et Fidélité passent dans « Mon compte »
+  // (connecté, l'ancien menu de 9 liens poussait la cloche hors de l'écran à 1366 px)
+  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?mode=enchere&tri=fin_proche', 'Enchères'], ['#/recherche?mode=location', 'Location'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immo'], ['#/deposer', '+ Déposer'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')], ...(moi ? [['#/compte', 'Mon compte']] : [])];   // « Connexion » et « Commencer » sont ajoutés par base.js : pas de doublon
   // rien d'autre que les rayons ici : enchères, location, roue et atelier sont déjà dans le menu du haut (pas de doublon)
   let rayonsCache = null, chipKey = null;
   APP.apresNav = async () => {

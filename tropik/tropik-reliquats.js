@@ -155,15 +155,18 @@
     }
     racine.querySelectorAll && racine.querySelectorAll('[placeholder],[aria-label]').forEach(el => ['placeholder', 'aria-label'].forEach(a => { const t = el.getAttribute(a); if (t && dico[t]) el.setAttribute(a, dico[t]); }));
   };
+  let rappelIci = false;   // 17/12 : le rappel est « vu » quand on quitte l'accueil ou qu'on le ferme, pas dès qu'il est posé (l'accueil peut se redessiner juste après)
+  const rappelVu = () => { rappelIci = false; try { sessionStorage.setItem('tropik-rappel', '1'); } catch (e) { /* rien */ } };
   const poser = () => {
     const h = location.hash || '#/', app = $('#app'); if (!app) return;
+    if (rappelIci && h !== '#/' && h !== '#') rappelVu();
     // panier laissé depuis plus d'une heure : rappel sur l'accueil, une fois par visite
     if ((h === '#/' || h === '#') && !app.querySelector('.rappel-panier')) {
       let n = 0, t = 0; try { n = JSON.parse(localStorage.getItem('tropik-panier') || '[]').reduce((s, l) => s + (Number(l.q) || 0), 0); t = Number(localStorage.getItem('tropik-panier-t') || 0); } catch (e) { /* rien */ }
       let vu = false; try { vu = sessionStorage.getItem('tropik-rappel') === '1'; } catch (e) { /* rien */ }
       if (n > 0 && t && Date.now() - t > 36e5 && !vu) {
         app.insertAdjacentHTML('afterbegin', `<div class="rappel-panier" role="status"><span>🛒 Vous avez laissé <b>${n} article${n > 1 ? 's' : ''}</b> dans votre panier.</span><a class="btn btn-p btn-s" href="#/panier">Voir mon panier</a><button type="button" class="btn-x" aria-label="Fermer" data-x="rappel">×</button></div>`);
-        try { sessionStorage.setItem('tropik-rappel', '1'); } catch (e) { /* rien */ }
+        rappelIci = true;
       }
     }
     // langue : choix sur la page du compte
@@ -180,7 +183,7 @@
   document.addEventListener('click', e => {
     const l = e.target.closest('[data-langue]');
     if (l) { try { localStorage.setItem('tropik-langue', l.dataset.langue); } catch (x) { /* rien */ } location.reload(); return; }
-    if (e.target.closest('[data-x=rappel]')) { const r = e.target.closest('.rappel-panier'); if (r) r.remove(); return; }
+    if (e.target.closest('[data-x=rappel]')) { const r = e.target.closest('.rappel-panier'); if (r) r.remove(); rappelVu(); return; }
     if (e.target.closest('#btnGoogle')) sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
   });
   window.addEventListener('DOMContentLoaded', () => {

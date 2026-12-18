@@ -45,7 +45,8 @@
 
   // tuiles des univers, en haut de l'accueil (rien tant que la base n'a pas les univers)
   TK.blocUnivers = async () => {
-    const l = await TK.univers();
+    // 17/12 (lot 8) : l'occasion n'est plus un univers à part, c'est le filtre « État » de chaque univers
+    const l = (await TK.univers()).filter(z => z.code !== 'occasion');
     if (!l.length) return '';
     return `<section class="sect-s" aria-labelledby="hU"><div class="sect-t"><h2 id="hU">Les univers</h2></div>
       <div class="univers-g">${l.map(u => `<a class="univers-c" href="#/u/${esc(u.code)}">
