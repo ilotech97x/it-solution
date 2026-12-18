@@ -871,3 +871,6 @@ html,body{overflow-x:hidden;max-width:100%}
  .tri-l{flex-wrap:wrap}
  .filtres-btn .btn-filtres{flex:1}
 }
+
+/* 18/12 Tropik repensé : accès et filtres rapides visibles mobile/tablette */
+.puces-rapides{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.puces-rapides a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--ligne);background:var(--surface);color:var(--encre);font-weight:700;text-decoration:none}.puces-rapides a.on{background:var(--lagon);border-color:var(--lagon);color:#fff}.puces-rapides a:focus-visible{outline:3px solid var(--lagon);outline-offset:2px}
