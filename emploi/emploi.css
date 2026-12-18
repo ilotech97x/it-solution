@@ -245,6 +245,12 @@ body:not([data-page=accueil]) .pied,body:not([data-page=accueil]) .eco{display:n
 @media print{body{background:#fff!important;padding:0!important}.haut,.pied,.bas,.no-print,.toast{display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* Accessibilité PWA (18/12) : cibles tactiles, texte mobile non tronqué */
+button,a.btn,.btn{min-height:44px}
+h1,h2,h3{overflow-wrap:break-word;text-wrap:balance}
+img{max-width:100%;height:auto}
+@media (max-width:400px){.bas a{font-size:11px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}}
+
 /* Travay : offres d'emploi. Thème vert d'eau posé sur le design system commun (commun/ds.css).
    Contrastes : action #0B5F59 sur blanc 7,6:1 ; texte secondaire #44605F sur #F4FAF9 6,4:1 ; or #7A5200 sur #FFF1D0 6,0:1.
    Chaque état se lit par un mot, jamais par la couleur seule. */
