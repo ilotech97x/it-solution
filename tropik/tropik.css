@@ -940,3 +940,23 @@ body{background:#fff!important;color:#191919}
 .mp-cats-g a em{font-style:normal;font-size:10px;font-weight:800;color:#7a5200;background:#ffe08a;border-radius:999px;padding:2px 7px;line-height:1.2}
 
 /* 18/12 catégories complètes */.uni-modes{margin:10px 0}.uni-modes .r8-cat{font-weight:700}.mp-cats-g{grid-template-columns:repeat(4,1fr)}@media(min-width:760px){.mp-cats-g{grid-template-columns:repeat(7,1fr)}}@media(min-width:1100px){.mp-cats-g{grid-template-columns:repeat(13,1fr)}}
+
+/* 18/12 pages liste : Tout / Achat-Vente / Location / Enchères (multi-sélection), filtres par univers, cibles 44 px */
+.m8{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:10px 0 0;padding:2px 1px}.m8::-webkit-scrollbar{display:none}
+.m8-b{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #e4e6eb;background:#fff;color:#191919;font:700 14.5px var(--police);text-decoration:none;cursor:pointer;white-space:nowrap}
+.m8-b i{font-style:normal;font-weight:600;font-size:12.5px;color:#65676b}
+.m8-b:hover{background:#f0f2f5}
+.m8-b[aria-pressed=true]{background:#0b6e6e;border-color:#0b6e6e;color:#fff}.m8-b[aria-pressed=true] i{color:#fff;opacity:.85}
+.m8-b[aria-pressed=true]:not([data-f8=mode-t]):not([data-v=""])::before{content:'✓';font-weight:800}
+.m8-b:focus-visible{outline:3px solid #0b6e6e;outline-offset:2px}
+[data-theme=dark] .m8-b{background:var(--surface);color:var(--encre);border-color:var(--ligne)}[data-theme=dark] .m8-b[aria-pressed=true]{background:#0b6e6e;color:#fff}
+.puces-m.m8{margin:8px 0}
+.r8-p,.r8-cat,.r8-a,.r8-eff,.f8-puce,.puces-m a,.puces-m button,.r8-res select{min-height:44px}
+.r8-p[aria-pressed=true]{border:2px solid var(--encre);padding:0 13px}
+.r8-a span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(11,110,110,.14);font-size:11px}
+.r8-eff{padding:0 8px}
+.r8-res b{font-size:15px}
+.v8-act{justify-content:center;flex-wrap:wrap;gap:10px;margin:12px 0 8px}
+.vide-etat .petit a{text-decoration:underline}
+.b8-rubs{margin-top:8px}.uni-rapides{margin:8px 0 4px}
+@media (min-width:1024px){.r8-tete{display:grid;grid-template-columns:minmax(260px,420px) 1fr;column-gap:16px;align-items:center}.r8-tete .r8-rech{grid-row:1}.r8-tete .m8{grid-row:1;margin:0}.r8-tete .r8-puces{grid-column:1/-1}}
