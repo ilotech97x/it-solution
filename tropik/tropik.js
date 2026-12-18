@@ -10,14 +10,14 @@ const APP = {
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
   // 18/12 (Erwan, Marketplace) : bas = Accueil · Catégories · Boutique · Auto · Immobilier. Profil uniquement en haut (aucun doublon), recherche uniquement en haut, vendre via Profil haut > Espace créateur.
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/recherche?q=mobilier&famille=maison', APP.icones().rayons || APP.icones().mode, 'Mobilier'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immobilier']],
-  menuRail: () => [['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/recherche?q=mobilier', APP.icones().rayons, 'Mobilier'],
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/recherche?q=objets&famille=maison', APP.icones().rayons || APP.icones().mode, 'Objets'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immobilier']],
+  menuRail: () => [['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/recherche?q=objets', APP.icones().rayons, 'Objets'],
     ['#/recherche?q=v%C3%AAtements&univers=boutique', APP.icones().mode, 'Vêtements']],
   ongletDe: h => {
     const [p, q = ''] = (h || '#/').split('?');
     if (p === '#/' || p === '') return '#/';
     if (['#/deposer', '#/createur', '#/compte', '#/vendeur', '#/devenir-vendeur', '#/commandes', '#/favoris', '#/notifs'].includes(p)) return '#/compte';
-    if (p === '#/rayons') return '#/'; if (p === '#/recherche' && new URLSearchParams(q).get('famille') === 'maison') return '#/recherche?q=mobilier&famille=maison';
+    if (p === '#/rayons') return '#/'; if (p === '#/recherche' && new URLSearchParams(q).get('famille') === 'maison') return '#/recherche?q=objets&famille=maison';
     if (p === '#/fait-aux-antilles') return '#/u/boutique';
     const m = p.match(/^#\/u\/([a-z]+)/);
     if (m) return m[1] === 'automobile' || m[1] === 'immobilier' ? '#/u/' + m[1] : m[1] === 'services' ? '#/' : '#/u/boutique';
