@@ -131,17 +131,17 @@
   const universAccueil = () => {
     if (document.getElementById('universAccueil')) return;
     const app = document.getElementById('app'); if (!app) return;
-    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'univers-accueil'; sec.style.cssText='padding:16px;max-width:1100px;margin:0 auto';
-    sec.innerHTML = `<h2>Choisissez votre univers</h2><div class="univers-grille" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
-      <a href="#/u/boutique"><span>🛍️</span><b>Boutique</b><small>Mode, maison, loisirs</small></a>
-      <a href="#/recherche?q=v%C3%AAtements&univers=boutique"><span>👕</span><b>Vêtements</b><small>Genre, taille, couleur</small></a>
-      <a href="#/recherche?q=mobilier"><span>🛋️</span><b>Mobilier</b><small>Meubles et maison</small></a>
-      <a href="#/recherche?univers=occasion"><span>♻️</span><b>Seconde main</b><small>Bonnes affaires près de chez vous</small></a>
-      <a href="#/u/automobile"><span>🚗</span><b>Auto</b><small>Filtres année, km, carburant</small></a>
-      <a href="#/u/immobilier"><span>🏠</span><b>Immobilier</b><small>Surface, chambres, commune</small></a>
-      <a href="#/recherche?promo=1"><span>🏷️</span><b>Promotions</b><small>Prix barrés honnêtes</small></a>
-      <a href="#/compte"><span>🎡</span><b>Roue et fidélité</b><small>Roue du jour, points, avantages</small></a></div>
-      <p class="univers-note">Paiement à la remise, vendeurs identifiés, filtres genre, taille et couleur dans la Boutique.</p>`;
+    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'univers-accueil'; 
+    sec.innerHTML = `<div class="univers-tete"><div><h2>Que cherchez-vous aujourd’hui ?</h2><p>Boutique, seconde main, auto et immobilier aux Antilles, avec des filtres simples et des vendeurs identifiés.</p></div></div><div class="univers-grille">
+      <a data-tone="orange" href="#/u/boutique"><span aria-hidden="true">🛍️</span><b>Boutique</b><small>Mode, maison, loisirs</small></a>
+      <a data-tone="rose" href="#/recherche?q=v%C3%AAtements&univers=boutique"><span aria-hidden="true">👕</span><b>Vêtements</b><small>Genre, taille, couleur, pointure</small></a>
+      <a data-tone="soleil" href="#/recherche?q=mobilier"><span aria-hidden="true">🛋️</span><b>Mobilier</b><small>Meubles et maison</small></a>
+      <a data-tone="vert" href="#/recherche?univers=occasion"><span aria-hidden="true">♻️</span><b>Seconde main</b><small>Bonnes affaires près de chez vous</small></a>
+      <a data-tone="lagon" href="#/u/automobile"><span aria-hidden="true">🚗</span><b>Auto</b><small>Année, kilomètres, carburant</small></a>
+      <a data-tone="violet" href="#/u/immobilier"><span aria-hidden="true">🏠</span><b>Immobilier</b><small>Surface, chambres, commune</small></a>
+      <a data-tone="soleil" href="#/recherche?promo=1"><span aria-hidden="true">🏷️</span><b>Promotions</b><small>Prix barrés honnêtes</small></a>
+      <a data-tone="lagon" href="#/compte"><span aria-hidden="true">🎡</span><b>Roue et fidélité</b><small>Roue du jour, points, avantages</small></a></div>
+      <div class="confiance" aria-label="Avantages Tropik"><span>✓ Vendeurs identifiés</span><span>✓ Paiement à la remise</span><span>✓ Filtres genre, taille, couleur</span><span>✓ Profil &gt; Espace créateur pour vendre</span></div>`;
     app.prepend(sec);
   };
   TK.apresVue = nom => { if (nom === 'accueil') universAccueil(); reveler(); tic(); if (nom === 'accueil') hero(); if (g() && !reduit()) { const c = document.querySelectorAll('.prod-g .prod-c:not(.vu)'); if (c.length) { c.forEach(x => x.classList.add('vu')); g().from(c, { y: 20, opacity: 0, duration: .55, stagger: .04, ease: 'power2.out', clearProps: 'all' }); } } };
