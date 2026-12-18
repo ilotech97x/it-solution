@@ -9,7 +9,7 @@
   // ---------------------------------------------------------------- menu du haut (ordinateur) et rayons
   // 17/12 (lot 8) : même logique que la barre du bas (Boutique, Auto, Immo, Déposer) + Enchères et Location ; Atelier, Roue et Fidélité passent dans « Mon compte »
   // (connecté, l'ancien menu de 9 liens poussait la cloche hors de l'écran à 1366 px)
-  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?q=v%C3%AAtements&univers=boutique', 'Vêtements'], ['#/recherche?q=objets', 'Objets'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immobilier'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')]];   // Profil uniquement en haut. Recherche uniquement en haut. Déposer : Profil haut > espace créateur.
+  APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?rub=vetements', 'Vêtements'], ['#/recherche?rub=objets', 'Objets'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immobilier'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')]];   // Profil uniquement en haut. Recherche uniquement en haut. Déposer : Profil haut > espace créateur.
   // rien d'autre que les rayons ici : enchères, location, roue et atelier sont déjà dans le menu du haut (pas de doublon)
   let rayonsCache = null, chipKey = null;
   APP.apresNav = async () => {
@@ -24,8 +24,8 @@
         .map(r => `<a href="#/recherche?rayon=${r.code}${suf}">${esc(r.icone)} ${esc(r.nom)}</a>`).join('');
     }
     // lien éclairé : la base ne compare que le début de l'adresse (« Location » s'allumait sur « Tous les articles ») ; ici on compare aussi le mode, les promos et le rayon
-    const sig = h => { const [c, q = ''] = (h || '#/').split('?'), u = new URLSearchParams(q); if (c === '#/encheres') return '#/recherche|enchere||';
-      return c === '#/recherche' ? `${c}|${u.get('mode') || ''}|${u.get('promo') || ''}|${u.get('rayon') || ''}` : c; };
+    const sig = h => { const [c, q = ''] = (h || '#/').split('?'), u = new URLSearchParams(q); if (c === '#/encheres') return '#/recherche|enchere||||';
+      return c === '#/recherche' ? `${c}|${u.get('mode') || ''}|${u.get('promo') || ''}|${u.get('rayon') || ''}|${u.get('rub') || ''}|${u.get('etat') || ''}` : c; };
     const ici = sig(location.hash || '#/');
     document.querySelectorAll('#nav a, #rayonsH a').forEach(a => { const on = sig(a.getAttribute('href')) === ici; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const t = $('#themeT'); if (t) t.setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre');
@@ -132,7 +132,8 @@
     if (document.getElementById('universAccueil')) return;
     const app = document.getElementById('app'); if (!app) return;
     const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'mp-cats'; sec.setAttribute('aria-label','Catégories');
-    const cats = [['Tout','#/recherche','▦'],['Vêtements','#/recherche?q=v%C3%AAtements&univers=boutique','👕'],['Chaussures','#/recherche?q=chaussures&univers=boutique','👟'],['Objets','#/recherche?q=objets&famille=maison','🛋️'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏠'],['Seconde main','#/recherche?univers=occasion','♻️'],['Boutique','#/u/boutique','🛍️'],['Promotions','#/recherche?promo=1','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere','🔨','En direct'],['Roue','#/roue','🎡','1×/jour'],['Toutes les catégories','#/rayons','☰']];
+    // 18/12 : chaque entrée mène à la liste filtrée correspondante (rubriques et filtres réels, plus de recherche de texte « objets »)
+    const cats = [['Tout','#/recherche','▦'],['Vêtements','#/recherche?rub=vetements','👕'],['Chaussures','#/recherche?rub=chaussures','👟'],['Objets','#/recherche?rub=objets','📦'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏠'],['Seconde main','#/recherche?etat=occasion','♻️'],['Boutique','#/u/boutique','🛍️'],['Promotions','#/recherche?promo=1&tri=promos','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere&tri=fin_proche','🔨','En direct'],['Roue','#/roue','🎡','1×/jour'],['Toutes les catégories','#/rayons','☰']];
     sec.innerHTML = `<div class="mp-cats-t"><h2>Catégories</h2><span>Martinique et Antilles · vendeurs identifiés · paiement à la remise</span></div><nav class="mp-cats-g">${cats.map(([t,h,i,b])=>`<a href="${h}"${b?' class="mp-hot"':''}><span aria-hidden="true">${i}</span><b>${t}</b>${b?`<em>${b}</em>`:''}</a>`).join('')}</nav>`;
     const wrap = app.querySelector('.accueil-t') || app; wrap.prepend(sec);
   };
