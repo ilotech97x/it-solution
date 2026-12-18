@@ -548,7 +548,8 @@ const ACCUEIL = `<main id="contenu">
     <div class="cadre">
       <div class="ouv-haut">
         <div class="ouv-titre">
-          <h1>Que voulez-vous faire&nbsp;?</h1>
+          <h1>Dépannage informatique, Starlink et Wi-Fi en Martinique</h1>
+          <p class="ouv-question"><b>Que voulez-vous faire&nbsp;?</b></p>
           <p class="ouv-promesse">Technologie, numérique et solutions professionnelles : choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
           <p class="ouv-actions"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (accueil)">Prendre rendez-vous ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}" data-mesure="Appel (accueil)">${TEL}</a></p>
           <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
