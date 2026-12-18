@@ -926,3 +926,13 @@ body{background:#fff!important;color:#191919}
 .bas{background:rgba(255,255,255,.97)!important;border-top:1px solid #e4e6eb!important;box-shadow:none!important}
 @media(min-width:760px){.mp-cats-g{grid-template-columns:repeat(6,1fr)}}
 @media(min-width:1100px){.mp-cats-g{grid-template-columns:repeat(12,1fr)}}
+/* 18/12 Erwan : Categories apres Accueil, navigation Marketplace lisible */
+.bas{padding:6px 8px calc(8px + env(safe-area-inset-bottom))!important;gap:4px!important}
+.bas a{min-height:54px!important;border-radius:14px!important;color:#65676b!important;font-size:11.5px!important;font-weight:700!important}
+.bas a span svg{width:23px;height:23px}
+.bas a.on{color:#0b6e6e!important;background:#e6f4f4!important}
+.bas a.on span{transform:translateY(-1px)}
+.bas a:focus-visible,.mp-cats-g a:focus-visible{outline:3px solid #0b6e6e;outline-offset:2px}
+.mp-cats-g a{transition:background .15s,transform .15s}.mp-cats-g a:hover{background:#e4e6eb}.mp-cats-g a:active{transform:scale(.97)}
+.haut .t-profil{flex:none}
+@media(min-width:760px){.bas a{font-size:12.5px!important}}
