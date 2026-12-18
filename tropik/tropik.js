@@ -9,18 +9,21 @@ const APP = {
   texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
-  // 17/12 (lot 8) : Accueil · Boutique · Déposer (au centre, mis en avant) · Auto · Immo. L'occasion n'est plus un univers à part :
-  // c'est le filtre « État » partout ; enchères et location ont leurs espaces (accueil, boutique) ; panier et profil restent dans l'en-tête.
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/deposer', APP.icones().deposer, 'Déposer'],
-    ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immo']],
+  // 18/12 (Erwan) : Accueil · Boutique · Rechercher (au centre) · Auto · Profil. Poster ne prend plus le centre :
+  // Déposer vit dans le Profil, espace créateur, comme sur Instagram. Immobilier, Mobilier et Vêtements sont en
+  // accès accueil + menu du haut + rail ordinateur ; panier reste dans l'en-tête.
+  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/recherche', APP.icones().loupe, 'Rechercher'],
+    ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/compte', APP.icones().compte, 'Profil']],
+  menuRail: () => [['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/recherche?q=mobilier', APP.icones().rayons, 'Mobilier'],
+    ['#/recherche?q=v%C3%AAtements&univers=boutique', APP.icones().mode, 'Vêtements']],
   ongletDe: h => {
     const [p, q = ''] = (h || '#/').split('?');
     if (p === '#/' || p === '') return '#/';
-    if (p === '#/deposer' || p === '#/createur') return '#/deposer';
+    if (['#/deposer', '#/createur', '#/compte', '#/vendeur', '#/devenir-vendeur', '#/commandes', '#/favoris', '#/notifs'].includes(p)) return '#/compte';
     if (p === '#/fait-aux-antilles') return '#/u/boutique';
     const m = p.match(/^#\/u\/([a-z]+)/);
     if (m) return m[1] === 'automobile' || m[1] === 'immobilier' ? '#/u/' + m[1] : m[1] === 'services' ? '#/' : '#/u/boutique';
-    if (p === '#/recherche') { const w = new URLSearchParams(q).get('univers'); return w === 'automobile' || w === 'immobilier' ? '#/u/' + w : '#/u/boutique'; }
+    if (p === '#/recherche') { const w = new URLSearchParams(q).get('univers'); return w === 'automobile' ? '#/u/automobile' : '#/recherche'; }
     return null;   // les autres pages n'allument aucun onglet
   },
   parent: h => /^#\/commande\//.test(h) ? '#/commandes' : /^#\/facture\//.test(h) ? h.replace('#/facture/', '#/commande/') : /^#\/import-produits/.test(h) ? '#/vendeur' : /^#\/mes-donnees/.test(h) ? '#/compte' : /^#\/vendeur\/.+/.test(h) ? '#/vendeur' : '#/'
@@ -193,7 +196,10 @@ const APP = {
   const pageCompte = ouverte(async () => {
     if (!moi) return vue(`<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">👤</span><h3>Votre compte Tropik</h3><p>Connectez-vous pour suivre vos commandes, garder vos favoris et vendre.</p><a class="btn btn-p" href="#/connexion?retour=${encodeURIComponent('#/compte')}">Se connecter</a><a class="btn btn-sec" href="#/inscription">Créer un compte</a></div></div>`);
     const [vend, mod] = await Promise.all([q(sb.from('tk_vendeurs').select('id, statut, nom').eq('id', moi.id).maybeSingle()).catch(() => null), rpc('tk_moderation_file').then(() => true, () => false)]);
-    vue(`<div class="wrap tk"><h1>Bonjour ${esc((profil && profil.prenom) || '')}</h1><div class="menu-v"><a href="#/commandes">📦 Mes commandes<small>Suivi et avis</small></a><a href="#/favoris">♥ Mes favoris<small>Produits gardés</small></a>
+    vue(`<div class="wrap tk"><h1>Bonjour ${esc((profil && profil.prenom) || '')}</h1>
+      <section class="carte" aria-labelledby="hCreateur"><h2 id="hCreateur">Espace créateur</h2><p class="muted">C’est ici que vous postez, comme sur Instagram : déposez une annonce, gérez votre boutique et vos ventes depuis votre profil.</p>
+      <div class="actions"><a class="btn btn-p" href="#/deposer">＋ Déposer une annonce</a><a class="btn btn-sec" href="#/${vend && vend.statut === 'valide' ? 'vendeur' : 'devenir-vendeur'}">${vend ? 'Mon espace vendeur' : 'Ouvrir ma boutique'}</a></div></section>
+      <div class="menu-v"><a href="#/commandes">📦 Mes commandes<small>Suivi et avis</small></a><a href="#/favoris">♥ Mes favoris<small>Produits gardés</small></a>
       <a href="#/${vend && vend.statut === 'valide' ? 'vendeur' : 'devenir-vendeur'}">🏪 ${vend ? 'Mon espace vendeur' : 'Vendre sur Tropik'}<small>${vend ? esc(vend.nom) : 'Ouvrir une boutique'}</small></a><a href="#/notifs">🔔 Notifications<small>${nbNotifs ? pluriel(nbNotifs, 'nouvelle', 'nouvelles') : 'Aucune nouvelle'}</small></a>
       ${mod ? '<a href="#/moderation">🛡️ Modération<small>Signalements</small></a><a href="#/createurs-file">🌴 Créateurs à vérifier<small>Badge Fait aux Antilles</small></a>' : ''}<a href="#/aide">ℹ️ Vos droits<small>Classement, commission, retours</small></a></div>
       <p><a class="btn btn-sec" href="#/deconnexion">Se déconnecter</a></p></div>`);
