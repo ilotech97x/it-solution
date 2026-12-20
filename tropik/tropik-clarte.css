@@ -128,3 +128,53 @@ body{background:var(--mb-bg)!important;color:var(--mb-texte)}
  .mb-univers::-webkit-scrollbar{display:none}
  .mb-pieces{order:21;flex:1 1 100%;padding:2px 2px 8px}
 }
+
+/* 20/12 (4) Erwan : couleurs locales Martinique/Guadeloupe, système menus conservé.
+   Nuit lagon, palmier, bougainvillier, mangue, hibiscus, doré, sable. */
+:root{--mb-bg:#04181d;--mb-card:#0d2b33;--mb-card2:#123842;--mb-texte:#fff8ec;--mb-gris:#c9d8cf;--mb-menthe:#2bd9c7;--mb-menthe2:#17b8a6;--mb-ligne:rgba(255,248,236,.16);--mb-tuile:#0f3d3a;--mb-accent:#2bd9c7;--mb-accent2:#35c759;--mb-sur-accent:#03251f;--mb-accent-fonce:#2bd9c7}
+[data-theme=light]{--mb-bg:#fff7e8;--mb-card:#fffdf7;--mb-card2:#ffefd6;--mb-texte:#17312e;--mb-gris:#5f6f66;--mb-menthe:#0a7c6e;--mb-menthe2:#0a7c6e;--mb-ligne:#ecd9bd;--mb-tuile:#dff3e8;--mb-accent-fonce:#0a7c6e}
+[data-theme=dark]{--fond:#04181d;--surface:#0d2b33;--doux-fond:#123842;--encre:#fff8ec;--texte-2:#c9d8cf;--ligne:#1d4652;--bord-champ:#2c5a66;--action:#2bd9c7;--action-survol:#6ff0dd;--action-doux:#0f3d3a;--lagon:#2bd9c7;--lagon-doux:#0f3d3a}
+body[data-mb-ctx=accueil],body[data-mb-ctx=compte]{--mb-accent:#2bd9c7;--mb-accent2:#35c759;--mb-accent-fonce:#0a7c6e}
+body[data-mb-ctx=objets]{--mb-accent:#57d977;--mb-accent2:#2bd9c7;--mb-accent-fonce:#1c7a3d}
+body[data-mb-ctx=boutique],body[data-mb-ctx=vetements],body[data-mb-ctx=chaussures]{--mb-accent:#e879c6;--mb-accent2:#b388ff;--mb-accent-fonce:#a21c7d}
+body[data-mb-ctx=auto]{--mb-accent:#ffb340;--mb-accent2:#ff7a66;--mb-accent-fonce:#9a5b00}
+body[data-mb-ctx=immobilier]{--mb-accent:#ff7a66;--mb-accent2:#ffb340;--mb-accent-fonce:#b23a2a}
+body[data-mb-ctx=encheres]{--mb-accent:#ffd166;--mb-accent2:#ffb340;--mb-accent-fonce:#8a6100}
+body[data-mb-ctx=roue]{--mb-accent:#ff8fab;--mb-accent2:#ffb340;--mb-accent-fonce:#b03060}
+.mb-bonjour b{color:var(--mb-accent)}
+[data-theme=light] .mb-bonjour b{color:var(--mb-accent-fonce)}
+.mb-avatar{background:linear-gradient(145deg,var(--mb-accent2),var(--mb-accent))!important;color:var(--mb-sur-accent)!important;border-color:color-mix(in srgb,var(--mb-accent) 60%,transparent)!important}
+.haut .t-ico,.haut .theme-t,.haut .cloche-app{color:var(--mb-accent)!important}
+[data-theme=light] .haut .t-ico,[data-theme=light] .haut .theme-t,[data-theme=light] .haut .cloche-app{color:var(--mb-accent-fonce)!important}
+.mb-univers a.on{background:linear-gradient(120deg,var(--mb-accent),var(--mb-accent2))!important;color:var(--mb-sur-accent)!important}
+.mb-univers a.mb-ctx.on{background:transparent!important;border-color:var(--mb-accent)!important;color:var(--mb-accent)!important}
+[data-theme=light] .mb-univers a.mb-ctx.on{color:var(--mb-accent-fonce)!important;border-color:var(--mb-accent-fonce)!important}
+.mb-pieces a.on{background:linear-gradient(120deg,var(--mb-accent),var(--mb-accent2))!important;border-color:transparent!important;color:var(--mb-sur-accent)!important}
+.mb-rond,.mb-icone,.mb-raccourcis a span{color:var(--mb-accent)}
+[data-theme=light] .mb-rond,[data-theme=light] .mb-icone,[data-theme=light] .mb-raccourcis a span{color:var(--mb-accent-fonce)}
+.mb-raccourcis a.ajouter span{border-color:var(--mb-accent)}
+.mb-progression i{background:linear-gradient(90deg,var(--mb-accent2),var(--mb-accent))}
+.mb-promo{background:linear-gradient(120deg,#0a2e35,#0f4a44)}
+.mb-promo:nth-child(2){background:linear-gradient(120deg,#3a1530,#6d1f52)}
+.mb-promo:nth-child(3){background:linear-gradient(120deg,#123842,#0f4a44)}
+.mb-promo:nth-child(4){background:linear-gradient(120deg,#4a2a08,#8a4d0f)}
+.mb-promo .mb-icone{background:linear-gradient(145deg,var(--mb-accent),var(--mb-accent2));color:var(--mb-sur-accent)}
+.mb-points button.on::before{background:var(--mb-accent)}
+.mp-cats-g a em{background:var(--mb-accent);color:var(--mb-sur-accent)}
+.prod-c .px b{color:var(--mb-accent)}
+[data-theme=light] .prod-c .px b{color:var(--mb-accent-fonce)}
+.coeur{color:#ff8fab!important}
+.sect-t a{color:var(--mb-accent)}
+[data-theme=light] .sect-t a{color:var(--mb-accent-fonce)}
+/* bas : même famille de couleur que l'univers actif */
+.bas a[href="#/"].on{color:#2bd9c7!important}
+.bas a[href="#/recherche?rub=objets"].on{color:#57d977!important}
+.bas a[href="#/u/boutique"].on{color:#e879c6!important}
+.bas a[href="#/u/automobile"].on{color:#ffb340!important}
+.bas a[href="#/u/immobilier"].on{color:#ff7a66!important}
+[data-theme=light] .bas a[href="#/"].on{color:#0a7c6e!important}
+[data-theme=light] .bas a[href="#/recherche?rub=objets"].on{color:#1c7a3d!important}
+[data-theme=light] .bas a[href="#/u/boutique"].on{color:#a21c7d!important}
+[data-theme=light] .bas a[href="#/u/automobile"].on{color:#9a5b00!important}
+[data-theme=light] .bas a[href="#/u/immobilier"].on{color:#b23a2a!important}
+.mb-univers a:focus-visible,.mb-raccourcis a:focus-visible,.mb-carrousel a:focus-visible,.bas a:focus-visible{outline-color:var(--mb-accent)}
