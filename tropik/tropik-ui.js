@@ -12,7 +12,65 @@
   APP.menu = () => [['#/u/boutique', 'Boutique'], ['#/recherche?rub=vetements', 'Vêtements'], ['#/recherche?rub=objets', 'Objets'], ['#/u/automobile', 'Auto'], ['#/u/immobilier', 'Immobilier'], ['#/favoris', '♥<span class="cache-visuel"> Favoris</span>'], ['#/panier', 'Panier' + (APP.nbPanier() ? ' (' + APP.nbPanier() + ')' : '')]];   // Profil uniquement en haut. Recherche uniquement en haut. Déposer : Profil haut > espace créateur.
   // rien d'autre que les rayons ici : enchères, location, roue et atelier sont déjà dans le menu du haut (pas de doublon)
   let rayonsCache = null, chipKey = null;
+
+  // 20/12 Erwan : menu haut Ma Banque en 2 niveaux.
+  // Niveau 1 : avatar Profil (seul Profil, en haut) | Bonjour | cloche. Niveau 2 : univers défilants. Recherche unique dessous.
+  const UNIVERS = [
+    ['tout','#/','Tout','▦'],['objets','#/recherche?rub=objets','Objets','▦'],['boutique','#/u/boutique','Boutique','🛍'],
+    ['auto','#/u/automobile','Auto','🚗'],['immobilier','#/u/immobilier','Immobilier','⌂'],
+    ['encheres','#/recherche?mode=enchere&tri=fin_proche','Enchères','🔨'],['roue','#/roue','Roue','◎'],
+    ['vetements','#/recherche?rub=vetements','Vêtements','👕'],['chaussures','#/recherche?rub=chaussures','Chaussures','👟']
+  ];
+  const universActif = () => {
+    const h = location.hash || '#/', [c, q = ''] = h.split('?'), u = new URLSearchParams(q);
+    if (c === '#/roue') return 'roue';
+    if (c === '#/encheres' || (u.get('mode') || '').split('|').includes('enchere')) return 'encheres';
+    if (c === '#/u/automobile' || u.get('univers') === 'automobile') return 'auto';
+    if (c === '#/u/immobilier' || u.get('univers') === 'immobilier') return 'immobilier';
+    if (u.get('rub') === 'objets') return 'objets';
+    if (u.get('rub') === 'vetements') return 'vetements';
+    if (u.get('rub') === 'chaussures') return 'chaussures';
+    if (c === '#/u/boutique' || u.get('univers') === 'boutique' || u.get('rub')) return 'boutique';
+    return 'tout';
+  };
+  const enteteBanque = () => {
+    const wrap = document.querySelector('#haut .wrap'); if (!wrap) return;
+    const pf = $('#profilH');
+    if (pf && !pf.classList.contains('mb-avatar')) {
+      pf.classList.add('mb-avatar');
+      const ini = document.createElement('span'); ini.className = 'mb-initiales'; ini.setAttribute('aria-hidden','true'); pf.appendChild(ini);
+      wrap.prepend(pf);
+    }
+    let bj = wrap.querySelector('.mb-bonjour');
+    if (!bj) { bj = document.createElement('div'); bj.className = 'mb-bonjour'; pf && pf.after(bj); }
+    const prenom = (typeof profil !== 'undefined' && profil && profil.prenom) ? String(profil.prenom).trim() : '';
+    const nom = (typeof profil !== 'undefined' && profil && profil.nom) ? String(profil.nom).trim() : '';
+    bj.innerHTML = `<small>Bonjour</small><b>${esc(prenom || 'Tropik')}</b>`;
+    const ini = pf && pf.querySelector('.mb-initiales');
+    if (ini) ini.textContent = prenom ? (prenom[0] + (nom[0] || '')).toUpperCase() : '☰';
+    const cl = $('#clocheApp');
+    if (cl) {
+      cl.hidden = false;
+      cl.setAttribute('href', moi ? '#/notifs' : '#/connexion?retour=' + encodeURIComponent('#/notifs'));
+      if (!cl.querySelector('svg')) cl.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg>';
+      const n = (typeof nbNotifs !== 'undefined' && nbNotifs) ? nbNotifs : 0;
+      let b = cl.querySelector('.badge');
+      if (n && !b) { b = document.createElement('b'); b.className = 'badge'; cl.appendChild(b); }
+      if (b) { b.hidden = !n; b.textContent = n ? String(n) : ''; }
+      cl.setAttribute('aria-label', n ? `Notifications, ${n} nouvelle${n > 1 ? 's' : ''}` : 'Notifications');
+    }
+    let uni = wrap.querySelector('.mb-univers');
+    if (!uni) {
+      uni = document.createElement('nav'); uni.className = 'mb-univers'; uni.setAttribute('aria-label','Univers Tropik');
+      const rech = wrap.querySelector('.rch-t'); rech ? wrap.insertBefore(uni, rech) : wrap.appendChild(uni);
+    }
+    const actif = universActif();
+    uni.innerHTML = UNIVERS.map(([id,h,t,i]) => `<a href="${h}" data-univers="${id}" class="${id === actif ? 'on' : ''}" ${id === actif ? 'aria-current="page" aria-label="' + t + ', univers actuel"' : ''}>${id === actif ? `<span aria-hidden="true">${i}</span>` : t}</a>`).join('');
+    const a = uni.querySelector('a.on');
+    if (a && innerWidth < 1024) requestAnimationFrame(() => a.scrollIntoView({ inline:'center', block:'nearest', behavior: reduit() ? 'auto' : 'smooth' }));
+  };
   APP.apresNav = async () => {
+    enteteBanque();
     const z = $('#rayonsH'); if (!z) return;
     const mu = (location.hash || '#/').match(/^#\/u\/([a-z]+)/), code = mu ? mu[1] : 'boutique', key = mu ? mu[1] : 'accueil';
     if (chipKey !== key) {
@@ -38,8 +96,8 @@
   APP.quitter = h => { if (q0) q0(h); minuteurs.forEach(clearInterval); minuteurs = []; cacherSugg(); document.body.dataset.page = h.split('?')[0].split('/')[1] || 'accueil'; $('#haut') && $('#haut').classList.remove('cache'); };
 
   // ---------------------------------------------------------------- mode clair / sombre
-  const theme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem('tropik-theme', t); } catch (e) { /* navigation privée */ } const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#0B1020' : '#FAF7F2'; };
-  try { const t = localStorage.getItem('tropik-theme'); if (t) theme(t); else if (matchMedia('(prefers-color-scheme: dark)').matches) theme('dark'); } catch (e) { /* ignoré */ }
+  const theme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem('tropik-theme-v2', t); localStorage.setItem('tropik-theme', t); } catch (e) { /* navigation privée */ } const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#000000' : '#F3F7F6'; };
+  try { const t = localStorage.getItem('tropik-theme-v2'); theme(t === 'light' ? 'light' : 'dark'); } catch (e) { theme('dark'); }
   document.addEventListener('click', e => { if (e.target.closest('#themeT')) { theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); APP.apresNav(); } });
 
   // ---------------------------------------------------------------- barre immersive : cachée en descendant, de retour en remontant
@@ -131,25 +189,52 @@
   const universAccueil = () => {
     if (document.getElementById('universAccueil')) return;
     const app = document.getElementById('app'); if (!app) return;
-    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'mp-cats'; sec.setAttribute('aria-label','Catégories');
-    // 18/12 : chaque entrée mène à la liste filtrée correspondante (rubriques et filtres réels, plus de recherche de texte « objets »)
-    const cats = [['Tout','#/recherche','▦'],['Vêtements','#/recherche?rub=vetements','👕'],['Chaussures','#/recherche?rub=chaussures','👟'],['Objets','#/recherche?rub=objets','📦'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏠'],['Seconde main','#/recherche?etat=occasion','♻️'],['Boutique','#/u/boutique','🛍️'],['Promotions','#/recherche?promo=1&tri=promos','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere&tri=fin_proche','🔨','En direct'],['Roue','#/roue','🎡','1×/jour'],['Toutes les catégories','#/rayons','☰']];
-    sec.innerHTML = `<div class="mp-cats-t"><h2>Catégories</h2><span>Martinique et Antilles · vendeurs identifiés · paiement à la remise</span></div><nav class="mp-cats-g">${cats.map(([t,h,i,b])=>`<a href="${h}"${b?' class="mp-hot"':''}><span aria-hidden="true">${i}</span><b>${t}</b>${b?`<em>${b}</em>`:''}</a>`).join('')}</nav>`;
     const wrap = app.querySelector('.accueil-t') || app;
-    // 20/12 : synthèse personnelle façon application bancaire, adaptée Tropik :
-    // statut clair + 4 raccourcis maximum, sans déplacer la vente hors du Profil.
-    const synth = document.createElement('section'); synth.className = 'mp-synthese'; synth.setAttribute('aria-label','Votre Tropik');
-    let recent = ''; try { recent = localStorage.getItem('tropik-raccourci-recent') || ''; } catch (e) { /* navigation privée */ }
+    // Synthèse Mon Tropik : total réel du panier, œil masquer/afficher, grande carte + 4 tuiles.
     const panier = APP.nbPanier ? APP.nbPanier() : 0;
-    const actions = [
-      ['favoris','#/favoris','♥','Favoris'],
-      ['alertes', moi ? '#/alertes' : '#/connexion?retour=' + encodeURIComponent('#/alertes'),'🔔','Alertes'],
-      ['commandes', moi ? '#/commandes' : '#/connexion?retour=' + encodeURIComponent('#/commandes'),'📦','Commandes'],
-      ['aide','#/faq','🛡️','Aide anti-arnaque']
-    ];
-    synth.innerHTML = `<div class="mp-synthese-t"><div><small>Votre Tropik</small><h2>${moi ? 'Bonjour, tout est suivi ici' : 'Achetez et suivez en confiance'}</h2><p>Vendeurs identifiés · paiement à la remise · aucune avance à envoyer</p></div><div class="mp-synthese-etat"><b>${panier}</b>${panier > 1 ? 'articles au panier' : panier ? 'article au panier' : 'panier vide'}</div></div><nav class="mp-raccourcis" aria-label="Raccourcis Tropik">${actions.map(([id,h,i,t])=>`<a href="${h}" data-raccourci="${id}"><span aria-hidden="true">${i}</span>${t}${recent === id ? '<em>Récent</em>' : ''}</a>`).join('')}</nav>`;
-    synth.addEventListener('click', e => { const a = e.target.closest('[data-raccourci]'); if (a) { try { localStorage.setItem('tropik-raccourci-recent', a.dataset.raccourci); } catch (x) { /* ignoré */ } } });
-    wrap.prepend(sec); wrap.prepend(synth);
+    let masque = false; try { masque = localStorage.getItem('tropik-synthese-masquee') === '1'; } catch (e) {}
+    const synth = document.createElement('section'); synth.className = 'mb-synthese'; synth.setAttribute('aria-label','Mon Tropik');
+    const lien = r => moi ? r : '#/connexion?retour=' + encodeURIComponent(r);
+    synth.innerHTML = `
+      <div class="mb-synthese-t"><div><small>Mon Tropik</small><strong data-total>${masque ? '••••' : panier + (panier > 1 ? ' articles suivis' : panier ? ' article suivi' : ' article suivi')}</strong></div>
+      <div class="mb-synthese-actions"><button type="button" class="mb-rond" data-oeil aria-pressed="${masque}" aria-label="${masque ? 'Afficher le total' : 'Masquer le total'}">${masque ? '◉' : '⊘'}</button><button type="button" class="mb-rond" data-theme-menu aria-label="Basculer mode clair ou sombre">⋯</button></div></div>
+      <div class="mb-carte"><div class="mb-carte-t"><div><h2>Mon panier</h2><p>Vendeurs identifiés · paiement à la remise</p></div><div class="mb-valeur"><span data-valeur>${masque ? '••••' : panier}</span><small>${panier > 1 ? 'articles' : 'article'}</small></div></div>
+      <div class="mb-progression" aria-hidden="true"><i style="width:${Math.min(100, panier * 25)}%"></i></div>
+      <div class="mb-carte-pied"><span>Aucune avance à envoyer</span><a href="#/panier">Voir le panier</a></div></div>
+      <nav class="mb-raccourcis" aria-label="Raccourcis Tropik">
+        <a href="#/favoris"><span aria-hidden="true">♥</span>Favoris</a>
+        <a href="${lien('#/alertes')}"><span aria-hidden="true">🔔</span>Alertes</a>
+        <a href="${lien('#/commandes')}"><span aria-hidden="true">▦</span>Commandes</a>
+        <a class="ajouter" href="${lien('#/compte')}" aria-label="Ajouter une annonce via Profil, espace créateur"><span aria-hidden="true">+</span>Ajouter</a>
+      </nav>`;
+    synth.addEventListener('click', e => {
+      if (e.target.closest('[data-theme-menu]')) { theme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); return; }
+      const oeil = e.target.closest('[data-oeil]'); if (!oeil) return;
+      masque = !masque;
+      try { localStorage.setItem('tropik-synthese-masquee', masque ? '1' : '0'); } catch (x) {}
+      synth.querySelector('[data-total]').textContent = masque ? '••••' : panier + (panier > 1 ? ' articles suivis' : ' article suivi');
+      synth.querySelector('[data-valeur]').textContent = masque ? '••••' : String(panier);
+      oeil.textContent = masque ? '◉' : '⊘'; oeil.setAttribute('aria-pressed', String(masque));
+      oeil.setAttribute('aria-label', masque ? 'Afficher le total' : 'Masquer le total');
+    });
+    // Carrousel grandes cartes, sans fausse promo ni prix inventé.
+    const car = document.createElement('section'); car.setAttribute('aria-label','À découvrir');
+    car.innerHTML = `<h2 class="mb-section-t">Pour vous</h2><div class="mb-carrousel">
+      <a class="mb-promo" href="#/recherche?mode=enchere&tri=fin_proche"><span class="mb-icone" aria-hidden="true">🔨</span><span><b>Enchères en cours</b><small>Offres suivies en direct</small></span></a>
+      <a class="mb-promo" href="#/roue"><span class="mb-icone" aria-hidden="true">◎</span><span><b>Roue du jour</b><small>Un tour gratuit par jour</small></span></a>
+      <a class="mb-promo" href="#/faq"><span class="mb-icone" aria-hidden="true">🛡</span><span><b>Aide anti-arnaque</b><small>Jamais d’avance à un inconnu</small></span></a>
+      <a class="mb-promo" href="#/recherche?promo=1&tri=promos"><span class="mb-icone" aria-hidden="true">🏷</span><span><b>Promotions honnêtes</b><small>Prix barrés calculés par Tropik</small></span></a>
+    </div><div class="mb-points" role="group" aria-label="Choisir une carte">${[0,1,2,3].map(i=>`<button type="button" data-point="${i}" class="${i===0?'on':''}" aria-label="Carte ${i+1}"></button>`).join('')}</div>`;
+    const rail = car.querySelector('.mb-carrousel'), pts = [...car.querySelectorAll('[data-point]')];
+    pts.forEach((b,i)=>b.addEventListener('click',()=>rail.scrollTo({left:i*(rail.clientWidth*.86),behavior:reduit()?'auto':'smooth'})));
+    rail.addEventListener('scroll',()=>{ const i=Math.min(3,Math.round(rail.scrollLeft/(rail.clientWidth*.86||1))); pts.forEach((b,k)=>b.classList.toggle('on',k===i)); },{passive:true});
+    // Grosses catégories conservées, après les premières annonces pour garder les annonces tôt.
+    const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'mp-cats'; sec.setAttribute('aria-label','Catégories');
+    const cats = [['Tout','#/recherche','▦'],['Vêtements','#/recherche?rub=vetements','👕'],['Chaussures','#/recherche?rub=chaussures','👟'],['Objets','#/recherche?rub=objets','📦'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏠'],['Seconde main','#/recherche?etat=occasion','♻️'],['Boutique','#/u/boutique','🛍️'],['Promotions','#/recherche?promo=1&tri=promos','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere&tri=fin_proche','🔨','En direct'],['Roue','#/roue','🎡','1×/jour'],['Toutes les catégories','#/rayons','☰']];
+    sec.innerHTML = `<div class="mp-cats-t"><h2>Catégories</h2><span>Martinique et Antilles · vendeurs identifiés · paiement à la remise</span></div><nav class="mp-cats-g">${cats.map(([t,h,i,b])=>`<a href="${h}"><span aria-hidden="true">${i}</span><b>${t}</b>${b?`<em>${b}</em>`:''}</a>`).join('')}</nav>`;
+    wrap.prepend(car); wrap.prepend(synth);
+    const grille = wrap.querySelector('.prod-g');
+    if (grille) grille.after(sec); else wrap.appendChild(sec);
   };
   TK.apresVue = nom => { if (nom === 'accueil') universAccueil(); reveler(); tic(); if (nom === 'accueil') hero(); if (g() && !reduit()) { const c = document.querySelectorAll('.prod-g .prod-c:not(.vu)'); if (c.length) { c.forEach(x => x.classList.add('vu')); g().from(c, { y: 20, opacity: 0, duration: .55, stagger: .04, ease: 'power2.out', clearProps: 'all' }); } } };
   document.addEventListener('click', e => { const c = e.target.closest('.coeur'); if (c) TK.bump && setTimeout(() => TK.bump('.coeur[aria-pressed=true]'), 0); });
