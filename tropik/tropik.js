@@ -18,7 +18,12 @@ const APP = {
     if (p === '#/' || p === '') return '#/';
     if (['#/deposer', '#/createur', '#/compte', '#/vendeur', '#/devenir-vendeur', '#/commandes', '#/favoris', '#/notifs'].includes(p)) return '#/compte';
     if (p === '#/rayons') return '#/';
-    if (p === '#/recherche') { const u = new URLSearchParams(q); if (u.get('rub') === 'objets' || u.get('q') === 'objets' || u.get('famille') === 'maison') return '#/recherche?rub=objets'; if (u.get('rub')) return '#/u/boutique'; }
+    if (p === '#/roue' || p === '#/fidelite' || p === '#/encheres' || p === '#/mes-encheres') return '#/';
+    if (p === '#/recherche') { const u = new URLSearchParams(q), ctx = u.get('ctx');
+      if (ctx === 'encheres' || ctx === 'roue') return '#/';
+      if (ctx === 'objets' || u.get('rub') === 'objets' || u.get('q') === 'objets' || ['maison','high-tech','animaux','bureau'].includes(u.get('famille'))) return '#/recherche?rub=objets';
+      if (ctx === 'boutique' || ctx === 'vetements' || ctx === 'chaussures' || u.get('rub') || u.get('univers') === 'boutique' || ['mode','beaute','sport','enfants'].includes(u.get('famille')) || u.get('promo') || u.get('etat') === 'occasion') return '#/u/boutique';
+      if ((u.get('mode') || '').split('|').includes('enchere')) return '#/'; }
     if (p === '#/fait-aux-antilles') return '#/u/boutique';
     const m = p.match(/^#\/u\/([a-z]+)/);
     if (m) return m[1] === 'automobile' || m[1] === 'immobilier' ? '#/u/' + m[1] : m[1] === 'services' ? '#/' : '#/u/boutique';
