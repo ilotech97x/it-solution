@@ -96,3 +96,17 @@ body{background:var(--mb-bg)!important;color:var(--mb-texte)}
 @media(min-width:760px){.mp-cats-g{grid-template-columns:repeat(7,1fr)}}
 @media(min-width:1100px){.mp-cats-g{grid-template-columns:repeat(13,1fr)}}
 @media(prefers-reduced-motion:reduce){.mb-raccourcis a{transition:none}}
+
+/* 20/12 (2) menus coordonnés : haut contextuel par page, bas fixe. Doublons internes masqués sur mobile. */
+@media(max-width:1023px){
+ .mb-pieces{grid-column:1/-1;grid-row:4;display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .mb-pieces::-webkit-scrollbar{display:none}
+ .mb-pieces a{flex:none;min-height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--mb-ligne);background:var(--mb-card);color:var(--mb-texte);text-decoration:none;font-size:14.5px;font-weight:850;white-space:nowrap}
+ .mb-pieces a.on{background:var(--mb-menthe);border-color:var(--mb-menthe);color:#06231d}
+ .haut .wrap.mb-avec-pieces{grid-template-rows:auto auto auto auto}
+ body[data-racine=non] .mb-avatar{display:grid}
+ .haut .retour-app{display:none!important}
+ /* une seule navigation par niveau : les anciennes rangées internes font doublon avec le menu haut contextuel */
+ .m8,.b8-rubs,.b8-pub,.uni-modes,.uni-rapides,.puces-rapides,.r8-rech,.b8-rech{display:none!important}
+ .mb-univers a.on{font-size:21px}
+}
