@@ -22,6 +22,8 @@ const APP = {
     if (p === '#/recherche') { const u = new URLSearchParams(q), ctx = u.get('ctx');
       if (ctx === 'encheres' || ctx === 'roue') return '#/';
       if (ctx === 'objets' || u.get('rub') === 'objets' || u.get('q') === 'objets' || ['maison','high-tech','animaux','bureau'].includes(u.get('famille'))) return '#/recherche?rub=objets';
+      if (u.get('rub') === 'pieces-auto' || u.get('univers') === 'automobile') return '#/u/automobile';
+      if (u.get('univers') === 'immobilier') return '#/u/immobilier';
       if (ctx === 'boutique' || ctx === 'vetements' || ctx === 'chaussures' || u.get('rub') || u.get('univers') === 'boutique' || ['mode','beaute','sport','enfants'].includes(u.get('famille')) || u.get('promo') || u.get('etat') === 'occasion') return '#/u/boutique';
       if ((u.get('mode') || '').split('|').includes('enchere')) return '#/'; }
     if (p === '#/fait-aux-antilles') return '#/u/boutique';
