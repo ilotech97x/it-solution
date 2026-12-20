@@ -135,7 +135,21 @@
     // 18/12 : chaque entrée mène à la liste filtrée correspondante (rubriques et filtres réels, plus de recherche de texte « objets »)
     const cats = [['Tout','#/recherche','▦'],['Vêtements','#/recherche?rub=vetements','👕'],['Chaussures','#/recherche?rub=chaussures','👟'],['Objets','#/recherche?rub=objets','📦'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏠'],['Seconde main','#/recherche?etat=occasion','♻️'],['Boutique','#/u/boutique','🛍️'],['Promotions','#/recherche?promo=1&tri=promos','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere&tri=fin_proche','🔨','En direct'],['Roue','#/roue','🎡','1×/jour'],['Toutes les catégories','#/rayons','☰']];
     sec.innerHTML = `<div class="mp-cats-t"><h2>Catégories</h2><span>Martinique et Antilles · vendeurs identifiés · paiement à la remise</span></div><nav class="mp-cats-g">${cats.map(([t,h,i,b])=>`<a href="${h}"${b?' class="mp-hot"':''}><span aria-hidden="true">${i}</span><b>${t}</b>${b?`<em>${b}</em>`:''}</a>`).join('')}</nav>`;
-    const wrap = app.querySelector('.accueil-t') || app; wrap.prepend(sec);
+    const wrap = app.querySelector('.accueil-t') || app;
+    // 20/12 : synthèse personnelle façon application bancaire, adaptée Tropik :
+    // statut clair + 4 raccourcis maximum, sans déplacer la vente hors du Profil.
+    const synth = document.createElement('section'); synth.className = 'mp-synthese'; synth.setAttribute('aria-label','Votre Tropik');
+    let recent = ''; try { recent = localStorage.getItem('tropik-raccourci-recent') || ''; } catch (e) { /* navigation privée */ }
+    const panier = APP.nbPanier ? APP.nbPanier() : 0;
+    const actions = [
+      ['favoris','#/favoris','♥','Favoris'],
+      ['alertes', moi ? '#/alertes' : '#/connexion?retour=' + encodeURIComponent('#/alertes'),'🔔','Alertes'],
+      ['commandes', moi ? '#/commandes' : '#/connexion?retour=' + encodeURIComponent('#/commandes'),'📦','Commandes'],
+      ['aide','#/faq','🛡️','Aide anti-arnaque']
+    ];
+    synth.innerHTML = `<div class="mp-synthese-t"><div><small>Votre Tropik</small><h2>${moi ? 'Bonjour, tout est suivi ici' : 'Achetez et suivez en confiance'}</h2><p>Vendeurs identifiés · paiement à la remise · aucune avance à envoyer</p></div><div class="mp-synthese-etat"><b>${panier}</b>${panier > 1 ? 'articles au panier' : panier ? 'article au panier' : 'panier vide'}</div></div><nav class="mp-raccourcis" aria-label="Raccourcis Tropik">${actions.map(([id,h,i,t])=>`<a href="${h}" data-raccourci="${id}"><span aria-hidden="true">${i}</span>${t}${recent === id ? '<em>Récent</em>' : ''}</a>`).join('')}</nav>`;
+    synth.addEventListener('click', e => { const a = e.target.closest('[data-raccourci]'); if (a) { try { localStorage.setItem('tropik-raccourci-recent', a.dataset.raccourci); } catch (x) { /* ignoré */ } } });
+    wrap.prepend(sec); wrap.prepend(synth);
   };
   TK.apresVue = nom => { if (nom === 'accueil') universAccueil(); reveler(); tic(); if (nom === 'accueil') hero(); if (g() && !reduit()) { const c = document.querySelectorAll('.prod-g .prod-c:not(.vu)'); if (c.length) { c.forEach(x => x.classList.add('vu')); g().from(c, { y: 20, opacity: 0, duration: .55, stagger: .04, ease: 'power2.out', clearProps: 'all' }); } } };
   document.addEventListener('click', e => { const c = e.target.closest('.coeur'); if (c) TK.bump && setTimeout(() => TK.bump('.coeur[aria-pressed=true]'), 0); });
