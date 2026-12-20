@@ -45,7 +45,7 @@
       R('sport','Sport','⚽',{rub:'chaussures',q:'sport',ctx:'chaussures'}), R('accessoires','Accessoires','🧦',{rub:'chaussures',q:'accessoires',ctx:'chaussures'})] },
     auto: { bas: '#/u/automobile', ph: 'Marque, modèle, commune…', items: [
       R('tout','Tout','🚗',{univers:'automobile'}), R('vente','Vente','🔑',{univers:'automobile',mode:'vente'}),
-      R('location','Location','📅',{univers:'automobile',mode:'location'}), R('pieces','Pièces','⚙️',{univers:'automobile',q:'pièces'}),
+      R('location','Location','📅',{univers:'automobile',mode:'location'}), R('pieces','Pièces','⚙️',{rub:'pieces-auto'}),
       R('motos','Motos','🏍',{univers:'automobile',q:'moto'}), R('bateaux','Bateaux & jet-ski','🚤',{univers:'automobile',q:'bateau'}),
       R('utilitaires','Utilitaires','🚐',{univers:'automobile',q:'utilitaire'}),
       R('encheres','Enchères','🔨',{univers:'automobile',mode:'enchere',tri:'fin_proche'})] },
@@ -83,6 +83,7 @@
     if (c === '#/u/immobilier' || g('univers') === 'immobilier') return g('ctx') === 'encheres' ? 'encheres' : 'immobilier';
     if (c === '#/u/boutique') return 'boutique';
     if (c === '#/encheres' || c === '#/mes-encheres' || g('ctx') === 'encheres' || (modes.includes('enchere') && !g('univers'))) return 'encheres';
+    if (g('rub') === 'pieces-auto') return 'auto';
     if (g('rub') === 'chaussures') return 'chaussures';
     if (g('rub') === 'vetements') return 'vetements';
     if (g('rub') === 'objets') return 'objets';
@@ -142,12 +143,14 @@
     }
     uni.setAttribute('aria-label', ctx === 'accueil' ? 'Univers Tropik' : 'Rubriques');
     const actif = rubriqueActive(ctx, menu.items);
-    uni.innerHTML = menu.items.map(it => `<a href="${lienRub(it)}" data-rub="${it.id}" class="${it.id === actif ? 'on' : ''}" ${it.id === actif ? 'aria-current="page" aria-label="' + it.t + ', rubrique actuelle"' : ''}>${it.id === actif ? `<span aria-hidden="true">${it.i}</span>` : it.t}</a>`).join('');
+    const CTX = { auto: ['🚗','Auto'], immobilier: ['⌂','Immobilier'], boutique: ['🛍','Boutique'], vetements: ['🛍','Boutique'], chaussures: ['🛍','Boutique'], objets: ['📦','Objets'], encheres: ['🔨','Enchères'], roue: ['◎','Roue'], compte: ['👤','Compte'] };
+    const chip = ctx !== 'accueil' && CTX[ctx] ? `<a href="${menu.bas || '#/compte'}" data-ctx="${ctx}" class="mb-ctx on" aria-label="Univers actuel : ${CTX[ctx][1]}"><span aria-hidden="true">${CTX[ctx][0]}</span> ${CTX[ctx][1]}</a>` : '';
+    uni.innerHTML = chip + menu.items.map(it => `<a href="${lienRub(it)}" data-rub="${it.id}" class="${it.id === actif ? 'on' : ''}" ${it.id === actif ? 'aria-current="page" aria-label="' + it.t + ', rubrique actuelle"' : ''}>${it.id === actif ? `<span aria-hidden="true">${it.i}</span> ${it.t}` : it.t}</a>`).join('');
     const a = uni.querySelector('a.on');
     if (a && innerWidth < 1024) requestAnimationFrame(() => a.scrollIntoView({ inline:'center', block:'nearest', behavior: reduit() ? 'auto' : 'smooth' }));
     // recherche unique : placeholder de la page/rubrique active
     const champH = wrap.querySelector('#fRechHaut input');
-    if (champH) { const it = menu.items.find(x => x.id === actif); champH.placeholder = ctx === 'accueil' || !it || it.id === 'tout' ? menu.ph : 'Rechercher : ' + it.t.toLowerCase() + '…'; }
+    if (champH) { const it = menu.items.find(x => x.id === actif); champH.placeholder = it && it.id === 'pieces' ? 'Pièce, marque, modèle…' : ctx === 'accueil' || !it || it.id === 'tout' ? menu.ph : 'Rechercher : ' + it.t.toLowerCase() + '…'; }
     // Immobilier : pièces en filtre secondaire visible (Studio / T2..T5+ via bien + chambres_min réels), garde les autres filtres
     let pieces = wrap.querySelector('.mb-pieces');
     if (ctx === 'immobilier') {
