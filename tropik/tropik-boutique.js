@@ -51,7 +51,7 @@
   const L = (p, k) => String(p[k] || '').split('|').filter(Boolean);
   // 18/12 : rubriques de la navigation (Objets, Vêtements, Chaussures) = de vrais filtres, plus une recherche de texte « objets » qui ne trouvait rien.
   // Elles sont traduites ici en familles / catégories de la base ; un filtre posé à la main (famille, catégorie) passe devant.
-  const RUBS = { objets: 'Objets', vetements: 'Vêtements', chaussures: 'Chaussures' };
+  const RUBS = { objets: 'Objets', vetements: 'Vêtements', chaussures: 'Chaussures', 'pieces-auto': 'Pièces auto' };
   const OBJETS_DEF = ['high-tech', 'maison', 'enfants', 'sport', 'animaux', 'bureau'];
   let RS = [], FS = [];
   const famillesObjets = () => (FS.length ? FS.filter(f => !f.univers || f.univers === 'boutique').map(f => f.code) : OBJETS_DEF).filter(c => c !== 'mode' && c !== 'beaute');
@@ -61,6 +61,7 @@
     if (p.rub === 'vetements' && !L(p, 'famille').length && !L(p, 'rayon').length) e.famille = 'mode';
     else if (p.rub === 'objets' && !L(p, 'famille').length && !L(p, 'rayon').length) e.famille = famillesObjets().join('|');
     else if (p.rub === 'chaussures' && !L(p, 'rayon').length) { const l = rayonsChaussures(); if (l.length) e.rayon = l.join('|'); else if (!p.q) e.q = 'chaussures'; }
+    else if (p.rub === 'pieces-auto') { e.univers = 'automobile'; if (!L(p, 'rayon').length) { const l = RS.filter(r => r.univers === 'automobile' && /pi[eè]ce/i.test((r.nom || '') + ' ' + r.code)).map(r => r.code); if (l.length) e.rayon = l.join('|'); else if (!p.q) e.q = 'pièces'; } }
     return e;
   };
   // anciens liens (recherche de texte « objets », « vêtements », « chaussures » ; univers occasion) → la page filtrée équivalente
@@ -275,14 +276,14 @@
       + liste.map(k => { const a = actifDe(k, p); return `<button type="button" class="r8-p ${a ? 'choisi' : ''}" data-f8="ouvrir" data-k="${k}" aria-haspopup="dialog">${esc(titreDe(k))}${a ? ' · ' + a : ''}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`; }).join('');
     const actifs = [];
     if (p.q) actifs.push(['q', '', '« ' + p.q + ' »']);
-    for (const k of Object.keys(LISTES)) if (k !== 'famille') for (const v of L(p, k)) actifs.push([k, v, libelle(k, v)]);
+    for (const k of Object.keys(LISTES)) if (k !== 'famille' && k !== 'mode') for (const v of L(p, k)) actifs.push([k, v, libelle(k, v)]);   // mode : déjà rubrique active du menu haut (pas de chip doublé)
     for (const [k, t] of [['pmin', 'Dès ' + p.pmin + ' €'], ['pmax', 'Jusqu’à ' + p.pmax + ' €'], ['promo', 'Promotions'], ['dispo', 'En stock'], ['crea', 'Créateur local'], ['annee_min', 'Année dès ' + p.annee_min], ['annee_max', 'Année jusqu’à ' + p.annee_max], ['km_max', 'Jusqu’à ' + nb(p.km_max) + ' km'], ['surface_min', 'Dès ' + p.surface_min + ' m²'], ['chambres_min', 'Dès ' + p.chambres_min + ' chambre(s)']]) if (p[k]) actifs.push([k, '', t]);
     const total = r.total || 0, dernier = actifs[actifs.length - 1];
     const unite = g === 'auto' ? ['véhicule', 'véhicules'] : g === 'immo' ? ['bien', 'biens'] : ['annonce', 'annonces'];
     const ailleurs = p.q && (p.univers || p.rub || L(p, 'famille').length || raysP.length);
     const vide = `<div class="vide-etat"><span class="ico" aria-hidden="true">🔎</span><h3>${actifs.length ? 'Aucune annonce avec ces filtres' : 'Pas encore d’annonce ici'}</h3>
       <p>${actifs.length ? 'Retirez un filtre, élargissez le prix ou choisissez « Tout » dans le type d’offre.' : 'Les annonces arrivent au fur et à mesure que les vendeurs publient, après vérification.'}</p>
-      <div class="actions-r v8-act">${dernier ? `<button type="button" class="btn btn-sec" data-f8="retire" data-k="${dernier[0]}" data-v="${esc(dernier[1])}">Retirer ${esc(dernier[2])}</button><button type="button" class="btn btn-p" data-f8="tout-effacer">Tout effacer</button>` : '<a class="btn btn-p" href="#/recherche">Voir toutes les annonces</a>'}
+      <div class="actions-r v8-act">${dernier ? `<button type="button" class="btn btn-sec" data-f8="retire" data-k="${dernier[0]}" data-v="${esc(dernier[1])}">Retirer ${esc(dernier[2])}</button>` : '<a class="btn btn-p" href="#/recherche">Voir toutes les annonces</a>'}
         ${ailleurs ? `<a class="btn btn-sec" href="${hash8({ q: p.q })}">Chercher « ${esc(p.q)} » partout</a>` : ''}</div>
       <p class="petit muted">Vous vendez ? <a href="#/deposer">Déposez depuis Profil › Espace créateur</a>.</p></div>`;
     vue(`<div class="wrap tk r8" data-genre="${g}">
