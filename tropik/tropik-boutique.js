@@ -341,6 +341,7 @@
     ['immo', 'Un bien immobilier', 'Vente, location, local professionnel', '#/vendeur/produit/nouveau?famille=immo-ventes', '🏡'],
     ['location', 'Une location', 'Louer un objet ou du matériel à la journée', '#/vendeur/produit/nouveau?mode=location', '🔑'],
     ['enchere', 'Une enchère', 'Laisser les acheteurs faire monter le prix', '#/vendeur/produit/nouveau?mode=enchere', '🔨'],
+    ['annonce', 'Une petite annonce', 'Occasion entre particuliers, vérifiée avant publication', '#/annonce', '📣'],
     ['creation', 'Une création', 'Vous fabriquez aux Antilles : badge Fait aux Antilles', '#/createur', '🌴']
   ];
   APP.pages.deposer = ouverte(async i => {
@@ -352,7 +353,7 @@
       : v.statut === 'suspendu' ? '<div class="avert avert-ko">Votre espace vendeur est suspendu : vous ne pouvez pas publier.</div>' : '';
     const bloque = v && (v.statut === 'demande' || v.statut === 'suspendu');
     vue(`<div class="wrap tk d8"><h1>Que souhaitez-vous proposer&nbsp;?</h1>${msg}
-      <div class="d8-g">${DEPOTS.map(([k, t, s, c, ic]) => `<a class="d8-c" href="${bloque && k !== 'creation' ? '#/vendeur' : lien(c)}" data-depot="${k}"><span class="d8-ic" aria-hidden="true">${ic}</span><b>${t}</b><span>${s}</span></a>`).join('')}</div>
+      <div class="d8-g">${DEPOTS.map(([k, t, s, c, ic]) => `<a class="d8-c" href="${k === 'annonce' ? c : bloque && k !== 'creation' ? '#/vendeur' : lien(c)}" data-depot="${k}"><span class="d8-ic" aria-hidden="true">${ic}</span><b>${t}</b><span>${s}</span></a>`).join('')}</div>
       <p class="petit muted">Déposer est gratuit. ${i && i.commission_pct ? `Une commission de ${i.commission_pct} % est prélevée seulement sur les ventes en ligne terminées.` : ''} Les véhicules et les biens immobiliers se contactent : pas de commission sur ces annonces.</p>
       ${v && v.statut === 'valide' ? '<p><a class="btn btn-sec" href="#/vendeur">Mon espace vendeur</a></p>' : ''}</div>`);
   });
