@@ -2,7 +2,7 @@
    Tout ce qui compte (prix, offres, disponibilités, remises) vient de la base (tropik.sql, tropik2.sql) ; ce fichier affiche. Aucun nom global en plus de APP.tk. */
 'use strict';
 (() => {
-  const TK = APP.tk, { rpc, q, IC, rayons, familles, nomRayon, ouverte, prixHtml, etoiles, tagVendeur, pluriel, fond, occupe, jourLong, PUBLICS, COULEURS, TRIS, guideTailles, stockTexte, lirePanier, ecrirePanier, hashDe } = TK;
+  const TK = APP.tk, { rpc, q, IC, rayons, familles, ouverte, prixHtml, etoiles, tagVendeur, pluriel, fond, jourLong, PUBLICS, TRIS, guideTailles, stockTexte, lirePanier, ecrirePanier } = TK;
   const MODES = { vente: 'Vente', location: 'Location', enchere: 'Enchère' };
   const COUL_HEX = { Noir: '#16161F', Blanc: '#FFFFFF', Gris: '#9CA3AF', Beige: '#D8C3A5', Marron: '#7B4B2A', Rouge: '#DC2626', Rose: '#F472B6', Orange: '#F97316', Jaune: '#FACC15', Vert: '#16A34A', Bleu: '#2563EB', Violet: '#7C3AED', Multicolore: 'conic-gradient(red,yellow,lime,aqua,blue,magenta,red)' };
   const pastille = c => `<span class="pt" style="background:${COUL_HEX[c] || '#999'}"></span>`;
@@ -42,21 +42,6 @@
   const section = (id, titre, lien, texte, corps, cls = '') => corps ? `<section class="sect-s en-vue ${cls}" aria-labelledby="${id}"><div class="sect-t"><h2 id="${id}">${titre}</h2>${lien ? `<a href="${lien}">${texte}</a>` : ''}</div>${corps}</section>` : '';
 
   // ---------------------------------------------------------------- accueil
-  // 15/12/2026 : la recherche est dans le héros — c'est le premier geste d'une marketplace, on ne le cache pas dans la barre du haut
-  const RECH_HERO = `<form class="hero-rech" id="heroRech" role="search" autocomplete="off"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input name="q" type="search" placeholder="Article, voiture, logement…" aria-label="Rechercher sur Tropik" enterkeyhint="search"><button type="submit">Rechercher</button></form>`;
-  const slide = (k, o) => `<div class="hs ${k === 0 ? 'on' : ''}" ${k ? 'aria-hidden="true"' : ''} role="group" aria-roledescription="diapositive" aria-label="${k + 1}"><span class="fond"${o.photo ? fond(o.photo) : ` style="background:${o.fond}"`}></span>
-      <span class="etiq">${o.etiq}</span>${k === 0 ? `<h1>${o.titre}</h1>` : `<h2>${o.titre}</h2>`}<p>${o.texte}</p>${o.rech ? RECH_HERO : ''}<a class="${o.rech ? 'lien-hero' : 'btn'}" href="${o.lien}">${o.cta}</a></div>`;
-  const heros = a => {
-    const ph = l => (l && l[0] && l[0].photo) || null;
-    const L = [{ etiq: 'La marketplace des Antilles', titre: 'Tout trouver. Acheter, vendre, louer.', texte: 'Mode, seconde main, automobile, immobilier : des vendeurs particuliers et professionnels, identifiés sur chaque fiche.', rech: true, cta: 'ou parcourir les univers', lien: '#/rayons', photo: ph(a.nouveautes), fond: 'linear-gradient(135deg,#0B1020,#9A3412 70%,#F97316)' }];
-    if (a.encheres.length) L.push({ etiq: 'En direct', titre: 'Enchères en cours', texte: `${pluriel(a.encheres.length, 'pièce à enchérir', 'pièces à enchérir')} : la dernière offre dans les 2 dernières minutes repousse la fin.`, cta: 'Voir les enchères', lien: '#/encheres', photo: ph(a.encheres), fond: 'linear-gradient(135deg,#0B1020,#171D3A)' });
-    if (a.flash.length) L.push({ etiq: 'Vente flash', titre: 'Prix en baisse, durée limitée', texte: 'Le prix barré est le plus bas des 30 derniers jours : calculé par Tropik, jamais saisi par le vendeur.', cta: 'Profiter des flash', lien: '#/recherche?promo=1&tri=promos', photo: ph(a.flash), fond: 'linear-gradient(135deg,#7C2D12,#F97316)' });
-    if (a.locations.length) L.push({ etiq: 'Location', titre: 'Louez pour une soirée, un voyage', texte: 'Choisissez vos dates, la caution est réglée directement avec le vendeur.', cta: 'Voir les locations', lien: '#/recherche?mode=location', photo: ph(a.locations), fond: 'linear-gradient(135deg,#0A5C64,#0E7C86)' });
-    L.push({ etiq: 'Gratuit', titre: 'La roue du jour', texte: 'Un tour par jour, sans obligation d’achat : des points à échanger contre des réductions.', cta: 'Tourner la roue', lien: '#/roue', photo: null, fond: 'linear-gradient(135deg,#171D3A,#C2410C)' });
-    L.push({ etiq: 'Vendeurs', titre: 'Vendez vos articles ou ouvrez votre boutique', texte: 'Particuliers et professionnels : photos, 360°, enchères, location, personnalisation.', cta: 'Vendre sur Tropik', lien: '#/devenir-vendeur', photo: null, fond: 'linear-gradient(135deg,#0B1020,#0E7C86)' });
-    return `<section class="hero-s" id="heroS" aria-roledescription="carrousel" aria-label="À la une">${L.map((o, k) => slide(k, o)).join('')}<button type="button" class="hs-fl hs-g" data-x="hero-prec" aria-label="Diapositive précédente">‹</button><button type="button" class="hs-fl hs-d" data-x="hero-suiv" aria-label="Diapositive suivante">›</button>
-      <div class="hs-pts" role="group" aria-label="Choisir la diapositive">${L.map((o, k) => `<button type="button" data-x="hero-va" data-k="${k}" aria-label="Diapositive ${k + 1}" aria-current="${k === 0}"></button>`).join('')}</div></section>`;
-  };
   const accueil = ouverte(async i => {
     const [rs, a] = await Promise.all([rayons(), rpc('tk_accueil')]);
     const vide = !a.stats.produits;
@@ -90,73 +75,8 @@
       <p class="petit muted" style="margin-top:28px"><a href="adulte.html" rel="nofollow noindex">Espace réservé aux adultes (18+)</a></p></div>`);
   });
 
-  // ---------------------------------------------------------------- recherche à facettes (tout est gardé dans l'adresse)
-  let filtresOuverts = false;
-  const LISTES = ['marque', 'taille', 'pointure', 'couleur', 'mode', 'bien', 'commune', 'carburant', 'boite'];
-  const NOMS_BIEN = { villa: 'Villa', maison: 'Maison', appartement: 'Appartement', studio: 'Studio', terrain: 'Terrain', local: 'Local', commerce: 'Commerce' };
-  const NOMS_CARB = { essence: 'Essence', diesel: 'Diesel', hybride: 'Hybride', electrique: 'Électrique', gpl: 'GPL' };
-  const NOMS_BOITE = { manuelle: 'Manuelle', automatique: 'Automatique' };
-  const filtresDe = p => {
-    const f = {}, l = k => (p[k] || '').split('|').filter(Boolean);
-    if (p.q) f.q = p.q; if (p.rayon) f.rayon = p.rayon; if (p.univers) f.univers = p.univers; if (p.vendeur) f.vendeur = p.vendeur; if (p.etat) f.etat = p.etat; if (p.public) f.public = p.public;
-    if (l('marque').length) f.marques = l('marque'); if (l('taille').length) f.tailles = l('taille'); if (l('pointure').length) f.pointures = l('pointure'); if (l('couleur').length) f.couleurs = l('couleur'); if (l('mode').length) f.modes = l('mode');
-    if (l('bien').length) f.biens = l('bien'); if (l('commune').length) f.communes = l('commune'); if (l('carburant').length) f.carburants = l('carburant'); if (l('boite').length) f.boites = l('boite');
-    if (p.annee_min) f.annee_min = Number(p.annee_min); if (p.annee_max) f.annee_max = Number(p.annee_max); if (p.km_max) f.km_max = Number(p.km_max); if (p.surface_min) f.surface_min = Number(p.surface_min); if (p.chambres_min) f.chambres_min = Number(p.chambres_min);
-    if (p.pmin) f.prix_min = Number(p.pmin); if (p.pmax) f.prix_max = Number(p.pmax); if (p.dispo) f.dispo = true; if (p.promo) f.promo = true; if (p.tri) f.tri = p.tri;
-    return f;
-  };
-  const TRIS2 = [...TRIS, ['fin_proche', 'Enchères : fin proche']];
-  const pageRecherche = ouverte(async () => {
-    const p = param(), rs = await rayons(), f = filtresDe(p), lim = 24, unis = TK.univers ? await TK.univers() : [], uni = p.univers ? TK.universDe(unis, p.univers) : null;
-    const r = await rpc('tk_catalogue', { f: { ...f, limite: lim, decalage: 0 } }), fa = r.facettes, sel = k => (p[k] || '').split('|').filter(Boolean);
-    const coches = (k, liste, nom, coul, noms) => liste && liste.length ? `<fieldset><legend>${nom}</legend><div class="f-liste ${coul ? 'coul' : ''}">${liste.map(x => `<label><input type="checkbox" data-xf="${k}" value="${esc(x.v)}" ${sel(k).includes(x.v) ? 'checked' : ''}>${coul ? pastille(x.v) : ''}${esc((noms && noms[x.v]) || MODES[x.v] || x.v)} <i>${x.n}</i></label>`).join('')}</div></fieldset>` : '';
-    const radios = (k, liste, nom, noms) => liste && liste.length > 0 ? `<fieldset><legend>${nom}</legend><div class="f-liste"><label><input type="radio" name="r-${k}" data-xfu="${k}" value="" ${!p[k] ? 'checked' : ''}>Tous</label>${liste.map(x => `<label><input type="radio" name="r-${k}" data-xfu="${k}" value="${esc(x.v)}" ${p[k] === x.v ? 'checked' : ''}>${esc(noms[x.v] || x.v)} <i>${x.n}</i></label>`).join('')}</div></fieldset>` : '';
-    const actifs = [];
-    for (const k of LISTES) if (!['bien', 'commune', 'carburant', 'boite'].includes(k)) for (const v of sel(k)) actifs.push([k, v, MODES[v] || v]);
-    for (const k of ['bien', 'commune', 'carburant', 'boite']) for (const v of sel(k)) actifs.push([k, v, (k === 'bien' ? NOMS_BIEN[v] : k === 'carburant' ? NOMS_CARB[v] : k === 'boite' ? NOMS_BOITE[v] : v) || v]);
-    for (const [k, t] of [['annee_min', 'Année dès ' + p.annee_min], ['annee_max', 'Année jusqu’à ' + p.annee_max], ['km_max', 'Jusqu’à ' + p.km_max + ' km'], ['surface_min', 'Dès ' + p.surface_min + ' m²'], ['chambres_min', 'Dès ' + p.chambres_min + ' chambre(s)'], ['etat', p.etat === 'occasion' ? 'Occasion' : 'Neuf'], ['public', PUBLICS[p.public]], ['pmin', 'Dès ' + p.pmin + ' €'], ['pmax', 'Jusqu’à ' + p.pmax + ' €'], ['dispo', 'En stock'], ['promo', 'Promotions'], ['vendeur', 'Un vendeur'], ['rayon', nomRayon(rs, p.rayon)], ['univers', uni ? uni.nom : ''], ['q', '« ' + p.q + ' »']]) if (p[k]) actifs.push([k, '', t]);
-    const total = r.total, fam = p.rayon ? (rs.find(x => x.code === p.rayon) || {}) : {}, famCode = fam.parent || fam.code || '';
-    const contact = !!uni && uni.mode === 'contact';   // immobilier, automobile : on contacte, il n'y a ni taille, ni genre, ni état
-    const seul = sel('mode').length === 1 ? sel('mode')[0] : '';   // Enchères, Location et Promotions : la même page, avec les mêmes filtres
-    const titre = uni ? uni.nom : p.rayon ? nomRayon(rs, p.rayon) : p.q ? 'Recherche' : seul === 'enchere' ? 'Enchères' : seul === 'location' ? 'Location' : seul === 'vente' ? 'En vente' : p.promo ? 'Promotions' : p.vendeur ? 'Articles de la boutique' : 'Tous les articles';
-    const intro = uni && uni.mode === 'contact' ? `<p class="muted">${esc(uni.chapo || '')} Ici, on ne commande pas en ligne : ouvrez une annonce pour écrire au vendeur (photos, visite, devis).</p>` : seul === 'enchere' ? `<p class="muted">Le prix de départ, le pas minimum et le gagnant sont décidés par Tropik. Une offre dans les 2 dernières minutes repousse la fin de 2 minutes. Le gagnant reçoit une commande à payer à la remise ou au retrait.${moi ? ' <a href="#/mes-encheres">Mes enchères</a>' : ''}</p>`
-      : seul === 'location' ? `<p class="muted">Louez pour quelques jours : choisissez vos dates sur la fiche, le vendeur accepte ou refuse.${moi ? ' <a href="#/locations">Mes locations</a>' : ''}</p>` : '';
-    const sous = famCode ? rs.filter(s => s.parent === famCode) : [];
-    const cnt = Object.fromEntries((fa.rayons || []).map(x => [x.v, x.n]));
-    vue(`<div class="wrap tk rech-t"><h1>${esc(titre)}</h1>${intro}
-      <form class="rech" id="fRech" role="search"><input class="champ" name="q" type="search" value="${esc(p.q || '')}" placeholder="Une marque, un article…" aria-label="Rechercher un article" autocomplete="off"><button class="btn btn-p">Chercher</button></form>
-      <div class="puces-m m8" role="group" aria-label="Type d’offre : plusieurs choix possibles"><button type="button" class="m8-b" data-x="mode-un" data-v="" aria-pressed="${!sel('mode').length}">Tout</button>${['vente', 'location', 'enchere'].map(m => `<button type="button" class="m8-b" data-x="mode-un" data-v="${m}" aria-pressed="${sel('mode').includes(m)}">${({ vente: 'Achat-Vente', location: 'Location', enchere: 'Enchères' })[m]}${(fa.modes.find(x => x.v === m) || {}).n ? ' (' + fa.modes.find(x => x.v === m).n + ')' : ''}</button>`).join('')}</div>
-      ${sous.length ? `<div class="puces-m" role="group" aria-label="Types">${sous.map(s => `<a href="${hashDe({ ...p, rayon: s.code })}" class="${p.rayon === s.code ? 'on' : ''}">${esc(s.nom)}${cnt[s.code] ? ' (' + cnt[s.code] + ')' : ''}</a>`).join('')}</div>` : ''}
-      <nav class="puces-rapides" aria-label="Accès rapides Tropik"><a href="#/recherche?univers=boutique">🛍️ Boutique</a><a href="#/recherche?univers=automobile">🚗 Auto</a><a href="#/recherche?univers=immobilier">🏠 Immobilier</a><a href="#/recherche?promo=1&tri=promos">🏷️ Promotions</a><a href="#/roue">🎡 Roue du jour</a></nav>
-      ${contact ? '' : `<div class="puces-rapides" role="group" aria-label="Filtres rapides genre taille couleur">${Object.entries(PUBLICS).map(([k,t]) => `<a href="${hashDe({ ...p, public: p.public === k ? '' : k })}" class="${p.public === k ? 'on' : ''}" aria-pressed="${p.public === k}">${t}</a>`).join('')}${['S','M','L','XL'].map(t => `<a href="${hashDe({ ...p, taille: sel('taille').includes(t) ? sel('taille').filter(x=>x!==t).join('|') : [...sel('taille'),t].join('|') })}" class="${sel('taille').includes(t) ? 'on' : ''}">Taille ${t}</a>`).join('')}${['Noir','Blanc','Bleu','Rouge'].map(c => `<a href="${hashDe({ ...p, couleur: sel('couleur').includes(c) ? sel('couleur').filter(x=>x!==c).join('|') : [...sel('couleur'),c].join('|') })}" class="${sel('couleur').includes(c) ? 'on' : ''}">${c}</a>`).join('')}</div>`}
-      <div class="cat-3"><div class="voile-f" id="voileF" data-x="filtres" hidden></div><form class="filtres ${filtresOuverts ? 'ouvert' : ''}" id="fFiltres" aria-label="Filtres">
-        <fieldset><legend>Rayon</legend><select class="champ" data-xfu="rayon" aria-label="Rayon"><option value="">Tous les rayons</option>${familles(rs).filter(fm => (fm.univers || 'boutique') === (uni ? (uni.code === 'occasion' ? 'boutique' : uni.code) : 'boutique')).map(fm => `<optgroup label="${esc(fm.nom)}"><option value="${fm.code}" ${p.rayon === fm.code ? 'selected' : ''}>Tout : ${esc(fm.nom)}</option>${rs.filter(s => s.parent === fm.code).map(s => `<option value="${s.code}" ${p.rayon === s.code ? 'selected' : ''}>${esc(s.nom)}</option>`).join('')}</optgroup>`).join('')}</select></fieldset>
-        ${contact ? '' : radios('public', (fa.publics&&fa.publics.length?fa.publics:Object.keys(PUBLICS).map(v=>({v,n:0}))), 'Genre', PUBLICS)}
-        ${coches('pointure', (fa.pointures&&fa.pointures.length?fa.pointures:[36,37,38,39,40,41,42,43,44,45,46].map(v=>({v:String(v),n:0}))), 'Pointure')}${coches('taille', (fa.tailles&&fa.tailles.length?fa.tailles:['XS','S','M','L','XL','XXL'].map(v=>({v,n:0}))), 'Taille')}${coches('couleur', (fa.couleurs&&fa.couleurs.length?fa.couleurs:COULEURS.map(v=>({v,n:0}))), 'Couleur', true)}${coches('marque', fa.marques, 'Marque')}
-        ${coches('bien', fa.biens, 'Type de bien', false, NOMS_BIEN)}${coches('carburant', fa.carburants, 'Carburant', false, NOMS_CARB)}${coches('boite', fa.boites, 'Boîte', false, NOMS_BOITE)}${coches('commune', fa.communes, 'Commune')}
-        ${fa.annees && (fa.annees.min != null || fa.annees.max != null) ? `<fieldset><legend>Année</legend><div class="f-prix"><input type="number" inputmode="numeric" placeholder="${fa.annees.min != null ? Math.floor(fa.annees.min) : 'Min'}" data-xfu="annee_min" value="${esc(p.annee_min || '')}" aria-label="Année minimum"><input type="number" inputmode="numeric" placeholder="${fa.annees.max != null ? Math.ceil(fa.annees.max) : 'Max'}" data-xfu="annee_max" value="${esc(p.annee_max || '')}" aria-label="Année maximum"></div></fieldset>` : ''}
-        ${fa.km && fa.km.max != null ? `<fieldset><legend>Kilométrage maximum</legend><input type="number" class="champ" inputmode="numeric" data-xfu="km_max" value="${esc(p.km_max || '')}" placeholder="Jusqu’à ${Math.round(fa.km.max)} km" aria-label="Kilométrage maximum"></fieldset>` : ''}
-        ${fa.surfaces && fa.surfaces.min != null ? `<fieldset><legend>Surface (m²)</legend><div class="f-prix"><input type="number" class="champ" inputmode="numeric" data-xfu="surface_min" value="${esc(p.surface_min || '')}" placeholder="Dès ${Math.round(fa.surfaces.min)}" aria-label="Surface minimum"><input type="number" class="champ" inputmode="numeric" data-xfu="chambres_min" value="${esc(p.chambres_min || '')}" placeholder="${fa.chambres && fa.chambres.max != null ? 'Dès 1 chambre' : 'Pièces'}" aria-label="Nombre de chambres minimum"></div></fieldset>` : ''}
-        <fieldset><legend>Prix (€)</legend><div class="f-prix"><input type="number" min="0" inputmode="numeric" placeholder="${fa.prix.min != null ? Math.floor(fa.prix.min) : 'Min'}" data-xfu="pmin" value="${esc(p.pmin || '')}" aria-label="Prix minimum"><input type="number" min="0" inputmode="numeric" placeholder="${fa.prix.max != null ? Math.ceil(fa.prix.max) : 'Max'}" data-xfu="pmax" value="${esc(p.pmax || '')}" aria-label="Prix maximum"></div></fieldset>
-        ${contact ? '' : radios('etat', fa.etats, 'État', { neuf: 'Neuf', occasion: 'Occasion' })}
-        ${fa.vendeurs.length > 1 || p.vendeur ? `<fieldset><legend>Vendeur</legend><select class="champ" data-xfu="vendeur" aria-label="Vendeur"><option value="">Tous les vendeurs</option>${fa.vendeurs.map(v => `<option value="${v.v}" ${p.vendeur === v.v ? 'selected' : ''}>${esc(v.nom)} (${v.n})</option>`).join('')}</select></fieldset>` : ''}
-        ${contact ? '' : `<fieldset><legend>Disponibilité</legend><div class="f-liste"><label><input type="checkbox" data-xfb="dispo" ${p.dispo ? 'checked' : ''}>En stock</label><label><input type="checkbox" data-xfb="promo" ${p.promo ? 'checked' : ''}>Promotions</label></div></fieldset>`}
-        <button type="button" class="btn btn-sec btn-s" data-x="effacer">Effacer les filtres</button><button type="button" class="btn btn-p btn-plein fermer-f" data-x="filtres">Voir ${pluriel(total, 'résultat', 'résultats')}</button></form>
-      <div style="display:grid;gap:12px;min-width:0"><div class="filtres-btn"><button type="button" class="btn btn-p btn-filtres" data-x="filtres" aria-expanded="${filtresOuverts}">⚙ Filtres : genre, taille, couleur${actifs.length ? ' (' + actifs.length + ')' : ''}</button>
-          ${actifs.length ? `<span class="actifs">${actifs.map(([k, v, t]) => `<button type="button" data-x="retire" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)} ✕</button>`).join('')}</span>` : ''}</div>
-        <div class="tri-l"><b id="nbRes" aria-live="polite">${total ? pluriel(total, 'article', 'articles') : 'Aucun article'}</b><label class="petit">Trier <select data-xfu="tri" aria-label="Trier par">${TRIS2.map(([k, t]) => `<option value="${k}" ${(p.tri || 'pertinence') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
-        ${actifs.length ? `<div class="rech-sauv"><button type="button" class="btn btn-sec btn-s" data-x="sauver">🔔 Enregistrer cette recherche avec alerte</button></div>` : ''}
-        <p class="expl">${(p.tri || 'pertinence') === 'pertinence' ? 'Classement par pertinence : les articles qui correspondent à votre recherche, puis les plus récents. Aucun vendeur ne paie pour être mieux placé. ' : ''}<a href="#/aide">Comment ça marche</a></p>
-        ${r.suggestion ? `<p class="suggest-m">Aucun résultat exact. Vous cherchiez peut-être <a href="${hashDe({ ...p, q: r.suggestion })}">${esc(r.suggestion)}</a> ?</p>` : ''}
-        ${total ? `<div id="resultats">${grille(r.produits)}</div>${total > lim ? `<button class="btn btn-sec btn-plein" data-x="plus" data-n="${lim}" data-total="${total}">Voir plus d’articles</button>` : ''}`
-          : `<div class="vide-etat"><span class="ico" aria-hidden="true">🔎</span><h3>Aucun article ne correspond</h3><p>${actifs.length ? 'Essayez avec moins de filtres.' : 'Le catalogue se remplit au fur et à mesure que les vendeurs ouvrent leur boutique.'}</p>${actifs.length ? '<button class="btn btn-p" data-x="effacer">Effacer les filtres</button>' : '<a class="btn btn-p" href="#/devenir-vendeur">Vendre sur Tropik</a>'}</div>`}</div></div></div>`);
-    const v = $('#voileF'); if (v) v.hidden = !filtresOuverts;
-    TK.apresVue && TK.apresVue('recherche');
-  });
-
   // ---------------------------------------------------------------- fiche
   const FX = { p: null, sel: { couleur: null, variante: null }, opts: {}, loc: { d1: null, d2: null, mois: null, occ: null }, vue: 'photo', k: 0 };
-  const UN = p => p.mode === 'location' ? 'location' : p.mode === 'enchere' ? 'enchere' : 'vente';
   const pageFiche = ouverte(async (i, id) => {
     await rpc('tk_encheres_cloturer').catch(() => 0);
     const p = await rpc('tk_fiche', { p: id });
@@ -227,7 +147,6 @@
       <div><b>${p.famille === 'chaussures' ? 'Pointure' : 'Taille'}</b><div class="choix-v" role="group" aria-label="Taille">${tailles.map(x => `<button type="button" data-x="taille" data-v="${x.id}" aria-pressed="${x.id === sel.variante}" ${x.stock <= 0 && p.mode === 'vente' ? 'disabled' : ''}>${esc(x.taille)}</button>`).join('')}</div></div>
       ${p.mode === 'vente' ? `<div class="stock-m ${sel.variante ? '' : 'bas'}" id="stockM" aria-live="polite">${sel.variante ? stockTexte(p.variantes.find(x => x.id === sel.variante).stock) : dernier ? 'Choisissez une taille' : '<span class="zero">Épuisé</span>'}</div>` : ''}</div>`;
   };
-  const eurN = n => eur(n);
   const zoneMode = () => {
     const p = FX.p, z = $('#zoneMode'); if (!z) return; const enVente = p.statut === 'publie', moiVend = moi && p.vendeur.id === moi.id;
     if (p.mode === 'vente') {
@@ -311,8 +230,6 @@
   });
 
   // ---------------------------------------------------------------- actions
-  const majHash = (mut) => { const p = param(); mut(p); const h = hashDe(p); if (location.hash === h) rendre(); else location.hash = h; };
-  const jourHeureL = d => jourHeure(d);
   const calcPerso = async () => {
     const p = FX.p; const ch = Object.values(FX.opts).map(o => ({ option: o.id, texte: o.texte || null }));
     document.querySelectorAll('#pPerso [data-x="opt"]').forEach(b => b.setAttribute('aria-pressed', String(!!FX.opts[b.dataset.g] && FX.opts[b.dataset.g].id === b.dataset.o)));
@@ -323,20 +240,6 @@
     try { const r = await rpc('tk_perso_prix', { p: p.id, choix: ch }); $('#persoPrix').textContent = eur(r.total); } catch (e) { $('#persoPrix').textContent = erreur(e); }
   };
   const X = {
-    filtres(b) { filtresOuverts = !filtresOuverts; const f = $('#fFiltres'); f.classList.toggle('ouvert', filtresOuverts); $('#voileF').hidden = !filtresOuverts; document.querySelectorAll('.btn-filtres').forEach(x => x.setAttribute('aria-expanded', String(filtresOuverts))); },
-    effacer() { const p = param(); vers('', p.q ? { q: p.q } : {}); },
-    retire(b) { const p = param(), k = b.dataset.k; if (LISTES.includes(k)) p[k] = (p[k] || '').split('|').filter(x => x && x !== b.dataset.v).join('|'); else delete p[k]; vers('', p); },
-    // 18/12 : plusieurs modes cumulables (mode=vente|location), comme la nouvelle liste ; les trois cochés = Tout
-    'mode-un'(b) { majHash(p => { const v = b.dataset.v, l = (p.mode || '').split('|').filter(Boolean), i = l.indexOf(v); if (!v) { delete p.mode; return; } if (i < 0) l.push(v); else l.splice(i, 1); if (l.length && l.length < 3) p.mode = l.join('|'); else delete p.mode; }); },
-    async plus(b) {
-      const p = filtresDe(param()), n = Number(b.dataset.n), total = Number(b.dataset.total);
-      await occupe(b, async () => { const r = await rpc('tk_catalogue', { f: { ...p, limite: 24, decalage: n } }); $('#resultats .prod-g').insertAdjacentHTML('beforeend', r.produits.map(carte).join('')); b.dataset.n = n + r.produits.length; if (n + r.produits.length >= total) b.remove(); TK.apresVue && TK.apresVue('plus'); }).catch(e => toast(erreur(e), true));
-    },
-    async sauver() {
-      if (!moi) return aller('#/connexion?retour=' + encodeURIComponent(location.hash));
-      const p = param(), nom = (p.q || (p.rayon || 'Ma recherche')).slice(0, 50);
-      try { await rpc('tk_recherche_sauver', { nom_r: nom, f: filtresDe(p), alerte_r: true }); toast('Recherche enregistrée : vous serez prévenu des nouveautés.'); } catch (e) { toast(erreur(e), true); }
-    },
     img(b) { FX.k = Number(b.dataset.k); FX.vue = 'photo'; zoneG(); document.querySelectorAll('#vignG button').forEach(x => x.setAttribute('aria-current', String(x === b))); document.querySelectorAll('.tabs-m button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'photo'))); },
     zoom(b) { b.classList.toggle('zoom'); if (b.classList.contains('zoom')) { b.style.backgroundSize = '240%'; } else b.style.backgroundSize = ''; },
     vue(b) { FX.vue = b.dataset.v; document.querySelectorAll('.tabs-m button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); zoneG(); },
@@ -357,21 +260,13 @@
       const ch = Object.values(FX.opts).map(o => ({ option: o.id, texte: o.texte || null })); if (!ch.length) { toast('Choisissez au moins une option.', true); return; }
       sessionStorage.setItem('tk-perso', JSON.stringify({ variante: FX.sel.variante, choix: ch, produit: FX.p.id })); aller('#/commander-sur-mesure');
     },
-    'r360'() {},
     cal(b) { const m = FX.loc.mois; FX.loc.mois = new Date(m.getFullYear(), m.getMonth() + Number(b.dataset.d), 1); calendrier(); },
     jour(b) { const d = b.dataset.d, L = FX.loc; if (!L.d1 || L.d2) { L.d1 = d; L.d2 = null; } else if (d < L.d1) { L.d1 = d; } else { const a = new Date(L.d1 + 'T12:00:00'), z = new Date(d + 'T12:00:00'); let ok = true; for (let t = new Date(a); t <= z; t.setDate(t.getDate() + 1)) if (!libre(iso(t))) ok = false; if (!ok) { toast('Une date entre les deux est déjà prise.', true); return; } L.d2 = d; } calendrier(); },
     async suivi(b) { if (!moi) return aller('#/connexion?retour=' + encodeURIComponent(location.hash)); try { const a = await rpc('tk_suivi_basculer', { p: b.dataset.id }); b.setAttribute('aria-pressed', String(a)); b.textContent = a ? '🔔 Prix suivi' : '🔔 Suivre le prix'; toast(a ? 'Vous serez prévenu à chaque baisse de prix.' : 'Suivi du prix arrêté.'); } catch (e) { toast(erreur(e), true); } },
     async partager() { try { if (navigator.share) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); toast('Lien copié.'); } } catch (e) { /* annulé */ } }
   };
-  const vers = TK.vers;
   document.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b && X[b.dataset.x]) { if (b.tagName !== 'INPUT') e.preventDefault(); X[b.dataset.x](b, e); } });
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-x="zoom"]')) { e.preventDefault(); X.zoom(e.target); } });
-  document.addEventListener('change', e => {
-    const t = e.target;
-    if (t.matches('[data-xf]')) { const p = param(), k = t.dataset.xf, l = (p[k] || '').split('|').filter(Boolean); p[k] = (t.checked ? [...l, t.value] : l.filter(x => x !== t.value)).join('|'); vers('', p); }
-    else if (t.matches('[data-xfu]')) { const p = param(); p[t.dataset.xfu] = t.value; if (t.dataset.xfu === 'tri' && t.value === 'pertinence') delete p.tri; if (t.dataset.xfu === 'rayon') { delete p.taille; delete p.pointure; } vers('', p); }
-    else if (t.matches('[data-xfb]')) { const p = param(); p[t.dataset.xfb] = t.checked ? '1' : ''; vers('', p); }
-  });
   document.addEventListener('input', e => {
     const t = e.target;
     if (t.matches('[data-x-optx]')) { const o = FX.opts[t.dataset.xOptx]; if (o) { o.texte = t.value; clearTimeout(X.tm); X.tm = setTimeout(calcPerso, 250); $('#persoTxt').textContent = t.value; } }
@@ -398,6 +293,6 @@
     if (!FX.p || FX.p.mode !== 'enchere' || !$('#pEnc') || document.hidden || document.activeElement && document.activeElement.closest && document.activeElement.closest('#pEnc form')) return;
     try { const e = (await rpc('tk_fiche', { p: FX.p.id })).enchere_vue; if (e && FX.enc && (e.courant !== FX.enc.courant || e.phase !== FX.enc.phase || e.fin !== FX.enc.fin)) { rendreEnchere(e); TK.bump && TK.bump('#prixEnc'); } } catch (x) { /* réessaie au prochain tour */ }
   };
-  TK.FX = FX; TK.calcPerso = calcPerso; TK.filtresDe = filtresDe;
-  Object.assign(APP.pages, { '': accueil, rayons: pageRayons, recherche: pageRecherche, p: pageFiche, boutique: pageBoutique, collection: pageCollection });
+  TK.FX = FX; TK.calcPerso = calcPerso;
+  Object.assign(APP.pages, { '': accueil, rayons: pageRayons, p: pageFiche, boutique: pageBoutique, collection: pageCollection });
 })();

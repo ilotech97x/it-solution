@@ -1,17 +1,15 @@
 /* Tropik — refonte de la boutique (lot 8, 17/12/2026).
-   Accueil boutique (Tout / Femme / Homme / Enfant, 8 familles), liste avec une rangée de filtres en haut : chaque filtre ouvre un panneau
+   Accueil boutique (familles, rails), liste avec une rangée de filtres en haut : chaque filtre ouvre un panneau
    (cases à cocher, nombre d'articles par choix, bouton « Voir N articles ») ; tout est gardé dans l'adresse (partageable, bouton retour).
    Pages Déposer, Fait aux Antilles, Créateur local. Les compteurs viennent de tk_catalogue (calculés en SQL, jamais ici).
-   Tant que la base n'a pas le lot 8 (tk_version() < 8), les anciennes pages restent en place. Aucun nom global en plus. */
+   21/12 : la base est au lot 8 partout ; le menu du haut porte la recherche et les rubriques (plus de 2e champ ni de rangée de modes ici).
+   Panneau de filtres : sections repliables, choix courts en pastilles, catégories limitées à l'endroit où l'on est. Aucun nom global en plus. */
 'use strict';
 (() => {
   const TK = APP.tk;
   if (!TK) return;
-  const { rpc, rayons, ouverte, pluriel, fond, PUBLICS, TRIS, grille, rail, carte, pastille, MODES, nomRayon } = TK;
-  let p8P = null;
-  const pret8 = () => p8P || (p8P = rpc('tk_version').then(x => Number(x) >= 8, () => { p8P = null; return false; }));   // une coupure réseau ne fige pas la session sur les anciennes pages
-  TK.pret8 = pret8;
-  const ancRecherche = APP.pages.recherche, ancUnivers = APP.pages.u;
+  const { rpc, rayons, ouverte, pluriel, fond, PUBLICS, TRIS, grille, rail, carte, pastille, nomRayon } = TK;
+  const ancUnivers = APP.pages.u;   // Auto et Immobilier gardent leur page d'univers (tropik-univers.js)
 
   // ---------------------------------------------------------------- vocabulaire
   const sv = d => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -110,22 +108,31 @@
     return 'tout';
   };
   // valeurs proposées quand la base ne renvoie encore rien : jamais de compteur inventé (pas de nombre affiché)
+  const seulEnfant = S => L(S.p, 'public').join() === 'enfant';
+  // choix courts : des pastilles à toucher (2 ou 3 par ligne sur téléphone) plutôt qu'une longue liste de cases
+  const TOUJOURS = new Set(['public', 'taille', 'pointure', 'etat', 'mode']);
+  const PUCES = new Set(['public', 'taille', 'pointure', 'couleur', 'etat', 'typev', 'livr', 'mode', 'bien', 'carburant', 'boite', 'orig']);
   const DEFAUTS = { public: Object.keys(PUBLICS), couleur: TK.COULEURS || ['Noir', 'Blanc', 'Gris', 'Beige', 'Marron', 'Rouge', 'Rose', 'Orange', 'Jaune', 'Vert', 'Bleu', 'Violet', 'Multicolore'],
-    taille: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], pointure: ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46'], mode: Object.keys(MODES8), etat: ['neuf', 'occasion'],
+    taille: S => seulEnfant(S) ? ['3 mois', '6 mois', '12 mois', '18 mois', '2 ans', '3 ans', '4 ans', '6 ans', '8 ans', '10 ans', '12 ans', '14 ans', '16 ans'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+    pointure: S => (seulEnfant(S) ? Array.from({ length: 18 }, (_, i) => 18 + i) : Array.from({ length: 12 }, (_, i) => 35 + i)).map(String), mode: Object.keys(MODES8), etat: ['neuf', 'occasion'],
     typev: Object.keys(NOMS.typev), livr: Object.keys(NOMS.livr), bien: Object.keys(NOMS.bien), carburant: Object.keys(NOMS.carburant), boite: Object.keys(NOMS.boite),
     commune: () => (typeof COMMUNES_TOUTES !== 'undefined' ? COMMUNES_TOUTES : []) };
-  const compte = n => n == null ? '' : `<i>${nb(n)}</i>`;
+  const compte = n => n ? `<i>${nb(n)}</i>` : '';
   const motCle = (S, vide) => `${vide ? '<p class="muted f8-rien">Pas encore de marque publiée ici. Tapez une marque ou un modèle :</p>' : '<p class="f8-st">Ou une marque, un modèle</p>'}
     <label class="f8-cherche"><span class="cache-visuel">Marque ou modèle</span><input type="search" data-f8q value="${esc(S.p.q || '')}" placeholder="${S.g === 'auto' ? 'Ex. Toyota Yaris, Peugeot 208…' : 'Ex. Nike, Samsung…'}" autocomplete="off" enterkeyhint="search"></label>`;
   const coches = (k, liste, S) => {
     const sel = L(S.p, k);
-    if ((!liste || !liste.length) && DEFAUTS[k]) liste = (typeof DEFAUTS[k] === 'function' ? DEFAUTS[k]() : DEFAUTS[k]).map(v => ({ v }));
+    const d = DEFAUTS[k] ? (typeof DEFAUTS[k] === 'function' ? DEFAUTS[k](S) : DEFAUTS[k]).map(String) : null;
+    if (d && TOUJOURS.has(k)) {   // toutes les valeurs habituelles restent proposées ; celles sans annonce sont grisées (compteur de la base, jamais inventé)
+      const vu = new Map((liste || []).map(x => [String(x.v), x])), avecN = (liste || []).length > 0;
+      liste = [...d.map(v => vu.get(v) || { v, n: avecN ? 0 : null }), ...(liste || []).filter(x => !d.includes(String(x.v)))];
+    } else if ((!liste || !liste.length) && d) liste = d.map(v => ({ v }));
     liste = [...(liste || [])];
     for (const v of sel) if (!liste.some(x => String(x.v) === v)) liste.unshift({ v });   // un choix coché reste visible (et décochable) même si la base ne le renvoie plus
     if (!liste.length) return k === 'marque' ? motCle(S, true) : '<p class="muted f8-rien">Aucun choix possible avec les autres filtres.</p>';
-    const coul = k === 'couleur';
+    const coul = k === 'couleur', puce = PUCES.has(k);
     return `${(k === 'marque' || k === 'commune') && liste.length > 6 ? `<label class="f8-cherche"><span class="cache-visuel">Chercher dans la liste</span><input type="search" data-f8i="cherche" placeholder="${k === 'marque' ? 'Chercher une marque' : 'Chercher une commune'}" autocomplete="off"></label>` : ''}
-      <div class="f8-liste ${coul ? 'coul' : ''}" role="group" aria-label="${esc(LISTES[k][0])}">${liste.map(x => `<label class="f8-c" data-nom="${esc(String(libelle(k, x.v)).toLowerCase())}">
+      <div class="f8-liste${coul ? ' coul' : ''}${puce ? ' f8-puces' : ''}" role="group" aria-label="${esc(LISTES[k][0])}">${liste.map(x => `<label class="f8-c${x.n === 0 ? ' f8-zero' : ''}" data-nom="${esc(String(libelle(k, x.v)).toLowerCase())}">
         <input type="checkbox" data-f8c="${k}" value="${esc(x.v)}" ${sel.includes(String(x.v)) ? 'checked' : ''}>${coul ? pastille(x.v) : ''}<span>${esc(libelle(k, x.v))}</span>${compte(x.n)}</label>`).join('')}</div>
       ${k === 'marque' && (S.g === 'auto' || S.g === 'tout') ? motCle(S, false) : ''}`;
   };
@@ -133,17 +140,25 @@
   const racinesDe = (pe, g) => RS.filter(r => !r.parent && (
     g === 'auto' ? r.univers === 'automobile' : g === 'immo' ? r.univers === 'immobilier'
       : L(pe, 'famille').length ? L(pe, 'famille').includes(r.famille) : (r.univers || 'boutique') === 'boutique'));
-  // catégories : les grandes catégories, et pour celles qu'on a cochées, leurs sous-catégories
+  // catégories : celles de l'endroit où l'on est (Chaussures : seulement les chaussures, Auto : seulement l'auto…),
+  // et les sous-catégories de la catégorie choisie (ou de la seule catégorie proposée)
+  const perimetre = S => {
+    if (S.p.rub === 'chaussures') { const l = rayonsChaussures(); return l.filter(c => !l.includes((RS.find(r => r.code === c) || {}).parent)); }
+    if (S.g === 'auto' || S.g === 'immo' || L(S.pe, 'famille').length) return racinesDe(S.pe, S.g).map(r => r.code);
+    return null;
+  };
   const categories = S => {
-    const fa = S.r.facettes, sel = L(S.p, 'rayon'), sous = Object.fromEntries((fa.rayons || []).map(x => [x.v, x.n]));
-    let g = (fa.categories || []).filter(x => x.v);
-    if (!g.length) g = racinesDe(S.pe, S.g).map(r => ({ v: r.code }));
-    if (!g.length) g = RS.filter(r => !r.parent).map(r => ({ v: r.code }));
+    const fa = S.r.facettes, sel = L(S.p, 'rayon'), nS = Object.fromEntries((fa.rayons || []).map(x => [x.v, x.n])), nG = Object.fromEntries((fa.categories || []).map(x => [x.v, x.n]));
+    let g = perimetre(S) || (fa.categories || []).filter(x => x.v).map(x => x.v);
+    if (!g.length) g = racinesDe(S.pe, S.g).map(r => r.code);
+    if (!g.length) g = RS.filter(r => !r.parent).map(r => r.code);
     if (!g.length) return '<p class="muted f8-rien">Aucune catégorie avec les autres filtres.</p>';
-    return `<div class="f8-liste" role="group" aria-label="Catégorie">${g.map(x => {
-      const enfants = RS.filter(r => r.parent === x.v);
-      return `<label class="f8-c"><input type="checkbox" data-f8c="rayon" value="${esc(x.v)}" ${sel.includes(x.v) ? 'checked' : ''}><span>${esc(nomRayon(RS, x.v) || x.v)}</span>${compte(x.n)}</label>
-        ${enfants.length ? enfants.map(e => `<label class="f8-c f8-sous"><input type="checkbox" data-f8c="rayon" value="${esc(e.code)}" ${sel.includes(e.code) ? 'checked' : ''}><span>${esc(e.nom)}</span>${compte(sous[e.code])}</label>`).join('') : ''}`;
+    for (const c of sel) if (!g.includes(c) && !RS.some(r => r.code === c && g.includes(r.parent))) g.unshift(c);   // un choix coché reste visible (et décochable)
+    const n = c => nG[c] != null ? nG[c] : nS[c];
+    const ligne = (c, sous) => `<label class="f8-c${sous ? ' f8-sous' : ''}"><input type="checkbox" data-f8c="rayon" value="${esc(c)}" ${sel.includes(c) ? 'checked' : ''}><span>${esc(nomRayon(RS, c) || c)}</span>${compte(sous ? nS[c] : n(c))}</label>`;
+    return `<div class="f8-liste" role="group" aria-label="Catégorie">${g.map(c => {
+      const enfants = RS.filter(r => r.parent === c), ouvert = g.length === 1 || sel.includes(c) || enfants.some(e => sel.includes(e.code));
+      return ligne(c, false) + (ouvert ? enfants.map(e => ligne(e.code, true)).join('') : '');
     }).join('')}</div>`;
   };
   const prix = S => {
@@ -162,13 +177,14 @@
   const PAR_GENRE = {
     auto: ['rayon', 'marque', 'prix', 'annee', 'km', 'carburant', 'boite', 'etat', 'commune', 'typev'],
     immo: ['rayon', 'bien', 'prix', 'surface', 'commune', 'typev'],
-    mode: ['rayon', 'public', 'taille', 'pointure', 'couleur', 'marque', 'etat', 'prix', 'typev', 'livr', 'commune', 'crea'],
-    objets: ['rayon', 'etat', 'prix', 'marque', 'livr', 'commune', 'typev', 'crea'],
-    tout: ['rayon', 'public', 'taille', 'pointure', 'couleur', 'marque', 'etat', 'prix', 'typev', 'livr', 'commune', 'crea']
+    mode: ['rayon', 'public', 'pointure', 'taille', 'prix', 'couleur', 'marque', 'etat', 'typev', 'livr', 'commune', 'crea'],
+    objets: ['rayon', 'prix', 'etat', 'marque', 'livr', 'commune', 'typev', 'crea'],
+    tout: ['rayon', 'public', 'pointure', 'taille', 'prix', 'couleur', 'marque', 'etat', 'typev', 'livr', 'commune', 'crea']
   };
   const proposes = (fa, p, g) => {
     let a = PAR_GENRE[g] || PAR_GENRE.tout;
     if (p.rub === 'chaussures') a = a.filter(k => k !== 'taille');
+    if (p.rub === 'vetements') a = a.filter(k => k !== 'pointure');
     if (g === 'objets') a = a.filter(k => k !== 'marque' || (fa.marques || []).length || L(p, k).length);
     a = [...a];
     if (g === 'tout' || g === 'objets' || g === 'mode') {   // résultats mélangés : on ajoute ce que la base trouve, et ce qu'un lien a déjà posé (retirable)
@@ -193,6 +209,13 @@
   };
   const clesDe = k => k === 'prix' ? ['pmin', 'pmax', 'promo'] : k === 'annee' ? ['annee_min', 'annee_max'] : k === 'km' ? ['km_max'] : k === 'surface' ? ['surface_min', 'chambres_min'] : k === 'crea' ? ['crea', 'orig'] : [k];
   const actifDe = (k, p) => clesDe(k).reduce((n, c) => n + (LISTES[c] ? L(p, c).length : p[c] ? 1 : 0), 0);
+  // ce qui est choisi dans une section, en clair, sous son titre replié (« Enfant », « 30, 31 », « 20 à 50 € »)
+  const resume = (k, p) => {
+    if (k === 'prix') return p.pmin && p.pmax ? `${p.pmin} à ${p.pmax} €` : p.pmin ? `Dès ${p.pmin} €` : p.pmax ? `Jusqu’à ${p.pmax} €` : p.promo ? 'Promotions' : '';
+    if (!LISTES[k]) return '';
+    const l = L(p, k).map(v => libelle(k, v));
+    return l.length > 3 ? l.slice(0, 3).join(', ') + '…' : l.join(', ');
+  };
 
   // ---------------------------------------------------------------- le panneau (bas de l'écran sur téléphone, à droite sur ordinateur)
   let S = null, tmr = null, retourFocus = null, seq = 0;
@@ -204,10 +227,13 @@
     const corps = f.querySelector('.f8-corps'), haut = corps ? corps.scrollTop : 0;
     const ae = document.activeElement, cle = ae && ae.dataset ? (ae.dataset.f8c ? 'c:' + ae.dataset.f8c + ':' + ae.value : ae.dataset.f8b ? 'b:' + ae.dataset.f8b : ae.dataset.f8n ? 'n:' + ae.dataset.f8n : ae.dataset.f8q !== undefined ? 'q:' : '') : '';
     const tout = S.cle === 'tout', cles = tout ? S.liste : [S.cle];
+    if (tout && !S.ouv) S.ouv = new Set(cles.filter((k, i) => i < 3 || actifDe(k, S.p)));
+    const sec = (k, titre, corps) => { const a = k === 'tri' ? 0 : actifDe(k, S.p), res = k === 'tri' ? '' : resume(k, S.p);
+      return `<details class="f8-sec" data-sec="${k}" ${S.ouv.has(k) ? 'open' : ''}><summary><h3>${esc(titre)}</h3>${a ? `<b class="f8-nb" aria-label="${a} choisi${a > 1 ? 's' : ''}">${a}</b>` : ''}<span class="f8-res">${esc(res)}</span></summary><div class="f8-bloc">${corps}</div></details>`; };
+    const tris = `<div class="f8-tranches">${[...TRIS, ['fin_proche', 'Enchères : fin proche']].map(([v, t]) => `<button type="button" class="f8-puce ${(S.p.tri || 'pertinence') === v ? 'on' : ''}" aria-pressed="${(S.p.tri || 'pertinence') === v}" data-f8="tri-p" data-v="${v}">${t}</button>`).join('')}</div>`;
     f.innerHTML = `<div class="f8-voile" data-f8="fermer"></div><section class="f8-feuille" role="dialog" aria-modal="true" aria-labelledby="f8T">
       <div class="f8-tete"><span class="f8-poignee" aria-hidden="true"></span><h2 id="f8T">${tout ? 'Filtres' : esc(titreDe(S.cle))}</h2><button type="button" class="f8-x" data-f8="fermer" aria-label="Fermer">✕</button></div>
-      <div class="f8-corps">${cles.map(k => tout ? `<section class="f8-sec"><h3>${esc(titreDe(k))}</h3>${blocDe(k, S)}</section>` : blocDe(k, S)).join('')}
-        ${tout ? `<section class="f8-sec"><h3>Trier par</h3><div class="f8-tranches">${[...TRIS, ['fin_proche', 'Enchères : fin proche']].map(([v, t]) => `<button type="button" class="f8-puce ${(S.p.tri || 'pertinence') === v ? 'on' : ''}" aria-pressed="${(S.p.tri || 'pertinence') === v}" data-f8="tri-p" data-v="${v}">${t}</button>`).join('')}</div></section>` : ''}</div>
+      <div class="f8-corps">${tout ? cles.map(k => sec(k, titreDe(k), blocDe(k, S))).join('') + sec('tri', 'Trier par', tris) : blocDe(S.cle, S)}</div>
       <div class="f8-pied"><button type="button" class="btn btn-sec" data-f8="effacer-p">${tout ? 'Tout effacer' : 'Effacer'}</button><button type="button" class="btn btn-p f8-voir" data-f8="voir" ${S.r.total ? '' : 'aria-disabled="true"'}>${voir(S.r.total)}</button></div></section>`;
     if (f.hidden) for (let e = f; e && e.parentElement && e !== document.body; e = e.parentElement) for (const x of e.parentElement.children) if (x !== e && !x.inert && x.tagName !== 'SCRIPT') { x.inert = true; inertes.push(x); }
     f.hidden = false; document.body.classList.add('f8-ouvert');
@@ -231,22 +257,14 @@
   };
   const fermer = () => { const f = feuille(); S = null; inertes.splice(0).forEach(x => { x.inert = false; }); if (f) { f.hidden = true; f.innerHTML = ''; } document.body.classList.remove('f8-ouvert'); if (retourFocus && retourFocus.isConnected) retourFocus.focus(); retourFocus = null; };
   window.addEventListener('hashchange', () => { if (S) fermer(); });
+  document.addEventListener('toggle', e => { const d = e.target; if (S && S.ouv && d.matches && d.matches('details[data-sec]')) S.ouv[d.open ? 'add' : 'delete'](d.dataset.sec); }, true);
 
   // ---------------------------------------------------------------- la liste (recherche)
   const intro = (uni, seul, p) => uni && uni.mode === 'contact' ? `<p class="muted r8-intro">${esc(uni.chapo || '')} Ici, on ne commande pas en ligne : ouvrez une annonce pour écrire au vendeur.</p>`
     : seul === 'enchere' ? `<p class="muted r8-intro">Une offre dans les 2 dernières minutes repousse la fin de 2 minutes. Le gagnant paie à la remise ou au retrait.${moi ? ' <a href="#/mes-encheres">Mes enchères</a>' : ''}</p>`
     : seul === 'location' ? `<p class="muted r8-intro">Choisissez vos dates sur la fiche : le loueur accepte ou refuse, la caution se règle avec lui.${moi ? ' <a href="#/locations">Mes locations</a>' : ''}</p>`
     : p.crea ? '<p class="muted r8-intro">Des créations de vendeurs dont Tropik a vérifié l’atelier aux Antilles. <a href="#/fait-aux-antilles">Découvrir les créateurs</a></p>' : '';
-  // 18/12 : barre Tout / Achat-Vente / Location / Enchères, plusieurs modes cumulables (mode=vente|location dans l'adresse)
-  const IC_MODE = { vente: '🛍️', location: '🔑', enchere: '🔨' };
-  const barreModes = (p, fa) => {
-    const sel = L(p, 'mode'), cnt = Object.fromEntries(((fa && fa.modes) || []).map(x => [x.v, x.n]));
-    return `<div class="m8" role="group" aria-label="Type d’offre : plusieurs choix possibles"><button type="button" class="m8-b" data-f8="mode-t" aria-pressed="${!sel.length}">Tout</button>${Object.entries(MODES8).map(([v, t]) => `<button type="button" class="m8-b" data-f8="mode-b" data-v="${v}" aria-pressed="${sel.includes(v)}"><span aria-hidden="true">${IC_MODE[v]}</span>${t}${compte(cnt[v])}</button>`).join('')}</div>`;
-  };
-  // pages d'accueil (Boutique, Auto, Immobilier) : les mêmes entrées, en liens vers la liste filtrée
-  TK.liensModes = base => `<nav class="m8" aria-label="Type d’offre"><a class="m8-b" href="${hash8(base)}">Tout voir</a>${Object.entries(MODES8).map(([v, t]) => `<a class="m8-b" href="${hash8({ ...base, mode: v, ...(v === 'enchere' ? { tri: 'fin_proche' } : {}) })}"><span aria-hidden="true">${IC_MODE[v]}</span>${t}</a>`).join('')}</nav>`;
   const pageRecherche8 = ouverte(async () => {
-    if (!(await pret8())) return ancRecherche();
     const p0 = param(), pn = normaliser(p0);
     if (pn) return location.replace(hash8(pn));   // ancien lien : même page, adresse propre (le bouton retour ne boucle pas)
     const p = p0, lim = 24;
@@ -287,9 +305,7 @@
         ${ailleurs ? `<a class="btn btn-sec" href="${hash8({ q: p.q })}">Chercher « ${esc(p.q)} » partout</a>` : ''}</div>
       <p class="petit muted">Vous vendez ? <a href="#/deposer">Déposez depuis Profil › Espace créateur</a>.</p></div>`;
     vue(`<div class="wrap tk r8" data-genre="${g}">
-      <div class="r8-tete"><form class="r8-rech" id="f8Rech" role="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input name="q" type="search" value="${esc(p.q || '')}" placeholder="${g === 'auto' ? 'Marque, modèle, commune…' : g === 'immo' ? 'Commune, type de bien…' : 'Marque, article, taille…'}" aria-label="Rechercher" autocomplete="off" enterkeyhint="search"></form>
-        ${barreModes(p, fa)}
-        <div class="r8-puces" role="toolbar" aria-label="Filtres">${puces}</div></div>
+      <div class="r8-tete"><div class="r8-puces" role="toolbar" aria-label="Filtres">${puces}</div></div>
       <h1 class="r8-titre">${esc(titre)}</h1>${intro(uni, seul, p)}
       ${nav ? `<nav class="r8-nav" aria-label="Catégories">${nav}</nav>` : ''}
       ${actifs.length ? `<div class="r8-actifs" role="group" aria-label="Filtres actifs">${actifs.map(([k, v, t]) => `<button type="button" class="r8-a" data-f8="retire" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}<span aria-hidden="true">✕</span></button>`).join('')}<button type="button" class="r8-eff" data-f8="tout-effacer">Tout effacer</button></div>` : ''}
@@ -299,33 +315,25 @@
       ${actifs.length ? `<p class="r8-sauv"><button type="button" class="btn btn-sec btn-s" data-f8="sauver">🔔 Être prévenu des nouvelles annonces</button></p>` : ''}
       <p class="expl">${(p.tri || 'pertinence') === 'pertinence' ? 'Classement par pertinence, puis les plus récents. Aucun vendeur ne paie pour être mieux placé. ' : ''}<a href="#/aide">Comment ça marche</a></p>
       <div id="f8" hidden></div></div>`);
-    TK.r8 = { liste: ['mode', ...liste], g };
+    const ip = liste.indexOf('prix');   // type d'offre (achat, location, enchères) juste après le prix
+    TK.r8 = { liste: ip < 0 ? ['mode', ...liste] : [...liste.slice(0, ip + 1), 'mode', ...liste.slice(ip + 1)], g };
     TK.apresVue && TK.apresVue('recherche');
   });
 
   // ---------------------------------------------------------------- accueil de la boutique
-  const CLE_PUB = 'tk-public';
-  const lirePub = () => { try { return sessionStorage.getItem(CLE_PUB) || ''; } catch (e) { return ''; } };
-  const AVEC_PUBLIC = ['mode', 'beaute', 'sport'];
   const section = (id, titre, lien, texte, corps) => corps ? `<section class="sect-s b8-s" aria-labelledby="${id}"><div class="sect-t"><h2 id="${id}">${titre}</h2>${lien ? `<a href="${lien}">${texte}</a>` : ''}</div>${corps}</section>` : '';
   const carteCreateur = c => `<a class="b8-crea" href="#/boutique/${c.id}"><span class="b8-crea-im"${c.banniere ? fond(c.banniere) : c.logo ? fond(c.logo) : ''}>${c.banniere || c.logo ? '' : esc((c.marque || c.nom || '?').slice(0, 1))}</span>
     <b>${esc(c.marque || c.nom)}</b><span>${esc(NOMS.orig[c.savoir] || 'Créateur local')} · ${esc(c.commune)}</span><span class="muted">${pluriel(c.n, 'création', 'créations')}</span></a>`;
   const accueilBoutique = ouverte(async () => {
-    const pub = lirePub();
     const [fs, a, crs] = await Promise.all([familles8(), rpc('tk_accueil'), rpc('tk_createurs', { lim: 12 }).catch(() => [])]);
-    const lienFam = f => '#/recherche?famille=' + f.code + (pub && AVEC_PUBLIC.includes(f.code) ? '&public=' + pub : '');
-    const qPub = pub ? '&public=' + pub : '';
+    const lienFam = f => '#/recherche?famille=' + f.code;
     vue(`<div class="wrap tk b8">
-      <form class="r8-rech b8-rech" id="f8Rech" role="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"/></svg><input name="q" type="search" placeholder="Que cherchez-vous ?" aria-label="Rechercher dans la boutique" autocomplete="off" enterkeyhint="search"></form>
-      <div class="b8-pub" role="group" aria-label="Pour qui">${[['', 'Tout'], ['femme', 'Femme'], ['homme', 'Homme'], ['enfant', 'Enfant']].map(([v, t]) => `<button type="button" data-f8="pub" data-v="${v}" aria-pressed="${pub === v}">${t}</button>`).join('')}</div>
-      ${TK.liensModes(pub ? { public: pub } : {})}
-      <nav class="r8-nav b8-rubs" aria-label="Rubriques"><a class="r8-cat" href="${hash8({ rub: 'vetements', ...(pub ? { public: pub } : {}) })}">👕 Vêtements</a><a class="r8-cat" href="${hash8({ rub: 'chaussures', ...(pub ? { public: pub } : {}) })}">👟 Chaussures</a><a class="r8-cat" href="${hash8({ rub: 'objets' })}">📦 Objets</a><a class="r8-cat" href="${hash8({ etat: 'occasion' })}">♻️ Seconde main</a><a class="r8-cat" href="${hash8({ promo: '1', tri: 'promos' })}">🏷️ Promotions</a></nav>
       <section class="b8-s" aria-labelledby="hFam"><h2 id="hFam" class="b8-h">Familles</h2>
         <div class="b8-fam">${fs.map(f => `<a href="${lienFam(f)}" class="b8-f"><span class="b8-ic" style="background:${TEINTE[f.code] || 'var(--doux-fond)'}">${IC_FAM[f.code] || ''}</span><b>${esc(f.nom)}</b><small>${f.n ? plur(f.n, 'article', 'articles') : 'Bientôt'}</small></a>`).join('')}</div></section>
-      ${a.flash.length ? `<section class="sect-s b8-s flash-b" aria-labelledby="hF"><div class="sect-t"><h2 id="hF">Ventes flash</h2><a href="#/recherche?promo=1&tri=promos${qPub}">Tout voir</a></div>${rail(a.flash)}</section>` : ''}
+      ${a.flash.length ? `<section class="sect-s b8-s flash-b" aria-labelledby="hF"><div class="sect-t"><h2 id="hF">Ventes flash</h2><a href="#/recherche?promo=1&tri=promos">Tout voir</a></div>${rail(a.flash)}</section>` : ''}
       ${section('hCr', 'Fait aux Antilles', '#/fait-aux-antilles', 'Tous les créateurs', crs.length ? `<div class="rail-h b8-creas">${crs.map(carteCreateur).join('')}</div>` : '')}
-      ${section('hN', 'Nouveautés', '#/recherche?tri=recents' + qPub, 'Tout voir', a.nouveautes.length ? rail(a.nouveautes) : '')}
-      ${section('hP', 'Promotions', '#/recherche?promo=1&tri=promos' + qPub, 'Tout voir', a.promos.length ? rail(a.promos) : '')}
+      ${section('hN', 'Nouveautés', '#/recherche?tri=recents', 'Tout voir', a.nouveautes.length ? rail(a.nouveautes) : '')}
+      ${section('hP', 'Promotions', '#/recherche?promo=1&tri=promos', 'Tout voir', a.promos.length ? rail(a.promos) : '')}
       ${section('hB', 'Boutiques professionnelles', '#/recherche?typev=professionnel', 'Tous leurs articles', a.boutiques.length ? `<div class="rail-h boutiques-r" style="gap:18px">${a.boutiques.map(b => `<a href="#/boutique/${b.id}" style="width:92px"><span class="lg"${b.logo ? fond(b.logo) : ''}>${b.logo ? '' : '🏪'}</span>${esc(b.nom)}</a>`).join('')}</div>` : '')}
       ${section('hE', 'Enchères en cours', '#/recherche?mode=enchere&tri=fin_proche', 'Toutes les enchères', a.encheres.length ? rail(a.encheres) : '')}
       ${section('hL', 'À louer', '#/recherche?mode=location', 'Toutes les locations', a.locations.length ? rail(a.locations) : '')}
@@ -361,7 +369,6 @@
 
   // ---------------------------------------------------------------- Fait aux Antilles
   APP.pages['fait-aux-antilles'] = ouverte(async () => {
-    if (!(await pret8())) return aller('#/u/boutique');
     const [crs, r] = await Promise.all([rpc('tk_createurs', { lim: 60 }), rpc('tk_catalogue', { f: { createur: true, limite: 24, tri: 'recents' } })]);
     vue(`<div class="wrap tk fa8"><h1>Fait aux Antilles</h1>
       <p class="fa8-chapo">Des créateurs, artisans et petites marques des Antilles. Le badge n’est pas donné parce qu’un vendeur habite ici : Tropik vérifie d’abord ce qu’il fabrique, où et comment.</p>
@@ -375,7 +382,6 @@
 
   // ---------------------------------------------------------------- Créateur local (demande, puis origine de chaque article)
   APP.pages.createur = ouverte(async () => {
-    if (!(await pret8())) return vue('<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">🌴</span><h3>Bientôt</h3><p>Le badge « Créateur local » ouvre très prochainement.</p><a class="btn btn-p" href="#/deposer">Déposer une annonce</a></div></div>');
     if (!moi) return vue(`<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">🌴</span><h3>Créateur local</h3><p>Connectez-vous pour demander le badge.</p><a class="btn btn-p" href="#/connexion?retour=${encodeURIComponent('#/createur')}">Me connecter</a></div></div>`);
     const v = await q(sb.from('tk_vendeurs').select('*').eq('id', moi.id).maybeSingle()).catch(() => null);
     if (!v) return vue('<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">🏪</span><h3>Ouvrez d’abord votre espace vendeur</h3><p>Le badge « Créateur local » s’ajoute à un espace vendeur validé (particulier ou professionnel).</p><a class="btn btn-p" href="#/devenir-vendeur">Ouvrir mon espace vendeur</a></div></div>');
@@ -410,7 +416,7 @@
   // ---------------------------------------------------------------- univers : la boutique change, l'occasion devient un filtre
   APP.pages.u = async (code, ...reste) => {
     if (code === 'occasion') return location.replace('#/recherche?etat=occasion');
-    if (code === 'boutique' && await pret8()) return accueilBoutique();
+    if (code === 'boutique') return accueilBoutique();
     return ancUnivers(code, ...reste);
   };
   APP.pages.recherche = pageRecherche8;
@@ -424,17 +430,8 @@
     tranche(b) { if (!S) return; const on = b.getAttribute('aria-pressed') === 'true'; if (on) { delete S.p.pmin; delete S.p.pmax; } else { S.p.pmin = b.dataset.min; S.p.pmax = b.dataset.max; } recompter(); },
     'tri-p'(b) { if (!S) return; if (b.dataset.v === 'pertinence') delete S.p.tri; else S.p.tri = b.dataset.v; recompter(); },
     retire(b) { const p = param(), k = b.dataset.k; if (LISTES[k]) p[k] = L(p, k).filter(x => x !== b.dataset.v).join('|'); else delete p[k]; aller8(p); },
-    'mode-t'() { const p = param(); delete p.mode; if (p.tri === 'fin_proche') delete p.tri; aller8(p); },
-    'mode-b'(b) {
-      const p = param(), v = b.dataset.v, l = L(p, 'mode'), i = l.indexOf(v);
-      if (i < 0) l.push(v); else l.splice(i, 1);
-      if (l.length && l.length < 3) p.mode = l.join('|'); else delete p.mode;   // les trois cochés = Tout
-      if (p.tri === 'fin_proche' && !L(p, 'mode').includes('enchere')) delete p.tri;
-      aller8(p);
-    },
     bascule(b) { const p = param(), k = b.dataset.k; if (p[k]) delete p[k]; else p[k] = '1'; aller8(p); },
     'tout-effacer'() { const p = param(), g = {}; for (const k of CONTEXTE) if (p[k]) g[k] = p[k]; aller8(g); },
-    pub(b) { try { sessionStorage.setItem(CLE_PUB, b.dataset.v); } catch (e) { /* navigation privée */ } rendre(); },
     async plus(b) {
       const f = filtres8(param()), n = Number(b.dataset.n), total = Number(b.dataset.total);
       b.disabled = true;
@@ -464,7 +461,6 @@
   });
   document.addEventListener('submit', async e => {
     const f = e.target;
-    if (f.id === 'f8Rech') { e.preventDefault(); const v = new FormData(f).get('q').trim(); const p = f.closest('.b8') ? (lirePub() ? { public: lirePub() } : {}) : param(); if (v) p.q = v; else delete p.q; aller8(p); return; }
     const k = f.dataset.f8form; if (!k) return; e.preventDefault();
     const d = Object.fromEntries(new FormData(f)), btn = e.submitter;
     try {
