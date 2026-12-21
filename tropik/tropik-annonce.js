@@ -79,6 +79,24 @@
       <p><a class="btn btn-p" href="#/annonce">Déposer une annonce</a></p></div>`);
   });
 
+  // « Nos chaînes WhatsApp » (#/chaines, 21/12) : liens d'abonnement lus dans la base (rs_chaines_publiques, sans compte) ; seuls les liens
+  // https://whatsapp.com/channel/… sont affichés (contrôle en base ET ici).
+  const annLienOk = u => /^https:\/\/(www\.)?whatsapp\.com\/channel\/[A-Za-z0-9]+$/.test(String(u || ''));
+  APP.pages.chaines = ouverte(async () => {
+    vue(`<div class="wrap tk"><h1>Nos chaînes WhatsApp</h1><p class="petit">Chargement…</p></div>`);
+    const l = await rpc('rs_chaines_publiques').catch(() => null);
+    const lignes = (Array.isArray(l) ? l : []).map(t => {
+      const b = [annLienOk(t.actu) ? `<a class="btn btn-p" href="${esc(t.actu)}" target="_blank" rel="noopener">Actu ${esc(t.nom)}</a>` : '',
+                 annLienOk(t.annonces) ? `<a class="btn btn-sec" href="${esc(t.annonces)}" target="_blank" rel="noopener">Annonces ${esc(t.nom)}</a>` : ''].filter(Boolean).join(' ');
+      return b ? `<section class="carte"><h2>${esc(t.nom)}</h2><p>${b}</p></section>` : '';
+    }).join('');
+    vue(`<div class="wrap tk"><h1>Nos chaînes WhatsApp</h1>
+      <p>Gratuites, sans inscription : appuyez sur une chaîne puis sur « S’abonner » dans WhatsApp. Votre numéro reste invisible des autres abonnés.</p>
+      <p class="petit">Actu : météo du matin, routes, coupures, alertes, l’essentiel du jour à 18 h, avec la source de chaque info. Annonces : les petites annonces vérifiées de Tropik.</p>
+      ${lignes || '<section class="carte"><p>Les chaînes arrivent bientôt.</p></section>'}
+      <p><a class="btn btn-sec" href="#/annonce">Déposer une annonce</a></p></div>`);
+  });
+
   // « Faire de la pub » (#/pub) : offres annonceur, formulaire, aperçu étiqueté « Publicité », puis « Mes demandes »
   const annAujourdhui = () => new Date().toLocaleDateString('sv-SE');
   APP.pages.pub = ouverte(async () => {
