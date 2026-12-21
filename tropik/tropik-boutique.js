@@ -12,18 +12,6 @@
   const ancUnivers = APP.pages.u;   // Auto et Immobilier gardent leur page d'univers (tropik-univers.js)
 
   // ---------------------------------------------------------------- vocabulaire
-  const sv = d => `<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const IC_FAM = {
-    mode: sv('M9 3L4.5 5.5 3 9l3 1.5 1-1V21h10V9.5l1 1L21 9l-1.5-3.5L15 3a3 3 0 0 1-6 0z'),
-    beaute: sv('M9 3h6v4H9zM8 7h8l1 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10zM7 13h10'),
-    'high-tech': sv('M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5zM11 18.5h2'),
-    maison: sv('M4 13v6h16v-6M3 13a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0M6 13V9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4'),
-    enfants: sv('M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9.5 10.5h.01M14.5 10.5h.01M9.5 14.5c1.4 1.2 3.6 1.2 5 0'),
-    sport: sv('M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5l4 3-1.5 4.5h-5L8 10.5z'),
-    animaux: sv('M12 19.6c2.5 0 4.5-1.6 4.5-3.6S14.5 12.4 12 12.4 7.5 14 7.5 16s2 3.6 4.5 3.6zM6.5 12.3a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM17.5 12.3a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM9.5 8.3a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM14.5 8.3a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z'),
-    bureau: sv('M4 20l1-4L16 5l3 3L8 19zM14 7l3 3')
-  };
-  const TEINTE = { mode: '#FFE7D3', beaute: '#F6E1EE', 'high-tech': '#E4E9F0', maison: '#EAF1E1', enfants: '#FFF1C9', sport: '#DDF1F2', animaux: '#EFE6DA', bureau: '#E9E4F5' };
   // 18/12 : libellés des modes côté acheteur (les codes vente|location|enchere restent ceux de la base et des anciens liens)
   const MODES8 = { vente: 'Achat-Vente', location: 'Location', enchere: 'Enchères' };
   const NOMS = {
@@ -45,18 +33,23 @@
     famille: ['Famille', 'familles', 'familles']
   };
   const NOMBRES = { annee_min: 'annee_min', annee_max: 'annee_max', km_max: 'km_max', surface_min: 'surface_min', chambres_min: 'chambres_min', pmin: 'prix_min', pmax: 'prix_max' };
-  const CONTEXTE = ['univers', 'famille', 'vendeur', 'rub'];   // « Tout effacer » garde l'endroit où l'on est (la recherche a sa puce retirable)
+  const CONTEXTE = ['univers', 'famille', 'vendeur', 'rub', 'ctx'];   // « Tout effacer » garde l'endroit où l'on est (la recherche a sa puce retirable)
   const L = (p, k) => String(p[k] || '').split('|').filter(Boolean);
   // 18/12 : rubriques de la navigation (Objets, Vêtements, Chaussures) = de vrais filtres, plus une recherche de texte « objets » qui ne trouvait rien.
   // Elles sont traduites ici en familles / catégories de la base ; un filtre posé à la main (famille, catégorie) passe devant.
-  const RUBS = { objets: 'Objets', vetements: 'Vêtements', chaussures: 'Chaussures', 'pieces-auto': 'Pièces auto' };
-  const OBJETS_DEF = ['high-tech', 'maison', 'enfants', 'sport', 'animaux', 'bureau'];
+  // 22/12 : rub=mode et rub=objets = les deux espaces (TK.ESPACES) ; vetements, chaussures = sous-rubriques de Mode ; pieces-auto = Auto.
+  const RUBS = { objets: 'Objets', mode: 'Mode', vetements: 'Vêtements', chaussures: 'Chaussures', 'pieces-auto': 'Pièces auto' };
+  const ES = TK.ESPACES;
   let RS = [], FS = [];
-  const famillesObjets = () => (FS.length ? FS.filter(f => !f.univers || f.univers === 'boutique').map(f => f.code) : OBJETS_DEF).filter(c => c !== 'mode' && c !== 'beaute');
-  const rayonsChaussures = () => RS.filter(r => /chaussure/i.test(r.nom || '') && (r.univers || 'boutique') === 'boutique').map(r => r.code);
+  const famillesObjets = () => ES.objets.fam;
+  const VETEMENTS = ['vetements', 'vetements-homme', 'vetements-enfant', 'maillots'];   // les grandes catégories de vêtements (Vêtements enfant : lot 9)
+  const rayonsVetements = () => VETEMENTS.filter(c => RS.some(r => r.code === c));
+  // les grandes catégories de chaussures de la Mode (aujourd'hui : « Chaussures », avec toutes ses sous-catégories)
+  const rayonsChaussures = () => RS.filter(r => !r.parent && /chaussure/i.test(r.nom || '') && TK.espaceDuRayon(r.code, RS) === 'mode').map(r => r.code);
   const effectif = p => {
-    const e = { ...p }; delete e.rub;
-    if (p.rub === 'vetements' && !L(p, 'famille').length && !L(p, 'rayon').length) e.famille = 'mode';
+    const e = { ...p }; delete e.rub; delete e.ctx;
+    if (p.rub === 'vetements' && !L(p, 'famille').length && !L(p, 'rayon').length) { const l = rayonsVetements(); if (l.length) e.rayon = l.join('|'); else e.famille = 'mode'; }
+    else if (p.rub === 'mode' && !L(p, 'famille').length && !L(p, 'rayon').length) e.famille = ES.mode.fam.join('|');
     else if (p.rub === 'objets' && !L(p, 'famille').length && !L(p, 'rayon').length) e.famille = famillesObjets().join('|');
     else if (p.rub === 'chaussures' && !L(p, 'rayon').length) { const l = rayonsChaussures(); if (l.length) e.rayon = l.join('|'); else if (!p.q) e.q = 'chaussures'; }
     else if (p.rub === 'pieces-auto') { e.univers = 'automobile'; if (!L(p, 'rayon').length) { const l = RS.filter(r => r.univers === 'automobile' && /pi[eè]ce/i.test((r.nom || '') + ' ' + r.code)).map(r => r.code); if (l.length) e.rayon = l.join('|'); else if (!p.q) e.q = 'pièces'; } }
@@ -87,7 +80,7 @@
   const voir = n => n ? `Voir ${plur(n, 'annonce', 'annonces')}` : 'Aucune annonce';
 
   let famP = null;
-  const familles8 = () => famP || (famP = rpc('tk_familles_liste').catch(() => { famP = null; return []; }));
+  const familles8 = () => famP || (famP = TK.rpcPartage('tk_familles_liste').catch(() => { famP = null; return []; }));
   const nomFamille = (fs, c) => ((fs || []).find(f => f.code === c) || {}).nom || c;
 
   // ---------------------------------------------------------------- libellé d'une valeur de filtre
@@ -103,8 +96,9 @@
     const u = p.univers || L(p, 'rayon').map(uniDeRayon).find(x => x && x !== 'boutique') || '';
     if (u === 'automobile') return 'auto'; if (u === 'immobilier') return 'immo';
     const fams = [...L(p, 'famille'), ...L(p, 'rayon').map(famDeRayon)].filter(Boolean);
-    if (fams.length && fams.every(f => f === 'mode')) return 'mode';
-    if (fams.length && !fams.includes('mode')) return 'objets';
+    if (fams.length && fams.every(f => f === 'beaute')) return 'beaute';
+    if (fams.length && fams.every(f => ES.mode.fam.includes(f))) return 'mode';
+    if (fams.length && fams.every(f => !ES.mode.fam.includes(f))) return 'objets';
     return 'tout';
   };
   // valeurs proposées quand la base ne renvoie encore rien : jamais de compteur inventé (pas de nombre affiché)
@@ -144,7 +138,9 @@
   // et les sous-catégories de la catégorie choisie (ou de la seule catégorie proposée)
   const perimetre = S => {
     if (S.p.rub === 'chaussures') { const l = rayonsChaussures(); return l.filter(c => !l.includes((RS.find(r => r.code === c) || {}).parent)); }
-    if (S.g === 'auto' || S.g === 'immo' || L(S.pe, 'famille').length) return racinesDe(S.pe, S.g).map(r => r.code);
+    if (S.p.rub === 'vetements') return rayonsVetements();
+    if (S.g === 'auto' || S.g === 'immo' || L(S.p, 'famille').length) return racinesDe(S.pe, S.g).map(r => r.code);
+    if (S.p.rub === 'mode' || S.p.rub === 'objets') return RS.filter(r => !r.parent && ES[S.p.rub].fam.includes(r.famille)).map(r => r.code);
     return null;
   };
   const categories = S => {
@@ -178,6 +174,7 @@
     auto: ['rayon', 'marque', 'prix', 'annee', 'km', 'carburant', 'boite', 'etat', 'commune', 'typev'],
     immo: ['rayon', 'bien', 'prix', 'surface', 'commune', 'typev'],
     mode: ['rayon', 'public', 'pointure', 'taille', 'prix', 'couleur', 'marque', 'etat', 'typev', 'livr', 'commune', 'crea'],
+    beaute: ['rayon', 'public', 'prix', 'marque', 'etat', 'typev', 'livr', 'commune', 'crea'],
     objets: ['rayon', 'prix', 'etat', 'marque', 'livr', 'commune', 'typev', 'crea'],
     tout: ['rayon', 'public', 'pointure', 'taille', 'prix', 'couleur', 'marque', 'etat', 'typev', 'livr', 'commune', 'crea']
   };
@@ -275,7 +272,7 @@
     const uni = p.univers ? TK.universDe(unis, p.univers) : null, contact = !!uni && uni.mode === 'contact', fa = r.facettes || {};
     const g = genreDe(pe);
     const seul = L(p, 'mode').length === 1 ? L(p, 'mode')[0] : '', fams = L(pe, 'famille'), rays = L(pe, 'rayon'), raysP = L(p, 'rayon');
-    const titre = raysP.length === 1 ? nomRayon(rs, raysP[0]) : p.rub && RUBS[p.rub] ? RUBS[p.rub] : L(p, 'famille').length === 1 ? nomFamille(fs, L(p, 'famille')[0]) : uni ? uni.nom : p.q ? '« ' + p.q + ' »'
+    const titre = raysP.length === 1 ? nomRayon(rs, raysP[0]) : L(p, 'famille').length === 1 ? nomFamille(fs, L(p, 'famille')[0]) : p.rub && RUBS[p.rub] ? RUBS[p.rub] + (L(p, 'public').length === 1 ? ' ' + (PUBLICS[L(p, 'public')[0]] || '').toLowerCase() : '') : L(p, 'famille').length === 1 ? nomFamille(fs, L(p, 'famille')[0]) : uni ? uni.nom : p.q ? '« ' + p.q + ' »'
       : seul === 'enchere' ? 'Enchères' : seul === 'location' ? 'Location' : seul === 'vente' ? 'Achat-Vente' : p.crea ? 'Fait aux Antilles' : p.promo ? 'Promotions' : L(p, 'etat').join() === 'occasion' ? 'Seconde main' : p.vendeur ? 'Articles de la boutique' : 'Toutes les annonces';
     // navigation dans l'arbre : les grandes catégories de l'endroit, puis les sous-catégories de la grande catégorie choisie
     const g1 = rays.length === 1 ? (rs.find(x => x.code === rays[0]) || {}) : null, gcode = g1 ? (g1.parent || g1.code) : '';
@@ -287,6 +284,11 @@
       const gs = rays.length > 1 ? rs.filter(x => rays.includes(x.code)) : rs.filter(x => !x.parent && (contact ? x.univers === uni.code : fams.includes(x.famille)));
       if (gs.length) nav = gs.map(x => `<a class="r8-cat" href="${hash8({ ...p, rayon: x.code })}">${esc(x.nom)} ${compte(cntG[x.code] != null ? cntG[x.code] : cnt[x.code])}</a>`).join('');
     }
+    // fil d'Ariane : Espace › grande catégorie (quand on est dans une sous-catégorie) — on sait toujours où l'on est et comment remonter
+    const esp = TK.espaceDe(location.hash), g0 = raysP.length === 1 ? rs.find(x => x.code === raysP[0]) : null, pa = g0 && g0.parent ? rs.find(x => x.code === g0.parent) : null;
+    const etapes = [esp && esp !== 'accueil' ? `<a href="${ES[esp].lien}">${esc(ES[esp].nom)}</a>` : '', p.rub === 'vetements' || p.rub === 'chaussures' ? (raysP.length || L(p, 'public').length ? `<a href="${hash8({ rub: p.rub })}">${esc(RUBS[p.rub])}</a>` : '') : '',
+      pa ? `<a href="${hash8({ ...p, rayon: pa.code })}">${esc(pa.nom)}</a>` : ''].filter(Boolean);
+    const fil = etapes.length ? `<nav class="fil r8-fil" aria-label="Fil d’Ariane">${etapes.join(' <span aria-hidden="true">›</span> ')}</nav>` : '';
     const liste = proposes(fa, p, g), n = nbActifs(p);
     const boutiqueLike = g !== 'auto' && g !== 'immo';
     const puces = `<button type="button" class="r8-p r8-tout ${n ? 'on' : ''}" data-f8="ouvrir" data-k="tout" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg>Filtres${n ? ` <b>${n}</b>` : ''}</button>`
@@ -306,7 +308,7 @@
       <p class="petit muted">Vous vendez ? <a href="#/deposer">Déposez depuis Profil › Espace créateur</a>.</p></div>`;
     vue(`<div class="wrap tk r8" data-genre="${g}">
       <div class="r8-tete"><div class="r8-puces" role="toolbar" aria-label="Filtres">${puces}</div></div>
-      <h1 class="r8-titre">${esc(titre)}</h1>${intro(uni, seul, p)}
+      ${fil}<h1 class="r8-titre">${esc(titre)}</h1>${intro(uni, seul, p)}
       ${nav ? `<nav class="r8-nav" aria-label="Catégories">${nav}</nav>` : ''}
       ${actifs.length ? `<div class="r8-actifs" role="group" aria-label="Filtres actifs">${actifs.map(([k, v, t]) => `<button type="button" class="r8-a" data-f8="retire" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}<span aria-hidden="true">✕</span></button>`).join('')}<button type="button" class="r8-eff" data-f8="tout-effacer">Tout effacer</button></div>` : ''}
       <div class="r8-res"><b id="nbRes" aria-live="polite">${total ? plur(total, unite[0], unite[1]) : 'Aucune annonce'}</b><label>Trier <select data-f8s="tri" aria-label="Trier par">${[...TRIS, ['fin_proche', 'Enchères : fin proche']].map(([k, t]) => `<option value="${k}" ${(p.tri || 'pertinence') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -317,6 +319,7 @@
       <div id="f8" hidden></div></div>`);
     const ip = liste.indexOf('prix');   // type d'offre (achat, location, enchères) juste après le prix
     TK.r8 = { liste: ip < 0 ? ['mode', ...liste] : [...liste.slice(0, ip + 1), 'mode', ...liste.slice(ip + 1)], g };
+    APP.apresNav && APP.apresNav();   // catégories maintenant connues : la bonne rubrique s'allume (sous-catégorie → sa grande catégorie)
     TK.apresVue && TK.apresVue('recherche');
   });
 
@@ -324,24 +327,31 @@
   const section = (id, titre, lien, texte, corps) => corps ? `<section class="sect-s b8-s" aria-labelledby="${id}"><div class="sect-t"><h2 id="${id}">${titre}</h2>${lien ? `<a href="${lien}">${texte}</a>` : ''}</div>${corps}</section>` : '';
   const carteCreateur = c => `<a class="b8-crea" href="#/boutique/${c.id}"><span class="b8-crea-im"${c.banniere ? fond(c.banniere) : c.logo ? fond(c.logo) : ''}>${c.banniere || c.logo ? '' : esc((c.marque || c.nom || '?').slice(0, 1))}</span>
     <b>${esc(c.marque || c.nom)}</b><span>${esc(NOMS.orig[c.savoir] || 'Créateur local')} · ${esc(c.commune)}</span><span class="muted">${pluriel(c.n, 'création', 'créations')}</span></a>`;
-  const accueilBoutique = ouverte(async () => {
-    const [fs, a, crs] = await Promise.all([familles8(), rpc('tk_accueil'), rpc('tk_createurs', { lim: 12 }).catch(() => [])]);
-    const lienFam = f => '#/recherche?famille=' + f.code;
-    vue(`<div class="wrap tk b8">
-      <section class="b8-s" aria-labelledby="hFam"><h2 id="hFam" class="b8-h">Familles</h2>
-        <div class="b8-fam">${fs.map(f => `<a href="${lienFam(f)}" class="b8-f"><span class="b8-ic" style="background:${TEINTE[f.code] || 'var(--doux-fond)'}">${IC_FAM[f.code] || ''}</span><b>${esc(f.nom)}</b><small>${f.n ? plur(f.n, 'article', 'articles') : 'Bientôt'}</small></a>`).join('')}</div></section>
-      ${a.flash.length ? `<section class="sect-s b8-s flash-b" aria-labelledby="hF"><div class="sect-t"><h2 id="hF">Ventes flash</h2><a href="#/recherche?promo=1&tri=promos">Tout voir</a></div>${rail(a.flash)}</section>` : ''}
+  // 22/12 : l'accueil d'un espace (Mode, Objets) — ses grandes catégories avec leur nombre d'annonces (base) ; les accès rapides sont les rubriques de l'en-tête ;
+  // puis ses nouveautés, promotions et enchères : uniquement des articles de cet espace (avant, « Boutique » montrait tout le catalogue).
+  const accueilEspace = esp => ouverte(async () => {
+    const e = ES[esp];
+    const [rs, fs] = await Promise.all([rayons(), familles8()]); RS = rs; FS = fs;
+    const cat = x => rpc('tk_catalogue', { f: { ...filtres8({ rub: esp, ...x }), limite: 12, decalage: 0 } }).catch(() => ({ produits: [], total: 0, facettes: {} }));
+    const [r, pr, en, crs] = await Promise.all([cat({ tri: 'recents' }), cat({ promo: '1', tri: 'promos' }), cat({ mode: 'enchere', tri: 'fin_proche' }), esp === 'mode' ? rpc('tk_createurs', { lim: 12 }).catch(() => []) : []]);
+    const nG = Object.fromEntries(((r.facettes || {}).categories || []).map(x => [x.v, x.n]));
+    const racines = rs.filter(x => !x.parent && e.fam.includes(x.famille));
+    const lien = x => hash8({ rub: esp, ...x });
+    vue(`<div class="wrap tk b8 esp8" data-esp="${esp}">
+      <header class="esp-tete"><h1>${esc(e.nom)}</h1><p>${esc(e.chapo)}</p></header>
+      <section class="b8-s" aria-labelledby="hCat"><div class="sect-t"><h2 id="hCat">Catégories</h2><a href="${lien({})}">Tout voir${r.total ? ' (' + nb(r.total) + ')' : ''}</a></div>
+        <div class="esp-cats">${racines.map(x => { const n = nG[x.code] || 0, sous = rs.filter(y => y.parent === x.code);
+          return `<a class="esp-c${n ? '' : ' esp-vide'}" href="${lien({ rayon: x.code })}"><span class="esp-ic" aria-hidden="true">${esc(x.icone || '•')}</span><span class="esp-t"><b>${esc(x.nom)}</b><small>${sous.slice(0, 4).map(y => esc(y.nom)).join(' · ')}</small></span><i>${n ? plur(n, 'annonce', 'annonces') : 'Bientôt'}</i></a>`; }).join('')}</div></section>
+      ${section('hN', 'Nouveautés', lien({ tri: 'recents' }), 'Tout voir', (r.produits || []).length ? rail(r.produits) : '')}
+      ${section('hP', 'Promotions', lien({ promo: '1', tri: 'promos' }), 'Tout voir', (pr.produits || []).length ? rail(pr.produits) : '')}
+      ${section('hE', 'Enchères en cours', lien({ mode: 'enchere', tri: 'fin_proche' }), 'Toutes les enchères', (en.produits || []).length ? rail(en.produits) : '')}
       ${section('hCr', 'Fait aux Antilles', '#/fait-aux-antilles', 'Tous les créateurs', crs.length ? `<div class="rail-h b8-creas">${crs.map(carteCreateur).join('')}</div>` : '')}
-      ${section('hN', 'Nouveautés', '#/recherche?tri=recents', 'Tout voir', a.nouveautes.length ? rail(a.nouveautes) : '')}
-      ${section('hP', 'Promotions', '#/recherche?promo=1&tri=promos', 'Tout voir', a.promos.length ? rail(a.promos) : '')}
-      ${section('hB', 'Boutiques professionnelles', '#/recherche?typev=professionnel', 'Tous leurs articles', a.boutiques.length ? `<div class="rail-h boutiques-r" style="gap:18px">${a.boutiques.map(b => `<a href="#/boutique/${b.id}" style="width:92px"><span class="lg"${b.logo ? fond(b.logo) : ''}>${b.logo ? '' : '🏪'}</span>${esc(b.nom)}</a>`).join('')}</div>` : '')}
-      ${section('hE', 'Enchères en cours', '#/recherche?mode=enchere&tri=fin_proche', 'Toutes les enchères', a.encheres.length ? rail(a.encheres) : '')}
-      ${section('hL', 'À louer', '#/recherche?mode=location', 'Toutes les locations', a.locations.length ? rail(a.locations) : '')}
-      <div class="b8-raccourcis"><a href="#/recherche?mode=enchere&tri=fin_proche">🔨 Enchères</a><a href="#/recherche?mode=location">🔑 Location</a><a href="#/recherche?etat=occasion">♻️ Occasion</a><a href="#/fait-aux-antilles">🌴 Fait aux Antilles</a></div>
-      ${!a.stats.produits ? '<div class="vide-etat"><span class="ico" aria-hidden="true">🛍️</span><h3>Les premiers vendeurs arrivent</h3><p>Le catalogue se remplit au fur et à mesure que les vendeurs publient, après vérification.</p><a class="btn btn-p" href="#/deposer">Déposer une annonce</a></div>' : ''}
+      ${r.total ? `<a class="btn btn-sec btn-plein" href="${lien({})}">Voir les ${plur(r.total, 'annonce', 'annonces')} ${esp === 'mode' ? 'Mode' : 'Objets'}</a>`
+        : `<div class="vide-etat"><span class="ico" aria-hidden="true">${esp === 'mode' ? '👗' : '📦'}</span><h3>Les premiers vendeurs arrivent</h3><p>Le catalogue se remplit au fur et à mesure que les vendeurs publient, après vérification.</p><a class="btn btn-p" href="#/deposer">Déposer une annonce</a></div>`}
       </div>`);
-    TK.apresVue && TK.apresVue('boutique8');
+    TK.apresVue && TK.apresVue('espace');
   });
+  const pagesEspace = { mode: accueilEspace('mode'), objets: accueilEspace('objets') };
 
   // ---------------------------------------------------------------- Déposer
   const DEPOTS = [
@@ -416,7 +426,8 @@
   // ---------------------------------------------------------------- univers : la boutique change, l'occasion devient un filtre
   APP.pages.u = async (code, ...reste) => {
     if (code === 'occasion') return location.replace('#/recherche?etat=occasion');
-    if (code === 'boutique') return accueilBoutique();
+    if (code === 'boutique') { const q = location.hash.split('?')[1]; return location.replace(q ? '#/recherche?rub=mode&' + q : '#/u/mode'); }   // ancien nom de l'espace Mode (filtres gardés)
+    if (pagesEspace[code]) return pagesEspace[code]();
     return ancUnivers(code, ...reste);
   };
   APP.pages.recherche = pageRecherche8;

@@ -8,30 +8,9 @@ const APP = {
   nom: 'Tropik', titre: 'Tropik — la marketplace multi-univers des Antilles', accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que le vendeur puisse vous joindre pour votre commande',
   texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
-  enteteRail: () => '<a class="rail-logo" href="#/" aria-label="Tropik, accueil">Tropik</a>',   // ordinateur : le logo est en haut du rail
-  // 18/12 (Erwan, Marketplace) : bas = Accueil · Catégories · Boutique · Auto · Immobilier. Profil uniquement en haut (aucun doublon), recherche uniquement en haut, vendre via Profil haut > Espace créateur.
-  menuBas: () => [['#/', APP.icones().accueil, 'Accueil'], ['#/recherche?rub=objets', APP.icones().rayons || APP.icones().mode, 'Objets'], ['#/u/boutique', APP.icones().mode, 'Boutique'], ['#/u/automobile', APP.icones().auto, 'Auto'], ['#/u/immobilier', APP.icones().immo, 'Immobilier']],
-  menuRail: () => [['#/u/immobilier', APP.icones().immo, 'Immobilier'], ['#/recherche?rub=objets', APP.icones().rayons, 'Objets'],
-    ['#/recherche?rub=vetements', APP.icones().mode, 'Vêtements']],
-  ongletDe: h => {
-    const [p, q = ''] = (h || '#/').split('?');
-    if (p === '#/' || p === '') return '#/';
-    if (['#/deposer', '#/createur', '#/compte', '#/vendeur', '#/devenir-vendeur', '#/commandes', '#/favoris', '#/notifs'].includes(p)) return '#/compte';
-    if (p === '#/rayons') return '#/';
-    if (p === '#/roue' || p === '#/fidelite' || p === '#/encheres' || p === '#/mes-encheres') return '#/';
-    if (p === '#/recherche') { const u = new URLSearchParams(q), ctx = u.get('ctx');
-      if (ctx === 'encheres' || ctx === 'roue') return '#/';
-      if (ctx === 'objets' || u.get('rub') === 'objets' || u.get('q') === 'objets' || ['maison','high-tech','animaux','bureau'].includes(u.get('famille'))) return '#/recherche?rub=objets';
-      if (u.get('rub') === 'pieces-auto' || u.get('univers') === 'automobile') return '#/u/automobile';
-      if (u.get('univers') === 'immobilier') return '#/u/immobilier';
-      if (ctx === 'boutique' || ctx === 'vetements' || ctx === 'chaussures' || u.get('rub') || u.get('univers') === 'boutique' || ['mode','beaute','sport','enfants'].includes(u.get('famille')) || u.get('promo') || u.get('etat') === 'occasion') return '#/u/boutique';
-      if ((u.get('mode') || '').split('|').includes('enchere')) return '#/'; }
-    if (p === '#/fait-aux-antilles') return '#/u/boutique';
-    const m = p.match(/^#\/u\/([a-z]+)/);
-    if (m) return m[1] === 'automobile' || m[1] === 'immobilier' ? '#/u/' + m[1] : m[1] === 'services' ? '#/' : '#/u/boutique';
-    if (p === '#/recherche') { const w = new URLSearchParams(q).get('univers'); return w === 'automobile' ? '#/u/automobile' : w === 'immobilier' ? '#/u/immobilier' : '#/'; }
-    return null;   // les autres pages n'allument aucun onglet
-  },
+  // 22/12 : la barre du bas = les 5 espaces (source unique : TK.ESPACES, plus bas). Le rail d'ordinateur n'existe plus (barre cachée, onglets dans l'en-tête).
+  menuBas: () => ['accueil', 'objets', 'mode', 'auto', 'immobilier'].map(k => { const e = APP.tk.ESPACES[k]; return [e.lien, APP.icones()[e.ic], e.nom]; }),
+  ongletDe: h => { const e = APP.tk.espaceDe(h); return e ? APP.tk.ESPACES[e].lien : null; },
   parent: h => /^#\/commande\//.test(h) ? '#/commandes' : /^#\/facture\//.test(h) ? h.replace('#/facture/', '#/commande/') : /^#\/import-produits/.test(h) ? '#/vendeur' : /^#\/mes-donnees/.test(h) ? '#/compte' : /^#\/vendeur\/.+/.test(h) ? '#/vendeur' : '#/'
 };
 
@@ -41,7 +20,7 @@ const APP = {
     accueil: svg('M4 11l8-7 8 7M6 10v10h12V10'), rayons: svg('M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'), loupe: svg('M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'),
     panier: svg('M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01'), compte: svg('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'),
     retour: svg('M15 6l-6 6 6 6'), cloche: svg('M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4'), coeur: svg('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z'),
-    mode: svg('M9 4L5 6 3 9l3 2 2-1v10h8V10l2 1 3-2-2-3-4-2a3 3 0 0 1-6 0z'),
+    mode: svg('M9 4L5 6 3 9l3 2 2-1v10h8V10l2 1 3-2-2-3-4-2a3 3 0 0 1-6 0z'), objets: svg('M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8'),
     seconde: svg('M3 12a9 9 0 0 1 15.5-6.4L21 8M21 4v4h-4M21 12a9 9 0 0 1-15.5 6.4L3 16M3 20v-4h4'),
     auto: svg('M4 15v-3l2-5h12l2 5v3M4 15h16M6.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M14.5 18a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M4 12h16'),
     immo: svg('M4 21V8l8-5 8 5v13M4 21h16M9 21v-5h6v5M9 12h.01M15 12h.01'),
@@ -80,17 +59,21 @@ const APP = {
   const tagVendeur = t => t === 'professionnel' ? tag(['info', 'Vendeur professionnel']) : t === 'loueur' ? tag(['info', '🔑 Loueur']) : tag(['gris', 'Vendeur particulier']);
   const jourLong = d => fmt(d, { day: 'numeric', month: 'long', year: 'numeric' });
   const rpc = (nom, args) => q(sb.rpc(nom, args));
-  const rayons = () => memo('tk-rayons', () => q(sb.from('tk_rayons').select('*').order('ordre')), 300000);
+  // 22/12 : lectures PARTAGÉES (gardées en mémoire et attendues par plusieurs pages) = qBrut, jamais q() : une lecture q() lancée par une page
+  // que l'on quitte ne répond plus jamais, et toutes les pages suivantes qui attendaient la même promesse restaient sur le squelette (page vide).
+  // Les pages, elles, ne risquent rien : vue() ignore l'affichage d'une page qu'on a quittée.
+  const rpcPartage = (nom, args) => qBrut(sb.rpc(nom, args));
+  const rayons = () => memo('tk-rayons', () => qBrut(sb.from('tk_rayons').select('*').order('ordre')), 300000).then(rs => { if (Array.isArray(rs)) rsCache = rs; return rs; });
   const familles = rs => rs.filter(r => !r.parent);
   const nomRayon = (rs, code) => (rs.find(r => r.code === code) || {}).nom || '';
 
   // le lot 7 (catégories à deux niveaux, inscription « Loueur ») est-il installé ?
   let pret7P = null;
-  const pret7 = () => pret7P || (pret7P = rpc('tk_version').then(x => Number(x) >= 7, () => false));
+  const pret7 = () => pret7P || (pret7P = rpcPartage('tk_version').then(x => Number(x) >= 7, () => false));
 
   // la base Tropik est-elle installée ? sinon : « ouverture prochaine » (interrupteur)
   let infosP = null;
-  const infos = () => infosP || (infosP = rpc('tk_infos').then(x => x, () => { infosP = null; return null; }));
+  const infos = () => infosP || (infosP = rpcPartage('tk_infos').then(x => x, () => { infosP = null; return null; }));
   const fermee = () => vue(`<div class="wrap tk"><section class="hero-t"><h1>Ouverture prochaine</h1><p>Tropik réunit bientôt des commerçants des Antilles : chaussures, vêtements et accessoires de marque, avec retrait chez le vendeur ou livraison, et paiement à la remise.</p></section>
     <section class="carte"><h2>Vous êtes commerçant ?</h2><p class="muted">Les demandes de boutique ouvriront avec la boutique. Pour en parler : <a href="${esc(wa('', 'Bonjour, je voudrais vendre sur Tropik.'))}" target="_blank" rel="noopener">WhatsApp</a>.</p><p class="petit"><a href="#/aide">Nos engagements envers les acheteurs et les vendeurs</a></p></section></div>`);
   // une page qui a besoin de la base : squelette, puis la page (ou « ouverture prochaine »)
@@ -99,6 +82,40 @@ const APP = {
   // ---------------------------------------------------------------- cartes produit, prix
   const prixHtml = p => p.barre ? `<span class="px promo"><b>${eur(p.prix)}</b><s><span class="cache-visuel">Prix de référence </span>${eur(p.barre)}</s><span class="red">−${p.reduction} %</span></span>` : `<span class="px"><b>${eur(p.prix)}</b></span>`;
   const TK = APP.tk = {};
+
+  // ---------------------------------------------------------------- les 5 espaces (22/12 Erwan : « que tout soit au bon endroit »)
+  // Mode = ce qui se porte (vêtements, chaussures, sacs, bijoux et montres, accessoires) + la beauté ; Objets = tout le reste qui s'achète ;
+  // Auto et Immobilier = annonces « sur contact ». Une seule règle sert partout : barre du bas, en-tête, fiche, filtres, page des catégories.
+  const ESPACES = TK.ESPACES = {
+    accueil: { nom: 'Accueil', lien: '#/', ic: 'accueil' },
+    objets: { nom: 'Objets', lien: '#/u/objets', ic: 'objets', fam: ['high-tech', 'maison', 'enfants', 'sport', 'animaux', 'bureau'], chapo: 'High-tech, électroménager, meubles, maison, sport, enfants, animaux, bureau' },
+    mode: { nom: 'Mode', lien: '#/u/mode', ic: 'mode', fam: ['mode', 'beaute'], chapo: 'Vêtements, chaussures, sacs, bijoux et montres, accessoires, beauté' },
+    auto: { nom: 'Auto', lien: '#/u/automobile', ic: 'auto', univers: 'automobile' },
+    immobilier: { nom: 'Immobilier', lien: '#/u/immobilier', ic: 'immo', univers: 'immobilier' }
+  };
+  let rsCache = [];   // catégories déjà chargées (rayons()) : pour savoir où ranger un lien « rayon=… » sans attendre la base
+  const racineDe = (rs, c) => { const r = rs.find(x => x.code === c); return r ? (r.parent ? rs.find(x => x.code === r.parent) || r : r) : null; };
+  TK.espaceDuRayon = (c, rs = rsCache) => { const g = racineDe(rs, c); if (!g) return null;
+    return g.univers === 'automobile' ? 'auto' : g.univers === 'immobilier' ? 'immobilier' : ESPACES.mode.fam.includes(g.famille) ? 'mode' : 'objets'; };
+  TK.racineDuRayon = c => (racineDe(rsCache, c) || {}).code || '';
+  TK.espaceDeFamille = f => ESPACES.mode.fam.includes(f) ? 'mode' : ESPACES.objets.fam.includes(f) ? 'objets' : null;
+  // l'espace d'une adresse (null = aucun : compte, panier, aide…)
+  TK.espaceDe = h => {
+    const [c, q = ''] = (h || '#/').split('?'), u = new URLSearchParams(q), g = k => u.get(k) || '', L = k => g(k).split('|').filter(Boolean);
+    if (c === '#/' || c === '') return 'accueil';
+    if (TK.ctxPage && TK.ctxPage.h === h) return TK.ctxPage.esp;   // fiche produit : l'espace du produit
+    const m = c.match(/^#\/u\/([a-z]+)/);
+    if (m) return { objets: 'objets', mode: 'mode', boutique: 'mode', automobile: 'auto', immobilier: 'immobilier' }[m[1]] || 'accueil';
+    if (c === '#/fait-aux-antilles') return 'mode';
+    if (c !== '#/recherche' && c !== '#/rayons') return null;
+    if (ESPACES[g('ctx')] && g('ctx') !== 'accueil') return g('ctx');
+    if (g('univers') === 'automobile' || g('rub') === 'pieces-auto') return 'auto';
+    if (g('univers') === 'immobilier') return 'immobilier';
+    if (['mode', 'vetements', 'chaussures'].includes(g('rub'))) return 'mode';
+    if (g('rub') === 'objets') return 'objets';
+    const es = [...new Set([...L('rayon').map(x => TK.espaceDuRayon(x)), ...L('famille').map(TK.espaceDeFamille)].filter(Boolean))];
+    return es.length === 1 ? es[0] : c === '#/rayons' ? 'accueil' : null;
+  };
   const carte = p => TK.carte(p);
   const grille = l => TK.grille(l);
   const squelette = () => TK.squelette();
@@ -106,7 +123,7 @@ const APP = {
   const GUIDE_CH = [['36', '5,5', '3,5', '22,8'], ['37', '6', '4', '23,5'], ['38', '7', '5', '24,1'], ['39', '8', '6', '24,8'], ['40', '8,5', '6,5', '25,4'], ['41', '9', '7', '26'], ['42', '9,5', '7,5', '26,7'], ['43', '10,5', '8,5', '27,3'], ['44', '11', '9', '28'], ['45', '12', '10', '28,6']];
   const GUIDE_V = [['XS', '34', '6', '82'], ['S', '36', '8', '86'], ['M', '38', '10', '92'], ['L', '40', '12', '98'], ['XL', '42', '14', '104'], ['XXL', '44', '16', '110']];
   const guideTailles = fam => fam === 'chaussures' ? `<table class="tableau-t"><thead><tr><th>EU</th><th>US (homme)</th><th>UK</th><th>Pied (cm)</th></tr></thead><tbody>${GUIDE_CH.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`
-    : fam === 'vetements' || fam === 'maillots' ? `<table class="tableau-t"><thead><tr><th>Taille</th><th>EU</th><th>US</th><th>Poitrine (cm)</th></tr></thead><tbody>${GUIDE_V.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
+    : fam === 'vetements' || fam === 'vetements-homme' || fam === 'maillots' ? `<table class="tableau-t"><thead><tr><th>Taille</th><th>EU</th><th>US</th><th>Poitrine (cm)</th></tr></thead><tbody>${GUIDE_V.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
   let sel = { couleur: null, variante: null };
   const stockTexte = n => n <= 0 ? 'Épuisé' : n <= 3 ? `Plus que ${n} en stock` : 'En stock';
 
@@ -459,6 +476,6 @@ const APP = {
   Object.assign(APP.pages, { favoris: pageFavoris, panier: pagePanier, commander: pageCommander,
     commandes: pageCommandes, commande: pageCommande, compte: pageCompte, 'devenir-vendeur': pageDevenir, vendeur: pageVendeur, moderation: pageModeration, aide: pageAide });
 /* service worker : enregistré par pwa.js (commun/pwa.js) */
-  Object.assign(TK, { rpc, q, IC, svg, lirePanier, ecrirePanier, rayons, familles, nomRayon, infos, ouverte, pret7, erreurPage, prixHtml, etoiles, tagVendeur, tagStatut, pluriel, fond, occupe, rafraichir, vers, hashDe, jourLong, jourHeure, STATUT, STATUT_P, COULEURS, TERRITOIRES, PUBLICS, MOTIFS_SIG, TRIS, guideTailles, stockTexte, vendeurCommandes, monVendeur, menuVendeur, A, ligneVar, photosHtml});
+  Object.assign(TK, { rpc, rpcPartage, q, IC, svg, lirePanier, ecrirePanier, rayons, familles, nomRayon, infos, ouverte, pret7, erreurPage, prixHtml, etoiles, tagVendeur, tagStatut, pluriel, fond, occupe, rafraichir, vers, hashDe, jourLong, jourHeure, STATUT, STATUT_P, COULEURS, TERRITOIRES, PUBLICS, MOTIFS_SIG, TRIS, guideTailles, stockTexte, vendeurCommandes, monVendeur, menuVendeur, A, ligneVar, photosHtml});
   Object.defineProperty(TK, 'formP', { get: () => formP, set: v => { formP = v; } });
 })();

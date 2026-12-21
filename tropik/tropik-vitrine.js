@@ -67,12 +67,17 @@
   });
 
   // ---------------------------------------------------------------- rayons
+  // 22/12 : toutes les catégories, rangées par espace (Objets, Mode, Auto, Immobilier) ; ?ctx=mode n'affiche que celles de la Mode
   const pageRayons = ouverte(async () => {
-    const rs = await rayons(), bout = familles(rs).filter(f => (f.univers || 'boutique') === 'boutique');
-    const unis = TK.univers ? (await TK.univers()).filter(u => u.mode === 'contact') : [];
-    vue(`<div class="wrap tk"><h1>Les rayons</h1><div class="rayons-liste">${bout.map(f => `<section class="rayon-bloc"><h2><a href="#/recherche?rayon=${f.code}"><span aria-hidden="true">${esc(f.icone)}</span> ${esc(f.nom)}</a></h2>
-      <div class="sous-r">${rs.filter(s => s.parent === f.code).map(s => `<a href="#/recherche?rayon=${s.code}">${esc(s.nom)}</a>`).join('')}</div></section>`).join('')}</div>
-      ${unis.length ? `<section class="sect-s" aria-labelledby="hUa"><div class="sect-t"><h2 id="hUa">Les autres univers</h2></div><div class="rayons-g">${unis.map(u => `<a class="rayon-c" href="#/u/${esc(u.code)}"><span aria-hidden="true">${esc(u.icone || '•')}</span>${esc(u.nom)}</a>`).join('')}</div></section>` : ''}
+    const rs = await rayons(), ctx = new URLSearchParams((location.hash.split('?')[1]) || '').get('ctx'), ES = TK.ESPACES;
+    const ordre = ES[ctx] && ctx !== 'accueil' ? [ctx] : ['objets', 'mode', 'auto', 'immobilier'];
+    const lienR = (k, c) => '#/recherche?' + (ES[k].univers ? 'univers=' + ES[k].univers : 'rub=' + k) + '&rayon=' + encodeURIComponent(c);
+    const bloc = k => { const gs = familles(rs).filter(f => TK.espaceDuRayon(f.code, rs) === k); return gs.length ? `<section class="sect-s rayons-esp" aria-labelledby="hR-${k}">
+      <div class="sect-t"><h2 id="hR-${k}">${esc(ES[k].nom)}</h2><a href="${ES[k].lien}">Accueil ${esc(ES[k].nom)}</a></div>
+      <div class="rayons-liste">${gs.map(f => `<section class="rayon-bloc"><h3><a href="${lienR(k, f.code)}"><span aria-hidden="true">${esc(f.icone)}</span> ${esc(f.nom)}</a></h3>
+      <div class="sous-r">${rs.filter(x => x.parent === f.code).map(x => `<a href="${lienR(k, x.code)}">${esc(x.nom)}</a>`).join('')}</div></section>`).join('')}</div></section>` : ''; };
+    vue(`<div class="wrap tk"><h1>${ordre.length === 1 ? 'Catégories ' + esc(ES[ordre[0]].nom) : 'Toutes les catégories'}</h1>
+      ${ordre.length === 1 ? `<p class="petit"><a href="#/rayons">Voir les catégories de tous les espaces</a></p>` : ''}${ordre.map(bloc).join('')}
       <p class="petit muted" style="margin-top:28px"><a href="adulte.html" rel="nofollow noindex">Espace réservé aux adultes (18+)</a></p></div>`);
   });
 
@@ -80,7 +85,7 @@
   const FX = { p: null, sel: { couleur: null, variante: null }, opts: {}, loc: { d1: null, d2: null, mois: null, occ: null }, vue: 'photo', k: 0 };
   const pageFiche = ouverte(async (i, id) => {
     await rpc('tk_encheres_cloturer').catch(() => 0);
-    const p = await rpc('tk_fiche', { p: id });
+    const [p, rs] = await Promise.all([rpc('tk_fiche', { p: id }), rayons().catch(() => [])]);
     if (!p) return vue('<div class="wrap tk"><div class="vide-etat"><h3>Produit introuvable</h3><p>Il n’est plus en vente ou n’existe pas.</p><a class="btn btn-p" href="#/recherche">Voir le catalogue</a></div></div>');
     const v = p.vendeur, pro = v.type === 'professionnel', moiVend = moi && v.id === moi.id, enVente = p.statut === 'publie';
     const couleurs = [...new Set(p.variantes.map(x => x.couleur))];
@@ -89,38 +94,57 @@
     const sigForm = moi ? `<details class="plus-options"><summary>Signaler cette annonce</summary><form class="f" data-form="signaler" data-type="produit" data-id="${p.id}"><label>Motif<select name="motif">${TK.MOTIFS_SIG.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label>
       <label>Précisions<textarea name="details" maxlength="1000" placeholder="Que s’est-il passé ? Un lien, une preuve…"></textarea></label><button class="btn btn-sec">Envoyer le signalement</button></form></details>` : `<p class="petit"><a href="#/connexion?retour=${encodeURIComponent('#/p/' + p.id)}">Connectez-vous</a> pour signaler ce produit.</p>`;
     const onglets = [['photo', 'Photos'], ...(p.photos360 && p.photos360.length ? [['360', 'Vue 360°']] : []), ...(p.video ? [['video', 'Vidéo']] : [])];
-    vue(`<div class="wrap tk"><div class="fiche">
+    // 21/12 : fiche pensée téléphone — photos à faire glisser (cœur et partage dessus), prix sous le titre, choix, barre d'achat collée en bas ;
+    // vendeur, description et droits ensuite, en sections repliables. L'espace du produit (Mode, Auto…) éclaire le menu.
+    const contact = !!(TK.contactUnivers && TK.contactUnivers(p));
+    const meta = [...(contact ? [] : [p.etat === 'occasion' ? 'Occasion' : 'Neuf', PUBLICS[p.public]])].filter(Boolean);
+    const avisT = p.nb_avis ? `${etoiles(p.note)} <b>${dec(p.note)}</b> · ${pluriel(p.nb_avis, 'avis', 'avis')}` : 'Pas encore d’avis';
+    const faits = TK.faits ? TK.faits(p) : '';
+    const livr = [v.retrait_ok ? 'Retrait chez le vendeur' : '', v.livraison_ok ? `Livraison ${v.frais ? eur(v.frais) : 'gratuite'}${v.gratuite_des ? ' (offerte dès ' + eur(v.gratuite_des) + ')' : ''}` : ''].filter(Boolean);
+    // 22/12 : l'espace du produit (Mode, Objets, Auto, Immobilier) vient de sa catégorie, la même règle que partout (TK.espaceDuRayon) ;
+    // fil d'Ariane Espace › catégorie › sous-catégorie pour remonter d'un cran
+    const esp = TK.espaceDuRayon(p.rayon, rs) || (p.univers === 'automobile' ? 'auto' : p.univers === 'immobilier' ? 'immobilier' : 'objets');
+    TK.ctxPage = { h: location.hash, esp };
+    const sR = rs.find(x => x.code === p.rayon), gR = sR && sR.parent ? rs.find(x => x.code === sR.parent) : null, E = TK.ESPACES[esp];
+    const lienR = c => '#/recherche?' + (E.univers ? 'univers=' + E.univers : 'rub=' + esp) + '&rayon=' + encodeURIComponent(c);
+    const fil = `<nav class="fil fx-fil" aria-label="Fil d’Ariane"><a href="${E.lien}">${esc(E.nom)}</a>${gR ? ` <span aria-hidden="true">›</span> <a href="${lienR(gR.code)}">${esc(gR.nom)}</a>` : ''}${sR ? ` <span aria-hidden="true">›</span> <a href="${lienR(sR.code)}">${esc(sR.nom)}</a>` : ''}</nav>`;
+    vue(`<div class="wrap tk fx"><div class="fiche">
       <div class="galerie">${onglets.length > 1 ? `<div class="tabs-m" role="group" aria-label="Type de vue">${onglets.map(([k, t]) => `<button type="button" data-x="vue" data-v="${k}" aria-pressed="${k === 'photo'}">${t}</button>`).join('')}</div>` : ''}
-        <div id="zoneG"></div>
+        <div class="fx-media"><div id="zoneG"></div>
+          <div class="fx-sur"><button type="button" class="coeur fx-rond" data-act="fav" data-id="${p.id}" aria-pressed="${!!p.favori}" aria-label="${p.favori ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${IC.coeur}</button>
+            <button type="button" class="fx-rond" data-x="partager" aria-label="Partager l’annonce"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div></div>
         ${photos.length > 1 ? `<div class="vignettes" id="vignG">${photos.map((x, k) => `<button type="button" data-x="img" data-k="${k}" aria-label="Photo ${k + 1}" aria-current="${k === 0}"${fond(x)}></button>`).join('')}</div>` : ''}</div>
       <div class="fiche-infos">
         ${!enVente ? `<div class="avert avert-ko"><b>${esc((TK.STATUT_P[p.statut] || [0, p.statut])[1])}</b> : ce produit n’est pas visible par le public.</div>` : ''}
-        <div><div class="badges" style="position:static;flex-direction:row;flex-wrap:wrap;margin-bottom:6px">${[p.sponsorise ? '<span class="bdg spon">Sponsorisé</span>' : '', `<span class="bdg ${p.mode === 'enchere' ? 'enc' : p.mode === 'location' ? 'loc' : ''}">${MODES[p.mode]}</span>`, p.annonce ? '<span class="bdg gris">Annonce de particulier</span>' : '', p.precommande ? `<span class="bdg">Précommande${p.date_dispo ? ' · dispo le ' + esc(jourLong(p.date_dispo)) : ''}</span>` : ''].join('')}</div>
-          ${p.marque ? `<span class="marque" style="font-weight:800;text-transform:uppercase;font-size:13px;color:var(--texte-2)">${esc(p.marque)}</span>` : ''}<h1>${esc(p.titre)}</h1>
-          <div class="note-m">${p.nb_avis ? `${etoiles(p.note)} <b>${dec(p.note)}</b> · ${pluriel(p.nb_avis, 'avis', 'avis')}` : 'Pas encore d’avis'} · ${esc(p.rayon_nom)}${TK.contactUnivers && TK.contactUnivers(p) ? '' : ` · ${p.etat === 'occasion' ? 'Occasion' : 'Neuf'} · ${esc(PUBLICS[p.public])}`}</div>${(() => { const f = TK.faits ? TK.faits(p) : ''; return f ? `<div class="faits-f">${esc(f)}</div>` : ''; })()}</div>
-        <div id="zonePrix"></div>
-        ${p.marque ? `<p class="petit">🛡️ ${p.authentique ? '<b>Authenticité déclarée par le vendeur.</b>' : 'Authenticité non déclarée.'} En cas de doute, utilisez « Signaler ».</p>` : ''}
+        <div class="fx-tete">${fil}
+          <div class="fx-badges">${[p.sponsorise ? '<span class="bdg spon">Sponsorisé</span>' : '', `<span class="bdg ${p.mode === 'enchere' ? 'enc' : p.mode === 'location' ? 'loc' : ''}">${contact ? (/locat/i.test(p.rayon_nom || '') ? 'À louer' : 'À vendre') : MODES[p.mode]}</span>`, p.annonce ? '<span class="bdg gris">Annonce de particulier</span>' : '', p.precommande ? `<span class="bdg">Précommande${p.date_dispo ? ' · dispo le ' + esc(jourLong(p.date_dispo)) : ''}</span>` : ''].join('')}</div>
+          ${p.marque ? `<span class="fx-marque">${esc(p.marque)}</span>` : ''}<h1>${esc(p.titre)}</h1>
+          <div id="zonePrix"></div>
+          <ul class="fx-meta" aria-label="En bref">${meta.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          ${faits ? `<p class="faits-f">${esc(faits)}</p>` : ''}
+          <div class="fx-liens"><a href="#avisF">${avisT}</a>${p.mode === 'vente' && !contact ? `<button type="button" class="fx-lien" data-x="suivi" data-id="${p.id}" aria-pressed="${!!p.suivi}">${p.suivi ? '🔔 Prix suivi' : '🔔 Suivre le prix'}</button>` : ''}</div>
+        </div>
         <div id="choixV"></div><div id="zoneMode"></div>
-        <div class="actions-r"><button type="button" class="btn btn-sec" data-act="fav" data-id="${p.id}" aria-pressed="${!!p.favori}">♥ ${p.favori ? 'Dans mes favoris' : 'Favori'}</button>
-          <button type="button" class="btn btn-sec" data-x="suivi" data-id="${p.id}" aria-pressed="${!!p.suivi}">${p.suivi ? '🔔 Prix suivi' : '🔔 Suivre le prix'}</button><button type="button" class="btn btn-sec" data-x="partager">🔗 Partager</button></div>
-        ${moiVend ? '<p class="petit muted">C’est votre produit : vous ne pouvez pas l’acheter, le louer ni enchérir.</p>' : ''}
-        <section class="carte id-vend"><h3>${p.annonce ? 'Annonce de' : 'Vendu par'} <a href="#/boutique/${v.id}">${esc(v.nom)}</a></h3><div>${tagVendeur(v.type)}</div>
-          ${pro ? `<span>SIRET ${esc(v.siret)} · ${esc(v.adresse)}, ${esc(v.commune)}</span><span>Téléphone : ${esc(v.telephone)}</span>` : `<span>${esc(v.commune)} · ${esc(v.territoire)}</span><span class="petit muted">Vente entre particuliers : pas de rétractation de 14 jours ni de garantie légale de conformité.</span>`}
-          <span>${v.retrait_ok ? '✔ Retrait chez le vendeur' : ''}${v.retrait_ok && v.livraison_ok ? ' · ' : ''}${v.livraison_ok ? `✔ Livraison ${v.frais ? eur(v.frais) : 'gratuite'}${v.gratuite_des ? ' (offerte dès ' + eur(v.gratuite_des) + ')' : ''}` : ''}</span><span>💶 Paiement à la remise ou au retrait</span>
-          <div class="actions-r"><a class="btn btn-sec btn-s" href="#/boutique/${v.id}">Voir la ${p.annonce ? 'page du vendeur' : 'boutique'}${v.nb_avis ? ' · ★ ' + dec(v.note) : ''}</a>${moi && !moiVend ? `<a class="btn btn-sec btn-s" href="#/messages/${v.id}?p=${p.id}">💬 Écrire au vendeur</a>` : ''}</div></section>
-        ${p.description ? `<section class="carte"><h3>Description</h3><p style="margin:0;white-space:pre-line">${esc(p.description)}</p></section>` : ''}
-        ${guideTailles(p.famille) ? `<details class="plus-options"><summary>Guide des tailles</summary>${guideTailles(p.famille)}<p class="expl">Repères indicatifs : les coupes varient selon les marques, demandez conseil au vendeur.</p></details>` : ''}
-        <details class="plus-options"><summary>Retours et droits</summary><div class="avis-l">${pro ? '<p>✔ <b>14 jours pour vous rétracter</b> à compter de la remise ou de l’expédition, sans motif, depuis la page de votre commande.</p><p>✔ Garantie légale de conformité (2 ans en neuf).</p>' : '<p>Vendeur particulier : la vente n’ouvre pas droit à la rétractation de 14 jours ni à la garantie légale de conformité. Vérifiez l’article au retrait.</p>'}
+        ${moiVend ? '<p class="petit muted">C’est votre annonce : vous ne pouvez pas l’acheter, la louer ni enchérir.</p>' : ''}
+        <section class="fx-vend" aria-label="Vendeur"><a class="fx-vend-l" href="#/boutique/${v.id}"><span class="fx-ini" aria-hidden="true">${esc((v.nom || '?').slice(0, 1).toUpperCase())}</span>
+            <span><small>${p.annonce ? 'Annonce de' : 'Vendu par'}</small><b>${esc(v.nom)}</b><span>${pro ? 'Professionnel' : v.type === 'loueur' ? 'Loueur' : 'Particulier'} · ${esc(v.commune || '')}${v.nb_avis ? ' · ★ ' + dec(v.note) : ''}</span></span></a>
+          ${moi && !moiVend && !contact ? `<a class="btn btn-sec btn-s" href="#/messages/${v.id}?p=${p.id}">💬 Écrire</a>` : ''}</section>
+        ${contact ? '' : `<ul class="fx-garanties">${livr.map(x => `<li>✔ ${esc(x)}</li>`).join('')}<li>💶 Paiement à la remise ou au retrait</li>${p.marque ? `<li>🛡️ ${p.authentique ? 'Authenticité déclarée par le vendeur' : 'Authenticité non déclarée'}</li>` : ''}</ul>`}
+        ${p.description ? `<section class="fx-sec"><h2>Description</h2><p>${esc(p.description)}</p></section>` : ''}
+        ${guideTailles(p.famille) ? `<details class="plus-options" id="guideT"><summary>Guide des tailles</summary>${guideTailles(p.famille)}<p class="expl">Repères indicatifs : les coupes varient selon les marques, demandez conseil au vendeur.</p></details>` : ''}
+        <details class="plus-options"><summary>Vendeur et droits</summary><div class="avis-l">${pro ? `<p>${esc(v.nom)} · SIRET ${esc(v.siret)} · ${esc(v.adresse)}, ${esc(v.commune)} · ${esc(v.telephone)}</p><p>✔ <b>14 jours pour vous rétracter</b> à compter de la remise ou de l’expédition, sans motif, depuis la page de votre commande.</p><p>✔ Garantie légale de conformité (2 ans en neuf).</p>` : '<p>Vendeur particulier : la vente n’ouvre pas droit à la rétractation de 14 jours ni à la garantie légale de conformité. Vérifiez l’article au retrait.</p>'}
           ${v.politique_retour ? `<p><b>Politique du vendeur :</b> ${esc(v.politique_retour)}</p>` : ''}<p class="petit"><a href="cgu.html#retractation">Conditions générales</a></p></div></details>
-        ${sigForm}</div></div>
-      <section class="carte"><h2>Avis des acheteurs</h2>${p.avis.length ? `<div class="avis-l">${p.avis.map(a => `<article>${etoiles(a.note)} <b>${esc(a.auteur)}</b> <small class="muted">${esc(jourLong(a.date))}</small>${a.texte ? `<p style="margin:4px 0 0">${esc(a.texte)}</p>` : ''}</article>`).join('')}</div>` : '<p class="muted">Pas encore d’avis. Seuls les acheteurs d’une commande terminée peuvent en laisser.</p>'}</section>
+        ${sigForm}
+        <div class="fx-barre" id="barreFiche"></div></div></div>
+      <section class="fx-sec" id="avisF"><h2>Avis des acheteurs</h2>${p.avis.length ? `<div class="avis-l">${p.avis.map(a => `<article>${etoiles(a.note)} <b>${esc(a.auteur)}</b> <small class="muted">${esc(jourLong(a.date))}</small>${a.texte ? `<p style="margin:4px 0 0">${esc(a.texte)}</p>` : ''}</article>`).join('')}</div>` : '<p class="muted">Pas encore d’avis. Seuls les acheteurs d’une commande terminée peuvent en laisser.</p>'}</section>
       ${p.similaires.length ? `<section class="sect-s" aria-labelledby="hS"><h2 id="hS">Dans le même rayon</h2>${rail(p.similaires)}</section>` : ''}</div>`);
     zoneG(); zonePrix(); rendreChoix(); zoneMode();
-    // automobile, immobilier, services : pas de taille, pas de panier, on écrit au vendeur
-    if (TK.contactUnivers && TK.contactUnivers(p) && TK.blocContact) {
+    // automobile, immobilier : pas de taille, pas de panier, on écrit au vendeur
+    if (contact && TK.blocContact) {
       const zc = document.querySelector('#choixV'), zm = document.querySelector('#zoneMode');
       if (zc) zc.innerHTML = ''; if (zm) zm.innerHTML = TK.blocContact(p);
     }
+    barreFiche(); APP.apresNav && APP.apresNav();
     TK.apresVue && TK.apresVue('fiche');
   });
   // galerie : photos (zoom au clic), vue 360° (glisser pour tourner), vidéo
@@ -132,7 +156,34 @@
       TK.v360 && TK.v360($('#v360'), p.photos360);
     } else if (FX.vue === 'video') {
       z.innerHTML = `<video class="grand" style="aspect-ratio:4/5;width:100%;object-fit:cover" src="${esc(p.video)}" controls playsinline preload="metadata"></video>`;
-    } else z.innerHTML = `<div class="grand ${photos.length ? '' : 'vide'}" id="grandeImg" data-x="zoom" role="button" tabindex="0" aria-label="Agrandir la photo"${fond(photos[FX.k])}>${photos.length ? '' : '👟'}</div>`;
+    } else if (!photos.length) z.innerHTML = '<div class="grand vide" aria-hidden="true">👟</div>';
+    else {
+      const n = photos.length;
+      z.innerHTML = `<div class="fx-defile" id="fxDefile">${photos.map((x, k) => `<div class="grand" data-x="zoom" role="button" tabindex="0" aria-label="Photo ${k + 1} sur ${n} : agrandir"${fond(x)}></div>`).join('')}</div>${n > 1 ? `<span class="fx-num" id="fxNum" aria-hidden="true">${FX.k + 1} / ${n}</span>` : ''}`;
+      const d = $('#fxDefile');
+      if (FX.k) d.scrollLeft = FX.k * d.clientWidth;
+      d.addEventListener('scroll', () => {
+        const k = Math.round(d.scrollLeft / (d.clientWidth || 1)); if (k === FX.k) return; FX.k = k;
+        const c = $('#fxNum'); if (c) c.textContent = `${k + 1} / ${n}`;
+        document.querySelectorAll('#vignG button').forEach((x, i) => x.setAttribute('aria-current', String(i === k)));
+      }, { passive: true });
+    }
+  };
+  // barre d'achat : le prix et LE geste de la fiche (panier, dates, enchère ou contact), toujours sous le pouce sur téléphone
+  const barreFiche = () => {
+    const p = FX.p, z = $('#barreFiche'); if (!z || !p) return;
+    const enVente = p.statut === 'publie', moiVend = moi && p.vendeur.id === moi.id, contact = TK.contactUnivers && TK.contactUnivers(p);
+    let prix, act = '';
+    if (p.mode === 'enchere') { const e = FX.enc || p.enchere_vue; prix = e ? `<small>${e.nb_offres ? 'Offre actuelle' : 'Mise à prix'}</small><b>${eur(e.courant)}</b>` : ''; if (!moiVend && e && e.phase !== 'terminee' && e.phase !== 'annulee') act = '<button type="button" class="btn btn-p" data-x="aller" data-cible="#pEnc">Enchérir</button>'; }
+    else if (p.mode === 'location') { prix = `<small>par jour</small><b>${eur(p.prix_jour)}</b>`; if (!moiVend) act = '<button type="button" class="btn btn-p" data-x="aller" data-cible="#pLoc">Choisir les dates</button>'; }
+    else if (contact) { prix = `<b>${eur(p.prix)}</b>`; if (!moiVend) act = `<a class="btn btn-p" href="#/messages/${p.vendeur.id}?p=${p.id}">Écrire au vendeur</a>`; }
+    else {
+      prix = `<b>${eur(p.prix)}</b>${p.barre ? `<s>${eur(p.barre)}</s>` : ''}`;
+      const n = lirePanier().reduce((t, x) => t + x.q, 0);
+      act = `${n ? `<a class="fx-panier" href="#/panier" aria-label="Voir le panier, ${n} article${n > 1 ? 's' : ''}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01"/></svg><b>${n}</b></a>` : ''}<button type="button" class="btn btn-p" id="ajout" data-x="ajouter" ${!enVente || moiVend ? 'disabled' : ''}>Ajouter au panier</button>`;
+    }
+    z.innerHTML = `<div class="fx-prix">${prix}</div>${act}`;
+    z.classList.toggle('fx-contact', !!contact);
   };
   const zonePrix = () => {
     const p = FX.p, z = $('#zonePrix'); if (!z) return;
@@ -143,9 +194,11 @@
   const rendreChoix = () => {
     const p = FX.p, z = $('#choixV'); if (!z) return; const sel = FX.sel, tailles = p.variantes.filter(x => x.couleur === sel.couleur), couleurs = [...new Set(p.variantes.map(x => x.couleur))];
     if (p.mode === 'enchere') { z.innerHTML = ''; return; }
+    const dispo = tailles.filter(x => x.stock > 0 || p.mode !== 'vente');
+    if (!sel.variante && dispo.length === 1) sel.variante = dispo[0].id;   // taille unique : rien à choisir
     const dernier = p.variantes.reduce((n, x) => n + x.stock, 0);
     z.innerHTML = `<div class="f"><div><b>Couleur : ${esc(sel.couleur)}</b><div class="choix-v" role="group" aria-label="Couleur">${couleurs.map(c => `<button type="button" data-x="coul" data-c="${esc(c)}" aria-pressed="${c === sel.couleur}">${pastille(c)} ${esc(c)}</button>`).join('')}</div></div>
-      <div><b>${p.famille === 'chaussures' ? 'Pointure' : 'Taille'}</b><div class="choix-v" role="group" aria-label="Taille">${tailles.map(x => `<button type="button" data-x="taille" data-v="${x.id}" aria-pressed="${x.id === sel.variante}" ${x.stock <= 0 && p.mode === 'vente' ? 'disabled' : ''}>${esc(x.taille)}</button>`).join('')}</div></div>
+      <div><div class="fx-lab"><b>${p.famille === 'chaussures' ? 'Pointure' : 'Taille'}</b>${guideTailles(p.famille) ? '<button type="button" class="fx-lien" data-x="guide">Guide des tailles</button>' : ''}</div><div class="choix-v" role="group" aria-label="Taille">${tailles.map(x => `<button type="button" data-x="taille" data-v="${x.id}" aria-pressed="${x.id === sel.variante}" ${x.stock <= 0 && p.mode === 'vente' ? 'disabled' : ''}>${esc(x.taille)}</button>`).join('')}</div></div>
       ${p.mode === 'vente' ? `<div class="stock-m ${sel.variante ? '' : 'bas'}" id="stockM" aria-live="polite">${sel.variante ? stockTexte(p.variantes.find(x => x.id === sel.variante).stock) : dernier ? 'Choisissez une taille' : '<span class="zero">Épuisé</span>'}</div>` : ''}</div>`;
   };
   const zoneMode = () => {
@@ -160,7 +213,7 @@
           <div class="total-l gros"><span>Prix personnalisé</span><b id="persoPrix">${eur(p.prix)}</b></div><p class="petit muted" style="margin:0">Le prix est calculé par la base à chaque choix. Paiement à la remise.</p>
           <button type="button" class="btn btn-n btn-plein" data-x="perso-cmd" ${!enVente || moiVend ? 'disabled' : ''}>Commander sur mesure</button></section>`;
       }
-      z.innerHTML = `${h}<div class="sticky-ach"><button class="btn btn-p" id="ajout" data-x="ajouter" ${!enVente || moiVend ? 'disabled' : ''}>Ajouter au panier</button>${lirePanier().length ? '<a class="btn btn-sec" id="versPanier" href="#/panier">Voir le panier</a>' : ''}</div>`;
+      z.innerHTML = h;
     } else if (p.mode === 'location') {
       z.innerHTML = `<section class="panneau loc" id="pLoc"><h3>📅 Choisir les dates</h3><div id="calL" class="cal">Chargement du calendrier…</div><div id="devisL" class="petit" aria-live="polite">Choisissez le premier jour puis le dernier jour.</div>
         <form class="f" data-xform="louer"><div class="ligne2"><label>Votre nom<input name="nom" required minlength="2" maxlength="80" value="${esc(profil ? `${profil.prenom || ''} ${profil.nom || ''}`.trim() : '')}"></label><label>Téléphone<input name="tel" type="tel" required pattern="[0-9 +.]{6,20}" value="${esc((contact && contact.telephone) || '')}"></label></div>
@@ -202,7 +255,7 @@
           <button class="btn btn-p btn-plein" ${moiVend || e.phase === 'programmee' ? 'disabled' : ''}>Enchérir</button></form>
           <p class="petit muted" style="margin:0">Si vous gagnez, vous recevez une commande à payer à la remise ou au retrait. Une offre dans les 2 dernières minutes repousse la fin de 2 minutes. Nom et téléphone sont transmis au vendeur seulement si vous gagnez.</p>`}
       ${e.historique.length ? `<ul class="hist-o" aria-label="Dernières offres">${e.historique.map(h => `<li><span>${esc(h.enchereur)}</span><b>${eur(h.montant)}</b><span class="muted">${esc(jourHeure(h.date))}</span></li>`).join('')}</ul>` : ''}`;
-    FX.enc = e; TK.apresVue && TK.apresVue('enchere');
+    FX.enc = e; barreFiche(); TK.apresVue && TK.apresVue('enchere');
   };
   // ---------------------------------------------------------------- boutique : bannière, couleur, vedettes, collections
   const pageBoutique = ouverte(async (i, id) => {
@@ -241,18 +294,22 @@
     try { const r = await rpc('tk_perso_prix', { p: p.id, choix: ch }); $('#persoPrix').textContent = eur(r.total); } catch (e) { $('#persoPrix').textContent = erreur(e); }
   };
   const X = {
-    img(b) { FX.k = Number(b.dataset.k); FX.vue = 'photo'; zoneG(); document.querySelectorAll('#vignG button').forEach(x => x.setAttribute('aria-current', String(x === b))); document.querySelectorAll('.tabs-m button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'photo'))); },
+    img(b) { FX.k = Number(b.dataset.k); if (FX.vue !== 'photo') { FX.vue = 'photo'; zoneG(); } else { const d = $('#fxDefile'); if (d) d.scrollTo({ left: FX.k * d.clientWidth, behavior: 'smooth' }); } document.querySelectorAll('#vignG button').forEach(x => x.setAttribute('aria-current', String(x === b))); document.querySelectorAll('.tabs-m button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === 'photo'))); },
     zoom(b) { b.classList.toggle('zoom'); if (b.classList.contains('zoom')) { b.style.backgroundSize = '240%'; } else b.style.backgroundSize = ''; },
     vue(b) { FX.vue = b.dataset.v; document.querySelectorAll('.tabs-m button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); zoneG(); },
     coul(b) { FX.sel = { couleur: b.dataset.c, variante: null }; rendreChoix(); if (FX.p.mode === 'location') calendrier(); },
     taille(b) { FX.sel.variante = b.dataset.v; rendreChoix(); if (FX.p.mode === 'location') calendrier(); },
+    aller(b) { const c = $(b.dataset.cible); if (!c) return; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); const i = c.querySelector('input:not([type=hidden]),button:not([disabled])'); if (i) setTimeout(() => i.focus({ preventScroll: true }), 450); },
+    guide() { const g = $('#guideT'); if (g) { g.open = true; g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
     ajouter() {
-      if (!FX.sel.variante) { toast('Choisissez une taille.', true); return; }
+      if (!FX.sel.variante) {   // pas de taille : on montre où choisir au lieu d'un simple message
+        const c = $('#choixV'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.remove('fx-attention'); void c.offsetWidth; c.classList.add('fx-attention'); }
+        toast('Choisissez d’abord une taille.', true); return;
+      }
       const p = FX.p, va = p.variantes.find(x => x.id === FX.sel.variante), l = lirePanier(), x = l.find(y => y.v === FX.sel.variante);
       if ((x ? x.q : 0) + 1 > Math.min(10, va.stock)) { toast('Stock limité : vous avez déjà tout le stock dans votre panier.', true); return; }
       if (x) x.q++; else l.push({ v: FX.sel.variante, q: 1 });
-      ecrirePanier(l); toast('Ajouté au panier.'); TK.bump && TK.bump('#bas a[href="#/panier"]');
-      const b = $('#ajout'); if (b && !$('#versPanier')) b.insertAdjacentHTML('afterend', '<a class="btn btn-sec" id="versPanier" href="#/panier">Voir le panier</a>');
+      ecrirePanier(l); toast('Ajouté au panier.'); barreFiche(); TK.bump && TK.bump('.fx-panier');
     },
     opt(b) { const g = b.dataset.g, o = FX.opts[g]; if (o && o.id === b.dataset.o) delete FX.opts[g]; else FX.opts[g] = { id: b.dataset.o, texte: '' }; calcPerso(); },
     async 'perso-cmd'() {

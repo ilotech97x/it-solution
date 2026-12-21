@@ -14,77 +14,60 @@
   // Niveau 1 : avatar Profil (seul Profil, en haut) | Bonjour | cloche. Niveau 2 : univers défilants. Recherche unique dessous.
   // 20/12 (2) Erwan : niveau 2 CONTEXTUEL par page. Accueil = univers globaux ; page interne = seulement ses rubriques.
   // Chaque rubrique est un vrai filtre existant (mode, famille, public, bien, etat, promo, q) : aucun bouton mort.
+  // 22/12 Erwan : chaque rubrique = une vraie catégorie de la base (rayon ou famille), jamais une recherche de texte qui ne trouve rien.
+  // Les menus « objets », « mode », « auto », « immobilier » portent le nom de leur espace (TK.ESPACES).
+  // 22/12 Erwan : en Mode, le genre (Femme, Homme, Enfant) est une 2e rangée de boutons, comme les pièces en Immobilier (RANGEES plus bas).
   const R = (id, t, i, params, lien) => ({ id, t, i, params, lien });
+  const O = x => ({ rub: 'objets', ...x }), M = x => ({ rub: 'mode', ...x }), A = x => ({ univers: 'automobile', ...x }), I = x => ({ univers: 'immobilier', ...x });
+  const ENC = { mode: 'enchere', tri: 'fin_proche' };
   const MENUS = {
-    accueil: { bas: '#/', ph: 'Rechercher sur Tropik', items: [
-      R('tout','Tout','▦',null,'#/'), R('objets','Objets','📦',{rub:'objets'}), R('boutique','Boutique','🛍',null,'#/u/boutique'),
-      R('auto','Auto','🚗',{univers:'automobile'}), R('immobilier','Immobilier','⌂',{univers:'immobilier'}),
-      R('encheres','Enchères','🔨',{mode:'enchere',tri:'fin_proche',ctx:'encheres'}), R('roue','Roue','◎',null,'#/roue'), R('autre','Autre','☰',null,'#/rayons')] },
-    objets: { bas: '#/recherche?rub=objets', ph: 'Rechercher un objet…', items: [
-      R('tout','Tout','📦',{rub:'objets'}), R('maison','Maison','🏠',{rub:'objets',famille:'maison'}),
-      R('mobilier','Mobilier','🛋',{rub:'objets',famille:'maison',q:'mobilier'}), R('electro','Électroménager','🧺',{rub:'objets',famille:'maison',q:'électroménager'}),
-      R('hightech','High-tech','📱',{rub:'objets',famille:'high-tech'}), R('bricolage','Bricolage','🛠',{rub:'objets',q:'bricolage'}),
-      R('jardin','Jardin','🌿',{rub:'objets',q:'jardin'}), R('loisirs','Loisirs','⚽',{rub:'objets',famille:'sport'}),
-      R('enfants','Enfants','🧸',{rub:'objets',famille:'enfants'}), R('animaux','Animaux','🐾',{rub:'objets',famille:'animaux'}), R('encheres','Enchères','🔨',{mode:'enchere',rub:'objets',tri:'fin_proche',ctx:'objets'}), R('autre','Autre','☰',null,'#/rayons?ctx=objets')] },
-    boutique: { bas: '#/u/boutique', ph: 'Rechercher dans la Boutique…', items: [
-      R('tout','Tout','🛍',null,'#/u/boutique'), R('vetements','Vêtements','👕',{rub:'vetements'}),
-      R('chaussures','Chaussures','👟',{rub:'chaussures'}), R('accessoires','Accessoires','👜',{famille:'mode',q:'accessoires',ctx:'boutique'}),
-      R('beaute','Beauté','💄',{famille:'beaute',ctx:'boutique'}), R('sport','Sport','⚽',{famille:'sport',ctx:'boutique'}),
-      R('enfants','Enfants','🧸',{famille:'enfants',ctx:'boutique'}), R('seconde','Seconde main','♻️',{etat:'occasion',ctx:'boutique'}),
-      R('promos','Promotions','🏷',{promo:'1',tri:'promos',ctx:'boutique'}), R('encheres','Enchères','🔨',{mode:'enchere',univers:'boutique',tri:'fin_proche',ctx:'boutique'}), R('autre','Autre','☰',null,'#/rayons?ctx=boutique')] },
-    vetements: { bas: '#/u/boutique', ph: 'Rechercher un vêtement…', items: [
-      R('tout','Tout','👕',{rub:'vetements'}), R('femme','Femme','👩',{rub:'vetements',public:'femme'}),
-      R('homme','Homme','👨',{rub:'vetements',public:'homme'}), R('enfant','Enfant','🧒',{rub:'vetements',public:'enfant'}),
-      R('chaussures','Chaussures','👟',{rub:'chaussures'}), R('accessoires','Accessoires','👜',{rub:'vetements',q:'accessoires',ctx:'vetements'}), R('encheres','Enchères','🔨',{mode:'enchere',rub:'vetements',tri:'fin_proche',ctx:'vetements'}), R('autre','Autre','☰',null,'#/rayons?ctx=vetements')] },
-    chaussures: { bas: '#/u/boutique', ph: 'Rechercher des chaussures…', items: [
-      R('tout','Tout','👟',{rub:'chaussures'}), R('femme','Femme','👩',{rub:'chaussures',public:'femme'}),
-      R('homme','Homme','👨',{rub:'chaussures',public:'homme'}), R('enfant','Enfant','🧒',{rub:'chaussures',public:'enfant'}),
-      R('sport','Sport','⚽',{rub:'chaussures',q:'sport',ctx:'chaussures'}), R('accessoires','Accessoires','🧦',{rub:'chaussures',q:'accessoires',ctx:'chaussures'}), R('encheres','Enchères','🔨',{mode:'enchere',rub:'chaussures',tri:'fin_proche',ctx:'chaussures'}), R('autre','Autre','☰',null,'#/rayons?ctx=chaussures')] },
-    auto: { bas: '#/u/automobile', ph: 'Marque, modèle, commune…', items: [
-      R('tout','Tout','🚗',{univers:'automobile'}), R('vente','Vente','🔑',{univers:'automobile',mode:'vente'}),
-      R('location','Location','📅',{univers:'automobile',mode:'location'}), R('pieces','Pièces','⚙️',{rub:'pieces-auto'}),
-      R('motos','Motos','🏍',{univers:'automobile',q:'moto'}), R('bateaux','Bateaux & jet-ski','🚤',{univers:'automobile',q:'bateau'}),
-      R('utilitaires','Utilitaires','🚐',{univers:'automobile',q:'utilitaire'}),
-      R('encheres','Enchères','🔨',{univers:'automobile',mode:'enchere',tri:'fin_proche'}), R('autre','Autre','☰',null,'#/rayons?ctx=auto')] },
-    immobilier: { bas: '#/u/immobilier', ph: 'Commune, type de bien…', items: [
-      R('tout','Tout','⌂',{univers:'immobilier'}), R('location','Location','🔑',{univers:'immobilier',mode:'location'}),
-      R('vente','Vente','🏠',{univers:'immobilier',mode:'vente'}), R('vacances','Vacances','🌴',{univers:'immobilier',q:'vacances'}),
-      R('colocation','Colocation','👥',{univers:'immobilier',q:'colocation'}), R('meuble','Meublé','🛋',{univers:'immobilier',q:'meublé'}),
-      R('terrain','Terrain','🌱',{univers:'immobilier',bien:'terrain'}), R('local','Local pro','🏢',{univers:'immobilier',bien:'local|commerce'}),
-      R('encheres','Enchères','🔨',{univers:'immobilier',mode:'enchere',tri:'fin_proche'}), R('autre','Autre','☰',null,'#/rayons?ctx=immobilier')] },
-    encheres: { bas: '#/', ph: 'Rechercher une enchère…', items: [
-      R('tout','Tout','🔨',{mode:'enchere',ctx:'encheres'}), R('direct','En direct','⚡',{mode:'enchere',tri:'fin_proche',ctx:'encheres',vue:'direct'}),
-      R('objets','Objets','📦',{mode:'enchere',rub:'objets',ctx:'encheres'}), R('boutique','Boutique','🛍',{mode:'enchere',univers:'boutique',ctx:'encheres'}),
-      R('auto','Auto','🚗',{mode:'enchere',univers:'automobile',ctx:'encheres'}), R('immobilier','Immobilier','⌂',{mode:'enchere',univers:'immobilier',ctx:'encheres'}), R('autre','Autre','☰',null,'#/rayons?ctx=encheres')] },
-    roue: { bas: '#/', ph: 'Rechercher sur Tropik', items: [
-      R('roue','Roue du jour','◎',null,'#/roue'), R('promos','Promotions','🏷',{promo:'1',tri:'promos',ctx:'roue'}),
-      R('fidelite','Fidélité','⭐',null,'#/fidelite'), R('autre','Autre','☰',null,'#/rayons?ctx=roue')] },
-    compte: { bas: null, ph: 'Rechercher sur Tropik', items: [
-      R('compte','Mon compte','👤',null,'#/compte'), R('favoris','Favoris','♥',null,'#/favoris'),
-      R('alertes','Alertes','🔔',null,'#/alertes'), R('commandes','Commandes','▦',null,'#/commandes'),
-      R('createur','Espace créateur','✚',null,'#/vendeur'), R('autre','Autre','☰',null,'#/rayons?ctx=compte')] }
+    accueil: { ph: 'Rechercher sur Tropik', items: [
+      R('tout','Tout','▦',null,'#/'), R('objets','Objets','📦',null,'#/u/objets'), R('mode','Mode','👗',null,'#/u/mode'),
+      R('auto','Auto','🚗',null,'#/u/automobile'), R('immobilier','Immobilier','⌂',null,'#/u/immobilier'),
+      R('encheres','Enchères','🔨',{ ...ENC, ctx:'encheres' }), R('roue','Roue','◎',null,'#/roue'), R('autre','Toutes les catégories','☰',null,'#/rayons')] },
+    objets: { ph: 'Rechercher un objet…', items: [
+      R('tout','Tout','📦',null,'#/u/objets'), R('hightech','High-tech','💻',O({famille:'high-tech'})), R('telephone','Téléphones','📱',O({rayon:'telephone'})),
+      R('electro','Électroménager','🧺',O({rayon:'appareils'})), R('meubles','Meubles','🛋',O({rayon:'meubles'})), R('maison','Maison et déco','🏠',O({rayon:'maison'})),
+      R('bricolage','Bricolage et jardin','🛠',O({rayon:'bricolage'})), R('sport','Sport et loisirs','⚽',O({famille:'sport'})), R('enfants','Jouets et bébé','🧸',O({famille:'enfants'})),
+      R('animaux','Animaux','🐾',O({famille:'animaux'})), R('bureau','Bureau','✏️',O({famille:'bureau'})), R('seconde','Seconde main','♻️',O({etat:'occasion'})), R('promos','Promotions','🏷',O({promo:'1',tri:'promos'})), R('location','À louer','🔑',O({mode:'location'})),
+      R('encheres','Enchères','🔨',O(ENC)), R('autre','Toutes les catégories','☰',null,'#/rayons?ctx=objets')] },
+    mode: { ph: 'Rechercher dans la Mode…', items: [
+      R('tout','Tout','👗',null,'#/u/mode'), R('vetements','Vêtements','👕',{rub:'vetements'}), R('chaussures','Chaussures','👟',{rub:'chaussures'}),
+      R('sacs','Sacs','👜',M({rayon:'sacs'})), R('bijoux','Bijoux et montres','⌚',M({rayon:'bijoux'})), R('accessoires','Accessoires','🧢',M({rayon:'accessoires'})),
+      R('maillots','Maillots de bain','👙',M({rayon:'maillots'})), R('beaute','Beauté','💄',M({famille:'beaute'})), R('seconde','Seconde main','♻️',M({etat:'occasion'})),
+      R('promos','Promotions','🏷',M({promo:'1',tri:'promos'})), R('crea','Fait aux Antilles','🌴',M({crea:'1'})),
+      R('encheres','Enchères','🔨',M(ENC)), R('autre','Toutes les catégories','☰',null,'#/rayons?ctx=mode')] },
+    auto: { ph: 'Marque, modèle, commune…', items: [
+      R('tout','Tout','🚗',A({})), R('voitures','Voitures','🚘',A({rayon:'auto-voitures'})), R('motos','Motos et scooters','🏍',A({rayon:'auto-motos'})),
+      R('utilitaires','Utilitaires','🚐',A({rayon:'auto-utilitaires'})), R('pieces','Pièces et accessoires','⚙️',{rub:'pieces-auto'}), R('location','Location','📅',A({mode:'location'})),
+      R('encheres','Enchères','🔨',A(ENC)), R('autre','Toutes les catégories','☰',null,'#/rayons?ctx=auto')] },
+    immobilier: { ph: 'Commune, type de bien…', items: [
+      R('tout','Tout','⌂',I({})), R('vente','À vendre','🏠',I({rayon:'immo-ventes'})), R('location','À louer','🔑',I({rayon:'immo-locations-longue'})),
+      R('vacances','Vacances','🌴',I({rayon:'immo-locations-saisonniere'})), R('terrain','Terrains','🌱',I({rayon:'immo-ventes-terrains'})), R('local','Locaux pro','🏢',I({rayon:'immo-locaux'})),
+      R('encheres','Enchères','🔨',I(ENC)), R('autre','Toutes les catégories','☰',null,'#/rayons?ctx=immobilier')] },
+    encheres: { ph: 'Rechercher une enchère…', items: [
+      R('tout','Toutes','🔨',{ ...ENC, ctx:'encheres' }), R('objets','Objets','📦',{ ...ENC, rub:'objets', ctx:'encheres' }), R('mode','Mode','👗',{ ...ENC, rub:'mode', ctx:'encheres' }),
+      R('auto','Auto','🚗',{ ...ENC, univers:'automobile', ctx:'encheres' }), R('immobilier','Immobilier','⌂',{ ...ENC, univers:'immobilier', ctx:'encheres' })] },
+    roue: { ph: 'Rechercher sur Tropik', items: [
+      R('roue','Roue du jour','◎',null,'#/roue'), R('promos','Promotions','🏷',{promo:'1',tri:'promos',ctx:'roue'}), R('fidelite','Fidélité','⭐',null,'#/fidelite')] },
+    compte: { ph: 'Rechercher sur Tropik', items: [
+      R('compte','Mon compte','👤',null,'#/compte'), R('favoris','Favoris','♥',null,'#/favoris'), R('alertes','Alertes','🔔',null,'#/alertes'),
+      R('commandes','Commandes','▦',null,'#/commandes'), R('createur','Espace créateur','✚',null,'#/vendeur')] }
   };
   // R() avec 5e argument = lien direct (page, pas liste filtrée)
   const lienRub = it => it.params ? '#/recherche?' + new URLSearchParams(it.params).toString() : (it.lien || '#/');
+  const PAGES_COMPTE = ['#/compte','#/favoris','#/alertes','#/commandes','#/vendeur','#/deposer','#/devenir-vendeur','#/messages','#/notifs','#/panier','#/commander','#/connexion','#/createur','#/annonce','#/pub'];
+  // quel menu de rubriques montrer : celui de l'espace (TK.espaceDe), ou un menu à part (enchères, roue, compte, sous-menus vêtements/chaussures)
   const contexteDe = () => {
     const h = location.hash || '#/', [c, q = ''] = h.split('?'), u = new URLSearchParams(q), g = k => u.get(k) || '';
-    const modes = g('mode').split('|').filter(Boolean);
+    if (TK.ctxPage && TK.ctxPage.h === h) return TK.ctxPage.esp;
     if (c === '#/' || c === '') return 'accueil';
-    if (c === '#/rayons') return MENUS[g('ctx')] ? g('ctx') : 'accueil';
-    if (g('ctx') && g('ctx') !== 'encheres' && MENUS[g('ctx')]) return g('ctx');
     if (c === '#/roue' || c === '#/fidelite' || g('ctx') === 'roue') return 'roue';
-    if (['#/compte','#/favoris','#/alertes','#/commandes','#/vendeur','#/deposer','#/devenir-vendeur','#/messages','#/notifs','#/panier','#/connexion'].includes(c) || /^#\/(vendeur|commande|facture)\//.test(c)) return 'compte';
-    if (c === '#/u/automobile' || g('univers') === 'automobile') return g('ctx') === 'encheres' ? 'encheres' : 'auto';
-    if (c === '#/u/immobilier' || g('univers') === 'immobilier') return g('ctx') === 'encheres' ? 'encheres' : 'immobilier';
-    if (c === '#/u/boutique') return 'boutique';
-    if (c === '#/encheres' || c === '#/mes-encheres' || g('ctx') === 'encheres' || (modes.includes('enchere') && !g('univers'))) return 'encheres';
-    if (g('rub') === 'pieces-auto') return 'auto';
-    if (g('rub') === 'chaussures') return 'chaussures';
-    if (g('rub') === 'vetements') return 'vetements';
-    if (g('rub') === 'objets') return 'objets';
-    if (g('ctx') && MENUS[g('ctx')]) return g('ctx');
-    if (g('univers') === 'boutique' || ['mode','beaute'].includes(g('famille')) || g('promo') || g('etat') === 'occasion') return 'boutique';
-    if (['maison','high-tech','animaux','bureau'].includes(g('famille'))) return 'objets';
+    if (PAGES_COMPTE.includes(c) || /^#\/(vendeur|commande|facture|messages)\//.test(c)) return 'compte';
+    if (c === '#/encheres' || c === '#/mes-encheres' || g('ctx') === 'encheres') return 'encheres';
+    const e = TK.espaceDe(h);
+    if (e && MENUS[e]) return e;
+    if (g('mode').split('|').includes('enchere')) return 'encheres';
     return 'accueil';
   };
   const rubriqueActive = (ctx, items) => {
@@ -96,8 +79,10 @@
       else if (it.params) {
         const cles = Object.keys(it.params).filter(k => k !== 'ctx');
         if (c === '#/recherche' && cles.every(k => (u.get(k) || '') === String(it.params[k]))) sc = cles.length;
+        // une sous-catégorie allume la rubrique de sa grande catégorie (Sacs à main → Sacs)
+        else if (c === '#/recherche' && it.params.rayon && cles.every(k => k === 'rayon' ? TK.racineDuRayon(u.get('rayon') || '') === it.params.rayon : (u.get(k) || '') === String(it.params[k]))) sc = cles.length - .5;
         // page univers sans filtre = rubrique Tout de cette page
-        if (it.id === 'tout' && ((ctx === 'auto' && c === '#/u/automobile') || (ctx === 'immobilier' && c === '#/u/immobilier') || (ctx === 'boutique' && c === '#/u/boutique'))) sc = 1;
+        if (it.id === 'tout' && ((ctx === 'auto' && c === '#/u/automobile') || (ctx === 'immobilier' && c === '#/u/immobilier'))) sc = 1;
       }
       if (sc > score) { score = sc; best = it; }
     }
@@ -138,43 +123,66 @@
     }
     uni.setAttribute('aria-label', ctx === 'accueil' ? 'Univers Tropik' : 'Rubriques');
     const actif = rubriqueActive(ctx, menu.items);
-    const CTX = { auto: ['🚗','Auto'], immobilier: ['⌂','Immobilier'], boutique: ['🛍','Boutique'], vetements: ['🛍','Boutique'], chaussures: ['🛍','Boutique'], objets: ['📦','Objets'], encheres: ['🔨','Enchères'], roue: ['◎','Roue'], compte: ['👤','Compte'] };
-    // 21/12 Erwan : l'univers où l'on est (Boutique, Auto…) monte dans la 1re ligne, à côté de la lune et de la cloche ; la rangée garde ses rubriques
+    // 21/12 Erwan : l'espace où l'on est (Mode, Auto…) monte dans la 1re ligne, à côté de la lune et de la cloche (téléphone) ;
+    // 22/12 : sur ordinateur, les 5 espaces sont des onglets dans l'en-tête (on passe de Mode à Immobilier en un clic).
+    const ES = TK.ESPACES, esp = menu.esp || (ES[ctx] ? ctx : null);
+    const PUCE = { encheres: ['🔨', 'Enchères', '#/recherche?mode=enchere&tri=fin_proche&ctx=encheres'], roue: ['◎', 'Roue', '#/roue'], compte: ['👤', 'Compte', '#/compte'] };
+    const ICO = { objets: '📦', mode: '👗', auto: '🚗', immobilier: '⌂' };
+    const pc = esp && esp !== 'accueil' ? [ICO[esp], ES[esp].nom, ES[esp].lien] : PUCE[ctx];
     let puce = wrap.querySelector('.mb-ctx');
-    if (ctx !== 'accueil' && CTX[ctx]) {
+    if (pc) {
       if (!puce) { puce = document.createElement('a'); puce.className = 'mb-ctx'; const t = $('#themeT'); t ? wrap.insertBefore(puce, t) : wrap.appendChild(puce); }
-      puce.href = menu.bas || '#/compte'; puce.dataset.ctx = ctx; puce.setAttribute('aria-label', 'Univers actuel : ' + CTX[ctx][1]);
-      puce.innerHTML = `<span aria-hidden="true">${CTX[ctx][0]}</span>${CTX[ctx][1]}`;
+      puce.href = pc[2]; puce.dataset.ctx = esp || ctx; puce.setAttribute('aria-label', 'Espace actuel : ' + pc[1] + ', revenir à son accueil');
+      puce.innerHTML = `<span aria-hidden="true">${pc[0]}</span>${pc[1]}`;
     } else if (puce) puce.remove();
+    const espNav = TK.espaceDe(location.hash || '#/');
+    let tabs = wrap.querySelector('.mb-espaces');
+    if (!tabs) { tabs = document.createElement('nav'); tabs.className = 'mb-espaces'; tabs.setAttribute('aria-label', 'Espaces Tropik'); const lg = wrap.querySelector('.logo'); lg ? lg.after(tabs) : wrap.prepend(tabs); }
+    tabs.innerHTML = ['accueil', 'objets', 'mode', 'auto', 'immobilier'].map(k => `<a href="${ES[k].lien}" data-esp="${k}" class="${k === espNav ? 'on' : ''}" ${k === espNav ? 'aria-current="page"' : ''}>${ES[k].nom}</a>`).join('');
     uni.innerHTML = menu.items.map(it => `<a href="${lienRub(it)}" data-rub="${it.id}" class="${it.id === actif ? 'on' : ''}" ${it.id === actif ? 'aria-current="page" aria-label="' + it.t + ', rubrique actuelle"' : ''}>${it.id === actif ? `<span aria-hidden="true">${it.i}</span> ${it.t}` : it.t}</a>`).join('');
     const a = uni.querySelector('a.on');
     if (a && innerWidth < 1024) requestAnimationFrame(() => a.scrollIntoView({ inline:'center', block:'nearest', behavior: reduit() ? 'auto' : 'smooth' }));
     // recherche unique : placeholder de la page/rubrique active
     const champH = wrap.querySelector('#fRechHaut input');
     if (champH) { const it = menu.items.find(x => x.id === actif); champH.placeholder = it && it.id === 'autre' ? 'Rechercher une catégorie…' : it && it.id === 'encheres' ? 'Rechercher une enchère…' : it && it.id === 'pieces' ? 'Pièce, marque, modèle…' : ctx === 'accueil' || !it || it.id === 'tout' ? menu.ph : 'Rechercher : ' + it.t.toLowerCase() + '…'; }
-    // Immobilier : pièces en filtre secondaire visible (Studio / T2..T5+ via bien + chambres_min réels), garde les autres filtres
-    let pieces = wrap.querySelector('.mb-pieces');
-    if (ctx === 'immobilier') {
-      if (!pieces) { pieces = document.createElement('nav'); pieces.className = 'mb-pieces'; pieces.setAttribute('aria-label','Nombre de pièces'); wrap.appendChild(pieces); }
-      const [, q0 = ''] = (location.hash || '').split('?'), cur = new URLSearchParams(q0);
-      const opts = [['Toutes pièces', {}], ['Studio', { bien:'studio' }], ['T2', { chambres_min:'1' }], ['T3', { chambres_min:'2' }], ['T4', { chambres_min:'3' }], ['T5+', { chambres_min:'4' }]];
-      pieces.innerHTML = opts.map(([t, extra]) => {
-        const p = new URLSearchParams(cur); p.set('univers','immobilier'); p.delete('bien'); p.delete('chambres_min');
+    // 2e rangée de boutons, qui GARDE les autres filtres : pièces en Immobilier (Studio / T2..T5+ = bien + chambres_min réels),
+    // genre en Mode (public : Femme / Homme / Enfant ; « Mixte » est compté avec chacun par la base)
+    const RANGEES = {
+      immobilier: { nom: 'Nombre de pièces', base: { univers: 'immobilier' }, cles: ['bien', 'chambres_min'],
+        opts: [['Toutes pièces', {}], ['Studio', { bien: 'studio' }], ['T2', { chambres_min: '1' }], ['T3', { chambres_min: '2' }], ['T4', { chambres_min: '3' }], ['T5+', { chambres_min: '4' }]] },
+      mode: { nom: 'Pour qui', base: { rub: 'mode' }, cles: ['public'],
+        opts: [['Tous', {}], ['Femme', { public: 'femme' }], ['Homme', { public: 'homme' }], ['Enfant', { public: 'enfant' }]] }
+    };
+    const [c0, q0 = ''] = (location.hash || '#/').split('?'), cur = new URLSearchParams(c0 === '#/recherche' ? q0 : '');
+    let rang2 = wrap.querySelector('.mb-pieces');
+    const RG = RANGEES[ctx];
+    if (RG) {
+      if (!rang2) { rang2 = document.createElement('nav'); rang2.className = 'mb-pieces'; wrap.appendChild(rang2); }
+      rang2.setAttribute('aria-label', RG.nom);
+      rang2.innerHTML = RG.opts.map(([t, extra]) => {
+        const p = new URLSearchParams(cur); RG.cles.forEach(k => p.delete(k)); p.delete('decalage');
+        for (const [k, v] of Object.entries(RG.base)) if (!p.get(k)) p.set(k, v);
         for (const [k, v] of Object.entries(extra)) p.set(k, v);
-        const on = extra.bien ? cur.get('bien') === 'studio' : extra.chambres_min ? cur.get('chambres_min') === extra.chambres_min : !cur.get('bien') && !cur.get('chambres_min');
+        const on = RG.cles.every(k => (cur.get(k) || '') === (extra[k] || ''));
         return `<a href="#/recherche?${p.toString()}" class="${on ? 'on' : ''}" ${on ? 'aria-current="true"' : ''}>${t}</a>`;
       }).join('');
       wrap.classList.add('mb-avec-pieces');
-    } else { if (pieces) pieces.remove(); wrap.classList.remove('mb-avec-pieces'); }
-    // bas coordonné : actif couleur univers selon contexte (Enchères/Roue -> Accueil, Vêtements/Chaussures -> Boutique, compte -> aucun)
+    } else { if (rang2) rang2.remove(); wrap.classList.remove('mb-avec-pieces'); }
+    // en Mode, le genre choisi suit quand on change de rubrique (Femme puis Chaussures = chaussures femme)
+    if (ctx === 'mode' && cur.get('public')) uni.querySelectorAll('a[href^="#/recherche?"]').forEach(a => { const u = new URLSearchParams(a.getAttribute('href').split('?')[1]); u.set('public', cur.get('public')); a.href = '#/recherche?' + u.toString(); });
+    // barre du bas : la même règle que les onglets (l'espace de l'adresse, ou celui du produit sur sa fiche)
+    const lienBas = espNav ? ES[espNav].lien : null;
     document.querySelectorAll('.bas a').forEach(x => {
-      const on = menu.bas && x.getAttribute('href') === menu.bas;
+      const on = lienBas && x.getAttribute('href') === lienBas;
       x.classList.toggle('on', !!on);
       if (on) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current');
     });
   };
   const LUNE = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', SOLEIL = '<path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  // pages-listes : l'en-tête garde ses rubriques et la recherche ; les autres pages intérieures (fiche, panier, compte…) ont une seule ligne
+  const LISTES_P = ['accueil', 'u', 'recherche', 'rayons', 'encheres', 'mes-encheres', 'roue', 'fidelite', 'fait-aux-antilles', 'collection'];
   APP.apresNav = () => {
+    document.body.dataset.entete = LISTES_P.includes(document.body.dataset.page || 'accueil') ? 'complet' : 'compact';
     enteteBanque();
     const t = $('#themeT'), sombre = document.documentElement.dataset.theme === 'dark';
     if (t) { t.setAttribute('aria-label', sombre ? 'Passer en mode clair' : 'Passer en mode sombre'); const sv = t.querySelector('svg'); if (sv) sv.innerHTML = sombre ? SOLEIL : LUNE; }
@@ -298,7 +306,7 @@
     rail.addEventListener('scroll',()=>{ const i=Math.min(3,Math.round(rail.scrollLeft/(rail.clientWidth*.86||1))); pts.forEach((b,k)=>b.classList.toggle('on',k===i)); },{passive:true});
     // Grosses catégories conservées, après les premières annonces pour garder les annonces tôt.
     const sec = document.createElement('section'); sec.id = 'universAccueil'; sec.className = 'mp-cats'; sec.setAttribute('aria-label','Catégories');
-    const cats = [['Tout','#/recherche','▦'],['Vêtements','#/recherche?rub=vetements','👕'],['Chaussures','#/recherche?rub=chaussures','👟'],['Objets','#/recherche?rub=objets','📦'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏠'],['Seconde main','#/recherche?etat=occasion','♻️'],['Boutique','#/u/boutique','🛍️'],['Promotions','#/recherche?promo=1&tri=promos','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere&tri=fin_proche','🔨','En direct'],['Roue','#/roue','🎡','1×/jour'],['Toutes les catégories','#/rayons','☰']];
+    const cats = [['Objets','#/u/objets','📦'],['Mode','#/u/mode','👗'],['Vêtements','#/recherche?rub=vetements','👕'],['Chaussures','#/recherche?rub=chaussures','👟'],['Beauté','#/recherche?rub=mode&famille=beaute','💄'],['High-tech','#/recherche?rub=objets&famille=high-tech','💻'],['Maison','#/recherche?rub=objets&rayon=maison','🏠'],['Véhicules','#/u/automobile','🚗'],['Immobilier','#/u/immobilier','🏡'],['Seconde main','#/recherche?etat=occasion','♻️'],['Promotions','#/recherche?promo=1&tri=promos','🏷️'],['Location','#/recherche?mode=location','🔑'],['Enchères','#/recherche?mode=enchere&tri=fin_proche&ctx=encheres','🔨','En direct'],['Roue','#/roue','🎡','1×/jour'],['Toutes les catégories','#/rayons','☰']];
     sec.innerHTML = `<div class="mp-cats-t"><h2>Catégories</h2><span>Martinique et Antilles · vendeurs identifiés · paiement à la remise</span></div><nav class="mp-cats-g">${cats.map(([t,h,i,b])=>`<a href="${h}"><span aria-hidden="true">${i}</span><b>${t}</b>${b?`<em>${b}</em>`:''}</a>`).join('')}</nav>`;
     wrap.prepend(car); wrap.prepend(synth);
     const grille = wrap.querySelector('.prod-g');
