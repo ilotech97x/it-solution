@@ -58,7 +58,22 @@ const APP = {
   const tagStatut = s => tag(STATUT[s] || ['gris', s]);
   const tagVendeur = t => t === 'professionnel' ? tag(['info', 'Vendeur professionnel']) : t === 'loueur' ? tag(['info', '🔑 Loueur']) : tag(['gris', 'Vendeur particulier']);
   const jourLong = d => fmt(d, { day: 'numeric', month: 'long', year: 'numeric' });
-  const rpc = (nom, args) => q(sb.rpc(nom, args));
+  // 22/12 : territoire choisi (Martinique, Guadeloupe…), gardé sur l'appareil ; '' = tous les territoires. Appliqué ICI, une seule fois,
+  // à toutes les listes d'annonces (tk_catalogue) ; la boutique d'un vendeur (vendeur), une liste précise (ids) ou un choix explicite
+  // (territoires) n'en tiennent pas compte. Actif seulement quand la base sait filtrer (tk_version ≥ 10), sinon rien ne change.
+  const TERRS_ANN = TERRITOIRES.filter(t => t !== 'Autre pays');
+  let base10 = false, versionVue = false;
+  const terr = () => { if (!base10) return ''; try { const t = localStorage.getItem('tropik-terr') || ''; return TERRS_ANN.includes(t) ? t : ''; } catch (e) { return ''; } };
+  const avecTerr = (nom, args) => {
+    const t = terr(); if (!t) return args;
+    if (nom === 'tk_accueil') return args && 't' in args ? args : { t };
+    if (nom !== 'tk_catalogue') return args;
+    const f = (args && args.f) || {};
+    return 'territoires' in f || f.vendeur || f.ids ? args : { ...args, f: { ...f, territoires: [t] } };
+  };
+  // tant que la version de la base n'est pas connue, les listes attendent de la connaître (sinon la 1re page ignorerait le territoire)
+  const rpc = (nom, args) => (nom === 'tk_catalogue' || nom === 'tk_accueil') && !versionVue
+    ? q(version().then(() => sb.rpc(nom, avecTerr(nom, args)))) : q(sb.rpc(nom, avecTerr(nom, args)));
   // 22/12 : lectures PARTAGÉES (gardées en mémoire et attendues par plusieurs pages) = qBrut, jamais q() : une lecture q() lancée par une page
   // que l'on quitte ne répond plus jamais, et toutes les pages suivantes qui attendaient la même promesse restaient sur le squelette (page vide).
   // Les pages, elles, ne risquent rien : vue() ignore l'affichage d'une page qu'on a quittée.
@@ -69,7 +84,12 @@ const APP = {
 
   // le lot 7 (catégories à deux niveaux, inscription « Loueur ») est-il installé ?
   let pret7P = null;
-  const pret7 = () => pret7P || (pret7P = rpcPartage('tk_version').then(x => Number(x) >= 7, () => false));
+  let versionP = null;
+  const version = () => versionP || (versionP = rpcPartage('tk_version').then(x => Number(x) || 0, () => 0).then(v => { versionVue = true; base10 = v >= 10; return v; }));
+  const pret7 = () => pret7P || (pret7P = version().then(v => v >= 7));
+  const pret10 = () => version().then(v => v >= 10);
+  const terrVide = () => { const t = terr(); return t ? `<p class="petit terr-vide">Annonces de <b>${esc(t)}</b> seulement. <button type="button" class="lien-b" data-terr-tous>Voir tous les territoires</button></p>` : ''; };
+  const choisirTerr = t => { try { if (TERRS_ANN.includes(t)) localStorage.setItem('tropik-terr', t); else localStorage.removeItem('tropik-terr'); } catch (e) { /* stockage refusé : choix pour cette page seulement */ } };
 
   // la base Tropik est-elle installée ? sinon : « ouverture prochaine » (interrupteur)
   let infosP = null;
@@ -476,6 +496,6 @@ const APP = {
   Object.assign(APP.pages, { favoris: pageFavoris, panier: pagePanier, commander: pageCommander,
     commandes: pageCommandes, commande: pageCommande, compte: pageCompte, 'devenir-vendeur': pageDevenir, vendeur: pageVendeur, moderation: pageModeration, aide: pageAide });
 /* service worker : enregistré par pwa.js (commun/pwa.js) */
-  Object.assign(TK, { rpc, rpcPartage, q, IC, svg, lirePanier, ecrirePanier, rayons, familles, nomRayon, infos, ouverte, pret7, erreurPage, prixHtml, etoiles, tagVendeur, tagStatut, pluriel, fond, occupe, rafraichir, vers, hashDe, jourLong, jourHeure, STATUT, STATUT_P, COULEURS, TERRITOIRES, PUBLICS, MOTIFS_SIG, TRIS, guideTailles, stockTexte, vendeurCommandes, monVendeur, menuVendeur, A, ligneVar, photosHtml});
+  Object.assign(TK, { rpc, rpcPartage, q, IC, svg, lirePanier, ecrirePanier, rayons, familles, nomRayon, infos, ouverte, pret7, pret10, terr, choisirTerr, terrVide, TERRS_ANN, erreurPage, prixHtml, etoiles, tagVendeur, tagStatut, pluriel, fond, occupe, rafraichir, vers, hashDe, jourLong, jourHeure, STATUT, STATUT_P, COULEURS, TERRITOIRES, PUBLICS, MOTIFS_SIG, TRIS, guideTailles, stockTexte, vendeurCommandes, monVendeur, menuVendeur, A, ligneVar, photosHtml});
   Object.defineProperty(TK, 'formP', { get: () => formP, set: v => { formP = v; } });
 })();

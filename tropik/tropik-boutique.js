@@ -110,7 +110,7 @@
     taille: S => seulEnfant(S) ? ['3 mois', '6 mois', '12 mois', '18 mois', '2 ans', '3 ans', '4 ans', '6 ans', '8 ans', '10 ans', '12 ans', '14 ans', '16 ans'] : ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     pointure: S => (seulEnfant(S) ? Array.from({ length: 18 }, (_, i) => 18 + i) : Array.from({ length: 12 }, (_, i) => 35 + i)).map(String), mode: Object.keys(MODES8), etat: ['neuf', 'occasion'],
     typev: Object.keys(NOMS.typev), livr: Object.keys(NOMS.livr), bien: Object.keys(NOMS.bien), carburant: Object.keys(NOMS.carburant), boite: Object.keys(NOMS.boite),
-    commune: () => (typeof COMMUNES_TOUTES !== 'undefined' ? COMMUNES_TOUTES : []) };
+    commune: () => { const t = TK.terr(); return t && typeof COMMUNES === 'object' && COMMUNES[t] ? COMMUNES[t] : typeof COMMUNES_TOUTES !== 'undefined' ? COMMUNES_TOUTES : []; } };   // communes du territoire choisi
   const compte = n => n ? `<i>${nb(n)}</i>` : '';
   const motCle = (S, vide) => `${vide ? '<p class="muted f8-rien">Pas encore de marque publiée ici. Tapez une marque ou un modèle :</p>' : '<p class="f8-st">Ou une marque, un modèle</p>'}
     <label class="f8-cherche"><span class="cache-visuel">Marque ou modèle</span><input type="search" data-f8q value="${esc(S.p.q || '')}" placeholder="${S.g === 'auto' ? 'Ex. Toyota Yaris, Peugeot 208…' : 'Ex. Nike, Samsung…'}" autocomplete="off" enterkeyhint="search"></label>`;
@@ -305,7 +305,7 @@
       <p>${actifs.length ? 'Retirez un filtre, élargissez le prix ou choisissez « Tout » dans le type d’offre.' : 'Les annonces arrivent au fur et à mesure que les vendeurs publient, après vérification.'}</p>
       <div class="actions-r v8-act">${dernier ? `<button type="button" class="btn btn-sec" data-f8="retire" data-k="${dernier[0]}" data-v="${esc(dernier[1])}">Retirer ${esc(dernier[2])}</button>` : '<a class="btn btn-p" href="#/recherche">Voir toutes les annonces</a>'}
         ${ailleurs ? `<a class="btn btn-sec" href="${hash8({ q: p.q })}">Chercher « ${esc(p.q)} » partout</a>` : ''}</div>
-      <p class="petit muted">Vous vendez ? <a href="#/deposer">Déposez depuis Profil › Espace créateur</a>.</p></div>`;
+      ${TK.terrVide()}<p class="petit muted">Vous vendez ? <a href="#/deposer">Déposez depuis Profil › Espace créateur</a>.</p></div>`;
     vue(`<div class="wrap tk r8" data-genre="${g}">
       <div class="r8-tete"><div class="r8-puces" role="toolbar" aria-label="Filtres">${puces}</div></div>
       ${fil}<h1 class="r8-titre">${esc(titre)}</h1>${intro(uni, seul, p)}
@@ -347,7 +347,7 @@
       ${section('hE', 'Enchères en cours', lien({ mode: 'enchere', tri: 'fin_proche' }), 'Toutes les enchères', (en.produits || []).length ? rail(en.produits) : '')}
       ${section('hCr', 'Fait aux Antilles', '#/fait-aux-antilles', 'Tous les créateurs', crs.length ? `<div class="rail-h b8-creas">${crs.map(carteCreateur).join('')}</div>` : '')}
       ${r.total ? `<a class="btn btn-sec btn-plein" href="${lien({})}">Voir les ${plur(r.total, 'annonce', 'annonces')} ${esp === 'mode' ? 'Mode' : 'Objets'}</a>`
-        : `<div class="vide-etat"><span class="ico" aria-hidden="true">${esp === 'mode' ? '👗' : '📦'}</span><h3>Les premiers vendeurs arrivent</h3><p>Le catalogue se remplit au fur et à mesure que les vendeurs publient, après vérification.</p><a class="btn btn-p" href="#/deposer">Déposer une annonce</a></div>`}
+        : `<div class="vide-etat"><span class="ico" aria-hidden="true">${esp === 'mode' ? '👗' : '📦'}</span><h3>Les premiers vendeurs arrivent</h3><p>Le catalogue se remplit au fur et à mesure que les vendeurs publient, après vérification.</p>${TK.terrVide()}<a class="btn btn-p" href="#/deposer">Déposer une annonce</a></div>`}
       </div>`);
     TK.apresVue && TK.apresVue('espace');
   });

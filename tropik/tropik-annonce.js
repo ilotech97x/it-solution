@@ -45,19 +45,29 @@
       <section class="carte" id="annDem"><h2>Mes demandes</h2>${annDemandes(dem || [])}</section></div>`);
   };
 
+  // 22/12 : territoire de l'annonce (code du registre rs_territoires) ; par défaut celui choisi dans la recherche, sinon la Martinique.
+  // Dépôt : seulement les territoires dont on a la liste des communes (la base refuse une commune hors liste).
+  const ANN_TERR_DEPOT = { Martinique: 'MQ', Guadeloupe: 'GP', Guyane: 'GF', 'Saint-Martin': 'MF', 'Saint-Barthélemy': 'BL', 'La Réunion': 'RE', Mayotte: 'YT' };
+  const ANN_TERR_PUB = { ...ANN_TERR_DEPOT, 'Hexagone et Corse': 'FR' };
+  const annTerrDefaut = (l = ANN_TERR_DEPOT) => { const t = TK.terr(); return l[t] ? t : 'Martinique'; };
+  const annCommunes = t => (typeof COMMUNES === 'object' && COMMUNES[t]) || [];
+  const annOptCommunes = l => `<option value="">Choisir…</option>${l.map(c => `<option>${esc(c)}</option>`).join('')}`;
+  document.addEventListener('change', e => { if (e.target.id === 'annTerr') { const c = $('#annCommune'); if (c) c.innerHTML = annOptCommunes(annCommunes(e.target.value)); } });
+
   APP.pages.annonce = ouverte(async () => {
     if (annApres && moi) return annEcranOffres();
     if (!moi) return vue(`<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">📣</span><h3>Déposer une annonce</h3><p>Connectez-vous avec votre compte pour déposer une annonce. C’est gratuit, et le même compte sert pour acheter et vendre.</p><a class="btn btn-p" data-ann="connexion" href="#/connexion?retour=${encodeURIComponent('#/annonce')}">Se connecter</a><a class="btn btn-sec" href="#/inscription">Créer un compte</a></div></div>`);
     const mes = await rpc('rs_mes_annonces').catch(() => null);
-    const communes = (typeof COMMUNES === 'object' && COMMUNES.Martinique) || [];
+    const terrA = annTerrDefaut(), communes = annCommunes(terrA);
     annPhotos = [];
     vue(`<div class="wrap tk"><h1>Déposer une annonce</h1>
       ${annRecue ? '<div class="bandeau-b" id="annRecue" role="status"><b>Annonce reçue, elle sera vérifiée avant publication.</b> Vous voyez son état dans « Mes annonces » ci-dessous.</div>' : ''}
       <p class="muted">Gratuit. Chaque annonce est lue par la modération avant d’être publiée. Pas de numéro de téléphone dans le texte : les acheteurs vous contactent par Tropik.</p>
       <form class="f carte" id="fAnn">
         <label>Titre<input name="titre" required minlength="5" maxlength="120" autocomplete="off"></label>
-        <div class="ligne2"><label>Prix (€)<input name="prix" type="number" inputmode="decimal" min="0.01" max="999999" step="0.01" required></label>
-          <label>Commune<select name="commune" required><option value="">Choisir…</option>${communes.map(c => `<option>${esc(c)}</option>`).join('')}</select></label></div>
+        <label>Prix (€)<input name="prix" type="number" inputmode="decimal" min="0.01" max="999999" step="0.01" required></label>
+        <div class="ligne2"><label>Territoire<select name="territoire" id="annTerr" required>${Object.keys(ANN_TERR_DEPOT).map(t => `<option ${t === terrA ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+          <label>Commune<select name="commune" id="annCommune" required>${annOptCommunes(communes)}</select></label></div>
         <div class="ligne2"><label>Catégorie<select name="categorie" required><option value="">Choisir…</option>${annOpt(annCats)}</select></label>
           <label>État<select name="etat" required><option value="">Choisir…</option>${annOpt(annEtats)}</select></label></div>
         <label>Description <span class="aide">(2 000 caractères au plus)</span><textarea name="description" maxlength="2000"></textarea></label>
@@ -111,7 +121,7 @@
         <label>Nom de l’entreprise<input name="entreprise" required minlength="2" maxlength="100" autocomplete="organization"></label>
         <label>Texte de la publicité <span class="aide">(600 caractères au plus, sans téléphone ni lien hors ilo-tech.com)</span><textarea name="texte" id="pubTexte" required minlength="10" maxlength="600"></textarea></label>
         <div class="carte" style="margin:0" aria-live="polite"><span class="petit muted">Aperçu</span><div id="pubApercu"><b>Publicité</b><br><span id="pubApercuTexte" style="overflow-wrap:anywhere;white-space:pre-wrap"></span></div></div>
-        <div class="ligne2"><label>Territoire<input value="Martinique" disabled><input type="hidden" name="territoire" value="MQ"></label>
+        <div class="ligne2"><label>Territoire<select name="territoire" required>${Object.entries(ANN_TERR_PUB).map(([t, c]) => `<option value="${c}" ${t === annTerrDefaut(ANN_TERR_PUB) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
           <label>Date de début souhaitée<input name="debut" type="date" required min="${annAujourdhui()}" value="${annAujourdhui()}"></label></div>
         <button class="btn btn-p" id="pubEnvoi">Envoyer la demande</button></form>`}
       ${moi ? `<section class="carte" id="pubDem"><h2>Mes demandes</h2>${dem ? annDemandes(dem) : '<p class="muted petit">La liste n’est pas disponible pour le moment.</p>'}</section>` : ''}</div>`);
@@ -158,7 +168,7 @@
     const b = $('#annEnvoi'); if (b) b.disabled = true;
     try {
       const d = Object.fromEntries(new FormData(f));
-      const id = await rpc('rs_annonce_deposer', { p: { titre: d.titre, prix: d.prix, commune: d.commune, categorie: d.categorie, etat: d.etat, description: d.description || '', photos: annPhotos } });
+      const id = await rpc('rs_annonce_deposer', { p: { titre: d.titre, prix: d.prix, commune: d.commune, territoire: ANN_TERR_DEPOT[d.territoire] || 'MQ', categorie: d.categorie, etat: d.etat, description: d.description || '', photos: annPhotos } });
       annRecue = true; annApres = id ? { id, titre: d.titre } : null; toast('Annonce reçue, elle sera vérifiée avant publication.'); rendre();
     } catch (x) { toast(erreur(x), true); }
     if (b && b.isConnected) b.disabled = false;

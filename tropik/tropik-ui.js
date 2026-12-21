@@ -170,6 +170,8 @@
     } else { if (rang2) rang2.remove(); wrap.classList.remove('mb-avec-pieces'); }
     // en Mode, le genre choisi suit quand on change de rubrique (Femme puis Chaussures = chaussures femme)
     if (ctx === 'mode' && cur.get('public')) uni.querySelectorAll('a[href^="#/recherche?"]').forEach(a => { const u = new URLSearchParams(a.getAttribute('href').split('?')[1]); u.set('public', cur.get('public')); a.href = '#/recherche?' + u.toString(); });
+    // 22/12 : « Où ? » dans la barre de recherche (comme sur un site d'annonces) : le territoire choisi vaut pour toutes les listes
+    terrBouton(wrap);
     // barre du bas : la même règle que les onglets (l'espace de l'adresse, ou celui du produit sur sa fiche)
     const lienBas = espNav ? ES[espNav].lien : null;
     document.querySelectorAll('.bas a').forEach(x => {
@@ -178,6 +180,45 @@
       if (on) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current');
     });
   };
+  // ---------------------------------------------------------------- territoire (Martinique, Guadeloupe…) : bouton dans la recherche + fenêtre de choix
+  const COURT = { 'Saint-Barthélemy': 'St-Barth', 'Saint-Martin': 'St-Martin', 'La Réunion': 'Réunion', 'Hexagone et Corse': 'Hexagone' };
+  const PIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  const terrBouton = wrap => TK.pret10().then(ok => {
+    const f = wrap.querySelector('#fRechHaut'); if (!ok || !f) return;
+    let b = f.querySelector('.mb-terr');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'mb-terr'; b.setAttribute('aria-haspopup', 'dialog'); f.appendChild(b); }
+    const t = TK.terr();
+    b.classList.toggle('choisi', !!t);
+    b.innerHTML = `${PIN}<span>${esc(t ? (COURT[t] || t) : 'Partout')}</span>`;
+    b.setAttribute('aria-label', `Territoire : ${t || 'tous les territoires'}. Changer de territoire`);
+  });
+  const nbAnn = n => n == null ? '' : n ? `${n} annonce${n > 1 ? 's' : ''}` : 'Aucune annonce';
+  const choisirTerritoire = async () => {
+    const cur = TK.terr();
+    const d = document.createElement('dialog'); d.className = 'terr-d'; d.setAttribute('aria-labelledby', 'terrT');
+    const ligne = (v, nom) => `<button type="button" class="terr-o${v === cur ? ' on' : ''}" data-terr="${esc(v)}" aria-pressed="${v === cur}"><b>${esc(nom)}</b><i data-n="${esc(v)}"></i></button>`;
+    d.innerHTML = `<form method="dialog" class="terr-in"><button class="terr-x" aria-label="Fermer">×</button>
+      <h2 id="terrT">Où cherchez-vous ?</h2><p class="muted">Tropik montre les annonces du territoire choisi. Vous pouvez changer quand vous voulez.</p>
+      <div class="terr-l">${ligne('', 'Tous les territoires')}${TK.TERRS_ANN.map(t => ligne(t, t)).join('')}</div></form>`;
+    document.body.appendChild(d); d.showModal();
+    d.addEventListener('close', () => d.remove());
+    d.addEventListener('click', ev => {
+      if (ev.target === d) return d.close();   // clic sur le fond
+      const o = ev.target.closest('[data-terr]'); if (!o) return;
+      const v = o.dataset.terr; d.close();
+      if (v === cur) return;
+      TK.choisirTerr(v); toast(v ? 'Annonces : ' + v : 'Annonces de tous les territoires'); rendre();
+    });
+    // nombres d'annonces par territoire : comptés par la base (facette), jamais ici
+    try {
+      const r = await rpc('tk_catalogue', { f: { territoires: [], limite: 0 } }), m = new Map(((r.facettes || {}).territoires || []).map(x => [x.v, x.n]));
+      d.querySelectorAll('[data-n]').forEach(i => { const v = i.dataset.n; i.textContent = nbAnn(v ? (m.get(v) || 0) : r.total); });
+    } catch (e) { /* sans les nombres, la liste reste utilisable */ }
+  };
+  document.addEventListener('click', e => {
+    if (e.target.closest('.mb-terr')) { e.preventDefault(); choisirTerritoire(); }
+    else if (e.target.closest('[data-terr-tous]')) { TK.choisirTerr(''); toast('Annonces de tous les territoires'); rendre(); }
+  });
   const LUNE = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', SOLEIL = '<path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   // pages-listes : l'en-tête garde ses rubriques et la recherche ; les autres pages intérieures (fiche, panier, compte…) ont une seule ligne
   const LISTES_P = ['accueil', 'u', 'recherche', 'rayons', 'encheres', 'mes-encheres', 'roue', 'fidelite', 'fait-aux-antilles', 'collection'];
