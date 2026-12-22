@@ -794,7 +794,7 @@ const ADMIN_VERS = { signalements: 'moderation', organisateurs: 'partenaires?typ
 async function pageCarte() {
   const terr = param().territoire ?? terrPrefere();
   vue(`<div class="wrap" style="padding-top:22px"><div class="titre-s"><h1>Carte</h1>
-    <div class="actions"><select id="terrC" aria-label="Territoire" style="background:#000;border:2px solid var(--ligne);padding:9px">${optsTerritoires(terr, 'Tous les territoires')}</select><button class="btn btn-s btn-j" id="presDeMoi">📍 Près de moi</button></div></div>
+    <div class="actions"><select id="terrC" aria-label="Territoire" style="background:var(--doux-fond);color:var(--texte);border:2px solid var(--ligne);border-radius:12px;padding:9px;font-weight:700">${optsTerritoires(terr, 'Tous les territoires')}</select><button class="btn btn-s btn-j" id="presDeMoi">📍 Près de moi</button></div></div>
     <div class="carte-plein" id="carte"></div><div id="liste" class="section"></div></div>`);
   let r = sb.from('evenements').select('*').eq('statut', 'publie').gte('debut', new Date(Date.now() - 6 * 36e5).toISOString()).not('lat', 'is', null).order('debut').limit(200);
   if (terr) r = r.eq('territoire', terr);
