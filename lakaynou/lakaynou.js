@@ -68,8 +68,7 @@ const APP = {
   const prix = n => `À partir de ${n} €`;
 
   // interrupteur : tant que la base n'a pas lakaynou.sql, « ouverture prochaine »
-  let dispo = null;
-  const ouvert = () => dispo || (dispo = Promise.resolve(sb.rpc('lakaynou_version')).then(r => !r.error, () => false));
+  const ouvert = uneFois(() => q(sb.rpc('lakaynou_version')).then(() => true), false);   // redemandé si le réseau a coupé
   const prochainement = () => vue(`<div class="wrap lkn"><div class="vide-etat"><span class="ico">${IC.maison}</span><h3>Ouverture prochaine</h3><p class="muted">La Kay Nou, les services à domicile et l’accompagnement non médical, ouvre très bientôt.</p></div></div>`);
 
   // ---------------------------------------------------------------- accueil : services par catégorie + formulaire de demande

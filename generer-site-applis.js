@@ -16,7 +16,7 @@ const CSP_SUPABASE = "default-src 'self'; script-src 'self' 'unsafe-inline'; sty
 {
   const corps = '<div id="contenu" tabindex="-1"></div>\n' + lire(path.join(src, 'boutique-corps.html'));
   const scripts = [['data.js', vDe('data.js')], ['outils.js', vDe('outils.js')], ['boutique.js', vDe('boutique.js')]].map(([f, v]) => `<script src="/${f}?v=${v}" defer></script>`).join('\n');
-  ecrire('boutique.html', { url: 'boutique.html', clairSeul: true,
+  ecrire('boutique.html', { url: 'boutique.html', manifeste: '/boutique-manifest.webmanifest', clairSeul: true,
     titre: 'Boutique IloTech — vélos et trottinettes électriques, Starlink, caméras, onduleurs | Martinique',
     desc: 'Boutique IloTech en Martinique : vélos à assistance électrique, trottinettes et motos électriques sur commande, kits Starlink, Wi-Fi mesh, caméras, alarmes, onduleurs, PC reconditionnés. Retrait à Ducos ou au Robert, livraison et pose possibles.',
     ogTitre: 'Boutique IloTech — mobilité électrique et matériel tech en Martinique',
@@ -83,7 +83,9 @@ function portee(css, p) {
 {
   const fp = path.join(dir, 'digital', 'index.html'), brut = path.join(src, 'digital-brut.html');
   let h = lire(fp);
-  if (/data-gabarit="site"/.test(h)) h = lire(brut); else fs.writeFileSync(brut, h);
+  // 22/12 : la page Digital se modifie DANS source/site/digital-brut.html (retouches du 18/12 : accessibilité, vitesse, WhatsApp). Avant, chaque build les effaçait.
+  // Pour repartir du modèle de build.py : supprimer digital-brut.html puis relancer le build.
+  if (fs.existsSync(brut)) h = lire(brut); else fs.writeFileSync(brut, h);
   const un = (re, d) => { const m = h.match(re); if (!m) throw new Error('digital : ' + d + ' introuvable'); return m[1]; };
   const csp = un(/Content-Security-Policy" content="([^"]*)"/, 'CSP');
   const titre = un(/<title>([^<]*)<\/title>/, 'titre').replace(/&amp;/g, '&');
@@ -96,7 +98,7 @@ function portee(css, p) {
   const scripts = [...apres.matchAll(/<script(?: src="([^"]*)")?[^>]*>([\s\S]*?)<\/script>/g)].filter(m => !/appli\.js/.test(m[1] || '')).map(m => m[0]);
   fs.writeFileSync(path.join(dir, 'digital', 'digital-portee.css'), '/* généré par generer-site-applis.js depuis la sortie de build.py : feuille de /digital/ limitée à .dg */\n' + portee(css, '.dg'));
   const v = n => (lire(path.join(dir, n)).length % 9973) + 1;
-  ecrire('digital/index.html', { url: 'digital/', clairSeul: true, titre, desc,
+  ecrire('digital/index.html', { url: 'digital/', manifeste: '/digital/manifest.webmanifest', clairSeul: true, titre, desc,
     ogTitre: titre, ogDesc: desc, image: 'digital/img/studio.jpg', ld, csp,
     cssAvant: ['/digital/digital-portee.css?v=' + v('digital/digital-portee.css')], css: '/digital/digital-clair.css?v=' + v('digital/digital-clair.css'),
     corps: main.replace('<main>', '<main class="dg" id="contenu">') + '\n' + scripts.join('\n') });

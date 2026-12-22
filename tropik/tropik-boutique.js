@@ -80,7 +80,7 @@
   const voir = n => n ? `Voir ${plur(n, 'annonce', 'annonces')}` : 'Aucune annonce';
 
   let famP = null;
-  const familles8 = () => famP || (famP = TK.rpcPartage('tk_familles_liste').catch(() => { famP = null; return []; }));
+  const familles8 = () => garderLecture(famP || (famP = TK.rpcPartage('tk_familles_liste').catch(() => { famP = null; return []; })));
   const nomFamille = (fs, c) => ((fs || []).find(f => f.code === c) || {}).nom || c;
 
   // ---------------------------------------------------------------- libellé d'une valeur de filtre

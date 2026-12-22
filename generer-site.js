@@ -178,7 +178,7 @@ const tete = o => `<!doctype html>
   <meta name="theme-color" content="#0f141b" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/png" href="/img/favicon.png">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="${o.manifeste || '/manifest.webmanifest'}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IloTech">
   <meta property="og:title" content="${esc(o.ogTitre || o.titre)}">
@@ -372,9 +372,14 @@ const CATALOGUE_JSON = {
 const idsDomaine = id => CHOIX_POLES.find(p => p.id === id).svc;
 // Sélecteur. o.univers : sélecteur d'un univers (sous-catégories, recherche limitée) ; sinon accueil (7 tuiles + recherche dans tout).
 // o.cote : panier visible sur le côté (ordinateur) ; o.repli : liste affichée sans JavaScript.
+// textes des photos (posés à la main sur les pages publiées le 18/12, repris ici le 22/12 : le générateur les effaçait)
+const ALT_PHOTO = { reparation: 'Réparation informatique en Martinique', wifi: 'Wi-Fi à domicile en Martinique', install: 'Installation informatique en Martinique', camera: 'Caméras de surveillance en Martinique',
+  seniors: 'Accompagnement informatique des seniors', pro: 'Informatique pour entreprises en Martinique', cyber: 'Cybersécurité en Martinique', web: 'Création de site internet en Martinique', mobile: 'Réparation de téléphone en Martinique',
+  caisse: 'Caisse et matériel pour commerces en Martinique', 'starlink-carre': 'Installation Starlink en Martinique', domo: 'Maison connectée en Martinique' };
+const altPhoto = f => esc(ALT_PHOTO[f.replace(/(-s)?(\.webp)?$/, '')] || '');
 const PHOTO_UNIV = f => f.replace('-s.webp', '.webp');   // grande version (≈ 20 Ko) pour les cartes ; la petite sert au mobile
 const tuiles = () => `<ul class="tuiles" id="tuiles" aria-label="Nos univers">
-          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<span class="illu illu-tuile"><img class="tuile-photo" src="/img/photos/${d.photo}" srcset="/img/photos/${d.photo} 246w, /img/photos/${PHOTO_UNIV(d.photo)} 410w" sizes="(max-width: 900px) 45vw, 260px" alt="" loading="lazy" width="246" height="278"><small>Illustration</small></span>` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
+          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<span class="illu illu-tuile"><img class="tuile-photo" src="/img/photos/${d.photo}" srcset="/img/photos/${d.photo} 246w, /img/photos/${PHOTO_UNIV(d.photo)} 410w" sizes="(max-width: 900px) 45vw, 260px" alt="${altPhoto(d.photo)}" loading="lazy" width="246" height="278"><small>Illustration</small></span>` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
         </ul>`;
 const selecteurHtml = o => {
   const d = o.univers && CATALOGUE.find(x => x.id === o.univers);
@@ -551,10 +556,10 @@ const ACCUEIL = `<main id="contenu">
           <h1>Dépannage informatique, Starlink et Wi-Fi en Martinique</h1>
           <p class="ouv-question"><b>Que voulez-vous faire&nbsp;?</b></p>
           <p class="ouv-promesse">Technologie, numérique et solutions professionnelles : choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
-          <p class="ouv-actions"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (accueil)">Prendre rendez-vous ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}" data-mesure="Appel (accueil)">${TEL}</a></p>
+          <p class="ouv-actions"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (accueil)">Prendre rendez-vous ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}" data-mesure="Appel (accueil)">${TEL}</a><a class="bt bt-ligne" href="https://wa.me/${TEL_INT.replace('+', '')}?text=Bonjour%20IloTech%2C%20j%27ai%20besoin%20d%27aide" target="_blank" rel="noopener" data-mesure="WhatsApp (accueil)">WhatsApp</a></p>
           <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
         </div>
-        <div class="collage">${COLLAGE.map(([f, n], i) => `<span class="illu collage-${i + 1}"><img src="/img/photos/${f}.webp" srcset="/img/photos/${f}-s.webp 246w, /img/photos/${f}.webp 410w" sizes="(max-width: 900px) 40vw, 220px" alt="" width="410" height="464"${i ? ' loading="lazy"' : ' fetchpriority="high"'}><small>Illustration</small></span>`).join('')}</div>
+        <div class="collage">${COLLAGE.map(([f, n], i) => `<span class="illu collage-${i + 1}"><img src="/img/photos/${f}.webp" srcset="/img/photos/${f}-s.webp 246w, /img/photos/${f}.webp 410w" sizes="(max-width: 900px) 40vw, 220px" alt="${altPhoto(f)}" width="410" height="464"${i ? ' loading="lazy"' : ' fetchpriority="high"'}><small>Illustration</small></span>`).join('')}</div>
       </div>
       ${selecteurHtml({ cote: true })}
     </div>
@@ -588,7 +593,7 @@ const ACCUEIL = `<main id="contenu">
     <div class="cadre">
       <div class="tete"><h2 id="formulesTitre">Formules à prix fixe</h2><p>Le prix ne bouge pas : tout ce qui est écrit est compris. Déplacement selon la commune.</p></div>
       <ul class="formules">${FORMULES_ACCUEIL.map(k => { const x = CATALOGUE_JSON.packs[k], pk = PACKS.find(z => z.id === k), u = CATALOGUE.find(d => d.id === univDe(x.s[0])) || {}, f = FORMULE_PHOTO[k]; return `<li class="formule" style="--t:${u.couleur || ''}">
-        <span class="illu formule-vis"><img src="/img/photos/${f}-s.webp" alt="" width="246" height="278" loading="lazy"><small>Illustration</small></span>
+        <span class="illu formule-vis"><img src="/img/photos/${f}-s.webp" alt="${altPhoto(f)}" width="246" height="278" loading="lazy"><small>Illustration</small></span>
         <div class="formule-corps"><p class="formule-pour">${esc(pk.pour)}</p><h3>${esc(x.n)}</h3>
         <ul>${x.i.map(t => `<li>${ico('ok')}${esc(t)}</li>`).join('')}</ul>
         <p class="formule-px">${x.v ? `<s>${eur(x.v)}</s> ` : ''}<b>${eur(x.p)}</b></p>

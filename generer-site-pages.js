@@ -6,6 +6,11 @@ const path = require('path');
 const G = require('./generer-site.js');
 const { dir, ecrire, esc, ico, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, fil, filLd, faqLd, finale, lignesSvc, CHOIX_POLES, POLE_PAGE, V, CATALOGUE, PH_PAGE, PH_SVC, illuHero, illuCarte, collant, bandeConfiance } = G;
 const { PAGES, GUIDES } = require('./contenu-pages.js');
+// articles écrits à la main (pages à part, jamais régénérées) : seulement listés ici
+const ARTICLES_SEULS = [
+  ['pc-lent-martinique', 'PC lent en Martinique : 7 causes et solutions simples', 'Les causes les plus fréquentes, les gestes simples à essayer et quand appeler un technicien.'],
+  ['wifi-chambre-martinique', 'Wi-Fi faible dans la chambre en Martinique : solutions', 'Placement de la box, bande 2,4 GHz, répéteur, point d’accès ou mesh : quoi choisir chez vous.'],
+];
 const SRC = path.join(dir, '..', '..', 'source', 'site');
 const slugger = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -74,7 +79,7 @@ const guideDe = g => PAGES.find(p => p.slug === g.service);
     </div>
   </section>
   <section class="bloc bloc-blanc"><div class="cadre">
-    <ul class="cartes-detail">${GUIDES.map(g => `<li><a href="/${g.slug}.html">${PH_PAGE[g.service] ? illuCarte(PH_PAGE[g.service]) : ''}<span class="cd-txt"><b>${esc(g.h1)}</b><small>${esc(g.chapo)}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
+    <ul class="cartes-detail">${GUIDES.map(g => `<li><a href="/${g.slug}.html">${PH_PAGE[g.service] ? illuCarte(PH_PAGE[g.service]) : ''}<span class="cd-txt"><b>${esc(g.h1)}</b><small>${esc(g.chapo)}</small></span>${ico('fleche')}</a></li>`).join('')}${ARTICLES_SEULS.map(([u, t, d]) => `<li><a href="/${u}.html"><span class="cd-txt"><b>${esc(t)}</b><small>${esc(d)}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
     <p class="suite-outils"><a href="/outils-gratuits.html">Outils gratuits : QR code, mot de passe, onduleur ${ico('fleche')}</a></p>
   </div></section>
   ${finale('Une question ? On vous répond.', '/panier.html?kind=devis')}
@@ -86,7 +91,7 @@ const guideDe = g => PAGES.find(p => p.slug === g.service);
 GUIDES.forEach(g => {
   const url = g.slug + '.html', srv = guideDe(g), ariane = [['Conseils', '/conseils.html'], [g.h1]];
   const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, inLanguage: 'fr-FR', mainEntityOfPage: SITE + url, image: SITE + 'img/og-ilotech.jpg',
-      datePublished: '2026-10-24', dateModified: new Date().toISOString().slice(0, 10),
+      datePublished: '2026-10-24', dateModified: '2026-12-18',
       author: { '@type': 'Organization', name: 'IloTech', url: SITE }, publisher: { '@type': 'Organization', name: 'IloTech', logo: { '@type': 'ImageObject', url: SITE + 'img/logo-ilo.png' } } },
     filLd(ariane), faqLd(g.faq)];
   const corps = `<main id="contenu">

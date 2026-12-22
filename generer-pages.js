@@ -237,7 +237,7 @@ function guide(g) {
   const url = SITE + g.slug + '.html', srv = PAGES.find(p => p.slug === g.service);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, inLanguage: 'fr-FR', mainEntityOfPage: url, image: SITE + 'img/og-ilotech.jpg',
-      datePublished: '2026-10-24', dateModified: new Date().toISOString().slice(0, 10),
+      datePublished: '2026-10-24', dateModified: '2026-12-18',
       author: { '@type': 'Organization', name: 'IloTech', url: SITE }, publisher: { '@type': 'Organization', name: 'IloTech', logo: { '@type': 'ImageObject', url: SITE + 'img/logo-ilo.png' } } },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: r } })) },
     filLd(g.h1, url, ['conseils.html', 'Conseils'])

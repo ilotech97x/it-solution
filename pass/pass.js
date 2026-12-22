@@ -101,7 +101,15 @@ function erreur(e) {
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Connexion impossible. Vérifiez votre internet.';
   return m || 'Une erreur est survenue.';
 }
-async function q(p) { const { data, error } = await p; if (error) throw error; return data; }
+// une page quittée pendant son chargement ne doit pas revenir écraser la suivante : ses lectures (GET) restent sans suite ; les écritures vont toujours au bout
+let navJeton = 0;
+const qBrut = async p => { const { data, error } = await p; if (error) throw error; return data; };
+async function garder(p) {
+  const j = navJeton;
+  try { const r = await p; if (j === navJeton) return r; } catch (e) { if (j === navJeton) throw e; }
+  return new Promise(() => {});
+}
+const q = p => p?.method === 'GET' ? garder(qBrut(p)) : qBrut(p);
 async function reduire(f) {
   if (!/^image\//.test(f.type)) throw new Error('Choisissez une image (JPEG, PNG ou WebP).');
   const img = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(img.width, img.height));
@@ -178,10 +186,10 @@ async function chargerMoi() {
   moi = s.data?.session?.user || null;
   if (!moi) { if (!s.error) oublierBillets(); return; }   // vraiment déconnecté (pas seulement hors réseau) : la copie des billets part
   const [p, j, n, fv] = await Promise.all([
-    q(sb.from('profiles').select('*').eq('id', moi.id).maybeSingle()),
-    q(sb.rpc('mon_profil_joueur')).catch(() => []),
-    q(sb.from('notifs').select('id').eq('lu', false)).catch(() => []),
-    q(sb.from('favoris_ev').select('evenement_id')).catch(() => [])]);
+    qBrut(sb.from('profiles').select('*').eq('id', moi.id).maybeSingle()),
+    qBrut(sb.rpc('mon_profil_joueur')).catch(() => []),
+    qBrut(sb.from('notifs').select('id').eq('lu', false)).catch(() => []),
+    qBrut(sb.from('favoris_ev').select('evenement_id')).catch(() => [])]);
   profil = p; joueur = j?.[0] || null; nbNotifs = n.length; favEv = new Set(fv.map(x => x.evenement_id));
 }
 // badges du profil joueur (attribués par le serveur selon les entrées réellement validées)
@@ -943,6 +951,7 @@ async function pagePromo(id) {
 
 // ---------------------------------------------------------------- routeur
 async function afficherPage(a, b, c) {
+  const tour = navJeton;
   try {
     if (!a) return await pageAccueil();
     if (!PRET) return vue('<div class="wrap vide-etat" style="margin-top:30px"><h3>Ouverture très bientôt</h3></div>');
@@ -961,7 +970,7 @@ async function afficherPage(a, b, c) {
     if (a === 'compte') return await pageCompte();
     if (a === 'deconnexion') { await sb.auth.signOut(); await chargerMoi(); toast('À bientôt !'); return aller('#/'); }
     vue('<div class="wrap vide-etat" style="margin-top:30px"><h3>Page introuvable</h3><a href="#/">Accueil</a></div>');
-  } catch (e) { vue(`<div class="wrap"><p>${esc(erreur(e))}</p></div>`); }
+  } catch (e) { if (tour === navJeton) vue(`<div class="wrap"><p>${esc(erreur(e))}</p></div>`); }
 }
 async function rendre() {
   const brut = location.hash || '#/', h = brut.split('?')[0], [, a, b, c] = h.split('/');
@@ -969,7 +978,9 @@ async function rendre() {
   apDefil[apRang] = scrollY;
   const sens = sensApp(prec, h);
   apPage = brut;
+  const tour = ++navJeton;
   const executer = async () => {
+    if (tour !== navJeton) return;   // déjà repartie ailleurs : ne rien afficher
     if (flux && !h.startsWith('#/controle/')) { flux.getTracks().forEach(t => t.stop()); flux = null; }
     apRestaure = apRecul ? apDefil[apRang] || null : null;   // en revenant, on retrouve l'endroit de la page ; en avançant, le haut
     nav(); barreApp(h); window.scrollTo(0, 0); document.title = 'EventPass — sorties, concerts et soirées, aux Antilles et ailleurs';

@@ -76,24 +76,23 @@ const APP = {
     ? q(version().then(() => sb.rpc(nom, avecTerr(nom, args)))) : q(sb.rpc(nom, avecTerr(nom, args)));
   // 22/12 : lectures PARTAGÉES (gardées en mémoire et attendues par plusieurs pages) = qBrut, jamais q() : une lecture q() lancée par une page
   // que l'on quitte ne répond plus jamais, et toutes les pages suivantes qui attendaient la même promesse restaient sur le squelette (page vide).
-  // Les pages, elles, ne risquent rien : vue() ignore l'affichage d'une page qu'on a quittée.
+  // Chaque page qui l'attend passe par garderLecture (base.js) : une page quittée s'arrête là et n'écrase pas la nouvelle.
   const rpcPartage = (nom, args) => qBrut(sb.rpc(nom, args));
   const rayons = () => memo('tk-rayons', () => qBrut(sb.from('tk_rayons').select('*').order('ordre')), 300000).then(rs => { if (Array.isArray(rs)) rsCache = rs; return rs; });
   const familles = rs => rs.filter(r => !r.parent);
   const nomRayon = (rs, code) => (rs.find(r => r.code === code) || {}).nom || '';
 
   // le lot 7 (catégories à deux niveaux, inscription « Loueur ») est-il installé ?
-  let pret7P = null;
   let versionP = null;
-  const version = () => versionP || (versionP = rpcPartage('tk_version').then(x => Number(x) || 0, () => 0).then(v => { versionVue = true; base10 = v >= 10; return v; }));
-  const pret7 = () => pret7P || (pret7P = version().then(v => v >= 7));
-  const pret10 = () => version().then(v => v >= 10);
+  const version = () => versionP || (versionP = rpcPartage('tk_version').then(x => Number(x) || 0, () => { versionP = null; return 0; }).then(v => { versionVue = true; base10 = v >= 10; return v; }));
+  const pret7 = () => garderLecture(version().then(v => v >= 7));
+  const pret10 = () => garderLecture(version().then(v => v >= 10));
   const terrVide = () => { const t = terr(); return t ? `<p class="petit terr-vide">Annonces de <b>${esc(t)}</b> seulement. <button type="button" class="lien-b" data-terr-tous>Voir tous les territoires</button></p>` : ''; };
   const choisirTerr = t => { try { if (TERRS_ANN.includes(t)) localStorage.setItem('tropik-terr', t); else localStorage.removeItem('tropik-terr'); } catch (e) { /* stockage refusé : choix pour cette page seulement */ } };
 
   // la base Tropik est-elle installée ? sinon : « ouverture prochaine » (interrupteur)
   let infosP = null;
-  const infos = () => infosP || (infosP = rpcPartage('tk_infos').then(x => x, () => { infosP = null; return null; }));
+  const infos = () => garderLecture(infosP || (infosP = rpcPartage('tk_infos').then(x => x, () => { infosP = null; return null; })));
   const fermee = () => vue(`<div class="wrap tk"><section class="hero-t"><h1>Ouverture prochaine</h1><p>Tropik réunit bientôt des commerçants des Antilles : chaussures, vêtements et accessoires de marque, avec retrait chez le vendeur ou livraison, et paiement à la remise.</p></section>
     <section class="carte"><h2>Vous êtes commerçant ?</h2><p class="muted">Les demandes de boutique ouvriront avec la boutique. Pour en parler : <a href="${esc(wa('', 'Bonjour, je voudrais vendre sur Tropik.'))}" target="_blank" rel="noopener">WhatsApp</a>.</p><p class="petit"><a href="#/aide">Nos engagements envers les acheteurs et les vendeurs</a></p></section></div>`);
   // une page qui a besoin de la base : squelette, puis la page (ou « ouverture prochaine »)

@@ -56,8 +56,7 @@ const APP = {
   };
 
   // interrupteur : tant que la base n'a pas emploi.sql, « ouverture prochaine »
-  let dispo = null;
-  const ouvert = () => dispo || (dispo = Promise.resolve(sb.rpc('emp_version')).then(r => !r.error, () => false));
+  const ouvert = uneFois(() => q(sb.rpc('emp_version')).then(() => true), false);   // redemandé si le réseau a coupé
   const prochainement = () => vue(`<div class="wrap emp"><div class="vide-etat"><span class="ico">${IC.offres}</span><h3>Ouverture prochaine</h3><p class="muted">Travay, les offres d’emploi des entreprises de Martinique et des outre-mer, ouvre très bientôt.</p></div></div>`);
 
   // favoris (identifiants), rechargés à la connexion

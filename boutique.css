@@ -16,7 +16,7 @@
   color-scheme:light;
   --bg:#f2f5fb;--s1:#fff;--s2:#f3f6fc;--s3:#e8eef8;--line:#d8e0ee;--line2:#b9c6dc;
   --tx:#0e1a2e;--mu:#475672;--fa:#76839a;
-  --br:#1569e0;--br2:#0f52b3;--lg:#0891b2;--sun:#b45309;--ok:#15803d;--err:#b42318;--warn:#b45309;
+  --br:#1569e0;--br2:#0f52b3;--lg:#0e7490;--sun:#b45309;--ok:#15803d;--err:#b42318;--warn:#b45309;
   --glass:rgba(255,255,255,.86);--sh:0 24px 44px -26px rgba(23,45,84,.4);
   --grad:linear-gradient(135deg,#1569e0,#0891b2)
 }

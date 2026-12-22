@@ -76,8 +76,7 @@ const APP = {
   };
 
   // interrupteur : tant que la base n'a pas annouparis.sql, « ouverture prochaine »
-  let dispo = null;
-  const ouvert = () => dispo || (dispo = Promise.resolve(sb.rpc('annouparis_version')).then(r => !r.error, () => false));
+  const ouvert = uneFois(() => q(sb.rpc('annouparis_version')).then(() => true), false);   // redemandé si le réseau a coupé
   const prochainement = () => vue(`<div class="wrap anp"><div class="vide-etat"><span class="ico">${IC.trophee}</span><h3>Ouverture prochaine</h3><p class="muted">An Nou Paris, les pronostics fictifs et gratuits, ouvre très bientôt.</p></div></div>`);
 
   const avertissement = () => `<div class="avert" role="note"><span class="avert-ico" aria-hidden="true">${svg('M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z')}</span><div class="avert-txt"><b>Simulation gratuite.</b> Les événements, équipes et résultats sont fictifs. Les points sont virtuels : jamais achetables, jamais convertibles en argent, jamais retirables. Aucun dépôt, aucun paiement, aucune mise.</div></div>`;

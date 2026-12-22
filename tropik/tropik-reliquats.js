@@ -7,8 +7,7 @@
   'use strict';
   const eurF = n => Number(n || 0).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
   const dateF = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Martinique' }) : '';
-  let version = null;
-  const v3 = () => version || (version = q(sb.rpc('tk_version')).then(v => Number(v) >= 3, () => false));
+  const v3 = uneFois(() => q(sb.rpc('tk_version')).then(v => Number(v) >= 3), false);
 
   // ---------------------------------------------------------------- facture ou reçu
   APP.pages.facture = async id => {
