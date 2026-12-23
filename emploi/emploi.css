@@ -268,7 +268,7 @@ html[data-sens] #app>*{animation:none}
 .pied .logo-pied{display:block;font:600 24px/1 var(--logo);color:var(--marque);margin-bottom:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .emp{max-width:760px;margin:0 auto;padding-top:8px;display:grid;gap:14px}
-.emp h1{margin:0;font-size:26px}.emp h2{font-size:18px;margin:0 0 8px}.emp .petit{font-size:14px}
+.emp h1{margin:0}.emp h1:not(.hero-e h1){font-size:26px}.emp h2{font-size:18px;margin:0 0 8px}.emp .petit{font-size:14px}
 .carte{background:var(--surface);border:1px solid var(--ligne);border-radius:var(--r-carte);padding:16px;box-shadow:var(--ombre-1)}
 .carte>h2:first-child{margin-top:0}
 .hero-e{display:grid;gap:6px}.hero-e p{margin:0;color:var(--texte-2)}
@@ -342,3 +342,16 @@ html[data-sens] #app>*{animation:none}
 .installer .btn{flex:none}
 @media (min-width:1024px){body[data-page] .haut{display:none}.emp{padding-top:24px}}
 @media (prefers-reduced-motion:reduce){.demarrage b{animation:none}}
+/* menu du bas : pastille autour de l'icône seule, comme Woolib et Sousou */
+@media (max-width:1023px){.bas a.on{background:none}.bas a>span:first-child{width:52px;height:30px;border-radius:99px;transition:background .15s}.bas a.on>span:first-child{background:var(--action-doux)}}
+/* accueil : bandeau de couleur, la recherche posée dessus */
+.hero-e{background:radial-gradient(420px 220px at 100% 0,rgba(245,184,61,.38),transparent 70%),linear-gradient(135deg,#084642,#0F766E);color:#fff;border-radius:24px;padding:24px 18px 54px}
+.emp>*{min-width:0}
+.hero-e h1{color:#fff;font-size:clamp(26px,6.6vw,34px);line-height:1.12;text-wrap:balance}.hero-e p{color:#E3F5F2;max-width:52ch}
+.hero-e+.filtres-f{margin-top:-54px}.hero-e+.filtres-f>.recherche{margin:0 12px;padding:6px;background:#fff;border-radius:18px;box-shadow:var(--ombre-2)}
+.hero-e+.filtres-f>.recherche input{border-color:transparent}
+/* filtres et tri */
+.filtres-e>summary>span:first-child{margin-right:auto}.filtres-e>summary::after{content:"";width:9px;height:9px;margin-left:12px;border:solid var(--action);border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.filtres-e[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.ligne-res label{display:inline-flex;align-items:center;gap:8px;color:var(--texte-2)}
+.ligne-res select{max-width:100%;min-height:44px;padding:0 10px;border:1px solid var(--bord-champ);border-radius:12px;background:var(--surface);color:var(--encre);font:700 16px/1.2 var(--police)}

@@ -401,3 +401,5 @@ html[data-sens] #app>*{animation:none}
 .presta-mis h2{color:#fff;font-size:21px}.presta-mis p{color:#fff;opacity:.95}
 .presta-mis .btn{min-height:48px;background:#fff;color:var(--lagon-fonce);border-color:#fff}
 @media (prefers-reduced-motion:reduce){.svc,.svc:hover{transition:none;transform:none}}
+/* menu du bas : pastille autour de l'icône seule, comme Woolib et Sousou */
+@media (max-width:1023px){.bas a.on{background:none}.bas a>span:first-child{width:52px;height:30px;border-radius:99px;transition:background .15s}.bas a.on>span:first-child{background:var(--action-doux)}}

@@ -358,3 +358,6 @@ html[data-sens=onglet]::view-transition-new(root){animation:vt-montre .18s ease 
 
 /* performance (17/11) : place réservée avant que pass.js n'écrive la page (le pied de page et la barre du bas ne sautent plus) */
 #app{min-height:calc(100svh - 60px)}
+/* recherche sur téléphone : les deux listes se lisent en entier */
+@media (max-width:760px){.recherche select{padding:12px 4px 12px 10px;font-size:16px;letter-spacing:-.01em}}
+@media (max-width:379px){.recherche select{grid-column:1/3}.seg-genre a{padding:8px 11px;font-size:14px;white-space:nowrap}}

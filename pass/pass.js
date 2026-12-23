@@ -259,7 +259,7 @@ async function prixMini(ids) {
   return m;
 }
 const videEv = () => `<div class="vide-etat"><div class="ico">🎟️</div><h3>Les premiers événements arrivent</h3>
-  <p class="muted">Concerts, soirées, festivals, sorties en mer : les organisateurs publient bientôt ici, aux Antilles, en Guyane, à La Réunion, dans l’Hexagone et ailleurs. Vous organisez un événement ? Vendez vos billets gratuitement.</p>
+  <p class="muted">Concerts, soirées, festivals, sorties en mer : les organisateurs publient bientôt ici, aux Antilles, en Guyane, à La Réunion, dans l’Hexagone et ailleurs. Vous organisez un événement ? Vendez vos billets gratuitement.</p>
   <a class="btn btn-p" href="#/orga">Publier mon événement</a></div>`;
 
 async function pageAccueil() {
@@ -271,13 +271,13 @@ async function pageAccueil() {
     : `<h1>Sortir près de chez vous, <em>billets en poche</em>.</h1>
     <p>Concerts, soirées, festivals, en Martinique, en Guadeloupe, en Guyane, à La Réunion, dans l’Hexagone et ailleurs : réservez en 2 clics, recevez votre billet avec QR code sur votre téléphone.</p>`}
     <form class="recherche" id="fRech">${xp ? '<input type="hidden" name="genre" value="experience">' : ''}<input name="q" placeholder="${xp ? 'Catamaran, plongée, distillerie…' : 'Artiste, soirée, lieu…'}" value="${esc(p.q || '')}" aria-label="Recherche">
-      <select name="territoire" aria-label="Territoire">${optsTerritoires(p.territoire ?? terrPrefere(), 'Tous les territoires')}</select>
+      <select name="territoire" aria-label="Territoire">${optsTerritoires(p.territoire ?? terrPrefere(), 'Partout')}</select>
       <select name="quand" aria-label="Quand">${[['', 'Toutes les dates'], ['soir', 'Ce soir'], ['we', 'Ce week-end'], ['7', 'Les 7 prochains jours'], ['30', 'Ce mois-ci']].map(([k, t]) => `<option value="${k}" ${k === (p.quand || '') ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <button class="btn btn-p">Rechercher</button></form></div></section>
     <div class="wrap"><div class="puces">${[['', '✨', 'Tout'], ...catsDe(xp ? 'experience' : 'evenement').map(([k, [i, t]]) => [k, i, t])].map(([k, i, t]) => `<a href="#/?${new URLSearchParams({ ...p, cat: k })}" class="${(p.cat || '') === k ? 'on' : ''}">${i} ${esc(t)}</a>`).join('')}</div>
       <section class="section"><div id="liste" class="grille" aria-busy="true">${'<div class="sq sq-ev"></div>'.repeat(6)}</div></section>
       <section class="section"><div class="vide-etat appel-pro">
-        <div><h2>${xp ? 'Vous proposez des excursions ou des activités ?' : 'Vous organisez des événements ?'}</h2><p class="muted" style="margin:0">Inscription gratuite : réservations avec billet QR code, plusieurs dates en un clic, paiement sur place, contrôle avec votre téléphone. Commission de 5 % seulement sur les billets payants.</p></div>
+        <div><h2>${xp ? 'Vous proposez des excursions ou des activités ?' : 'Vous organisez des événements ?'}</h2><p class="muted" style="margin:0">Inscription gratuite : réservations avec billet QR code, plusieurs dates en un clic, paiement sur place, contrôle avec votre téléphone. Commission de 5 % seulement sur les billets payants.</p></div>
         <a class="btn btn-p" href="#/orga">Devenir organisateur</a></div></section></div>`);
   $('#fRech').addEventListener('submit', e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); terrPrefere(d.territoire); const u = new URLSearchParams(); Object.entries({ ...d, cat: p.cat || '' }).forEach(([k, v]) => (v || k === 'territoire') && u.set(k, v)); aller('#/?' + u); });
   if (!PRET) return ($('#liste').innerHTML = videEv());

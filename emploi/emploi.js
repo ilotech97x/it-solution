@@ -93,7 +93,7 @@ const APP = {
     if (favoris === null) await chargerFavoris();
     let liste = [], total = 0;
     vue(`<div class="wrap emp"><section class="hero-e"><h1>Trouvez votre prochain emploi</h1><p>Les offres publiées directement par les entreprises de Martinique et des outre-mer. Gratuit, sans intermédiaire.</p></section>
-      <form class="filtres-f" id="fF" novalidate><div class="recherche"><input type="search" name="q" value="${esc(F.q)}" placeholder="Métier, mot-clé, entreprise…" aria-label="Métier ou mot-clé" autocomplete="off"><button class="btn btn-p" type="submit">Chercher</button></div>
+      <form class="filtres-f" id="fF" novalidate><div class="recherche"><input type="search" name="q" value="${esc(F.q)}" placeholder="Quel métier ?" aria-label="Métier ou mot-clé" autocomplete="off"><button class="btn btn-p" type="submit">Chercher</button></div>
       <details class="filtres-e" style="margin-top:10px" ${nbFiltres() ? 'open' : ''}><summary><span>Filtres</span><span class="nb-f" id="nbF" ${nbFiltres() ? '' : 'hidden'}>${nbFiltres()}</span></summary><div class="corps-f">
         <fieldset><legend>Contrat</legend><div class="chips">${Object.entries(CONTRATS).map(([k, t]) => `<label><input type="checkbox" name="contrat" value="${k}" ${F.contrat.includes(k) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div></fieldset>
         <div class="g-f"><label>Temps de travail<select name="temps">${opts({ plein: 'Temps plein', partiel: 'Temps partiel' }, F.temps, 'Tous')}</select></label>
@@ -111,7 +111,7 @@ const APP = {
     const form = $('#fF');
     const dessiner = () => {
       $('#nbRes').textContent = total ? `${total} offre${total > 1 ? 's' : ''}` : 'Aucune offre';
-      $('#res').innerHTML = liste.length ? liste.map(carteOffre).join('') : `<div class="vide-etat" style="grid-column:1/-1"><h3>Aucune offre ne correspond</h3><p class="muted">Élargissez votre recherche ou effacez des filtres. Créez une alerte pour être prévenu des nouvelles offres.</p><a class="btn btn-sec" href="#/favoris">Créer une alerte</a></div>`;
+      $('#res').innerHTML = liste.length ? liste.map(carteOffre).join('') : `<div class="vide-etat" style="grid-column:1/-1"><h3>${nbFiltres() || F.q ? 'Aucune offre ne correspond' : 'Les premières offres arrivent'}</h3><p class="muted">${nbFiltres() || F.q ? 'Élargissez votre recherche ou effacez des filtres. ' : ''}Créez une alerte pour être prévenu des nouvelles offres.</p><a class="btn btn-sec" href="#/favoris">Créer une alerte</a></div>`;
       $('#res').setAttribute('aria-busy', 'false'); $('#plusO').innerHTML = liste.length < total ? '<button class="btn btn-sec" type="button" id="plus">Voir plus d’offres</button>' : '';
       const n = nbFiltres(); $('#nbF').hidden = !n; $('#nbF').textContent = n;
     };
@@ -229,7 +229,7 @@ const APP = {
       <div class="g-f" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><label>Secteur<select name="secteur">${opts(SECTEURS, '', 'Tous')}</select></label><label>Territoire<select name="territoire">${optsT('', 'Tous')}</select></label></div></form>
       <div class="liste-o deux" id="resE" aria-busy="true"></div></div>`);
     const chercher = async () => { Object.assign(f, Object.fromEntries(new FormData($('#fE'))));
-      try { l = await q(sb.rpc('emp_entreprises', { f })); $('#resE').innerHTML = l.length ? l.map(carteEntreprise).join('') : '<div class="vide-etat" style="grid-column:1/-1"><h3>Aucune entreprise ne recrute avec ces critères</h3></div>'; $('#resE').setAttribute('aria-busy', 'false'); }
+      try { l = await q(sb.rpc('emp_entreprises', { f })); $('#resE').innerHTML = l.length ? l.map(carteEntreprise).join('') : `<div class="vide-etat" style="grid-column:1/-1"><h3>${f.q || f.secteur || f.territoire ? 'Aucune entreprise ne recrute avec ces critères' : 'Les premières entreprises arrivent'}</h3><p class="muted">${f.q || f.secteur || f.territoire ? 'Essayez un autre secteur ou un autre territoire.' : 'Vous recrutez ? Publiez vos offres gratuitement : votre entreprise s’affichera ici.'}</p><a class="btn btn-sec" href="../nexora/#/recrutement">Publier une offre</a></div>`; $('#resE').setAttribute('aria-busy', 'false'); }
       catch (e) { $('#resE').innerHTML = `<p>${esc(erreur(e))}</p>`; } };
     let minu = null; $('#app').oninput = () => { clearTimeout(minu); minu = setTimeout(chercher, 300); }; $('#app').onchange = chercher; $('#app').onsubmit = e => { e.preventDefault(); chercher(); };
     await chercher();

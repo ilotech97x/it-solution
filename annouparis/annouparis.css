@@ -370,3 +370,6 @@ html[data-sens] #app>*{animation:none}
 }
 @media (min-width:1000px){.anp{max-width:1100px}.liste-anp{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.demarrage b{animation:none}}
+/* menu du bas : pastille autour de l'icône seule, comme Woolib et Sousou */
+@media (max-width:1023px){.bas a.on{background:none}.bas a>span:first-child{width:52px;height:30px;border-radius:99px;transition:background .15s}.bas a.on>span:first-child{background:var(--action-doux)}}
+.chip-sport:not([style]).on,.chip-sport[data-sport=""].on{background:var(--action);border-color:var(--action);color:#fff}
