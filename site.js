@@ -353,7 +353,7 @@
       if (!sous && fm.length) html += '<li class="sel-grp" role="presentation">' + ICO(PANIER_ICO) + '<span>Formules à prix fixe</span></li>' + fm.map(ligneFormule).join('');
       liste.innerHTML = html; liste.scrollTop = 0;
       var s0 = sous && U.sous.filter(function (s) { return s.id === sous; })[0];
-      aide.textContent = (s0 ? s0.nom : U.nom) + ' : ' + (n ? n + (n > 1 ? ' services' : ' service') : 'bientôt disponible');
+      aide.textContent = (s0 ? s0.nom : U.nom) + ' : ' + (n ? n + (n > 1 ? ' services' : ' service') : 'bientôt disponible') + (liste.querySelector('.illu-vig') ? ' (photos d’illustration)' : '');
     };
     var tracerPuces = function () {
       if (!puces) return;
@@ -558,4 +558,14 @@
     });
     repaMonter = monter;   // le sélecteur (accueil et pages de domaine) s'en sert pour « Choisir mon modèle et ma panne »
   }
+})();
+// Bouton collant « Prendre rendez-vous » (téléphone) : il n'apparaît que lorsque les boutons de l'ouverture ont quitté l'écran, pour ne pas les doubler ni couvrir le contenu
+(function () {
+  var brancher = function () {
+    var b = document.querySelector('.cta-collant'); if (!b) return;
+    var o = document.querySelector('main section'), a = o && (o.querySelector('.bt-plein') || o);
+    if (!a || !('IntersectionObserver' in window)) { b.classList.add('vu'); return; }
+    new IntersectionObserver(function (e) { var x = e[e.length - 1]; b.classList.toggle('vu', !x.isIntersecting && x.boundingClientRect.top < 0); }).observe(a);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher); else brancher();   // site.js est chargé dans l'en-tête
 })();

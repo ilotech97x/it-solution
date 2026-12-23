@@ -201,6 +201,7 @@ p { margin: 0 0 1em; }
 /* pied de page */
 .pied2 { background: var(--sombre); color: #aab2bf; padding: 64px 0 28px; font-size: 15px; }
 .pied2 a { color: #d9dee6; text-decoration: none; }
+.pied2 p a { text-decoration: underline; text-decoration-color: rgba(217, 222, 230, .45); text-underline-offset: 3px; }
 .pied2 a:hover { color: #fff; text-decoration: underline; }
 .pied2-grille { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
 .pied2 h2 { color: #fff; font: 600 13px/1 var(--texte); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 16px; }
@@ -1063,3 +1064,31 @@ html[data-theme="dark"] { --wa: #167a43; }
   .parcours-c h3 { font-size: 21px; }
   .p-liste li:nth-child(n+4) { display: none; }   /* téléphone : on garde trois lignes, le reste est sur la page */
 }
+
+/* ---- 22/12 : lisibilité sur téléphone ---- */
+.illu.illu-vig small, .table th .illu-vig small { display: none; }   /* vignettes de 72 px : la mention est écrite une fois au-dessus de la liste */
+.ouv-question { margin-top: 14px; }
+#choixAide, .choix-aide { text-transform: none; letter-spacing: 0; }
+@media (max-width: 900px) {
+  /* pages intérieures : le titre a la place de s'afficher en entier, « Services » devient une icône (son nom reste lu) */
+  .ent-int .ent-services { width: 44px; justify-content: center; padding: 0; margin-right: 0; border-color: transparent; background: transparent; }
+  .ent-int .ent-services span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* bouton collant : seulement quand le bouton de l'ouverture n'est plus à l'écran */
+  .cta-collant { transition: transform .22s ease, opacity .22s ease, visibility .22s; }
+  .cta-collant:not(.vu) { transform: translateY(24px); opacity: 0; visibility: hidden; }
+}
+@media (max-width: 360px) { .ent-services span { display: inline; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (max-width: 640px) {
+  .table-svc, .table-svc tbody { display: block; }
+  .table-svc tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 14px 16px 6px; border-bottom: 1px solid var(--trait); }
+  .table-svc tr:last-child { border-bottom: 0; }
+  .table.table-svc th, .table.table-svc td { padding: 0; border: 0; }
+  .table.table-svc th { grid-column: 1 / -1; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .table.table-svc th .illu-vig { display: block; margin: 0; }
+  .table.table-svc th .th-txt { max-width: none; font-weight: 600; } .table.table-svc th .th-txt:only-child { grid-column: 1 / -1; }
+  .table.table-svc td { text-align: left; padding-left: 86px; min-height: 44px; display: flex; align-items: center; gap: 5px; }
+  .table.table-svc td.choisir { width: auto; padding-left: 12px; }
+  .table.table-svc .choisir, .table.table-svc .choisir a { font-size: 16px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .cta-collant { transition: none; } }
+@media (max-width: 380px) { .ent-int .ent-titre { font-size: 16px; } }

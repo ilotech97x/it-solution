@@ -85,7 +85,7 @@ const guideDe = g => PAGES.find(p => p.slug === g.service);
   ${finale('Une question ? On vous répond.', '/panier.html?kind=devis')}
   ${collant()}
 </main>`;
-  ecrire('conseils.html', { url: 'conseils.html', titre: 'Conseils informatique, Starlink et sécurité en Martinique | IloTech',
+  ecrire('conseils.html', { url: 'conseils.html', court: 'Conseils', titre: 'Conseils informatique, Starlink et sécurité en Martinique | IloTech',
     desc: 'Guides pratiques IloTech : Starlink en Martinique, coupures de courant, arnaques par SMS. Des conseils simples pour vos appareils, votre internet et votre sécurité.', ld: [filLd(ariane)], corps });
 }
 GUIDES.forEach(g => {
@@ -143,7 +143,7 @@ GUIDES.forEach(g => {
     <div class="cadre">
       ${fil(ariane)}
       <h1>Services et tarifs</h1>
-      <p class="chapo">Tous nos services, avec le prix de départ. ${esc(CONFIG.mentionPrix)}. Le prix exact est annoncé sur le devis, avant l’intervention.</p>
+      <p class="chapo">Tous nos services, avec le prix de départ. ${esc(CONFIG.mentionPrix)}. Le prix exact est annoncé sur le devis, avant l’intervention. Les petites photos sont des illustrations.</p>
       <ul class="ancres">${CHOIX_POLES.map(p => `<li><a href="#${p.id}">${esc(p.nom)}</a></li>`).join('')}</ul>
     </div>
   </section>
@@ -152,7 +152,7 @@ GUIDES.forEach(g => {
   ${finale('Pas sûr de ce qu’il vous faut ?', '/panier.html?kind=devis')}
   ${collant()}
 </main>`;
-  ecrire('services.html', { url: 'services.html', titre: 'Services et tarifs informatique en Martinique | IloTech',
+  ecrire('services.html', { url: 'services.html', court: 'Services et tarifs', titre: 'Services et tarifs informatique en Martinique | IloTech',
     desc: 'Tous les services d’IloTech avec leurs prix : dépannage, installation Starlink, Wi-Fi, caméras, cours, maintenance entreprise, sites et marketing. Devis gratuit.',
     ld: [filLd(ariane), { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Services IloTech', itemListElement: SERVICES.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.nom })) }], corps });
 }

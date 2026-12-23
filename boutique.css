@@ -15,7 +15,7 @@
 :root[data-theme="light"]{
   color-scheme:light;
   --bg:#f2f5fb;--s1:#fff;--s2:#f3f6fc;--s3:#e8eef8;--line:#d8e0ee;--line2:#b9c6dc;
-  --tx:#0e1a2e;--mu:#475672;--fa:#76839a;
+  --tx:#0e1a2e;--mu:#475672;--fa:#5a667c;
   --br:#1569e0;--br2:#0f52b3;--lg:#0e7490;--sun:#b45309;--ok:#15803d;--err:#b42318;--warn:#b45309;
   --glass:rgba(255,255,255,.86);--sh:0 24px 44px -26px rgba(23,45,84,.4);
   --grad:linear-gradient(135deg,#1569e0,#0891b2)
@@ -55,7 +55,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* ---------- en-tête collant : marque, rayons, recherche, favoris / comparateur / panier, thème ---------- */
 .bh{position:sticky;top:0;z-index:40;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
-.bh-in{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;align-items:center;gap:10px;max-width:1320px;margin:0 auto;padding:8px clamp(12px,2.5vw,26px)}
+.bh-in{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;align-items:center;gap:10px;max-width:1180px;margin:0 auto;padding:8px clamp(14px,3vw,24px)}
 .bh-brand{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none}
 .logo{height:38px;width:auto;mix-blend-mode:screen}
 [data-theme="light"] .logo{mix-blend-mode:normal;background:#05070d;border-radius:10px;padding:2px 8px;height:40px}
@@ -89,7 +89,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* méga-menu : rayons à gauche, détail à droite */
 .bh-mega{position:absolute;left:0;right:0;top:100%;background:var(--s1);border-bottom:1px solid var(--line);box-shadow:var(--sh)}
-.b-mega-in{display:grid;grid-template-columns:minmax(0,1fr);max-width:1320px;margin:0 auto}
+.b-mega-in{display:grid;grid-template-columns:minmax(0,1fr);max-width:1180px;margin:0 auto}
 .b-mega-ray{padding:10px clamp(12px,2.5vw,26px);display:grid;gap:2px}
 .b-mega-ray a{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:14px;color:var(--tx);text-decoration:none;font-weight:700;transition:background-color .15s}
 .b-mega-ray a svg.b-ic{margin-left:auto;opacity:.45}
@@ -117,7 +117,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 }
 
 /* ---------- mise en page ---------- */
-.b-main{max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 56px;outline:0}
+.b-main{max-width:1180px;margin:0 auto;padding:0 clamp(14px,3vw,24px) 56px;outline:0}
 .b-sur{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;font:700 12px/1.2 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--lg)}
 .b-sur::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--grad)}
 .b-sur .b-ic{width:16px;height:16px}
@@ -502,7 +502,7 @@ label.b-pk-item:has(input:checked){border-color:color-mix(in srgb,var(--br) 70%,
 .b-vol{position:fixed;left:0;top:0;z-index:99;width:18px;height:18px;border-radius:50%;pointer-events:none;box-shadow:0 0 0 6px rgba(255,255,255,.18)}
 
 /* ---------- pied de page ---------- */
-.seo-pied{max-width:1320px;margin:10px auto 34px;padding:0 clamp(14px,3vw,28px);font-size:12.5px;color:var(--mu)}
+.seo-pied{max-width:1180px;margin:10px auto 34px;padding:0 clamp(14px,3vw,24px);font-size:12.5px;color:var(--mu)}
 .seo-pied a{color:var(--mu)}
 @media (max-width:759px){.b-cmpbar{bottom:calc(10px + env(safe-area-inset-bottom))}}
 
@@ -511,4 +511,14 @@ label.b-pk-item:has(input:checked){border-color:color-mix(in srgb,var(--br) 70%,
   .tn-inst{min-height:44px!important;min-width:44px!important}
   .bh-brand{min-height:44px}
   .b-pop a{min-height:44px}
+}
+
+/* ---- 22/12 : même largeur que le reste du site, titres sans surtitre de décor, barre de la boutique tassée sur téléphone ---- */
+.b-bloc-tete .b-sur,.b-liste-tete .b-sur{display:none}.b-ant-sec .b-bloc-tete .b-sur{display:inline-flex}
+.b-sur{font:700 14px/1.3 var(--sans);letter-spacing:0;text-transform:none}.b-sur::before{display:none}
+.b-hero h1 em{background:none;color:inherit;-webkit-text-fill-color:currentColor}
+@media (max-width:759px){
+  .bh-in{grid-template-columns:auto 1fr auto;grid-template-areas:"rayons . icones" "search search search";gap:8px 6px}
+  .bh-brand,.top-actions{display:none}
+  .bh-rayons{min-height:46px;padding:0 16px 0 12px}.bh-rayons span{display:inline}
 }

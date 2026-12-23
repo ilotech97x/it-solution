@@ -331,3 +331,8 @@ body{--mb-ton:var(--mb-accent);background:var(--mb-bg)!important;color:var(--mb-
 @media(max-width:360px){.mb-terr span{display:none}}
 @media(prefers-reduced-motion:no-preference){.terr-d[open]{animation:terr-monte .22s ease-out}}
 @keyframes terr-monte{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---- 22/12 : un peu d'air sous les petits titres ; « Déposer » : pictogrammes lisibles, dernière carte pleine largeur ---- */
+.sect-t{margin-bottom:12px}.mp-cats-t{margin-bottom:12px}.wrap .mb-section-t{margin:24px 0 12px}
+.d8-c .d8-ic{font-size:30px;line-height:1.15}
+@media (max-width:699px){.d8-c:last-child:nth-child(odd){grid-column:1/-1}}

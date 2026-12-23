@@ -14,7 +14,7 @@ html[data-gabarit="site"] .btn-primary { background: var(--marque); border-color
 html[data-gabarit="site"] .btn-primary:hover { background: var(--marque-fonce); border-color: var(--marque-fonce); }
 html[data-gabarit="site"] [class*="glow"], html[data-gabarit="site"] [class*="neon"] { box-shadow: none !important; }
 html[data-gabarit="site"] .b-hero { background-image: none; }
-html[data-gabarit="site"] .b-hero h1 em, html[data-gabarit="site"] .b-hero em { background: none; -webkit-text-fill-color: currentColor; color: var(--marque); font-style: normal; }
+html[data-gabarit="site"] .b-hero h1 em, html[data-gabarit="site"] .b-hero em { background: none; -webkit-text-fill-color: currentColor; color: inherit; font-style: normal; }
 html[data-gabarit="site"] .top-actions, html[data-gabarit="site"] [data-theme-bouton] { display: none !important; }
 html[data-gabarit="site"] .ent .logo, html[data-gabarit="site"] .pied2 .logo { width: auto; height: auto; background: none; padding: 0; border-radius: 0; mix-blend-mode: normal; }
 html[data-gabarit="site"] .ent a.bt-plein, html[data-gabarit="site"] .final a.bt-plein { color: #fff; }
