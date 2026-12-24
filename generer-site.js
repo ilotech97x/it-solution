@@ -40,7 +40,8 @@ const MARQUE = '<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" hei
 const logo = '<a class="logo" href="/" aria-label="IloTech, accueil">' + MARQUE + '<b>Ilo<span>Tech</span></b></a>';
 
 // ---------- les 7 univers (catalogue.js, plan du site v3) ----------
-const { INTENTIONS, CATEGORIES, PACKS, TYPES, CONTACT_PREF, CRENEAUX, DELAIS, SUIVI } = vm.runInContext('({ INTENTIONS, CATEGORIES, PACKS, TYPES, CONTACT_PREF, CRENEAUX, DELAIS, SUIVI })', ctx);
+const { INTENTIONS, CATEGORIES, PACKS, PACKS_ANCIENS, PALIERS, TYPES, CONTACT_PREF, CRENEAUX, DELAIS, SUIVI } = vm.runInContext('({ INTENTIONS, CATEGORIES, PACKS, PACKS_ANCIENS, PALIERS, TYPES, CONTACT_PREF, CRENEAUX, DELAIS, SUIVI })', ctx);
+PALIERS.forEach(p => { p.svc.forEach(id => { if (S(id).base !== p.prix) throw new Error(`data.js : ${id} coûte ${S(id).base} € mais il est affiché à ${p.prix} € (PALIERS)`); }); p.ex.forEach(([n, s]) => { if (!p.svc.includes(s.split(':')[0])) throw new Error('PALIERS : ' + n); }); });
 const { CATALOGUE } = require('./catalogue.js');
 const CHOIX_POLES = CATALOGUE.map(d => ({ id: d.id, nom: d.nom, ico: d.ico, svc: [...new Set(d.sous.flatMap(x => x.svc))] }));
 const POLE_PAGE = Object.fromEntries(CATALOGUE.map(d => [d.id, d.lien]));
@@ -107,17 +108,14 @@ Object.assign(P, PICTO);
 
 // ---------- tarifs repères ----------
 const TARIFS = [
-  ['repair', 'Dépannage d’ordinateur', 'chez vous, en agence ou à distance'],
-  ['antivirus', 'Virus et nettoyage', 'suppression et protection'],
-  ['mobile', 'Téléphone et tablette', 'réparation, transfert, réglages'],
   ['starlink', 'Installation Starlink', 'main-d’œuvre, kit en plus'],
-  ['network', 'Internet et Wi-Fi', 'maison ou bureau'],
   ['camera', 'Vidéosurveillance', 'caméras posées et réglées'],
-  ['cours', 'Cours d’informatique', 'à domicile, débutants bienvenus'],
+  ['demarches', 'Démarches en ligne', 'CAF, impôts, Ameli : une heure avec vous'],
+  ['seniors', 'Accompagnement seniors', 'une visite par mois à domicile'],
   ['maintenance', 'Maintenance entreprise', 'assistance et entretien du parc'],
   ['siteweb', 'Site internet', 'page unique, vitrine ou boutique'],
 ];
-const ligneTarif = ([id, nom, sous]) => { const s = S(id); return `<tr><th scope="row">${esc(nom)}<small>${esc(sous)}</small></th><td>dès <b>${eur(s.base)}</b>${s.mensuel ? '/mois' : ''}</td></tr>`; };
+const ligneTarif = ([id, nom, sous]) => { const s = S(id); return `<tr><th scope="row">${esc(nom)}<small>${esc(sous)}</small></th><td>${s.fixe ? '' : 'dès '}<b>${eur(s.base)}</b>${s.mensuel ? '/mois' : ''}</td></tr>`; };
 
 // ---------- zones ----------
 const communesDe = z => COMMUNES.filter(c => c[1] === z).map(c => c[0]);
@@ -130,7 +128,7 @@ const horaires = (() => { const sem = HORAIRES[1], sam = HORAIRES[6]; return `Lu
 
 // ---------- questions ----------
 const FAQ = [
-  ['Combien coûte un dépannage ?', `La main-d’œuvre commence à ${eur(S('repair').base)}. S’y ajoute le déplacement selon votre commune (de 0 à ${ZONES.nord.prix} €), ou rien si vous passez en agence. Le prix vous est annoncé avant l’intervention, jamais après.`],
+  ['Combien coûte un dépannage ?', `${eur(S('repair').base)} pour un ordinateur, quel que soit le souci : panne, lenteur, virus ou pièce à changer. Un téléphone, une TV ou une imprimante : ${eur(S('mobile').base)}. Seule une pièce à remplacer s’ajoute, avec votre accord. S’y ajoute le déplacement selon votre commune (de 0 à ${ZONES.nord.prix} €), ou rien si vous passez en agence. Le prix vous est annoncé avant l’intervention, jamais après.`],
   ['Vous venez partout en Martinique ?', 'Oui, dans les ' + COMMUNES.length + ' communes. Nos deux agences, à Ducos et au Robert, couvrent le Centre, le Sud, l’Atlantique et le Nord. Beaucoup de pannes se règlent aussi à distance, sans déplacement.'],
   ['Quand pouvez-vous intervenir ?', 'Les rendez-vous se prennent en ligne à partir du lendemain, le matin ou l’après-midi. Pour une urgence, appelez ou écrivez sur WhatsApp : on vous dit tout de suite ce qui est possible.'],
   ['Comment se passe le paiement ?', `À la fin de l’intervention, ou selon l’échéancier prévu sur le devis. Les projets à partir de ${eur(CONFIG.paiement3fois)} peuvent se régler en 3 fois sans frais. ${esc(CONFIG.mentionPrix)} : les prix affichés sont ceux que vous payez.`],
@@ -301,7 +299,7 @@ const REPA = { appareils: REPARATION.appareils, pannes: Object.fromEntries(Objec
 })])), wa: 'https://wa.me/' + TEL_INT.slice(1) };
 REPA.svc = {};   // services visés par les pannes (nom, prix de base, options utilisées) : de quoi remplir le panier sans le catalogue
 Object.entries(REPARATION.pannes).forEach(([g, l]) => l.forEach(([id, nom, sv, opt]) => {
-  const s = S(sv), e = REPA.svc[sv] || (REPA.svc[sv] = { n: s.nom, b: s.base, o: [] });
+  const s = S(sv), e = REPA.svc[sv] || (REPA.svc[sv] = Object.assign({ n: s.nom, b: s.base, o: [] }, s.fixe ? { f: 1 } : {}, s.gr ? { g: s.gr } : {}));
   const o = opt && s.options.find(x => x[0] === opt); if (o && !e.o.some(x => x[0] === opt)) e.o.push([o[0], o[1], o[2]]);
 }));
 const repaDonnees = `<script type="application/json" id="repaDonnees">${JSON.stringify(REPA).replace(/</g, '\\u003c')}</script>`;
@@ -359,6 +357,8 @@ const CATALOGUE_JSON = {
     const x = S(id), page = PAGES_SEL.find(p => p.services.includes(id)), o = {
       n: x.nom, d: x.desc || '', b: x.base, u: univDe(id), i: PH_SVC[id] || '', o: (x.options || []).map(op => op.slice(0, 4).filter((v, i) => i < 3 || v)) };
     if (x.mensuel) o.m = 1;
+    if (x.fixe) o.f = ['hwfixe', 'hwportable', 'mobile', 'stockage', 'gamer'].includes(id) ? 2 : 1;   // 2 : pièce en plus
+    if (x.gr) o.g = x.gr;
     if (page) o.l = '/' + page.slug + '.html';
     if (REPA_GROUPES[id]) o.r = REPA_GROUPES[id];
     return [id, o];
@@ -405,8 +405,8 @@ const selecteurHtml = o => {
 // =====================================================================================================
 // Pages de service (35 adresses connues de Google, mêmes textes : contenu-pages.js) et pages de domaine
 // =====================================================================================================
-const remplir = t => String(t).replace(/\{(\w+)\}/g, (m, id) => { const s = SERVICES.find(x => x.id === id); return s ? (s.base ? 'dès ' + eur(s.base) + (s.mensuel ? '/mois' : '') : 'Gratuit') : m; }).replace(/ à dès /g, ' à ');
-const prixTxt = s => s.base ? `dès <b>${eur(s.base)}</b>${s.mensuel ? '/mois' : ''}` : '<b>Gratuit</b>';
+const remplir = t => String(t).replace(/\{(\w+)\}/g, (m, id) => { const s = SERVICES.find(x => x.id === id); return s ? (s.base ? (s.fixe ? '' : 'dès ') + eur(s.base) + (s.mensuel ? '/mois' : '') : 'Gratuit') : m; }).replace(/ à dès /g, ' à ');
+const prixTxt = s => s.base ? `${s.fixe ? '' : 'dès '}<b>${eur(s.base)}</b>${s.mensuel ? '/mois' : ''}` : '<b>Gratuit</b>';
 const poleDe = ids => CHOIX_POLES.find(p => ids.some(id => p.svc.includes(id))) || CHOIX_POLES[0];
 const fil = items => `<nav class="fil" aria-label="Fil d’Ariane"><a href="/">Accueil</a>${items.map(([t, h]) => h ? ` <span>›</span> <a href="${h}">${esc(t)}</a>` : ` <span>›</span> <span aria-current="page">${esc(t)}</span>`).join('')}</nav>`;
 const filLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['IloTech', '/'], ...items].map(([t, h], i) => ({ '@type': 'ListItem', position: i + 1, name: t, ...(h ? { item: SITE + h.replace(/^\//, '') } : {}) })) });
@@ -471,7 +471,7 @@ const pageService = p => {
 </main>`;
   const ldSvc = { '@context': 'https://schema.org', '@type': 'Service', name: p.h1, serviceType: s0.nom, provider: { '@id': SITE + '#ilotech' }, url: SITE + p.slug + '.html',
     areaServed: [{ '@type': 'AdministrativeArea', name: 'Martinique' }, ...(p.distance ? ['Guadeloupe', 'Guyane', 'Saint-Martin', 'Saint-Barthélemy'].map(n => ({ '@type': 'AdministrativeArea', name: n })) : [])],
-    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: String(s0.base), description: 'Prix de départ, ' + CONFIG.mentionPrix } };
+    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: String(s0.base), description: (s0.fixe ? 'Main-d’œuvre, prix fixe, ' : 'Prix de départ, ') + CONFIG.mentionPrix } };
   return ecrire(p.slug + '.html', { url: p.slug + '.html', service: true, parent: POLE_PAGE[pole.id], court: pole.nom, titre: remplir(p.titre), desc: remplir(p.desc), ld: [ldSvc, filLd(ariane), faqLd(p.faq)], corps });
 };
 PAGES.forEach(pageService);
@@ -539,12 +539,21 @@ RENVOIS.forEach(([f, c, t]) => renvoi(f, c, t));
 console.log(RENVOIS.length + ' anciennes adresses renvoyées');
 
 // ---------- accueil : « Que voulez-vous faire ? » → 7 univers + une recherche ----------
-const FORMULES_ACCUEIL = ['boost', 'phone', 'virus', 'starlink', 'cyclonemaison', 'wifi'];   // une par grand besoin ; prix et contenu lus dans data.js (PACKS)
+const FORMULES_ACCUEIL = ['starlink', 'video', 'cyclonemaison'];   // une par grand besoin ; prix et contenu lus dans data.js (PACKS)
 const COLLAGE = [['starlink-carre', 'Starlink'], ['reparation', 'Dépannage'], ['wifi', 'Wi-Fi']];
-const FORMULE_PHOTO = { boost: 'reparation', phone: 'mobile', virus: 'cyber', starlink: 'starlink-carre', cyclonemaison: 'domo', wifi: 'wifi' };
+const FORMULE_PHOTO = { video: 'camera', starlink: 'starlink-carre', cyclonemaison: 'domo', wifi: 'wifi' };
 const APPLIS_CARTES = [['Woolib', 'https://woolib.ilo-tech.com/', '/img/woolib-logo.svg', 'Repas, courses et colis.'], ['Sousou', 'https://sousou.ilo-tech.com/', '/img/sousou-logo.svg', 'Une tontine entre proches.'],
   ['La Kay Nou', '/lakaynou/', '/lakaynou/img/logo.svg', 'Services à domicile, réservation sans compte.'], ['EventPass', '/pass/', '/img/events-logo.svg', 'Sorties et billets.'],
   ['Kaz An Nou', 'https://immo.ilo-tech.com/', '/img/immo-logo.svg', 'Logements et gîtes.'], ['NEXORA', '/nexora/', '/nexora/img/logo.svg', 'Gestion pour entreprises.']];
+// les prix simples des particuliers (data.js → PALIERS) : quatre prix, chaque ligne ajoute le bon service au panier
+const PRIX_SIMPLES = `<section class="bloc prix-bloc" id="prix" aria-labelledby="prixTitre">
+    <div class="cadre">
+      <div class="tete"><h2 id="prixTitre">Quatre prix, simples et fixes</h2><p>Choisissez votre besoin : la main-d’œuvre est comprise et ne change pas, même si c’est plus long que prévu.</p></div>
+      <ol class="prix-liste">${PALIERS.map(p => `<li class="prix-palier"><p class="prix-n">${eur(p.prix)}</p><div><h3>${esc(p.nom)}</h3><p class="prix-pour">${esc(p.pour)}</p>
+        <ul>${p.ex.map(([n, s]) => { const [id, o] = s.split(':'); return `<li><a href="/panier.html?svc=${id}${o ? '&amp;opt=' + o : ''}" data-mesure="Prix ${p.prix} : ${id}"><span>${esc(n)}</span>${ico('fleche')}</a></li>`; }).join('')}</ul></div></li>`).join('')}</ol>
+      <p class="prix-note">En plus, toujours annoncé avant : la pièce ou le matériel à acheter, et le déplacement (de 0 à ${eur(ZONES.nord.prix)} selon la commune, rien en agence ou à distance). Plusieurs soucis sur le même ordinateur : un seul forfait.</p>
+    </div>
+  </section>`;
 const CARTE_ILE = `<svg class="carte-ile" viewBox="0 0 210 240" role="img" aria-labelledby="carteTitre"><title id="carteTitre">Carte stylisée de la Martinique avec les agences de Ducos et du Robert (positions approximatives)</title>
   <path class="ile" d="M62 8L82 14L104 34L126 50L142 66L132 78L148 92L160 108L156 124L172 140L168 158L176 178L160 198L132 206L112 222L90 214L78 196L60 190L52 172L62 158L44 150L40 128L50 116L38 96L44 72L36 52Z"/>
   <g class="pt"><circle cx="100" cy="152" r="7"/><text x="112" y="157">Ducos</text></g><g class="pt"><circle cx="140" cy="104" r="7"/><text x="64" y="94" class="g">Le Robert</text></g></svg>`;
@@ -589,9 +598,11 @@ const ACCUEIL = `<main id="contenu">
 
   ${bandeConfiance()}
 
+  ${PRIX_SIMPLES}
+
   <section class="bloc formules-bloc" aria-labelledby="formulesTitre">
     <div class="cadre">
-      <div class="tete"><h2 id="formulesTitre">Formules à prix fixe</h2><p>Le prix ne bouge pas : tout ce qui est écrit est compris. Déplacement selon la commune.</p></div>
+      <div class="tete"><h2 id="formulesTitre">Plus gros projet : matériel et pose ensemble</h2><p>Un seul prix pour le matériel fourni, la pose et les réglages. Déplacement selon la commune.</p></div>
       <ul class="formules">${FORMULES_ACCUEIL.map(k => { const x = CATALOGUE_JSON.packs[k], pk = PACKS.find(z => z.id === k), u = CATALOGUE.find(d => d.id === univDe(x.s[0])) || {}, f = FORMULE_PHOTO[k]; return `<li class="formule" style="--t:${u.couleur || ''}">
         <span class="illu formule-vis"><img src="/img/photos/${f}-s.webp" alt="${altPhoto(f)}" width="246" height="278" loading="lazy"><small>Illustration</small></span>
         <div class="formule-corps"><p class="formule-pour">${esc(pk.pour)}</p><h3>${esc(x.n)}</h3>
@@ -626,8 +637,8 @@ const ACCUEIL = `<main id="contenu">
   <section class="bloc" id="tarifs" aria-labelledby="tarifsTitre">
     <div class="cadre">
       <div class="tete">
-        <h2 id="tarifsTitre">Des prix clairs, affichés</h2>
-        <p>Les tarifs de départ des interventions les plus demandées. Tout le détail : <a href="/services.html">services et tarifs</a>.</p>
+        <h2 id="tarifsTitre">Les autres tarifs et le déplacement</h2>
+        <p>Tarifs de départ : le devis gratuit précise le total. Tout le détail : <a href="/services.html">services et tarifs</a>.</p>
       </div>
       <div class="tarifs">
         <div>
@@ -668,15 +679,16 @@ const ACCUEIL = `<main id="contenu">
   ${collant()}
 </main>`;
 console.log('index.html', ecrire('index.html', { url: '', titre: 'IloTech | Dépannage informatique, Starlink et Wi-Fi en Martinique',
-  desc: `Dépannage informatique dès ${eur(S('repair').base)}, Starlink, Wi-Fi, énergie, caméras, cours, démarches en ligne, entreprises et digital en Martinique. Agences à Ducos et au Robert, prix annoncé avant l’intervention.`,
+  desc: `Dépannage informatique à ${eur(S('repair').base)}, Starlink, Wi-Fi, énergie, caméras, cours, démarches en ligne, entreprises et digital en Martinique. Agences à Ducos et au Robert, prix annoncé avant l’intervention.`,
   ogTitre: 'IloTech, votre technicien informatique en Martinique', ogDesc: 'Dépannage, Starlink, Wi-Fi, caméras, formation, entreprises, digital. Agences à Ducos et au Robert.',
   ld: [ldSite, ldBusiness, ldFaq], corps: ACCUEIL }), 'octets');
 
 // ---------- panier unique : panier → devis ou rendez-vous → finaliser → confirmation (panier.js) ----------
 {
   const PANIER_DONNEES = {
-    svc: Object.fromEntries(SERVICES.map(x => [x.id, Object.assign({ n: x.nom, b: x.base, modes: x.modes || ['site'], o: (x.options || []).map(o => [o[0], o[1], o[2] || 0]) }, x.mensuel ? { m: 1 } : {}, x.appareil ? { app: 1 } : {}, univDe(x.id) ? { u: univDe(x.id) } : {})])),
+    svc: Object.fromEntries(SERVICES.map(x => [x.id, Object.assign({ n: x.nom, b: x.base, modes: x.modes || ['site'], o: (x.options || []).map(o => [o[0], o[1], o[2] || 0]) }, x.mensuel ? { m: 1 } : {}, x.fixe ? { f: 1 } : {}, x.gr ? { g: x.gr } : {}, x.appareil ? { app: 1 } : {}, univDe(x.id) ? { u: univDe(x.id) } : {})])),
     packs: Object.fromEntries(PACKS.map(k => [k.id, { n: k.nom, p: k.prix, items: k.items, i: k.inclus }])),
+    anciens: PACKS_ANCIENS,
     univers: CATALOGUE.map(d => [d.id, d.nom, d.lien, d.ico]),
     ico: Object.fromEntries(CATALOGUE.map(d => [d.ico, P[d.ico]])),
     communes: COMMUNES.map(c => [c[0], c[1], c[2]]), zones: ZONES, agences: Object.fromEntries(Object.entries(AGENCES).map(([k, a]) => [k, { nom: a.nom, de: a.de, detail: a.detail, tel: a.tel }])),
@@ -702,4 +714,4 @@ console.log('site.css?v=' + V);
 // Outils du gabarit, réutilisés par les générateurs des autres pages (generer-site-pages.js, generer-site-applis.js).
 // Attention : require('./generer-site.js') régénère aussi l'accueil, le devis et les pages de service (rapide, sans effet de bord).
 module.exports = { PH_SVC, PH_PAGE, PH_ALT, illuHero, illuCarte, collant, bandeConfiance, dir, ecrire, tete, ENTETE, PIED, CSP, CSP_ENVOI, CATALOGUE, SUIVI, esc, eur, ico, P, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, ENTREPRISE, AGENCES, ZONES, HORAIRES,
-  fil, filLd, faqLd, remplir, finale, prixTxt, lignesSvc, lienSvc, CHOIX_POLES, POLE_PAGE, V };
+  fil, PRIX_SIMPLES, filLd, faqLd, remplir, finale, prixTxt, lignesSvc, lienSvc, CHOIX_POLES, POLE_PAGE, V };

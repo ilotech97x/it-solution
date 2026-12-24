@@ -5,7 +5,7 @@
 
   const service = s => `
     <section class="f-svc">
-      <h3><span>${ico(s.icon)} ${esc(s.nom)}</span><b class="mono">${s.base ? 'dès ' : ''}${prixBase(s)}</b></h3>
+      <h3><span>${ico(s.icon)} ${esc(s.nom)}</span><b class="mono">${s.base && !s.fixe ? 'dès ' : ''}${prixBase(s)}</b></h3>
       <p class="f-desc">${esc(s.desc)}</p>
       ${tablePrix(s, 'Gratuit', 'f-table')}
       ${s.note ? `<p class="f-note">${esc(s.note)}</p>` : ''}
@@ -18,7 +18,11 @@
       <div class="f-meta mono"><b>FICHE TARIFS</b><span>À jour le ${today}</span>
         ${Object.values(AGENCES).map(a => `<span>${esc(a.nom)} · ${esc(a.tel)}</span>`).join('')}</div>
     </header>
-    <p class="f-intro">Prix main d'œuvre ; le matériel fourni est indiqué à part, comme sur nos devis. Le prix « dès » comprend le diagnostic et la prise en charge. Quand il faut choisir (pose complète, mise en service seule…), le prix indiqué est le total de la prestation ; le matériel et les compléments s'ajoutent. Devis gratuit, prix confirmé avant toute intervention${CONFIG.mentionPrix ? ' · ' + esc(CONFIG.mentionPrix) : ''}.</p>`;
+    <p class="f-intro">Prix main d'œuvre ; le matériel fourni est indiqué à part, comme sur nos devis. Sans « dès », le prix est fixe : la main-d’œuvre est comprise, seule une pièce ou un matériel fourni s'ajoute. Le prix « dès » comprend le diagnostic et la prise en charge. Quand il faut choisir (pose complète, mise en service seule…), le prix indiqué est le total de la prestation ; le matériel et les compléments s'ajoutent. Devis gratuit, prix confirmé avant toute intervention${CONFIG.mentionPrix ? ' · ' + esc(CONFIG.mentionPrix) : ''}.</p>`;
+
+  // Prix simples des particuliers
+  h += `<h2>Quatre prix, simples et fixes</h2><div class="f-packs">${PALIERS.map(p => `
+    <div class="f-pack"><b>${esc(p.nom)}</b><span class="mono">${eur(p.prix)}</span><small>${esc(p.ex.map(e => e[0]).join(' · '))}</small></div>`).join('')}</div>`;
 
   // Packs
   h += `<h2>Packs à prix fixe</h2><div class="f-packs">${PACKS.map(p => `

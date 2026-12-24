@@ -80,12 +80,15 @@
 
   // même calcul que l'ancien configurateur (app.js calc) : lignes, déplacement, délai, créneau du samedi
   var calcul = function () {
-    var d = st.d, lignes = [], presta = 0, mensuel = 0, pack = null, savings = 0;
-    articles().forEach(function (a) {
-      var px = prixDe(a);
+    var d = st.d, lignes = [], des = false, presta = 0, mensuel = 0, pack = null, savings = 0;
+    var tous = articles(), prix = P.prixListe(tous.map(function (a) { return a.pk ? { b: prixDe(a), o: [] } : { b: D.svc[a.id].b, g: D.svc[a.id].g, app: a.app, o: optsDe(a) }; }));
+    tous.forEach(function (a, i) {
+      var px = prix[i];
       if (a.pk) { pack = a.pk; var k = D.packs[a.pk]; presta += px; lignes.push({ label: 'Formule « ' + k.n + ' »', detail: (k.i || []).join(' · '), prix: px }); return; }
       var s = D.svc[a.id], o = optsDe(a), det = o.map(function (x) { return x[1]; });
       if (a.app) det.push(a.app + (a.panne ? ' : ' + a.panne : ''));
+      if (s.g && !px) det.push('compris dans le forfait ordinateur');
+      if (!s.f) des = true;
       if (s.m) { mensuel += px; lignes.push({ label: s.n, detail: det.join(', '), prix: px, mensuel: true }); return; }
       presta += px; lignes.push({ label: s.n, detail: det.join(', '), prix: px });
     });
@@ -99,11 +102,11 @@
     var delai = st.kind === 'rdv' ? delaiCle(d.date) : 'standard', urg = D.delais[delai].prix;
     var cren = st.kind === 'rdv' && d.mode === 'site' && d.creneau && D.creneaux[d.creneau] ? D.creneaux[d.creneau].prix : 0;
     var extras = depl + urg + cren;
-    return { lines: lignes, presta: presta, depl: depl, deplPlein: deplPlein, deplLabel: deplLabel, offert: offert, delai: delai, urg: urg, cren: cren,
+    return { lines: lignes, des: des, px: prix, presta: presta, depl: depl, deplPlein: deplPlein, deplLabel: deplLabel, offert: offert, delai: delai, urg: urg, cren: cren,
       pack: pack, savings: savings, mensuel: mensuel, min: presta ? presta + extras : 0, max: presta ? presta + extras : 0 };
   };
   var texteEstimation = function (r) {
-    var seulesFormules = articles().length && articles().every(function (a) { return a.pk; });
+    var seulesFormules = articles().length && !r.des;
     var une = r.min ? (seulesFormules ? eur(r.min) : 'À partir de ' + eur(r.min)) : '', mois = r.mensuel ? eur(r.mensuel) + '/mois' : '';
     return [une, mois].filter(Boolean).join(' + ') || (articles().length ? 'Gratuit' : 'Sur devis');
   };
@@ -127,10 +130,11 @@
     var q = new URLSearchParams(location.search), h = location.hash;
     var article = function (id, ops) {
       var s = D.svc[id]; if (!s) return null;
-      return { id: id, n: s.n, b: s.b, m: s.m ? 1 : 0, o: s.o.filter(function (o) { return ops.indexOf(o[0]) >= 0; }).map(function (o) { return [o[0], o[1], o[2]]; }) };
+      return { id: id, n: s.n, b: s.b, m: s.m ? 1 : 0, f: s.f, g: s.g, o: s.o.filter(function (o) { return ops.indexOf(o[0]) >= 0; }).map(function (o) { return [o[0], o[1], o[2]]; }) };
     };
     var analyser = function (txt) {
       var l = [];
+      txt = String(txt).replace(/pack-([a-z]+)/g, function (m, k) { return D.anciens[k] || m; });
       String(txt).split(',').forEach(function (part) {
         var t = part.split(':'), id = t[0], ops = t[1] ? t[1].split(/[+ ]/) : [];
         if (/^pack-/.test(id)) { var k = id.slice(5), x = D.packs[k]; if (x && !l.some(function (a) { return a.pk; })) l.push({ id: id, pk: k, n: 'Formule « ' + x.n + ' »', b: x.p, m: 0, o: [], inc: x.i, ids: Object.keys(x.items) }); return; }
@@ -140,6 +144,8 @@
     };
     if (q.get('svc')) { var a = article(q.get('svc'), (q.get('opt') || '').split(/[+, ]/)); if (a) { if (q.get('app')) { a.app = q.get('app').slice(0, 80); a.panne = (q.get('panne') || '').slice(0, 80); } P.ajouter(a); } }
     if (q.get('sel')) analyser(q.get('sel')).forEach(function (x) { if (!P.a(x.id)) P.ajouter(x); });
+    if (q.get('pack') && D.anciens[q.get('pack')]) analyser(D.anciens[q.get('pack')]).forEach(function (x) { P.ajouter(x); });   // ancienne formule devenue un forfait
+    P.lire().forEach(function (a) { if (a.pk && D.anciens[a.pk]) { P.retirer(a.id); analyser(D.anciens[a.pk]).forEach(function (x) { if (!P.a(x.id)) P.ajouter(x); }); } });
     if (q.get('pack') && D.packs[q.get('pack')]) { var k = q.get('pack'), x = D.packs[k]; P.ajouter({ id: 'pack-' + k, pk: k, n: 'Formule « ' + x.n + ' »', b: x.p, m: 0, o: [], inc: x.i, ids: Object.keys(x.items) }); }
     if (q.get('panier')) { partage = analyser(q.get('panier')); if (!partage.length) partage = null; }
     var kind = q.get('kind');
@@ -161,18 +167,18 @@
       h += '<div class="pn-vide"><p><b>Votre panier est vide.</b> Choisissez un univers pour ajouter des services, ou décrivez simplement votre besoin.</p>'
         + '<ul class="pn-univ">' + D.univers.map(function (u) { return '<li><a href="' + ech(u[2]) + '">' + SVG(D.ico[u[3]] || '') + '<span>' + ech(u[1]) + '</span></a></li>'; }).join('') + '</ul></div>';
     } else {
-      h += '<ul class="pn-liste">' + l.map(function (a) {
+      h += '<ul class="pn-liste">' + l.map(function (a, i) {
         var s = a.pk ? null : D.svc[a.id], o = optsDe(a), det = a.pk ? (D.packs[a.pk].i || []).join(' · ') : o.map(function (x) { return x[1]; }).join(', ');
         if (a.app) det += (det ? ' · ' : '') + a.app + (a.panne ? ' : ' + a.panne : '');
         var edit = s && s.o.length ? '<button type="button" class="pn-lien" data-act="preciser" data-id="' + ech(a.id) + '" aria-expanded="false">Préciser</button>' : '';
         return '<li class="pn-art" data-id="' + ech(a.id) + '"><div class="pn-art-l"><span class="pn-nom">' + ech(a.pk ? 'Formule « ' + D.packs[a.pk].n + ' »' : s.n) + (det ? '<small>' + ech(det) + '</small>' : '') + '</span>'
-          + '<span class="pn-px">' + (a.pk ? '' : 'dès ') + '<b>' + eur(prixDe(a)) + '</b>' + (s && s.m ? '/mois' : '') + '</span></div>'
+          + '<span class="pn-px">' + (s && s.g && !r.px[i] ? '<b>compris</b>' : (a.pk || s.f ? '' : 'dès ') + '<b>' + eur(r.px[i]) + '</b>') + (s && s.m ? '/mois' : '') + '</span></div>'
           + '<div class="pn-art-act">' + edit + '<button type="button" class="pn-lien pn-retirer" data-act="retirer" data-id="' + ech(a.id) + '" aria-label="Retirer ' + ech(a.n) + '">Retirer</button></div>'
           + (s && s.o.length ? '<div class="pn-opts" hidden>' + s.o.map(function (x) { var c = a.o.some(function (y) { return y[0] === x[0]; }); return '<label class="sel-opt"><input type="checkbox" data-opt="' + ech(x[0]) + '"' + (c ? ' checked' : '') + '><span>' + ech(x[1]) + '</span><em>' + (x[2] ? '+' + eur(x[2]) : 'inclus') + '</em></label>'; }).join('') + '</div>' : '')
           + '</li>';
       }).join('') + '</ul>';
-      h += '<div class="pn-totaux">' + (r.presta || !r.mensuel ? '<p><span>Une fois</span><b>' + (r.presta ? 'dès ' + eur(r.presta) : 'Gratuit') + '</b></p>' : '') + (r.mensuel ? '<p><span>Par mois</span><b>' + eur(r.mensuel) + '/mois</b></p>' : '')
-        + '<small>Prix de départ de la main-d’œuvre. Déplacement selon la commune (affiché à l’étape suivante). Le devis précise le total, gratuit et sans engagement. ' + ech(D.cfg.mentionPrix) + '.</small></div>';
+      h += '<div class="pn-totaux">' + (r.presta || !r.mensuel ? '<p><span>Une fois</span><b>' + (r.presta ? (r.des ? 'dès ' : '') + eur(r.presta) : 'Gratuit') + '</b></p>' : '') + (r.mensuel ? '<p><span>Par mois</span><b>' + eur(r.mensuel) + '/mois</b></p>' : '')
+        + '<small>' + (r.des ? 'Prix de départ de la main-d’œuvre.' : 'Main-d’œuvre comprise, prix fixe ; seule une pièce ou un matériel à fournir s’ajoute, avec votre accord.') + ' Déplacement selon la commune (affiché à l’étape suivante). Le devis précise le total, gratuit et sans engagement. ' + ech(D.cfg.mentionPrix) + '.</small></div>';
       h += '<p class="pn-plus">Ajouter un service : ' + D.univers.filter(function (u) { return u[0] !== 'boutique'; }).map(function (u) { return '<a href="' + ech(u[2]) + '">' + ech(u[1]) + '</a>'; }).join(' · ') + '</p>';
     }
     h += '<h2 class="pn-q">' + (l.length ? 'Comment voulez-vous continuer ?' : 'Ou décrivez votre besoin') + '</h2>'

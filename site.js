@@ -96,32 +96,42 @@
     var ecrire = function (items) { try { localStorage.setItem(CLE, JSON.stringify({ v: 1, items: items })); } catch (e) {} avertir(); };
     var avertir = function () { ecouteurs.forEach(function (f) { f(); }); };
     var prix = function (a) { return a.b + a.o.reduce(function (t, x) { return t + (x[2] || 0); }, 0); };
+    // forfait « ordinateur » : plusieurs soucis sur le même ordinateur = un seul forfait (services du même groupe g ; appareils différents = deux forfaits)
+    var prixListe = function (l) {
+      var vus = [];
+      return l.map(function (a) {
+        if (!a.g) return prix(a);
+        if (vus.some(function (b) { return b.g === a.g && (!a.app || !b.app || a.app === b.app); })) return prix(a) - a.b;
+        vus.push(a); return prix(a);
+      });
+    };
     window.addEventListener('storage', function (e) { if (e.key === CLE) avertir(); });
     return {
-      lire: lire, prix: prix,
+      lire: lire, prix: prix, prixListe: prixListe,
       a: function (id) { return lire().filter(function (x) { return x.id === id; })[0] || null; },
       ajouter: function (art) { var l = lire().filter(function (x) { return x.id !== art.id && !(art.pk && x.pk) && !(art.ids && art.ids.indexOf(x.id) >= 0); }); l.push(art); ecrire(l); },   // une seule formule par demande ; la formule remplace les services qu'elle contient
       remplacer: function (items) { ecrire(items); },
       retirer: function (id) { ecrire(lire().filter(function (x) { return x.id !== id; })); },
       options: function (id, o) { var l = lire(); l.forEach(function (x) { if (x.id === id) x.o = o; }); ecrire(l); },
       vider: function () { ecrire([]); },
-      totaux: function () { var t = { n: 0, once: 0, mois: 0 }, l = lire(), inc = []; l.forEach(function (a) { if (a.ids) inc = inc.concat(a.ids); }); l.forEach(function (a) { if (!a.pk && inc.indexOf(a.id) >= 0) return; t.n++; if (a.m) t.mois += prix(a); else t.once += prix(a); }); return t; },
+      totaux: function () { var t = { n: 0, once: 0, mois: 0, des: false }, l = lire(), inc = []; l.forEach(function (a) { if (a.ids) inc = inc.concat(a.ids); }); l = l.filter(function (a) { return a.pk || inc.indexOf(a.id) < 0; }); var px = prixListe(l); l.forEach(function (a, i) { t.n++; if (a.m) t.mois += px[i]; else { t.once += px[i]; if (!a.pk && !a.f) t.des = true; } }); return t; },
       surChangement: function (f) { ecouteurs.push(f); },
       sel: function (avecFormule) { return lire().filter(function (x) { return avecFormule || !x.pk; }).map(function (x) { return x.id + (x.o.length ? ':' + x.o.map(function (o) { return o[0]; }).join('+') : ''); }).join(','); },
       lien: function (kind) { return '/panier.html' + (kind ? '?kind=' + kind : ''); },
       lienPartage: function () { return location.origin + '/panier.html?panier=' + encodeURIComponent(this.sel(true)).replace(/%2C/g, ',').replace(/%3A/g, ':').replace(/%2B/g, '+'); },
       message: function () {
-        var l = lire(), t = this.totaux();
-        return 'Bonjour IloTech, voici ma demande :\n' + l.map(function (a) { return '- ' + a.n + (a.o.length ? ' (' + a.o.map(function (o) { return o[1]; }).join(', ') + ')' : '') + (a.app ? ' [' + a.app + ' : ' + (a.panne || '') + ']' : '') + ' : dès ' + eur(prix(a)) + (a.m ? '/mois' : ''); }).join('\n')
+        var l = lire(), t = this.totaux(), px = prixListe(l);
+        return 'Bonjour IloTech, voici ma demande :\n' + l.map(function (a, i) { return '- ' + a.n + (a.o.length ? ' (' + a.o.map(function (o) { return o[1]; }).join(', ') + ')' : '') + (a.app ? ' [' + a.app + ' : ' + (a.panne || '') + ']' : '') + ' : ' + (a.g && !px[i] ? 'compris dans le forfait' : (a.pk || a.f ? '' : 'dès ') + eur(px[i])) + (a.m ? '/mois' : ''); }).join('\n')
           + '\nTotal : ' + texteTotal(t) + '\nMerci de me recontacter.';
       }
     };
   })();
   window.iloPanier = Panier;
   var texteTotal = function (t) {
-    if (t.once && t.mois) return 'dès ' + eur(t.once) + ' + ' + eur(t.mois) + '/mois';
+    var des = t.des ? 'dès ' : '';
+    if (t.once && t.mois) return des + eur(t.once) + ' + ' + eur(t.mois) + '/mois';
     if (t.mois) return 'dès ' + eur(t.mois) + '/mois';
-    return t.once ? 'dès ' + eur(t.once) : 'gratuit';
+    return t.once ? des + eur(t.once) : 'gratuit';
   };
 
   /* ---------- NAVIGATION D'APPLI ---------- */
@@ -176,15 +186,16 @@
     }
     var tel = function () { var a = document.querySelector('a[href^="tel:"]'); return a ? a.getAttribute('href') : ''; };
     var dessinerCote = function (l, t) {
+      var pxl = Panier.prixListe(l);
       if (!cote) return;
       if (!l.length) { cote.innerHTML = '<div class="pc-tete"><h2>' + ICO(PANIER_ICO) + ' Mon panier</h2></div><p class="pc-vide">Ajoutez des services avec le bouton <b>Ajouter</b> : ils s’affichent ici, de tous les univers.</p><a class="bt bt-ligne pc-libre" href="/panier.html?kind=devis">Décrire mon besoin sans choisir</a>'; return; }
       cote.innerHTML = '<div class="pc-tete"><h2>' + ICO(PANIER_ICO) + ' Mon panier <span>(' + t.n + ')</span></h2><button type="button" class="pc-vider">Vider</button></div>'
-        + '<ul class="pc-liste">' + l.map(function (a) {
+        + '<ul class="pc-liste">' + l.map(function (a, i) {
           var det = (a.inc ? a.inc.join(' · ') : '') + a.o.map(function (o) { return o[1]; }).join(', ') + (a.app ? (a.o.length ? ' · ' : '') + a.app + ' : ' + (a.panne || '') : '');
-          return '<li><span class="pc-nom">' + ech(a.n) + (det ? '<small>' + ech(det) + '</small>' : '') + '</span><span class="pc-px">' + (a.pk ? '' : 'dès ') + '<b>' + eur(Panier.prix(a)) + '</b>' + (a.m ? '/mois' : '') + '</span>'
+          return '<li><span class="pc-nom">' + ech(a.n) + (det ? '<small>' + ech(det) + '</small>' : '') + '</span><span class="pc-px">' + (a.g && !pxl[i] ? '<b>compris</b>' : (a.pk || a.f ? '' : 'dès ') + '<b>' + eur(pxl[i]) + '</b>') + (a.m ? '/mois' : '') + '</span>'
             + '<button type="button" class="pc-retirer" data-id="' + ech(a.id) + '" aria-label="Retirer ' + ech(a.n) + '">' + ICO('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></li>';
         }).join('') + '</ul>'
-        + '<p class="pc-total">' + (t.once || !t.mois ? '<span>Une fois <b>' + (t.once ? 'dès ' + eur(t.once) : 'gratuit') + '</b></span>' : '') + (t.mois ? '<span>Par mois <b>' + eur(t.mois) + '/mois</b></span>' : '') + '</p>'
+        + '<p class="pc-total">' + (t.once || !t.mois ? '<span>Une fois <b>' + (t.once ? (t.des ? 'dès ' : '') + eur(t.once) : 'gratuit') + '</b></span>' : '') + (t.mois ? '<span>Par mois <b>' + eur(t.mois) + '/mois</b></span>' : '') + '</p>'
         + '<div class="pc-act"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Panier côté : rendez-vous">Prendre rendez-vous</a><a class="bt bt-ligne" href="/panier.html?kind=devis" data-mesure="Panier côté : devis">Devis gratuit</a></div>'
         + '<p class="pc-pied"><a href="/panier.html">Voir le panier en détail</a> · <a href="https://wa.me/' + tel().replace(/^tel:\+?/, '') + '?text=' + encodeURIComponent(Panier.message()) + '" target="_blank" rel="noopener">WhatsApp</a></p>';
     };
@@ -301,7 +312,7 @@
     // options cochées d'un service : celles du panier s'il y est, sinon celles de la liste
     var cochees = function (id) { var a = Panier.a(id); return a ? a.o.map(function (o) { return o[0]; }) : (coches[id] || []); };
     var optionsDe = function (id, ids) { return D.svc[id].o.filter(function (o) { return ids.indexOf(o[0]) >= 0; }).map(function (o) { return [o[0], o[1], o[2] || 0]; }); };
-    var prixLigne = function (id) { var x = D.svc[id], ch = cochees(id); return '<span class="px">' + (!x.b && !x.o.length ? '<b>Gratuit</b>' : (ch.length ? '' : 'dès ') + '<b>' + eur(x.b + optionsDe(id, ch).reduce(function (t, o) { return t + o[2]; }, 0)) + '</b>' + (x.m ? '/mois' : '')) + '</span>'; };
+    var prixLigne = function (id) { var x = D.svc[id], ch = cochees(id); return '<span class="px">' + (!x.b && !x.o.length ? '<b>Gratuit</b>' : (ch.length || x.f ? '' : 'dès ') + '<b>' + eur(x.b + optionsDe(id, ch).reduce(function (t, o) { return t + o[2]; }, 0)) + '</b>' + (x.m ? '/mois' : '') + (x.f ? '<small>prix fixe' + (x.f === 2 ? ', hors pièce' : '') + '</small>' : '')) + '</span>'; };
     var ligne = function (id, avecDom) {
       var x = D.svc[id], dedans = !!Panier.a(id), ch = cochees(id), nom = ech(x.n);
       var opts = x.o.map(function (o) {
@@ -400,7 +411,7 @@
       var id = li.getAttribute('data-id'), x = D.svc[id];
       if (e.target.closest('.sel-add')) {
         if (Panier.a(id)) Panier.retirer(id);
-        else { Panier.ajouter({ id: id, n: x.n, b: x.b, m: x.m ? 1 : 0, o: optionsDe(id, cochees(id)) }); annonce(x.n + ' ajouté au panier'); }
+        else { Panier.ajouter({ id: id, n: x.n, b: x.b, m: x.m ? 1 : 0, f: x.f, g: x.g, o: optionsDe(id, cochees(id)) }); annonce(x.n + ' ajouté au panier'); }
         return;
       }
       var p = e.target.closest('.sel-prec');
@@ -441,7 +452,7 @@
         else if (!g.svc) h += '<p class="repa-q" tabindex="-1">Que se passe-t-il ?</p><div class="sel-choix-liste">' + CAS.map(function (x, i) { return bouton('data-g="cas" data-v="' + i + '"', x); }).join('') + '</div>';
         else {
           var x = D.svc[g.svc], dedans = !!Panier.a(g.svc);
-          h += '<p class="repa-q" tabindex="-1">On vous conseille :</p><div class="sel-conseil"><b>' + ech(x.n) + '</b><small>' + ech(x.d) + '</small><span class="px">' + (x.b ? 'dès <b>' + eur(x.b) + '</b>' + (x.m ? '/mois' : '') : '<b>Gratuit</b>') + '</span>'
+          h += '<p class="repa-q" tabindex="-1">On vous conseille :</p><div class="sel-conseil"><b>' + ech(x.n) + '</b><small>' + ech(x.d) + '</small><span class="px">' + (x.b ? (x.f ? '' : 'dès ') + '<b>' + eur(x.b) + '</b>' + (x.m ? '/mois' : '') : '<b>Gratuit</b>') + '</span>'
             + '<div class="sel-act"><button type="button" class="sel-add" data-g="ajouter" aria-pressed="' + dedans + '">' + (dedans ? '✓ Ajouté' : 'Ajouter au panier') + '</button><button type="button" class="sel-prec" data-g="voir">Voir cette catégorie</button><button type="button" class="sel-prec" data-g="refaire">Recommencer</button></div></div>';
         }
         liste.innerHTML = h + '</li>'; aide.textContent = 'Aide au choix';
@@ -472,7 +483,7 @@
     var p = st.panne, sv = /[?&]svc=([\w-]+)/.exec(p[4]), op = /[?&]opt=([\w-]+)/.exec(p[4]);
     if (!sv || !repaR.svc[sv[1]]) return;
     var s = repaR.svc[sv[1]], o = op ? s.o.filter(function (x) { return x[0] === op[1]; }) : [];
-    Panier.ajouter({ id: sv[1], n: s.n, b: s.b, m: 0, o: o, app: app, panne: p[1] });
+    Panier.ajouter({ id: sv[1], n: s.n, b: s.b, m: 0, f: s.f, g: s.g, o: o, app: app, panne: p[1] });
   }
   function reparation() {
     var src = document.getElementById('repaDonnees');
@@ -510,7 +521,7 @@
               + '<button type="button" data-marque="?">Autre / je ne sais pas</button></div>';
           }
         } else if (!st.panne) {
-          h += question('Quelle panne ?') + '<div class="repa-liste">' + R.pannes[st.app.pannes].map(function (p, i) { return '<button type="button" data-panne="' + i + '"><span>' + ech(p[1]) + '</span><span>dès <b>' + eur(p[2]) + '</b></span></button>'; }).join('') + '</div>';
+          h += question('Quelle panne ?') + '<div class="repa-liste">' + R.pannes[st.app.pannes].map(function (p, i) { return '<button type="button" data-panne="' + i + '"><span>' + ech(p[1]) + '</span><span><b>' + eur(p[2]) + '</b>' + (p[3] ? ' + pièce' : '') + '</span></button>'; }).join('') + '</div>';
         } else {
           var p = st.panne, app = nomAppareil();
           var lien = p[4] + '&app=' + encodeURIComponent(app) + '&panne=' + encodeURIComponent(p[1]) + '&kind=rdv';

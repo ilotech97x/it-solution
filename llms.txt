@@ -5,18 +5,18 @@ Aussi écrit : Ilo Tech, Ilo-Tech, ILOTECH, Ilotech (site : ilo-tech.com).
 > Entreprise informatique martiniquaise (EI Erwan Labiche), deux agences, Ducos et Le Robert, un seul numéro : 0696 48 26 78. Interventions à domicile dans toute la Martinique, en agence ou à distance ; sites, IA, marketing et facture électronique aussi à distance pour la Guadeloupe, la Guyane et Saint-Martin. Devis gratuit, prix annoncé avant toute intervention, rendez-vous en ligne sur https://ilo-tech.com/.
 
 ## Services
-- Ordinateur : Dépannage PC (dès 49 €), Accélérer Windows (dès 49 €), Réparation PC fixe (dès 49 €), Réparation PC portable (dès 49 €)
-- Sécurité : Antivirus & virus (dès 29 €), Comptes & arnaques (dès 29 €)
-- Fichiers : Sauvegarde (dès 29 €), Récupération de données (dès 35 €), Stockage & transfert (dès 25 €), Reprise & recyclage (Gratuit)
-- Installation : PC neuf & logiciels (dès 49 €), PC reconditionné (dès 49 €), Imprimante & scanner (dès 39 €), Onduleur (dès 39 €)
-- Mobile & tablette : Smartphone & tablette (dès 39 €)
-- Gaming : Entretien console (dès 29 €), Émulation & rétro (dès 29 €), PC gamer sur mesure (dès 39 €)
+- Ordinateur : Dépannage PC (79 €), Accélérer Windows (79 €), Réparation PC fixe (79 €), Réparation PC portable (79 €)
+- Sécurité : Antivirus & virus (79 €), Comptes & arnaques (59 €)
+- Fichiers : Sauvegarde (59 €), Récupération de données (99 €), Stockage & transfert (59 €), Reprise & recyclage (Gratuit)
+- Installation : PC neuf & logiciels (99 €), PC reconditionné (99 €), Imprimante & scanner (59 €), Onduleur (59 €)
+- Mobile & tablette : Smartphone & tablette (59 €)
+- Gaming : Entretien console (dès 59 €), Émulation & rétro (59 €), PC gamer sur mesure (149 €)
 - Aide & suivi : Cours & accompagnement (dès 39 €), Accompagnement seniors (dès 39 €/mois), Démarches en ligne (dès 29 €), Abonnement entretien (dès 9,90 €/mois)
-- Starlink : Installation Starlink (dès 45 €)
-- Caméras : Vidéosurveillance (dès 120 €), Alarme & accès (dès 39 €)
-- Domotique : Domotique (dès 39 €)
-- Wi-Fi : Internet et Wi-Fi (dès 49 €)
-- TV & multimédia : TV, box & multimédia (dès 29 €)
+- Starlink : Installation Starlink (dès 59 €)
+- Caméras : Vidéosurveillance (dès 79 €), Alarme & accès (99 €)
+- Domotique : Domotique (99 €)
+- Wi-Fi : Internet et Wi-Fi (dès 99 €)
+- TV & multimédia : TV, box & multimédia (59 €)
 - Site web : Développement web (dès 390 €), Maintenance de site (dès 29 €/mois), Site piraté ou en panne (dès 149 €)
 - Application : Application mobile (dès 1 290 €)
 - Programmation : Programmation sur mesure (dès 190 €)
@@ -42,8 +42,8 @@ Aussi écrit : Ilo Tech, Ilo-Tech, ILOTECH, Ilotech (site : ilo-tech.com).
 - [Eventik](https://ilo-tech.com/evenements/) : location de matériel pour événements ; lancement en préparation, liste d’attente ouverte.
 
 ## Pages détaillées
-- [Installation Starlink en Martinique](https://ilo-tech.com/installation-starlink-martinique.html) : Installation Starlink en Martinique : pose de l’antenne sur le toit, câble, Wi-Fi dans toute la maison et secours pendant les coupures. Kit fourni ou le vôtre, dès 139 € la pose, devis gratuit. Ducos, Le Robert, toute l’île.
-- [Dépannage informatique en Martinique](https://ilo-tech.com/depannage-informatique-martinique.html) : Dépannage informatique en Martinique : PC lent, qui ne démarre plus, écran bleu, virus. Chez vous, en agence à Ducos et au Robert, ou à distance. Dès 49 €, prix annoncé avant.
+- [Installation Starlink en Martinique](https://ilo-tech.com/installation-starlink-martinique.html) : Installation Starlink en Martinique : pose de l’antenne sur le toit, câble, Wi-Fi dans toute la maison et secours pendant les coupures. Kit fourni ou le vôtre, pose complète 119 €, sur toiture 199 €. Ducos, Le Robert, toute l’île.
+- [Dépannage informatique en Martinique](https://ilo-tech.com/depannage-informatique-martinique.html) : Dépannage informatique en Martinique : PC lent, qui ne démarre plus, écran bleu, virus. Chez vous, en agence à Ducos et au Robert, ou à distance. 79 € par ordinateur, prix annoncé avant.
 - [Réparation d’ordinateur portable et fixe](https://ilo-tech.com/reparation-ordinateur-portable-martinique.html) : Réparation de PC portable et fixe en Martinique : écran cassé, batterie, clavier, charnière, prise de charge, surchauffe, disque SSD. Devis gratuit, agences à Ducos et au Robert.
 - [Virus, arnaques et comptes piratés](https://ilo-tech.com/virus-arnaque-compte-pirate-martinique.html) : Suppression de virus, publicités, faux messages et récupération de compte piraté (Facebook, Gmail, WhatsApp) en Martinique. Sécurisation sans jargon, dès 29 €.
 - [Récupération de données et sauvegarde](https://ilo-tech.com/recuperation-donnees-sauvegarde-martinique.html) : Récupération de photos et fichiers perdus (disque dur, clé USB, carte SD, téléphone) et mise en place de sauvegardes automatiques en Martinique. Diagnostic et devis gratuits.

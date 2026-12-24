@@ -28,7 +28,7 @@ const V = (fs.readFileSync(path.join(dir, 'devis.html'), 'utf8').match(/style\.c
 const { PAGES, GUIDES } = require('./contenu-pages.js');   // textes des pages (05/12 : sortis dans contenu-pages.js)
 
 /* ---------- Gabarit ---------- */
-const prixDe = s => s.base ? 'dès ' + eur(s.base) + (s.mensuel ? '/mois' : '') : 'Gratuit';
+const prixDe = s => s.base ? (s.fixe ? '' : 'dès ') + eur(s.base) + (s.mensuel ? '/mois' : '') : 'Gratuit';
 const remplir = t => t.replace(/\{(\w+)\}/g, (m, id) => svc(id) ? prixDe(svc(id)) : m).replace(/ à dès /g, ' à ');
 const catDe = id => CATEGORIES.find(c => c.id === id);
 const lien = p => p.slug + '.html';
