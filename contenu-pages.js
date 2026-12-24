@@ -2,7 +2,7 @@
    Lus par generer-pages.js (anciennes pages) et generer-site.js (refonte). Prix : écrire {id} (ex. {starlink}), remplacé par le prix de data.js. */
 const PAGES = [
   { slug: 'installation-starlink-martinique', cat: 'starlink', scene: 'starlink', services: ['starlink', 'network', 'ups'], nouveau: true,
-    titre: 'Installation Starlink en Martinique dès 139 € | IloTech',
+    titre: 'Installation Starlink en Martinique dès 59 € | IloTech',
     desc: 'Installation Starlink en Martinique : pose de l’antenne sur le toit, câble, Wi-Fi dans toute la maison et secours pendant les coupures. Kit fourni ou le vôtre, pose complète 119 €, sur toiture 199 €. Ducos, Le Robert, toute l’île.',
     h1: 'Installation Starlink en Martinique',
     accroche: 'Internet rapide partout, même dans les mornes, au bout d’une trace ou sur un bateau : on installe votre Starlink proprement et on règle le Wi-Fi de toute la maison.',
@@ -20,7 +20,7 @@ const PAGES = [
       ['Et sur un bateau ou un chantier ?', 'Le Starlink Mini se règle pour un bateau, un véhicule ou un chantier. Nous vous montrons comment l’orienter et l’alimenter.']
     ] },
   { slug: 'depannage-informatique-martinique', cat: 'ordi', scene: 'ordi', services: ['repair', 'boost', 'hwfixe'],
-    titre: 'Dépannage informatique en Martinique dès 49 € | IloTech',
+    titre: 'Dépannage informatique en Martinique : 79 € | IloTech',
     desc: 'Dépannage informatique en Martinique : PC lent, qui ne démarre plus, écran bleu, virus. Chez vous, en agence à Ducos et au Robert, ou à distance. 79 € par ordinateur, prix annoncé avant.',
     h1: 'Dépannage informatique en Martinique',
     accroche: 'Votre ordinateur rame, plante ou ne démarre plus ? On le remet en forme, chez vous, en agence ou à distance, avec le prix annoncé avant.',
@@ -54,7 +54,7 @@ const PAGES = [
     ] },
   { slug: 'virus-arnaque-compte-pirate-martinique', cat: 'securite', scene: 'securite', services: ['antivirus', 'comptes'],
     titre: 'Virus, arnaque, compte piraté : aide en Martinique | IloTech',
-    desc: 'Suppression de virus, publicités, faux messages et récupération de compte piraté (Facebook, Gmail, WhatsApp) en Martinique. Sécurisation sans jargon, dès 29 €.',
+    desc: 'Suppression de virus, publicités, faux messages et récupération de compte piraté (Facebook, Gmail, WhatsApp) en Martinique. 59 € pour un compte, 79 € pour un ordinateur.',
     h1: 'Virus, arnaques et comptes piratés',
     accroche: 'Fenêtres qui s’ouvrent toutes seules, faux message de la banque, compte Facebook volé ? On nettoie, on récupère et on sécurise, sans jargon.',
     intro: [
