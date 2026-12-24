@@ -108,15 +108,18 @@
   });
 
   // « Faire de la pub » (#/pub) : offres annonceur, formulaire, aperçu étiqueté « Publicité », puis « Mes demandes »
+  // numéro fixe d'IloTech (robot jour et nuit), jamais un mobile personnel
+  const PUB_WA = 'https://wa.me/596596783881?text=' + encodeURIComponent('Bonjour, je voudrais faire de la publicité dans le journal Actu. Mon activité : ');
   const annAujourdhui = () => new Date().toLocaleDateString('sv-SE');
   APP.pages.pub = ouverte(async () => {
     const [offres, dem] = await Promise.all([rpc('rs_offres_publiques', { p_cible: 'annonceur' }).catch(() => []), moi ? rpc('rs_mes_commandes').catch(() => null) : null]);
     const cartes = offres.map((o, k) => `<label class="carte" style="margin:0;cursor:pointer;display:block"><input type="radio" name="offre" value="${esc(o.code)}" required${k === 0 ? ' checked' : ''} style="width:auto">
       <b>${esc(o.nom)}</b><br><b class="annPrixOffre">${annOffrePrix(o)}</b><br><span class="petit muted">${esc(o.description)}</span></label>`).join('');
     vue(`<div class="wrap tk"><h1>Faire de la pub</h1>
-      <p class="muted">Faites connaître votre entreprise sur Tropik et dans nos chaînes Actu et Tropik. Chaque publicité est étiquetée « Publicité » en première ligne et lue avant diffusion. Aucun paiement maintenant : IloTech vous contacte pour confirmer et encaisser.</p>
+      <p class="muted">Faites connaître votre entreprise sur Tropik, dans nos chaînes Actu et Tropik et dans le journal vidéo Actu. Chaque publicité est étiquetée « Publicité » en première ligne et lue avant diffusion. Aucun paiement maintenant : IloTech vous contacte pour confirmer et encaisser.</p>
       ${!offres.length ? '<p class="muted">Les offres ne sont pas disponibles pour le moment.</p>' : !moi ? `<div class="carte"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">${offres.map(o => `<div class="carte" style="margin:0"><b>${esc(o.nom)}</b><br><b class="annPrixOffre">${annOffrePrix(o)}</b><br><span class="petit muted">${esc(o.description)}</span></div>`).join('')}</div>
-        <p>Connectez-vous pour faire une demande.</p><a class="btn btn-p" href="#/connexion?retour=${encodeURIComponent('#/pub')}">Se connecter</a> <a class="btn btn-sec" href="#/inscription">Créer un compte</a></div>`
+        <p>Le plus simple : dites-nous votre activité et votre commune sur WhatsApp.</p><p><a class="btn btn-p" id="pubWa" href="${PUB_WA}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></p>
+        <p class="petit muted">Ou faites votre demande en ligne, avec un compte gratuit :</p><a class="btn btn-sec" href="#/connexion?retour=${encodeURIComponent('#/pub')}">Se connecter</a> <a class="btn btn-sec" href="#/inscription">Créer un compte</a></div>`
       : `<form class="f carte" id="fPub"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">${cartes}</div>
         <label>Nom de l’entreprise<input name="entreprise" required minlength="2" maxlength="100" autocomplete="organization"></label>
         <label>Texte de la publicité <span class="aide">(600 caractères au plus, sans téléphone ni lien hors ilo-tech.com)</span><textarea name="texte" id="pubTexte" required minlength="10" maxlength="600"></textarea></label>
