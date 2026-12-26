@@ -113,7 +113,7 @@ const APP = {
     const v2 = await infos2(); let liste = [], total = 0, totalN = 0, nbN = 0;
     vue(`<div class="wrap emp"><section class="hero-e"><h1>Trouvez votre prochain emploi</h1><p>${v2 ? 'Offres, alternance, profils et activités : outre-mer, Hexagone et Europe. Gratuit.' : 'Les offres publiées directement par les entreprises de Martinique et des outre-mer. Gratuit, sans intermédiaire.'}</p></section>
       <form class="filtres-f" id="fF" novalidate><div class="recherche"><input type="search" name="q" value="${esc(F.q)}" placeholder="Quel métier ?" aria-label="Métier ou mot-clé" autocomplete="off"><button class="btn btn-p" type="submit">Chercher</button></div>
-      <details class="filtres-e" style="margin-top:10px" ${nbFiltres() ? 'open' : ''}><summary><span>Filtres</span><span class="nb-f" id="nbF" ${nbFiltres() ? '' : 'hidden'}>${nbFiltres()}</span></summary><div class="corps-f">
+      <details class="filtres-e" style="margin-top:10px" ${nbFiltres() && innerWidth >= 900 ? 'open' : ''}><summary><span>Filtres</span><span class="nb-f" id="nbF" ${nbFiltres() ? '' : 'hidden'}>${nbFiltres()}</span></summary><div class="corps-f">
         <fieldset><legend>Contrat</legend><div class="chips">${Object.entries(CONTRATS).map(([k, t]) => `<label><input type="checkbox" name="contrat" value="${k}" ${F.contrat.includes(k) ? 'checked' : ''}>${esc(t)}</label>`).join('')}</div></fieldset>
         <div class="g-f"><label>Temps de travail<select name="temps">${opts({ plein: 'Temps plein', partiel: 'Temps partiel' }, F.temps, 'Tous')}</select></label>
           <label>Commune<input name="lieu" value="${esc(F.lieu)}" placeholder="Ex. Le Lamentin" autocomplete="off"></label>
