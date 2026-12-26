@@ -371,6 +371,8 @@ ${CATEGORIES.map(c => `- ${c.nom} : ${c.services.map(id => svc(id)).filter(Boole
 - [IloTech Digital & Marketing](${SITE}digital/) : agence marketing et IA : réseaux sociaux, contenus créés avec l’IA, sites, automatisation.
 - [Boutique IloTech](${SITE}boutique.html) : matériel (Starlink, Wi-Fi, caméras, onduleurs, PC reconditionnés) et mobilité électrique sur commande (vélos à assistance, trottinettes, motos électriques légères), retrait à Ducos ou au Robert.
 - [EventPass](${SITE}pass/) : billetterie et sorties aux Antilles, en Guyane, à La Réunion, dans l’Hexagone et ailleurs (billets QR code, paiement à l’entrée, organisateurs vérifiés, heure locale de chaque événement).
+- [Woolib](https://woolib.ilo-tech.com/) : repas livrés, VTC et taxis, colis, transport de meubles et déménagement sur devis ; professionnels indépendants vérifiés, paiement direct.
+- [Sousou](https://sousou.ilo-tech.com/) : application gratuite pour organiser une tontine entre proches ; l’argent passe directement entre les membres.
 - [Eventik](${SITE}evenements/) : location de matériel pour événements ; lancement en préparation, liste d’attente ouverte.
 
 ## Pages détaillées
