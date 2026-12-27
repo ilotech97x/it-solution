@@ -1190,3 +1190,13 @@ html[data-theme="dark"] { --wa: #167a43; }
   .tout summary b { font-size: 16.5px; }
 }
 @media (max-width: 359px) { .tout summary { gap: 8px; } .tout summary small { white-space: normal; text-align: right; } }
+/* Demandes hors catalogue (27/12) */
+.autres { margin-top: 22px; padding: 20px; border-radius: 14px; background: var(--marque-pale); }
+.autres h3 { margin: 0; font: 700 20px/1.25 var(--titres); }
+.autres p { margin: 6px 0 0; color: var(--encre-2); }
+.autres div { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.autres div a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--trait); border-radius: 12px; background: var(--blanc); color: var(--encre); font-size: 15px; line-height: 1.25; text-decoration: none; }
+.autres div a:hover { border-color: var(--marque); color: var(--marque); }
+.autres div .autres-libre { background: var(--marque); border-color: var(--marque); color: #fff; font-weight: 600; }
+.autres div .autres-libre:hover { color: #fff; text-decoration: underline; }
+@media (max-width: 600px) { .autres { padding: 16px 14px; } }

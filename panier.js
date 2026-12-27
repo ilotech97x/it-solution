@@ -149,6 +149,7 @@
     if (q.get('pack') && D.packs[q.get('pack')]) { var k = q.get('pack'), x = D.packs[k]; P.ajouter({ id: 'pack-' + k, pk: k, n: 'Formule « ' + x.n + ' »', b: x.p, m: 0, o: [], inc: x.i, ids: Object.keys(x.items) }); }
     if (q.get('panier')) { partage = analyser(q.get('panier')); if (!partage.length) partage = null; }
     var kind = q.get('kind');
+    if (q.get('besoin')) st.d.desc = q.get('besoin').slice(0, 200) + ' : ';   // demande hors catalogue choisie sur l'accueil
     if (/^#(rdv|devis)$/.test(h)) kind = h.slice(1);
     st.e = 'panier';
     try { history.replaceState({ pn: 'panier', k: st.kind }, '', '/panier.html'); } catch (x) {}

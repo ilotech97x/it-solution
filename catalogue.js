@@ -61,12 +61,13 @@
       { id: 'ia', nom: 'Intelligence artificielle', ico: 'etincelle', svc: [], voir: ['iapro'] } ] },
     { id: 'entreprises', pour: 'pro', nom: 'Informatique d’entreprise', court: 'Informatique d’entreprise', ico: 'mallette', lien: '/entreprises.html', couleur: '#0b4fae', photo: 'pro-s.webp',
       accroche: 'Vos postes, votre réseau et vos données, suivis par une seule équipe',
-      raccourcis: [['Maintenance', 'parc'], ['Réseau et téléphonie', 'reseau'], ['Caisse', 'caisse'], ['Facture électronique', 'gestion'], ['Cybersécurité', 'cyber']], sous: [
+      raccourcis: [['Maintenance', 'parc'], ['Réseau et téléphonie', 'reseau'], ['Caisse', 'caisse'], ['Caméras et alarme', 'local'], ['Facture électronique', 'gestion'], ['Cybersécurité', 'cyber']], sous: [
       { id: 'parc', nom: 'Maintenance du parc', ico: 'portable', svc: ['maintenance', 'locationpc'] },
       { id: 'reseau', nom: 'Réseau et téléphonie', ico: 'reseau', svc: ['reseaupro', 'telephonie', 'cloudpro'] },
       { id: 'caisse', nom: 'Caisse', ico: 'caisse', svc: ['pos'] },
       { id: 'gestion', nom: 'Facture électronique et gestion', ico: 'document', svc: ['efacture', 'erp'] },
       { id: 'cyber', nom: 'Cybersécurité et RGPD', ico: 'bouclier', svc: ['cyberexpress', 'cyber', 'rgpd'] },
+      { id: 'local', nom: 'Équiper votre local (caméras, alarme, écrans)', ico: 'camera', svc: [], voir: ['camera', 'alarme', 'multimedia', 'printer', 'ups', 'starlink'] },
       { id: 'equipes', nom: 'Former les salariés', ico: 'equipe', svc: ['formation'] },
       { id: 'donnees', nom: 'Données et tableaux de bord', ico: 'document', svc: ['data'] },
       { id: 'cyclone', nom: 'Plan cyclone et continuité', ico: 'orage', svc: ['cyclone'] },

@@ -571,6 +571,9 @@ const PRIX_SIMPLES = `<section class="bloc prix-bloc" id="prix" aria-labelledby=
       <p class="prix-note">En plus, toujours annoncé avant : la pièce ou le matériel à acheter, et le déplacement (de 0 à ${eur(ZONES.nord.prix)} selon la commune, rien en agence ou à distance). Plusieurs soucis sur le même ordinateur : un seul forfait.</p>
     </div>
   </section>`;
+// Demandes hors catalogue (27/12) : aucun prix ni promesse, un appui ouvre la demande de devis déjà écrite ; on répond oui ou non
+const AUTRES = ['Numériser des cassettes ou des photos', 'Soudure sur une carte électronique', 'Impression 3D', 'Autoradio ou caméra de recul', 'Parabole ou antenne TV extérieure', 'Interphone d’immeuble',
+  'Internet pour un événement', 'Badgeuse ou contrôle d’accès', 'Salle de visioconférence', 'Musique et sonorisation d’un local', 'Photocopieur', 'Électronique de bateau', 'Flyers, cartes de visite, menu QR code', 'Louer du matériel'];
 // Tout ce que nous faisons (27/12) : chaque prestation du catalogue en clair, repliée par besoin ; un appui la met au panier avec son option
 const TOUT = `<section class="bloc tout-bloc" id="tout" aria-labelledby="toutTitre">
     <div class="cadre">
@@ -578,7 +581,9 @@ const TOUT = `<section class="bloc tout-bloc" id="tout" aria-labelledby="toutTit
       <div class="tout">${CATALOGUE.filter(d => d.sous.length).map(d => { const ids = [...new Set(d.sous.flatMap(x => x.svc))], nb = ids.reduce((t, id) => t + Math.max(1, prestations(id).length), 0);
         return `<details style="--t:${d.couleur}"><summary>${ico(d.ico)}<b>${esc(d.nom)}</b><small>${nb} prestations</small></summary><div class="tout-svc">${ids.map(id => { const s = S(id), l = prestations(id);
           return `<div><h3><a href="${lienSvc(id)}">${esc(s.nom)}</a> <span>${prixTxt(s)}</span></h3>${l.length ? `<ul>${l.map(([o, n, px]) => `<li><a href="${lienSvc(id)}&amp;opt=${o}">${esc(n)}${px ? ` <small>+${eur(px)}</small>` : ''}</a></li>`).join('')}</ul>` : `<p>${esc(s.desc || '')}</p>`}</div>`; }).join('')}</div></details>`; }).join('\n      ')}</div>
-      <p class="prix-note">Une demande qui n’est pas dans la liste ? <a href="/panier.html?kind=devis">Décrivez-la</a> ou appelez le <a href="tel:${TEL_INT}">${TEL}</a> : on vous dit tout de suite si on sait le faire.</p>
+      <div class="autres"><h3>Pas dans la liste ? Demandez quand même</h3><p>On vous dit si c’est possible et à quel prix, avant tout engagement.</p>
+        <div>${AUTRES.map(a => `<a href="/panier.html?kind=devis&amp;besoin=${encodeURIComponent(a)}">${esc(a)}</a>`).join('')}<a class="autres-libre" href="/panier.html?kind=devis">Autre demande</a></div>
+        <p>Ou appelez le <a href="tel:${TEL_INT}">${TEL}</a>.</p></div>
     </div>
   </section>`;
 const CARTE_ILE = `<svg class="carte-ile" viewBox="0 0 210 240" role="img" aria-labelledby="carteTitre"><title id="carteTitre">Carte stylisée de la Martinique avec les agences de Ducos et du Robert (positions approximatives)</title>
