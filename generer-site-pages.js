@@ -136,7 +136,7 @@ GUIDES.forEach(g => {
       <p><a class="bt bt-ligne" href="/boutique.html">Voir la boutique ${ico('fleche')}</a></p></div></section>`;
     return `<section class="bloc${CHOIX_POLES.indexOf(p) % 2 ? ' bloc-blanc' : ''}" id="${p.id}" aria-labelledby="t-${p.id}" style="--t:${(CATALOGUE.find(x => x.id === p.id) || {}).couleur || ''}"><div class="cadre">
       <div class="tete tete-univ">${(d => d && d.photo ? illuCarte(d.photo.replace('-s.webp', ''), 'illu-carte illu-entete') : '')(CATALOGUE.find(x => x.id === p.id))}<h2 id="t-${p.id}">${esc(p.nom)}</h2><p>${p.svc.length} services. <a href="${POLE_PAGE[p.id]}">Voir la page « ${esc(p.nom)} »</a>.</p></div>
-      <table class="table table-svc"><tbody>${lignesSvc(p.svc)}</tbody></table></div></section>`;
+      <table class="table table-svc"><tbody>${lignesSvc(p.svc, true)}</tbody></table></div></section>`;
   });
   const corps = `<main id="contenu">
   <section class="sp-ouv">

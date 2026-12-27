@@ -82,18 +82,25 @@ const SERVICES = [
   { id: 'repair', icon: 'monitor', nom: 'Dépannage PC', desc: 'Ne démarre plus, plantages', base: 79, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
     note: '79 € par ordinateur, quel que soit le souci : si nous trouvons aussi un virus ou une lenteur, c’est le même prix.',
     compris: ['Diagnostic de la panne', 'Prix confirmé avant de réparer', 'Vos fichiers préservés'], pasCompris: ['Pièces à remplacer (prix annoncé avant)'],
-    options: [['boot', 'Windows ne démarre plus', 0, 'Compris'], ['bsod', 'Écran bleu, plantages', 0, 'Compris'], ['screen', 'Écran noir au démarrage', 0, 'Compris'], ['slow', 'PC très lent', 0, 'Compris'], ['reinstall', 'Réinstallation de Windows', 0, 'Compris']] },
+    options: [['boot', 'Windows ne démarre plus', 0, 'Compris'], ['bsod', 'Écran bleu, plantages', 0, 'Compris'], ['screen', 'Écran noir au démarrage', 0, 'Compris'], ['slow', 'PC très lent', 0, 'Compris'], ['reinstall', 'Réinstallation de Windows', 0, 'Compris'], ['mac', 'Mac lent, bloqué ou à réinstaller', 0, 'Compris'], ['son', 'Plus de son, de webcam ou de Wi-Fi', 0, 'Compris']] },
   { id: 'boost', icon: 'zap', nom: 'Accélérer Windows', desc: 'Nettoyage et optimisation', base: 79, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
     note: '79 € par ordinateur, quel que soit le souci : si nous trouvons aussi un virus ou une lenteur, c’est le même prix.',
-    options: [['startup', 'Démarrage rapide', 0, 'Compris'], ['clean', 'Nettoyage Windows', 0, 'Compris'], ['drivers', 'Pilotes / mises à jour', 0, 'Compris'], ['bloat', 'Logiciels inutiles retirés', 0, 'Compris'], ['gaming', 'Optimisation jeux', 0, 'Compris']] },
+    options: [['startup', 'Démarrage rapide', 0, 'Compris'], ['clean', 'Nettoyage Windows', 0, 'Compris'], ['drivers', 'Pilotes / mises à jour', 0, 'Compris'], ['bloat', 'Logiciels inutiles retirés', 0, 'Compris'], ['gaming', 'Optimisation jeux', 0, 'Compris'],
+      ['win11', 'Passage de Windows 10 à Windows 11 (si le PC le permet)', 0, 'Compris'], ['linux', 'Vieux PC relancé avec Linux', 0, 'Compris']] },
+  { id: 'upgrade', icon: 'tower', nom: 'Améliorer un PC ou un PC gamer', desc: 'Carte graphique, mémoire, SSD, refroidissement', base: 79, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
+    note: 'Main-d’œuvre 79 €, une ou plusieurs pièces changées, réglages et tests compris. Pièces en plus : liste et prix annoncés avant l’achat, ou vos propres pièces.',
+    options: [['conseil', 'Conseil : quelle pièce change vraiment quelque chose', 0, 'Compris'], ['gpu', 'Carte graphique plus puissante', 0, 'Compris'], ['ram', 'Plus de mémoire (RAM)', 0, 'Compris'],
+      ['ssd', 'SSD pour démarrer et charger plus vite', 0, 'Compris'], ['cpu', 'Processeur ou carte mère', 0, 'Compris'], ['psu', 'Alimentation adaptée', 0, 'Compris'], ['cool', 'Refroidissement : nettoyage, pâte thermique, ventilateurs', 0, 'Compris'],
+      ['fps', 'Jeux plus fluides : réglages et pilotes', 0, 'Compris'], ['ping', 'Moins de latence en ligne', 0, 'Compris']] },
   { id: 'hwfixe', icon: 'tower', nom: 'Réparation PC fixe', desc: 'Pièces, montage, upgrade', base: 79, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
     note: 'Main-d’œuvre 79 €, une ou plusieurs pièces changées. Pièce en plus, prix confirmé avant la réparation. À titre indicatif : alimentation 50 à 90 €, 8 Go de mémoire 30 à 50 €.',
     options: [['psu', 'Alimentation en panne', 0, 'Compris'], ['gpu', 'Pose ou changement carte graphique', 0, 'Compris'], ['ram', 'Ajout de mémoire (RAM)', 0, 'Compris'],
-      ['fan', 'Surchauffe, ventilateurs, bruit', 0, 'Compris']] },
+      ['fan', 'Surchauffe, bruit : nettoyage et pâte thermique', 0, 'Compris'], ['cm', 'Carte mère ou processeur en panne', 0, 'Compris']] },
   { id: 'hwportable', icon: 'laptop', nom: 'Réparation PC portable', desc: 'Écran, clavier, batterie', base: 79, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
     note: 'Main-d’œuvre 79 €, une ou plusieurs pièces changées. Pièce en plus, prix confirmé avant la réparation selon le modèle. À titre indicatif : écran 80 à 180 €, clavier 40 à 90 €, batterie 60 à 120 €.',
     options: [['screen', 'Écran cassé', 0, 'Compris'], ['keyboard', 'Clavier', 0, 'Compris'], ['battery', 'Batterie', 0, 'Compris'],
-      ['charge', 'Prise de charge', 0, 'Compris'], ['hinge', 'Charnière cassée', 0, 'Compris'], ['fan', 'Surchauffe, ventilateur', 0, 'Compris']] },
+      ['charge', 'Prise de charge', 0, 'Compris'], ['hinge', 'Charnière cassée', 0, 'Compris'], ['fan', 'Surchauffe : nettoyage et pâte thermique', 0, 'Compris'],
+      ['ram', 'Ajout de mémoire (RAM), si le modèle le permet', 0, 'Compris'], ['ports', 'Port USB, son ou webcam en panne', 0, 'Compris'], ['eau', 'Liquide renversé : diagnostic', 0, 'Compris']] },
   // --- Sécurité
   { id: 'antivirus', icon: 'shield', nom: 'Antivirus & virus', desc: 'Suppression et protection', base: 79, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
     note: '79 € par ordinateur, quel que soit le souci : si nous trouvons aussi un virus ou une lenteur, c’est le même prix.',
@@ -102,13 +109,13 @@ const SERVICES = [
   { id: 'comptes', icon: 'lock', nom: 'Comptes & arnaques', desc: 'Piratage, mots de passe', base: 59, fixe: true, modes: ['site', 'atelier', 'distance'],
     note: 'Nous sécurisons vos comptes et appareils. En cas de fraude bancaire, prévenez aussi votre banque et déposez plainte.',
     options: [['hack', 'Compte piraté (email, Facebook…)', 0, 'Compris'], ['pass', 'Gestionnaire de mots de passe', 0, 'Compris'], ['2fa', 'Double authentification', 0, 'Compris'],
-      ['parent', 'Contrôle parental', 0, 'Compris'], ['scam', 'Aide après une arnaque en ligne', 0, 'Compris']] },
+      ['parent', 'Contrôle parental', 0, 'Compris'], ['scam', 'Aide après une arnaque en ligne', 0, 'Compris'], ['oubli', 'Mot de passe oublié, compte bloqué', 0, 'Compris']] },
   // --- Données
   { id: 'sauvegarde', icon: 'cloud', nom: 'Sauvegarde', desc: 'Automatique, en ligne, NAS', base: 59, fixe: true, modes: ['site', 'atelier', 'distance'], appareil: true,
     materiel: { q: 'Le disque réseau (NAS) : vous l’avez déjà ?', ids: ['nasdeja', 'nas2', 'nasdevis'], si: ['nas'] },
     options: [['auto', 'Sauvegarde automatique du PC', 0, 'Compris'], ['cloud', 'Sauvegarde en ligne (cloud)', 0, 'Compris'], ['nas', 'Disque réseau (NAS) : installation, comptes, accès à distance', 119],
       ['nasdeja', 'J’ai déjà le NAS et ses disques', 0, 'Sans frais'], ['nas2', 'NAS 2 baies + 2 disques de 4 To fournis (copie en double)', 549],
-      ['nasdevis', 'Autre NAS fourni (prix annoncé avant l’achat)', 0, 'Sur devis'], ['check', 'Vérification d’une sauvegarde existante', 0, 'Compris']] },
+      ['nasdevis', 'Autre NAS fourni (prix annoncé avant l’achat)', 0, 'Sur devis'], ['photos', 'Photos du téléphone et du PC sauvegardées ensemble', 0, 'Compris'], ['check', 'Vérification d’une sauvegarde existante', 0, 'Compris']] },
   { id: 'recup', icon: 'database', nom: 'Récupération de données', desc: 'Fichiers effacés, disque en panne', base: 99, fixe: true, modes: ['atelier', 'site'], appareil: true,
     note: '99 € pour un appareil. Un disque ouvert en laboratoire (choc, bruit de claquement) se fait chez un spécialiste, sur devis.',
     options: [['deleted', 'Fichiers effacés par erreur', 0, 'Compris'], ['disk', 'Disque endommagé ou muet', 0, 'Compris'], ['usb', 'Clé USB ou carte mémoire', 0, 'Compris'], ['pcdead', 'PC en panne : sauver les fichiers', 0, 'Compris']] },
@@ -119,7 +126,8 @@ const SERVICES = [
   // --- Installation
   { id: 'install', icon: 'laptop', nom: 'PC neuf & logiciels', desc: 'Prêt à l’emploi, fichiers transférés', base: 99, fixe: true, modes: ['site', 'atelier', 'distance'], appareil: true,
     note: 'Tout est compris pour un ordinateur : mise en service, fichiers repris de l’ancien, messagerie, logiciels et imprimante. Les licences payantes (Office…) sont en plus.',
-    options: [['newpc', 'Mise en service PC neuf', 0, 'Compris'], ['imprimante', 'Imprimante branchée et réglée', 0, 'Compris'], ['transfer', 'Transfert depuis l’ancien PC', 0, 'Compris'], ['office', 'Office / messagerie', 0, 'Compris'], ['soft', 'Installation de logiciels', 0, 'Compris']] },
+    options: [['newpc', 'Mise en service PC neuf', 0, 'Compris'], ['imprimante', 'Imprimante branchée et réglée', 0, 'Compris'], ['transfer', 'Transfert depuis l’ancien PC', 0, 'Compris'], ['office', 'Office / messagerie', 0, 'Compris'], ['soft', 'Installation de logiciels', 0, 'Compris'],
+      ['conseil', 'Conseil avant achat : quel ordinateur choisir', 0, 'Compris'], ['ecrans', 'Double écran et poste de travail', 0, 'Compris'], ['stream', 'Poste de jeu ou de streaming : casque, micro, webcam, OBS', 0, 'Compris']] },
   { id: 'printer', icon: 'printer', nom: 'Imprimante & scanner', desc: 'Installation et dépannage', base: 59, fixe: true, modes: ['site', 'distance'], appareil: true,
     options: [['wifi', 'Connexion Wi-Fi / réseau', 0, 'Compris'], ['scan', 'Scanner et numérisation', 0, 'Compris'], ['multi', 'Partage sur plusieurs PC', 0, 'Compris'], ['panne', 'Dépannage (bourrage, pilote, erreur)', 0, 'Compris']] },
   { id: 'ups', icon: 'battery', nom: 'Onduleur', desc: 'Protection contre les coupures', base: 59, fixe: true, modes: ['site'], appareil: true,
@@ -130,12 +138,12 @@ const SERVICES = [
   // --- Consoles
   { id: 'console', icon: 'gamepad', nom: 'Entretien console', desc: 'Nettoyage, stockage, réparation', base: 59, modes: ['atelier', 'site'], appareil: true,
     options: [['clean', 'Nettoyage complet + pâte thermique', 0, 'Compris'], ['storage', 'Changer / agrandir le stockage', 0, 'Compris'], ['update', 'Mises à jour et configuration', 0, 'Compris'],
-      ['manette', 'Manette qui dérive', 0, 'Compris'], ['hdmi', 'Réparation port HDMI', 30]] },
+      ['manette', 'Manette qui dérive', 0, 'Compris'], ['ligne', 'Jeu en ligne, comptes et contrôle parental', 0, 'Compris'], ['vr', 'Casque VR installé et réglé', 0, 'Compris'], ['hdmi', 'Réparation port HDMI', 30]] },
   { id: 'emulation', icon: 'joystick', nom: 'Émulation & rétro', desc: 'Émulateurs, console rétro', base: 59, fixe: true, modes: ['atelier', 'site'], appareil: true,
     note: 'Nous installons uniquement des émulateurs légaux. Les jeux doivent provenir de copies que vous possédez.',
     options: [['emu', 'Installation d’émulateurs', 0, 'Compris'], ['retro', 'Console rétro sur Raspberry Pi (hors matériel)', 0, 'Compris'], ['handheld', 'Steam Deck / console portable PC', 0, 'Compris']] },
   { id: 'gamer', icon: 'tower', nom: 'PC gamer sur mesure', desc: 'Conseil, montage, optimisation', base: 149, fixe: true, modes: ['atelier', 'site'],
-    note: '149 € pour un PC monté, installé, réglé et testé. Vos pièces, ou une configuration choisie pour votre budget : liste et prix annoncés avant l’achat. Pour améliorer un PC que vous avez déjà : « Réparation PC fixe », 79 €.',
+    note: '149 € pour un PC monté, installé, réglé et testé. Vos pièces, ou une configuration choisie pour votre budget : liste et prix annoncés avant l’achat. Pour améliorer un PC que vous avez déjà : « Améliorer un PC ou un PC gamer », 79 €.',
     materiel: { q: 'Avez-vous déjà les pièces ?', ids: ['deja', 'fourni'] },
     options: [['deja', 'J’ai déjà les pièces', 0, 'Sans frais'], ['fourni', 'IloTech fournit les pièces (liste et prix annoncés avant l’achat)', 0, 'Sur devis'],
       ['build', 'Montage complet', 0, 'Compris'], ['windows', 'Windows et pilotes installés', 0, 'Compris'], ['tuning', 'Optimisation jeux et tests', 0, 'Compris'],
@@ -202,9 +210,9 @@ const SERVICES = [
   { id: 'network', icon: 'wifi', nom: 'Internet et Wi-Fi', desc: 'Toute la maison, un seul prix', base: 99, modes: ['site'],
     travail: { q: 'Que faut-il faire ?', ids: ['config', 'mesh', 'cabling'] },
     materiel: { q: 'Faut-il du matériel ?', ids: ['rien', 'deja', 'mesh2', 'mesh3'], si: ['mesh'] },
-    plus: { config: ['router', 'audit'], mesh: ['router', 'audit'], cabling: ['router', 'mesh'] },
+    plus: { config: ['router', 'audit', 'panne', 'box4g'], mesh: ['router', 'audit'], cabling: ['router', 'mesh'] },
     options: [['config', 'Réglage seul : la box ou le Wi-Fi sont déjà en place', 0, 'Rien en plus'], ['rien', 'Pas de matériel à ajouter (réglages seulement)', 0, 'Sans frais'], ['deja', 'J’ai déjà le matériel', 0, 'Sans frais'], ['mesh2', '2 bornes Wi-Fi mesh fournies', 179], ['mesh3', '3 bornes Wi-Fi mesh fournies (grande maison, étage)', 249],
-      ['audit', 'Diagnostic Wi-Fi', 0, 'Compris'], ['wifi', 'Amélioration Wi-Fi', 0, 'Compris'], ['mesh', 'Wi-Fi dans toute la maison : pose et réglage des bornes', 0, 'Compris'], ['router', 'Configuration box / routeur', 0, 'Compris'], ['cabling', 'Câblage', 99], ['pro', 'Réseau professionnel', 199]] },
+      ['audit', 'Diagnostic Wi-Fi', 0, 'Compris'], ['wifi', 'Amélioration Wi-Fi', 0, 'Compris'], ['mesh', 'Wi-Fi dans toute la maison : pose et réglage des bornes', 0, 'Compris'], ['router', 'Configuration box / routeur', 0, 'Compris'], ['panne', 'Internet ne marche plus : diagnostic', 0, 'Compris'], ['box4g', 'Box 4G ou 5G installée', 0, 'Compris'], ['cabling', 'Câblage', 99], ['pro', 'Réseau professionnel', 199]] },
   // --- Aide & suivi
   { id: 'cours', icon: 'users', nom: 'Cours & accompagnement', desc: 'Débutants, seniors, à domicile', base: 39, modes: ['site', 'atelier', 'distance'],
     note: 'Séance d’1 h à votre rythme. Cochez les sujets qui vous intéressent.',
@@ -224,7 +232,7 @@ const SERVICES = [
     note: 'Main-d’œuvre 59 €, quel que soit le souci. Pièce en plus, prix confirmé avant la réparation selon le modèle. À titre indicatif : écran 60 à 250 €, batterie 40 à 90 €.',
     options: [['screen', 'Écran cassé', 0, 'Compris'], ['battery', 'Batterie qui ne tient plus', 0, 'Compris'], ['eau', 'Tombé dans l’eau : diagnostic', 0, 'Compris'],
       ['transfer', 'Transfert vers un nouveau téléphone', 0, 'Compris'], ['backup', 'Sauvegarde des photos et contacts', 0, 'Compris'], ['setup', 'Configuration et applications', 0, 'Compris'],
-      ['parent', 'Contrôle parental', 0, 'Compris']] },
+      ['parent', 'Contrôle parental', 0, 'Compris'], ['charge', 'Ne charge plus', 0, 'Compris'], ['lent', 'Téléphone lent ou mémoire pleine', 0, 'Compris'], ['montre', 'Montre connectée reliée au téléphone', 0, 'Compris']] },
   // --- Web & apps (pro et particuliers)
   { id: 'siteweb', icon: 'globe', nom: 'Développement web', desc: 'Page unique, site vitrine ou boutique', base: 390, modes: ['distance', 'site', 'atelier'],
     note: 'Le prix de base est un site d’une page. Le site vous appartient (accès remis), avec 3 mois de maintenance offerts. Paiement en 3 fois sans frais dès 500 €. Entreprise de moins de 30 salariés : le Pass Numérique de la Collectivité Territoriale de Martinique peut financer une partie du projet, sous conditions. On vous aide à monter le dossier.',
@@ -441,7 +449,7 @@ const UNIVERS = [
 
 // accroche : la phrase qui parle au client ; badge : petit pictogramme de l'illustration
 const CATEGORIES = [
-  { id: 'ordi',      univers: 'info',   nom: 'Ordinateur',    icon: 'monitor',    badge: 'tools',      couleur: '#2b8cff', services: ['repair', 'boost', 'hwfixe', 'hwportable'],
+  { id: 'ordi',      univers: 'info',   nom: 'Ordinateur',    icon: 'monitor',    badge: 'tools',      couleur: '#2b8cff', services: ['repair', 'boost', 'upgrade', 'hwfixe', 'hwportable'],
     accroche: 'Votre ordinateur rame, plante ou ne démarre plus ? On le remet en forme.' },
   { id: 'securite',  univers: 'info',   nom: 'Sécurité',      icon: 'shield',     badge: 'lock',       couleur: '#ef4444', services: ['antivirus', 'comptes'],
     accroche: 'Virus, publicités, compte piraté ? On sécurise tout, sans jargon.' },
@@ -506,7 +514,7 @@ const CATEGORIES = [
 const FAMILLES = [
   { id: 'informatique', court: 'Informatique', nom: 'Informatique & appareils', icon: 'monitor', couleur: '#2b8cff',
     desc: 'Dépannage, réparation, installation, mobiles, fichiers : chez vous, en agence ou à distance.',
-    services: ['repair', 'boost', 'hwfixe', 'hwportable', 'install', 'reconditionne', 'printer', 'mobile', 'stockage', 'recup', 'recyclage', 'impression3d'] },
+    services: ['repair', 'boost', 'upgrade', 'hwfixe', 'hwportable', 'install', 'reconditionne', 'printer', 'mobile', 'stockage', 'recup', 'recyclage', 'impression3d'] },
   { id: 'internet', court: 'Internet', nom: 'Internet, réseaux & Starlink', icon: 'wifi', couleur: '#22d3ee',
     desc: 'Starlink, Wi-Fi dans toute la maison, réseau d’entreprise, téléphonie, TV et multimédia.',
     services: ['starlink', 'network', 'reseaupro', 'telephonie', 'multimedia'] },
@@ -541,7 +549,7 @@ const FAMILLES = [
 //  - Digital & Marketing (ilo-tech.com/digital/) : DIGITAL_FAMILLES ci-dessous, lu par digital/devis.js.
 // Sous-catégories : [nom, [ids des services]] dans l'ordre d'affichage. Une famille de 3 services ou moins n'en a pas.
 const SOUS_FAMILLES = {
-  informatique: [['Dépannage & vitesse', ['repair', 'boost']], ['Réparation', ['hwfixe', 'hwportable', 'mobile']],
+  informatique: [['Dépannage & vitesse', ['repair', 'boost', 'upgrade']], ['Réparation', ['hwfixe', 'hwportable', 'mobile']],
     ['Équipement & installation', ['install', 'reconditionne', 'printer', 'impression3d']], ['Données & recyclage', ['stockage', 'recup', 'recyclage']]],
   internet: [['Internet & Starlink', ['starlink', 'network', 'multimedia']], ['Pour l’entreprise', ['reseaupro', 'telephonie']]],
   maison: [['Sécurité', ['camera', 'alarme']], ['Maison connectée', ['domotique', 'locsaison', 'energie']]],
@@ -575,7 +583,7 @@ const AUSSI = {
 const famOf = id => FAMILLES.find(f => f.services.includes(id));
 // Sous-catégories du cahier (navigation et recherche seulement)
 const SOUS_CAT = {
-  repair: 'Dépannage PC', boost: 'Optimisation', hwfixe: 'Réparation PC fixe', hwportable: 'Réparation PC portable', install: 'Installation & logiciels',
+  repair: 'Dépannage PC', boost: 'Optimisation', upgrade: 'Amélioration PC', hwfixe: 'Réparation PC fixe', hwportable: 'Réparation PC portable', install: 'Installation & logiciels',
   reconditionne: 'PC reconditionnés', printer: 'Imprimantes & scanners', mobile: 'Smartphone & tablette', console: 'Gaming & consoles', emulation: 'Gaming & consoles',
   gamer: 'Montage PC gamer', stockage: 'Stockage & transfert', recup: 'Récupération de données', recyclage: 'Reprise & recyclage', cours: 'Accompagnement & cours',
   seniors: 'Assistance seniors', abonnement: 'Abonnement entretien informatique', impression3d: 'Impression 3D',
@@ -611,7 +619,12 @@ const INTENTIONS = [
   [['ne demarre', 'ne demarre plus', 'ne sallume', 'ecran noir', 'ecran bleu', 'plantage', 'plante', 'bloque', 'windows', 'reinstaller'], ['repair']],
   [['reparer mon ordinateur', 'reparer ordinateur', 'reparer pc', 'reparer mon pc', 'ordinateur en panne', 'pc en panne', 'ordinateur casse', 'ordinateur', 'ordi', 'pc'], ['repair', 'hwfixe', 'hwportable', 'boost']],
   [['portable', 'laptop', 'clavier', 'batterie', 'charniere'], ['hwportable']],
-  [['pc fixe', 'tour', 'alimentation', 'carte graphique', 'ventilateur', 'surchauffe', 'chauffe'], ['hwfixe']],
+  [['carte graphique', 'gpu', 'plus de memoire', 'ram', 'ameliorer mon pc', 'ameliorer', 'amelioration', 'upgrade', 'performance', 'performances', 'fps', 'ping', 'latence', 'watercooling', 'refroidissement', 'pate thermique'], ['upgrade', 'boost', 'gamer']],
+  [['transfert de donnees', 'transfert donnees', 'transferer mes donnees', 'transferer mes fichiers', 'transferer mes photos', 'changer de telephone', 'changer de pc'], ['stockage', 'mobile', 'install']],
+  [['windows 11', 'windows 10', 'passer a windows 11', 'mise a jour windows', 'linux'], ['boost', 'repair']],
+  [['streaming', 'stream', 'obs', 'twitch', 'double ecran'], ['install', 'gamer']],
+  [['casque vr', 'realite virtuelle', 'vr'], ['console']],
+  [['pc fixe', 'tour', 'alimentation', 'ventilateur', 'surchauffe', 'chauffe'], ['hwfixe']],
   [['internet ne fonctionne', 'internet ne marche', 'plus dinternet', 'pas dinternet', 'internet coupe', 'internet lent', 'internet faible', 'connexion lente', 'connexion faible', 'box en panne'], ['network', 'starlink']],
   [['wifi ne marche', 'wifi ne fonctionne', 'wifi faible', 'wifi lent', 'pas de wifi', 'coupure wifi', 'signal faible', 'mon wifi', 'wifi'], ['network', 'starlink', 'reseaupro']],
   [['wifi maison', 'wifi partout', 'wifi etage', 'mesh', 'repeteur', 'borne wifi', 'couverture wifi', 'zone blanche', 'fibre', 'box'], ['network']],
@@ -643,7 +656,7 @@ const INTENTIONS = [
   [['imprimante', 'imprimer', 'scanner', 'scanneur', 'numeriser'], ['printer']],
   [['console', 'ps5', 'ps4', 'playstation', 'xbox', 'switch', 'nintendo', 'manette'], ['console']],
   [['retro', 'emulateur', 'emulation', 'raspberry', 'steam deck', 'vieux jeux'], ['emulation']],
-  [['pc gamer', 'gaming', 'gamer', 'monter un pc', 'jeux video', 'config gamer'], ['gamer', 'console']],
+  [['pc gamer', 'gaming', 'gamer', 'monter un pc', 'montage pc', 'montage', 'assembler un pc', 'jeux video', 'config gamer'], ['gamer', 'upgrade', 'console']],
   [['nouveau pc', 'pc neuf', 'ordinateur neuf', 'mise en service', 'office', 'word', 'installer mon pc', 'installer un logiciel', 'logiciel', 'logiciels'], ['install']],
   [['reconditionne', 'reconditionnes', 'occasion', 'pas cher'], ['reconditionne']],
   [['senior', 'seniors', 'personne agee', 'parent', 'parents', 'grand mere', 'grand pere', 'mamie', 'papy', 'retraite'], ['seniors', 'cours']],
@@ -723,7 +736,7 @@ const PACKS_ANCIENS = { boost: 'boost:startup+clean+drivers+bloat', virus: 'anti
 const PALIERS = [
   { prix: 39, nom: 'Apprendre', pour: 'Une heure avec vous, à votre rythme', svc: ['cours'], ex: [['Téléphone, emails, WhatsApp', 'cours:mail'], ['Ranger ses photos', 'cours:photos'], ['Repérer les arnaques', 'cours:arnaques']] },
   { prix: 59, nom: 'Petit appareil', pour: 'Réglé ou réparé', svc: ['mobile', 'multimedia', 'printer', 'console', 'comptes', 'sauvegarde', 'stockage', 'ups', 'emulation'], ex: [['Téléphone ou tablette', 'mobile'], ['TV et box internet', 'multimedia'], ['Imprimante', 'printer'], ['Console de jeux', 'console'], ['Compte piraté', 'comptes'], ['Sauvegarde des fichiers', 'sauvegarde']] },
-  { prix: 79, nom: 'Ordinateur', pour: 'Quel que soit le souci', svc: ['repair', 'boost', 'antivirus', 'hwfixe', 'hwportable'], ex: [['En panne ou bloqué', 'repair'], ['Lent', 'boost'], ['Virus et publicités', 'antivirus'], ['Portable cassé (écran, clavier, batterie)', 'hwportable'], ['PC fixe à réparer', 'hwfixe']] },
+  { prix: 79, nom: 'Ordinateur', pour: 'Quel que soit le souci', svc: ['repair', 'boost', 'upgrade', 'antivirus', 'hwfixe', 'hwportable'], ex: [['En panne ou bloqué', 'repair'], ['Lent', 'boost'], ['À améliorer (carte graphique, mémoire, SSD)', 'upgrade'], ['Virus et publicités', 'antivirus'], ['Portable cassé (écran, clavier, batterie)', 'hwportable'], ['PC fixe à réparer', 'hwfixe']] },
   { prix: 99, nom: 'Installation', pour: 'Posé, réglé, expliqué', svc: ['install', 'network', 'alarme', 'domotique', 'recup'], ex: [['Ordinateur neuf, fichiers repris', 'install'], ['Wi-Fi dans toute la maison', 'network'], ['Alarme, visiophone, serrure', 'alarme'], ['Maison connectée', 'domotique'], ['Fichiers perdus', 'recup']] }
 ];
 

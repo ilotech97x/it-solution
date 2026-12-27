@@ -276,6 +276,7 @@
     // index de recherche : nom, description, formulations de INTENTIONS
     var index = {};
     Object.keys(D.svc).forEach(function (id) { if (!univ || ids0.indexOf(id) >= 0) index[id] = norm(D.svc[id].n + ' ' + D.svc[id].d); });
+    var details = {}; Object.keys(index).forEach(function (id) { details[id] = ' ' + norm((D.svc[id].p || []).join(' ')) + ' '; });   // 27/12 : chaque prestation se trouve aussi par son nom
     D.mots.forEach(function (m) { m[1].forEach(function (id) { if (index[id] !== undefined) index[id] += ' ' + m[0].map(norm).join(' '); }); });
     var proche = function (a, b) {   // une faute de frappe au plus (« camra », « strlink »)
       if (Math.abs(a.length - b.length) > 1) return false;
@@ -293,6 +294,7 @@
           var dernier = k === mots.length - 1;
           if ((' ' + txt + ' ').indexOf(' ' + m + ' ') >= 0) sc += 3;
           else if (mt.some(function (w) { return w.indexOf(m) === 0 && (dernier || m.length > 3); })) sc += 2;
+          else if (m.length > 2 && details[id].indexOf(' ' + m) >= 0) sc += 2;
           else if (m.length > 4 && mt.some(function (w) { return proche(m, w); })) sc += 1;
         });
         if (norm(D.svc[id].n).indexOf(mots[0]) === 0) sc += 2;
@@ -320,6 +322,7 @@
         return '<label class="sel-opt"><input type="checkbox" value="' + ech(o[0]) + '"' + (ch.indexOf(o[0]) >= 0 ? ' checked' : '') + '><span>' + ech(o[1]) + '</span><em>' + (o[3] && o[2] ? '+' + eur(o[2]) + ' · ' : '') + note + '</em></label>';
       }).join('');
       return '<li class="sel-svc" data-id="' + id + '"><div class="sel-lig' + (x.i ? ' sel-lig-ph' : '') + '">' + (x.i ? '<span class="illu illu-vig"><img src="/img/photos/' + x.i + '-s.webp" alt="" width="246" height="278" loading="lazy"><small>Illustration</small></span>' : '') + '<div class="sel-txt"><b>' + nom + '</b><small>' + ech(x.d) + (avecDom && nomDom[id] ? ' · ' + ech(nomDom[id]) : '') + '</small></div>' + prixLigne(id) + '</div>'
+        + (x.p ? '<p class="sel-comprend">' + ech(x.p.slice(0, 10).join(' · ')) + (x.p.length > 10 ? '…' : '') + '</p>' : '')
         + '<div class="sel-act">' + (x.o.length ? '<button type="button" class="sel-prec" aria-expanded="false" aria-controls="opt-' + id + '">Préciser</button>' : '')
         + (x.r ? '<button type="button" class="sel-repa" data-groupes="' + x.r + '">Choisir mon modèle et ma panne</button>' : '')
         + (x.l ? '<a class="sel-plus" href="' + ech(x.l) + '" aria-label="En savoir plus sur ' + nom + '">En savoir plus</a>' : '')

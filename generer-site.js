@@ -319,8 +319,8 @@ const REPA_GROUPES = { mobile: 'iphone,samsung,android,tablette', hwportable: 'p
 const univDe = id => (CATALOGUE.find(d => d.sous.some(x => x.svc.includes(id))) || {}).id;
 // ---------- images des services et des pages (img/photos, toutes marquées « Illustration ») ----------
 // PH_SVC : une image par service (miniature des cartes) ; PH_PAGE : l'image d'en-tête de chaque page de service (une version 410 px existe)
-const PH_SVC = { repair: 'reparation', boost: 'svc-boost', hwfixe: 'svc-hwfixe', hwportable: 'svc-hwportable', antivirus: 'cyber', comptes: 'svc-comptes', sauvegarde: 'cloud', recup: 'svc-recup', stockage: 'svc-stockage',
-  recyclage: 'install', install: 'install', printer: 'svc-printer', ups: 'reseau', console: 'gaming', emulation: 'svc-emulation', gamer: 'svc-gamer', camera: 'camera', alarme: 'svc-alarme', domotique: 'domo',
+const PH_SVC = { repair: 'reparation', boost: 'svc-boost', upgrade: 'svc-gamer', hwfixe: 'svc-hwfixe', hwportable: 'svc-hwportable', antivirus: 'cyber', comptes: 'svc-comptes', sauvegarde: 'cloud', recup: 'svc-recup', stockage: 'svc-stockage',
+  recyclage: 'install', install: 'install', printer: 'svc-printer', ups: 'reseau', console: 'gaming', emulation: 'svc-emulation', gamer: 'gaming', camera: 'camera', alarme: 'svc-alarme', domotique: 'domo',
   multimedia: 'multimedia', starlink: 'starlink-carre', network: 'wifi', cours: 'securite', demarches: 'seniors', abonnement: 'svc-abonnement', mobile: 'mobile', siteweb: 'web', appmobile: 'appli',
   maintweb: 'svc-maintweb', sitepirate: 'svc-sitepirate', cyberexpress: 'cyber', cyber: 'svc-cyber', drone: 'drone', impression3d: 'prog', immobilier: 'immo', devsurmesure: 'prog', iapro: 'ia',
   marketing: 'reseaux', reseaux: 'svc-reseaux', contenuia: 'svc-contenuia', reseaupro: 'reseau', cloudpro: 'cloud', pos: 'caisse', maintenance: 'pro', cyclone: 'donnees', telephonie: 'pro',
@@ -350,14 +350,18 @@ const CONFIANCE = [['document', 'Prix affiché avant', 'Vous validez le prix ava
   ['maison', '2 agences', 'Ducos et Le Robert, partout en Martinique'], ['horloge', 'Suivi et garantie', 'Facture et garantie dans « Mes demandes »']];
 const bandeConfiance = () => `<section class="confiance" aria-label="Nos engagements"><div class="cadre"><ul>${CONFIANCE.map(([i, t, d]) => `<li>${ico(i)}<span><b>${esc(t)}</b><small>${esc(d)}</small></span></li>`).join('')}</ul></div></section>`;
 const collant = (txt = 'Prendre rendez-vous') => `<a class="cta-collant" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (bouton collant)">${ico('calendrier')} ${txt}</a>`;
+// ce que comprend un service, en clair (27/12) : ses options, sans les questions sur le matériel (« J’ai déjà… », « IloTech fournit… »)
+const PAS_UNE_PRESTATION = /^(J’ai déjà|Non,|Pas de matériel|IloTech fournit|Autre |Je le commande|Réglage seul|Mise en service seule)/;
+const prestations = id => (S(id).options || []).filter(o => !PAS_UNE_PRESTATION.test(o[1])).map(o => [o[0], o[1].replace(/ \([^)]*\)/g, '').replace(/^([^:]{12,}) : .{25,}$/, '$1'), o[2] || 0]);
 const CATALOGUE_JSON = {
   dom: CATALOGUE.map(d => ({ id: d.id, nom: d.nom, court: d.court, ico: d.ico, lien: d.lien, packs: PACKS.filter(k => d.sous.some(x => x.svc.includes(Object.keys(k.items)[0]))).map(k => k.id),
     sous: d.sous.map(x => Object.assign({ id: x.id, nom: x.nom, ico: x.ico, svc: x.svc }, x.voir ? { voir: x.voir } : {}, x.bientot ? { bientot: x.bientot } : {})) })),
   svc: Object.fromEntries([...DANS_CATALOGUE].map(id => {
     const x = S(id), page = PAGES_SEL.find(p => p.services.includes(id)), o = {
       n: x.nom, d: x.desc || '', b: x.base, u: univDe(id), i: PH_SVC[id] || '', o: (x.options || []).map(op => op.slice(0, 4).filter((v, i) => i < 3 || v)) };
+    const pr = prestations(id).map(p => p[1]); if (pr.length) o.p = pr;
     if (x.mensuel) o.m = 1;
-    if (x.fixe) o.f = ['hwfixe', 'hwportable', 'mobile', 'stockage', 'gamer'].includes(id) ? 2 : 1;   // 2 : pièce en plus
+    if (x.fixe) o.f = ['upgrade', 'hwfixe', 'hwportable', 'mobile', 'stockage', 'gamer'].includes(id) ? 2 : 1;   // 2 : pièce en plus
     if (x.gr) o.g = x.gr;
     if (page) o.l = '/' + page.slug + '.html';
     if (REPA_GROUPES[id]) o.r = REPA_GROUPES[id];
@@ -375,14 +379,15 @@ const idsDomaine = id => CHOIX_POLES.find(p => p.id === id).svc;
 // textes des photos (posés à la main sur les pages publiées le 18/12, repris ici le 22/12 : le générateur les effaçait)
 const ALT_PHOTO = { reparation: 'Réparation informatique en Martinique', wifi: 'Wi-Fi à domicile en Martinique', install: 'Installation informatique en Martinique', camera: 'Caméras de surveillance en Martinique',
   seniors: 'Accompagnement informatique des seniors', pro: 'Informatique pour entreprises en Martinique', cyber: 'Cybersécurité en Martinique', web: 'Création de site internet en Martinique', mobile: 'Réparation de téléphone en Martinique',
-  caisse: 'Caisse et matériel pour commerces en Martinique', 'starlink-carre': 'Installation Starlink en Martinique', domo: 'Maison connectée en Martinique' };
+  caisse: 'Caisse et matériel pour commerces en Martinique', gaming: 'Montage de PC gamer en Martinique', 'starlink-carre': 'Installation Starlink en Martinique', domo: 'Maison connectée en Martinique' };
 const altPhoto = f => esc(ALT_PHOTO[f.replace(/(-s)?(\.webp)?$/, '')] || '');
 const PHOTO_UNIV = f => f.replace('-s.webp', '.webp');   // grande version (≈ 20 Ko) pour les cartes ; la petite sert au mobile
 // Accueil : une carte par besoin (photo, verbe, liens directs), en deux groupes « Chez moi » et « Pour mon entreprise », puis la boutique
 const lienRaccourci = (d, [, s, ailleurs]) => { const c = ailleurs ? CATALOGUE.find(x => x.id === ailleurs) : d;
   if (!c || !c.sous.some(x => x.id === s)) throw new Error('raccourci inconnu : ' + d.id + ' › ' + s); return c.lien + '?sous=' + s; };
 const carteBesoin = d => `<li class="besoin" style="--t:${d.couleur}"><a class="tuile" href="${d.lien}" data-mesure="Tuile : ${esc(d.court)}"><span class="illu illu-tuile"><img class="tuile-photo" src="/img/photos/${d.photo}" srcset="/img/photos/${d.photo} 246w, /img/photos/${PHOTO_UNIV(d.photo)} 410w" sizes="(max-width: 900px) 110px, 300px" alt="${altPhoto(d.photo)}" loading="lazy" width="246" height="278"><small>Illustration</small></span><span class="besoin-txt"><b>${esc(d.court)}</b><small>${esc(d.accroche)}</small></span></a>
-            <ul class="besoin-liens">${d.raccourcis.map(r => `<li><a href="${lienRaccourci(d, r)}" data-mesure="Raccourci : ${esc(r[0])}">${esc(r[0])}</a></li>`).join('')}</ul></li>`;
+            <ul class="besoin-liens">${d.raccourcis.map(r => `<li><a href="${lienRaccourci(d, r)}" data-mesure="Raccourci : ${esc(r[0])}">${esc(r[0])}</a></li>`).join('')}</ul>
+            <a class="besoin-tout" href="${d.lien}" aria-label="Tout voir : ${esc(d.nom)}">Tout voir ${ico('fleche')}</a></li>`;
 const tuiles = () => { const b = CATALOGUE.find(d => d.id === 'boutique'), groupe = (p, titre) => `<h3 class="besoins-titre">${titre}</h3>
           <ul class="besoins besoins-${p}">${CATALOGUE.filter(d => d.pour === p).map(carteBesoin).join('\n          ')}</ul>`;
   return `<div id="tuiles">
@@ -422,7 +427,7 @@ const poleDe = ids => CHOIX_POLES.find(p => ids.some(id => p.svc.includes(id))) 
 const fil = items => `<nav class="fil" aria-label="Fil d’Ariane"><a href="/">Accueil</a>${items.map(([t, h]) => h ? ` <span>›</span> <a href="${h}">${esc(t)}</a>` : ` <span>›</span> <span aria-current="page">${esc(t)}</span>`).join('')}</nav>`;
 const filLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['IloTech', '/'], ...items].map(([t, h], i) => ({ '@type': 'ListItem', position: i + 1, name: t, ...(h ? { item: SITE + h.replace(/^\//, '') } : {}) })) });
 const faqLd = l => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: l.map(([q, r]) => ({ '@type': 'Question', name: remplir(q), acceptedAnswer: { '@type': 'Answer', text: remplir(r) } })) });
-const lignesSvc = ids => ids.map(id => { const s = S(id); return `<tr><th scope="row">${PH_SVC[id] ? illuCarte(PH_SVC[id], 'illu-vig') : ''}<span class="th-txt">${esc(s.nom)}<small>${esc(s.desc || '')}</small></span></th><td>${prixTxt(s)}</td><td class="choisir"><a href="${lienSvc(id)}" aria-label="Choisir ${esc(s.nom)}">Choisir ${ico('fleche')}</a></td></tr>`; }).join('');
+const lignesSvc = (ids, detail) => ids.map(id => { const s = S(id); return `<tr><th scope="row">${PH_SVC[id] ? illuCarte(PH_SVC[id], 'illu-vig') : ''}<span class="th-txt">${esc(s.nom)}<small>${esc(s.desc || '')}</small>${detail && prestations(id).length ? `<small class="presta">${prestations(id).map(p => esc(p[1])).join(' · ')}</small>` : ''}</span></th><td>${prixTxt(s)}</td><td class="choisir"><a href="${lienSvc(id)}" aria-label="Choisir ${esc(s.nom)}">Choisir ${ico('fleche')}</a></td></tr>`; }).join('');
 const finale = (titre, lien) => `<section class="final" aria-label="Demander un devis"><div class="cadre"><div><h2>${esc(titre)}</h2><p>Devis gratuit, prix annoncé avant l’intervention.</p></div>
     <div class="actions"><a class="bt bt-plein" href="${lien}" data-mesure="Devis (bas de page)">Demander un devis ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}">${ico('tel')} ${TEL}</a></div></div></section>`;
 const REPA_PAGES = { 'reparation-telephone-tablette-martinique': 'iphone,samsung,android,tablette', 'reparation-ordinateur-portable-martinique': 'portable,mac,fixe', 'depannage-informatique-martinique': 'portable,mac,fixe' };
@@ -491,11 +496,15 @@ console.log(PAGES.length + ' pages de service');
 // ---------- pages d'univers (une par univers, chacune son sélecteur) ----------
 const UNIV_TXT = {
   informatique: { titre: 'Réparation ordinateur et téléphone, virus, fichiers perdus en Martinique | IloTech', h1: 'Réparer et dépanner',
-    chapo: 'Ordinateur, téléphone, tablette, console, virus, fichiers perdus : on répare chez vous, dans nos agences de Ducos et du Robert, ou à distance.', repa: 'iphone,samsung,android,tablette,portable,mac,fixe' },
+    chapo: 'Ordinateur, téléphone, tablette, console, imprimante, virus, fichiers perdus : on répare chez vous, dans nos agences de Ducos et du Robert, ou à distance.', repa: 'iphone,samsung,android,tablette,portable,mac,fixe' },
+  gaming: { titre: 'Montage PC gamer, amélioration PC, transfert de données en Martinique | IloTech', h1: 'Améliorer et gaming',
+    chapo: 'Montage de PC gamer, carte graphique, mémoire, SSD, optimisation de Windows et des jeux, transfert de données, sauvegarde, consoles rétro.' },
+  energie: { titre: 'Onduleurs, coupures de courant et facture d’électricité en Martinique | IloTech', h1: 'Énergie',
+    chapo: 'Coupures, surtensions, facture qui grimpe : onduleurs et batteries de secours, suivi de la consommation et de la clim. Solaire et bornes de recharge : bientôt.' },
   reseau: { titre: 'Installation Starlink, Wi-Fi, box, TV et ordinateur en Martinique | IloTech', h1: 'Installer', court: 'Installer',
     chapo: 'Starlink, Wi-Fi dans toute la maison, box, TV, ordinateur et imprimante : posé, réglé et expliqué, à prix annoncé.' },
-  securite: { titre: 'Caméras, alarme, onduleur et maison connectée en Martinique | IloTech', h1: 'Protéger la maison',
-    chapo: 'Caméras, alarme, onduleur contre les coupures de courant, maison et gîte connectés : posés, réglés et expliqués, à prix annoncé.' },
+  securite: { titre: 'Caméras, alarme, visiophone et maison connectée en Martinique | IloTech', h1: 'Protéger la maison',
+    chapo: 'Caméras, alarme, visiophone, serrure, portail, maison et gîte connectés : posés, réglés et expliqués, à prix annoncé.' },
   formation: { titre: 'Cours d’informatique, aide aux seniors et démarches en ligne en Martinique | IloTech', h1: 'Apprendre et se faire aider',
     chapo: 'Cours à domicile à votre rythme, suivi des seniors, aide aux démarches en ligne (CAF, impôts, Ameli).' },
   entreprises: { titre: 'Informatique pour entreprises en Martinique : maintenance, réseau, cybersécurité | IloTech', h1: 'Informatique d’entreprise',
@@ -538,9 +547,9 @@ const renvoi = (fichier, cible, titre) => fs.writeFileSync(path.join(dir, fichie
 <script src="/site.js?v=${V}"></script></head>
 <body><p>Cette page a déménagé : <a href="${esc(cible)}">${esc(titre)}</a>.</p></body></html>
 `);
-const RENVOIS = [['depannage.html', '/informatique.html', 'Informatique'], ['gaming.html', '/informatique.html?sous=gaming', 'Gaming'],
+const RENVOIS = [['depannage.html', '/informatique.html', 'Informatique'], 
   ['donnees-securite.html', '/informatique.html?sous=virus', 'Virus et fichiers'], ['installation.html', '/reseau-wifi.html', 'Installer'],
-  ['energie.html', '/securite-maison.html?sous=onduleurs', 'Coupures de courant'], ['cybersecurite-donnees.html', '/informatique.html?sous=virus', 'Virus, comptes piratés et fichiers perdus'],   // 27/12 : rangement par besoin
+  ['cybersecurite-donnees.html', '/informatique.html?sous=virus', 'Virus, comptes piratés et fichiers perdus'],   // 27/12 : rangement par besoin
   ['cameras-alarmes.html', '/securite-maison.html', 'Protéger la maison'], ['drone-photo.html', '/digital-marketing.html?sous=photo', 'Photo, vidéo et drone'],
   ['devis.html', '/panier.html', 'Devis et rendez-vous']];
 RENVOIS.forEach(([f, c, t]) => renvoi(f, c, t));
@@ -560,6 +569,16 @@ const PRIX_SIMPLES = `<section class="bloc prix-bloc" id="prix" aria-labelledby=
       <ol class="prix-liste">${PALIERS.map(p => `<li class="prix-palier"><p class="prix-n">${eur(p.prix)}</p><div><h3>${esc(p.nom)}</h3><p class="prix-pour">${esc(p.pour)}</p>
         <ul>${p.ex.map(([n, s]) => { const [id, o] = s.split(':'); return `<li><a href="/panier.html?svc=${id}${o ? '&amp;opt=' + o : ''}" data-mesure="Prix ${p.prix} : ${id}"><span>${esc(n)}</span>${ico('fleche')}</a></li>`; }).join('')}</ul></div></li>`).join('')}</ol>
       <p class="prix-note">En plus, toujours annoncé avant : la pièce ou le matériel à acheter, et le déplacement (de 0 à ${eur(ZONES.nord.prix)} selon la commune, rien en agence ou à distance). Plusieurs soucis sur le même ordinateur : un seul forfait.</p>
+    </div>
+  </section>`;
+// Tout ce que nous faisons (27/12) : chaque prestation du catalogue en clair, repliée par besoin ; un appui la met au panier avec son option
+const TOUT = `<section class="bloc tout-bloc" id="tout" aria-labelledby="toutTitre">
+    <div class="cadre">
+      <div class="tete"><h2 id="toutTitre">Tout ce que nous savons faire</h2><p>Ouvrez une rubrique : la liste complète, avec le prix. Un appui ajoute la prestation à votre panier.</p></div>
+      <div class="tout">${CATALOGUE.filter(d => d.sous.length).map(d => { const ids = [...new Set(d.sous.flatMap(x => x.svc))], nb = ids.reduce((t, id) => t + Math.max(1, prestations(id).length), 0);
+        return `<details style="--t:${d.couleur}"><summary>${ico(d.ico)}<b>${esc(d.nom)}</b><small>${nb} prestations</small></summary><div class="tout-svc">${ids.map(id => { const s = S(id), l = prestations(id);
+          return `<div><h3><a href="${lienSvc(id)}">${esc(s.nom)}</a> <span>${prixTxt(s)}</span></h3>${l.length ? `<ul>${l.map(([o, n, px]) => `<li><a href="${lienSvc(id)}&amp;opt=${o}">${esc(n)}${px ? ` <small>+${eur(px)}</small>` : ''}</a></li>`).join('')}</ul>` : `<p>${esc(s.desc || '')}</p>`}</div>`; }).join('')}</div></details>`; }).join('\n      ')}</div>
+      <p class="prix-note">Une demande qui n’est pas dans la liste ? <a href="/panier.html?kind=devis">Décrivez-la</a> ou appelez le <a href="tel:${TEL_INT}">${TEL}</a> : on vous dit tout de suite si on sait le faire.</p>
     </div>
   </section>`;
 const CARTE_ILE = `<svg class="carte-ile" viewBox="0 0 210 240" role="img" aria-labelledby="carteTitre"><title id="carteTitre">Carte stylisée de la Martinique avec les agences de Ducos et du Robert (positions approximatives)</title>
@@ -582,6 +601,8 @@ const ACCUEIL = `<main id="contenu">
   </section>
 
   ${bandeConfiance()}
+
+  ${TOUT}
 
   ${PRIX_SIMPLES}
 
@@ -698,5 +719,5 @@ console.log('site.css?v=' + V);
 
 // Outils du gabarit, réutilisés par les générateurs des autres pages (generer-site-pages.js, generer-site-applis.js).
 // Attention : require('./generer-site.js') régénère aussi l'accueil, le devis et les pages de service (rapide, sans effet de bord).
-module.exports = { PH_SVC, PH_PAGE, PH_ALT, illuHero, illuCarte, collant, bandeConfiance, dir, ecrire, tete, ENTETE, PIED, CSP, CSP_ENVOI, CATALOGUE, SUIVI, esc, eur, ico, P, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, ENTREPRISE, AGENCES, ZONES, HORAIRES,
+module.exports = { prestations, PH_SVC, PH_PAGE, PH_ALT, illuHero, illuCarte, collant, bandeConfiance, dir, ecrire, tete, ENTETE, PIED, CSP, CSP_ENVOI, CATALOGUE, SUIVI, esc, eur, ico, P, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, ENTREPRISE, AGENCES, ZONES, HORAIRES,
   fil, PRIX_SIMPLES, filLd, faqLd, remplir, finale, prixTxt, lignesSvc, lienSvc, CHOIX_POLES, POLE_PAGE, V };
