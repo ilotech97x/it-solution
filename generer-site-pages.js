@@ -59,7 +59,7 @@ Object.keys(LEGALES).forEach(pageLegale);
       <h1>Cette page n’existe pas</h1>
       <p class="chapo">Elle a peut-être été déplacée. Voici où trouver ce que vous cherchez.</p>
       <div class="actions"><a class="bt bt-plein" href="/">Retour à l’accueil</a><a class="bt bt-ligne" href="/panier.html?kind=devis">Demander un devis</a></div>
-      <ul class="liens-detail">${['informatique', 'reseau', 'energie', 'securite', 'formation', 'entreprises', 'digital'].map(id => `<li><a href="${POLE_PAGE[id]}"><span>${esc(CHOIX_POLES.find(p => p.id === id).nom)}</span>${ico('fleche')}</a></li>`).join('')}</ul>
+      <ul class="liens-detail">${CATALOGUE.filter(d => d.sous.length).map(d => d.id).map(id => `<li><a href="${POLE_PAGE[id]}"><span>${esc(CHOIX_POLES.find(p => p.id === id).nom)}</span>${ico('fleche')}</a></li>`).join('')}</ul>
     </div>
   </section>
 </main>`;
@@ -135,7 +135,7 @@ GUIDES.forEach(g => {
       <div class="tete"><h2 id="t-${p.id}">${esc(p.nom)}</h2><p>Vélos et trottinettes électriques, kits Starlink, caméras, ordinateurs reconditionnés.</p></div>
       <p><a class="bt bt-ligne" href="/boutique.html">Voir la boutique ${ico('fleche')}</a></p></div></section>`;
     return `<section class="bloc${CHOIX_POLES.indexOf(p) % 2 ? ' bloc-blanc' : ''}" id="${p.id}" aria-labelledby="t-${p.id}" style="--t:${(CATALOGUE.find(x => x.id === p.id) || {}).couleur || ''}"><div class="cadre">
-      <div class="tete tete-univ">${(d => d && d.photo ? illuCarte(d.photo.replace('-s.webp', ''), 'illu-carte illu-entete') : '')(CATALOGUE.find(x => x.id === p.id))}<h2 id="t-${p.id}">${esc(p.nom)}</h2><p>${p.svc.length} services. <a href="${POLE_PAGE[p.id]}">Voir la page ${esc(p.nom.toLowerCase())}</a>.</p></div>
+      <div class="tete tete-univ">${(d => d && d.photo ? illuCarte(d.photo.replace('-s.webp', ''), 'illu-carte illu-entete') : '')(CATALOGUE.find(x => x.id === p.id))}<h2 id="t-${p.id}">${esc(p.nom)}</h2><p>${p.svc.length} services. <a href="${POLE_PAGE[p.id]}">Voir la page « ${esc(p.nom)} »</a>.</p></div>
       <table class="table table-svc"><tbody>${lignesSvc(p.svc)}</tbody></table></div></section>`;
   });
   const corps = `<main id="contenu">

@@ -378,23 +378,34 @@ const ALT_PHOTO = { reparation: 'Réparation informatique en Martinique', wifi: 
   caisse: 'Caisse et matériel pour commerces en Martinique', 'starlink-carre': 'Installation Starlink en Martinique', domo: 'Maison connectée en Martinique' };
 const altPhoto = f => esc(ALT_PHOTO[f.replace(/(-s)?(\.webp)?$/, '')] || '');
 const PHOTO_UNIV = f => f.replace('-s.webp', '.webp');   // grande version (≈ 20 Ko) pour les cartes ; la petite sert au mobile
-const tuiles = () => `<ul class="tuiles" id="tuiles" aria-label="Nos univers">
-          ${CATALOGUE.map(d => `<li><a class="tuile" href="${d.lien}" style="--t:${d.couleur || ''}" data-mesure="Tuile : ${esc(d.court)}">${d.photo ? `<span class="illu illu-tuile"><img class="tuile-photo" src="/img/photos/${d.photo}" srcset="/img/photos/${d.photo} 246w, /img/photos/${PHOTO_UNIV(d.photo)} 410w" sizes="(max-width: 900px) 45vw, 260px" alt="${altPhoto(d.photo)}" loading="lazy" width="246" height="278"><small>Illustration</small></span>` : ''}${ico(d.ico)}<b>${esc(d.nom)}</b><small>${esc(d.accroche)}</small></a></li>`).join('\n          ')}
-        </ul>`;
+// Accueil : une carte par besoin (photo, verbe, liens directs), en deux groupes « Chez moi » et « Pour mon entreprise », puis la boutique
+const lienRaccourci = (d, [, s, ailleurs]) => { const c = ailleurs ? CATALOGUE.find(x => x.id === ailleurs) : d;
+  if (!c || !c.sous.some(x => x.id === s)) throw new Error('raccourci inconnu : ' + d.id + ' › ' + s); return c.lien + '?sous=' + s; };
+const carteBesoin = d => `<li class="besoin" style="--t:${d.couleur}"><a class="tuile" href="${d.lien}" data-mesure="Tuile : ${esc(d.court)}"><span class="illu illu-tuile"><img class="tuile-photo" src="/img/photos/${d.photo}" srcset="/img/photos/${d.photo} 246w, /img/photos/${PHOTO_UNIV(d.photo)} 410w" sizes="(max-width: 900px) 110px, 300px" alt="${altPhoto(d.photo)}" loading="lazy" width="246" height="278"><small>Illustration</small></span><span class="besoin-txt"><b>${esc(d.court)}</b><small>${esc(d.accroche)}</small></span></a>
+            <ul class="besoin-liens">${d.raccourcis.map(r => `<li><a href="${lienRaccourci(d, r)}" data-mesure="Raccourci : ${esc(r[0])}">${esc(r[0])}</a></li>`).join('')}</ul></li>`;
+const tuiles = () => { const b = CATALOGUE.find(d => d.id === 'boutique'), groupe = (p, titre) => `<h3 class="besoins-titre">${titre}</h3>
+          <ul class="besoins besoins-${p}">${CATALOGUE.filter(d => d.pour === p).map(carteBesoin).join('\n          ')}</ul>`;
+  return `<div id="tuiles">
+          ${groupe('maison', 'Chez moi')}
+          ${groupe('pro', 'Pour mon entreprise')}
+          <a class="tuile besoin-boutique" href="${b.lien}" data-mesure="Tuile : ${esc(b.court)}">${ico(b.ico)}<span><b>${esc(b.court)}</b><small>${esc(b.accroche)}</small></span>${ico('fleche')}</a>
+        </div>`; };
 const selecteurHtml = o => {
   const d = o.univers && CATALOGUE.find(x => x.id === o.univers);
   return `<div class="sel-zone${o.cote ? ' avec-cote' : ''}">
       <div class="choix sel ${d ? 'sel-univ' : 'sel-global'}" id="choix" role="search" aria-label="${d ? 'Choisir vos services : ' + esc(d.nom) : 'Trouver un service'}" data-univers="${d ? d.id : ''}">
         ${o.titre ? `<h2 class="choix-q" id="choixTitre">${esc(o.titre)}</h2>` : ''}
         <form class="choix-rech" action="/services.html" method="get" id="recherche">
-          <label class="sr" for="choixQ">${d ? 'Chercher dans ' + esc(d.nom) : 'Votre besoin en quelques mots'}</label>
+          <label class="sr" for="choixQ">${d ? 'Chercher un service sur cette page' : 'Votre besoin en quelques mots'}</label>
           ${ico('loupe')}
-          <input id="choixQ" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${d ? 'Chercher dans ' + esc(d.nom.toLowerCase()) + '…' : 'PC lent, Starlink, onduleur, CAF, caméra…'}" aria-controls="choixRes" aria-describedby="choixAide">
+          <input id="choixQ" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${d ? 'Chercher sur cette page…' : 'Écran cassé, Wi-Fi lent, caméra, CAF…'}" aria-controls="choixRes" aria-describedby="choixAide">
         </form>
         ${d ? '<div class="sel-sous" id="choixSous" role="group" aria-label="Sous-catégories"></div>' : tuiles()}
         <p class="choix-aide" id="choixAide" aria-live="polite"></p>
         <ul class="choix-res" id="choixRes">${o.repli || ''}</ul>
-        <p class="choix-autre">${d ? '' : '<button type="button" class="sel-guide" id="choixGuide">Je ne sais pas quoi choisir</button> · '}Autre chose ? <a href="/panier.html?kind=devis">Décrivez votre besoin</a> · Urgence : <a href="tel:${TEL_INT}" data-mesure="Urgence : appel">${TEL}</a></p>
+        ${d ? `<p class="choix-autre">Autre chose ? <a href="/panier.html?kind=devis">Décrivez votre besoin</a> · Urgence : <a href="tel:${TEL_INT}" data-mesure="Urgence : appel">${TEL}</a></p>`
+    : `<div class="hesite"><p><b>Vous ne savez pas quoi choisir&nbsp;?</b><span>Expliquez-nous avec vos mots, on vous dit quoi faire et à quel prix.</span></p>
+          <div><a class="bt bt-plein" href="tel:${TEL_INT}" data-mesure="Hésite : appel">${ico('tel')} Appeler</a><a class="bt bt-wa" href="${esc(WA)}" target="_blank" rel="noopener" data-mesure="Hésite : WhatsApp">${ico('wa')} WhatsApp</a><button type="button" class="bt bt-ligne" id="choixGuide">M’aider à choisir</button></div></div>`}
         ${repaDonnees}
         <script type="application/json" id="catalogueDonnees">${JSON.stringify(CATALOGUE_JSON).replace(/</g, '\u003c')}</script>
       </div>
@@ -479,22 +490,18 @@ console.log(PAGES.length + ' pages de service');
 
 // ---------- pages d'univers (une par univers, chacune son sélecteur) ----------
 const UNIV_TXT = {
-  informatique: { titre: 'Dépannage informatique, téléphone, virus et gaming en Martinique | IloTech', h1: 'Informatique',
-    chapo: 'Ordinateur, téléphone, tablette, virus, fichiers perdus, consoles : on répare chez vous, dans nos agences de Ducos et du Robert, ou à distance.', repa: 'iphone,samsung,android,tablette,portable,mac,fixe' },
-  reseau: { titre: 'Starlink, Wi-Fi, box et TV : installation en Martinique | IloTech', h1: 'Réseau et Wi-Fi',
-    chapo: 'Starlink, Wi-Fi dans toute la maison, box, TV et son : posé, réglé et expliqué, à prix annoncé.' },
-  energie: { titre: 'Onduleurs, coupures de courant et facture d’électricité en Martinique | IloTech', h1: 'Énergie',
-    chapo: 'Coupures, surtensions, facture qui grimpe : onduleurs et batteries de secours, suivi de la consommation et de la clim. Solaire et bornes de recharge : bientôt.' },
-  securite: { titre: 'Caméras, alarme, domotique et gîtes connectés en Martinique | IloTech', h1: 'Sécurité et maison connectée',
-    chapo: 'Vidéosurveillance, alarme, accès, domotique et gîtes connectés : posés, réglés et expliqués, à prix annoncé.' },
-  formation: { titre: 'Accompagnement, cours d’informatique et démarches en ligne en Martinique | IloTech', h1: 'Accompagnement et formation',
-    chapo: 'Cours à domicile à votre rythme, suivi des seniors, aide aux démarches en ligne (CAF, impôts, Ameli), formation des équipes aux arnaques.' },
-  entreprises: { titre: 'Informatique pour entreprises en Martinique : maintenance, réseau, facturation | IloTech', h1: 'Entreprises',
-    chapo: 'Un seul interlocuteur pour le parc informatique, le réseau, la caisse, la facture électronique et le plan cyclone.' },
-  cyberdonnees: { titre: 'Cybersécurité, virus, sauvegarde et données en Martinique | IloTech', h1: 'Cybersécurité et données',
-    chapo: 'Virus et arnaques, protection des comptes, sauvegarde et récupération de données, mise en conformité RGPD et tableaux de bord : protégez et retrouvez vos données.' },
-  digital: { titre: 'Site internet, application, réseaux sociaux, IA et drone en Martinique | IloTech', h1: 'Digital et marketing',
-    chapo: 'Site internet, application, réseaux sociaux, publicité, intelligence artificielle, photo et drone : pour trouver des clients et gagner du temps.' },
+  informatique: { titre: 'Réparation ordinateur et téléphone, virus, fichiers perdus en Martinique | IloTech', h1: 'Réparer et dépanner',
+    chapo: 'Ordinateur, téléphone, tablette, console, virus, fichiers perdus : on répare chez vous, dans nos agences de Ducos et du Robert, ou à distance.', repa: 'iphone,samsung,android,tablette,portable,mac,fixe' },
+  reseau: { titre: 'Installation Starlink, Wi-Fi, box, TV et ordinateur en Martinique | IloTech', h1: 'Installer', court: 'Installer',
+    chapo: 'Starlink, Wi-Fi dans toute la maison, box, TV, ordinateur et imprimante : posé, réglé et expliqué, à prix annoncé.' },
+  securite: { titre: 'Caméras, alarme, onduleur et maison connectée en Martinique | IloTech', h1: 'Protéger la maison',
+    chapo: 'Caméras, alarme, onduleur contre les coupures de courant, maison et gîte connectés : posés, réglés et expliqués, à prix annoncé.' },
+  formation: { titre: 'Cours d’informatique, aide aux seniors et démarches en ligne en Martinique | IloTech', h1: 'Apprendre et se faire aider',
+    chapo: 'Cours à domicile à votre rythme, suivi des seniors, aide aux démarches en ligne (CAF, impôts, Ameli).' },
+  entreprises: { titre: 'Informatique pour entreprises en Martinique : maintenance, réseau, cybersécurité | IloTech', h1: 'Informatique d’entreprise',
+    chapo: 'Un seul interlocuteur pour les ordinateurs, le réseau, la caisse, la facture électronique, la cybersécurité et le plan cyclone.' },
+  digital: { titre: 'Agence marketing, site internet et IA en Martinique | IloTech', h1: 'Marketing, site et IA',
+    chapo: 'Site internet, réseaux sociaux, visibilité sur Google, intelligence artificielle et automatisation : trouvez des clients et gagnez du temps.' },
 };
 CATALOGUE.filter(d => d.sous.length).forEach(d => {
   const t = UNIV_TXT[d.id]; if (!t) throw new Error('texte manquant pour l’univers ' + d.id);
@@ -510,7 +517,7 @@ CATALOGUE.filter(d => d.sous.length).forEach(d => {
   ${bandeConfiance()}
   <section class="bloc sel-bloc" aria-label="Choisir vos services"><div class="cadre">${selecteurHtml({ univers: d.id, cote: true, repli: ids.map(x => `<li><a href="${lienSvc(x)}"><span>${esc(S(x).nom)}<small>${esc(S(x).desc || '')}</small></span><span class="px">${prixTxt(S(x))}</span></a></li>`).join('') })}</div></section>
   ${t.repa ? `<section class="bloc bloc-blanc"><div class="cadre">${blocRepa(t.repa, 'Réparer un appareil', 'Choisissez l’appareil, le modèle et la panne : le prix de la main-d’œuvre s’affiche tout de suite.')}</div></section>` : ''}
-  ${d.id === 'digital' ? `<section class="bloc${t.repa ? '' : ' bloc-blanc'}"><div class="cadre"><a class="lien-large" href="/digital/"><span><b>Nos réalisations et l’offre Digital en détail</b><small>Exemples de sites, d’applications et de contenus, étapes d’un projet</small></span>${ico('fleche')}</a></div></section>` : ''}
+  ${d.id === 'digital' ? `<section class="bloc${t.repa ? '' : ' bloc-blanc'}"><div class="cadre"><a class="lien-large" href="/digital/"><span><b>Découvrir l’agence IloTech Digital</b><small>Ce que l’IA et le marketing peuvent faire pour votre entreprise, les tarifs et les étapes</small></span>${ico('fleche')}</a></div></section>` : ''}
   ${pagesLiees.length ? `<section class="bloc${t.repa || d.id === 'digital' ? '' : ' bloc-blanc'}" aria-labelledby="guidesTitre"><div class="cadre">
       <div class="tete"><h2 id="guidesTitre">En détail</h2><p>Comment on travaille, exemples et questions fréquentes.</p></div>
       <ul class="cartes-detail">${pagesLiees.map(p => `<li><a href="/${p.slug}.html">${PH_PAGE[p.slug] ? illuCarte(PH_PAGE[p.slug]) : ''}<span class="cd-txt"><b>${esc(p.h1)}</b><small>${esc(S(p.services[0]).desc || '')}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
@@ -532,13 +539,14 @@ const renvoi = (fichier, cible, titre) => fs.writeFileSync(path.join(dir, fichie
 <body><p>Cette page a déménagé : <a href="${esc(cible)}">${esc(titre)}</a>.</p></body></html>
 `);
 const RENVOIS = [['depannage.html', '/informatique.html', 'Informatique'], ['gaming.html', '/informatique.html?sous=gaming', 'Gaming'],
-  ['donnees-securite.html', '/cybersecurite-donnees.html?sous=virus', 'Virus et fichiers'], ['installation.html', '/reseau-wifi.html', 'Réseau et Wi-Fi'],
-  ['cameras-alarmes.html', '/securite-maison.html', 'Sécurité et maison connectée'], ['drone-photo.html', '/digital-marketing.html?sous=photo', 'Photo, vidéo et drone'],
+  ['donnees-securite.html', '/informatique.html?sous=virus', 'Virus et fichiers'], ['installation.html', '/reseau-wifi.html', 'Installer'],
+  ['energie.html', '/securite-maison.html?sous=onduleurs', 'Coupures de courant'], ['cybersecurite-donnees.html', '/informatique.html?sous=virus', 'Virus, comptes piratés et fichiers perdus'],   // 27/12 : rangement par besoin
+  ['cameras-alarmes.html', '/securite-maison.html', 'Protéger la maison'], ['drone-photo.html', '/digital-marketing.html?sous=photo', 'Photo, vidéo et drone'],
   ['devis.html', '/panier.html', 'Devis et rendez-vous']];
 RENVOIS.forEach(([f, c, t]) => renvoi(f, c, t));
 console.log(RENVOIS.length + ' anciennes adresses renvoyées');
 
-// ---------- accueil : « Que voulez-vous faire ? » → 7 univers + une recherche ----------
+// ---------- accueil : « Que voulez-vous faire ? » → une carte par besoin + une recherche ----------
 const FORMULES_ACCUEIL = ['starlink', 'video', 'cyclonemaison'];   // une par grand besoin ; prix et contenu lus dans data.js (PACKS)
 const COLLAGE = [['starlink-carre', 'Starlink'], ['reparation', 'Dépannage'], ['wifi', 'Wi-Fi']];
 const FORMULE_PHOTO = { video: 'camera', starlink: 'starlink-carre', cyclonemaison: 'domo', wifi: 'wifi' };
@@ -563,36 +571,13 @@ const ACCUEIL = `<main id="contenu">
       <div class="ouv-haut">
         <div class="ouv-titre">
           <h1>Dépannage informatique, Starlink et Wi-Fi en Martinique</h1>
-          <p class="ouv-question"><b>Que voulez-vous faire&nbsp;?</b></p>
-          <p class="ouv-promesse">Technologie, numérique et solutions professionnelles : choisissez, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
+          <p class="ouv-promesse">Choisissez votre besoin, voyez le prix, réservez. Un technicien de Ducos ou du Robert s’en occupe, partout en Martinique.</p>
           <p class="ouv-actions"><a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Rendez-vous (accueil)">Prendre rendez-vous ${ico('fleche')}</a><a class="bt bt-ligne" href="tel:${TEL_INT}" data-mesure="Appel (accueil)">${TEL}</a><a class="bt bt-ligne" href="https://wa.me/${TEL_INT.replace('+', '')}?text=Bonjour%20IloTech%2C%20j%27ai%20besoin%20d%27aide" target="_blank" rel="noopener" data-mesure="WhatsApp (accueil)">WhatsApp</a></p>
           <p class="dispo" id="dispo" data-horaires='${esc(JSON.stringify(HORAIRES))}'><i></i><span>${horaires.replace('<br>', ' · ')}</span></p>
         </div>
         <div class="collage">${COLLAGE.map(([f, n], i) => `<span class="illu collage-${i + 1}"><img src="/img/photos/${f}.webp" srcset="/img/photos/${f}-s.webp 246w, /img/photos/${f}.webp 410w" sizes="(max-width: 900px) 40vw, 220px" alt="${altPhoto(f)}" width="410" height="464"${i ? ' loading="lazy"' : ' fetchpriority="high"'}><small>Illustration</small></span>`).join('')}</div>
       </div>
-      ${selecteurHtml({ cote: true })}
-    </div>
-  </section>
-
-  <section class="bloc parcours-bloc" aria-labelledby="parcoursTitre">
-    <div class="cadre">
-      <div class="tete"><h2 id="parcoursTitre">Vous êtes particulier ou professionnel&nbsp;?</h2><p>Deux parcours, la même équipe. On adapte la prestation, le prix et la facturation à votre situation.</p></div>
-      <ul class="parcours">
-        <li class="parcours-c part">
-          <span class="p-ico" aria-hidden="true">🏠</span>
-          <h3>Particuliers</h3>
-          <p>Dépannage, Wi-Fi, Starlink, caméras, formation et installations à la maison.</p>
-          <ul class="p-liste"><li>Dépannage ordinateur et téléphone</li><li>Wi-Fi et réseau à la maison</li><li>Starlink et connexion internet</li><li>Caméras, alarme et maison connectée</li><li>Formation et accompagnement</li></ul>
-          <a class="bt bt-plein" href="/panier.html?kind=rdv" data-mesure="Parcours particuliers">Réserver une intervention</a>
-        </li>
-        <li class="parcours-c pro">
-          <span class="p-ico" aria-hidden="true">🏢</span>
-          <h3>Professionnels</h3>
-          <p>Maintenance, réseaux, cybersécurité, sites web, marketing, automatisation et IA.</p>
-          <ul class="p-liste"><li>Maintenance et infogérance</li><li>Réseaux, serveurs et cybersécurité</li><li>Création de site et d’application</li><li>Marketing, réseaux sociaux et contenus</li><li>Automatisation et intelligence artificielle</li></ul>
-          <a class="bt bt-plein" href="/entreprises.html" data-mesure="Parcours professionnels">Développer mon entreprise</a>
-        </li>
-      </ul>
+      ${selecteurHtml({ cote: true, titre: 'De quoi avez-vous besoin ?' })}
     </div>
   </section>
 
@@ -626,7 +611,7 @@ const ACCUEIL = `<main id="contenu">
         <p>Pas de surprise sur la facture : vous validez le prix avant que l’on commence.</p>
       </div>
       <ol class="etapes">
-        <li><h3>Vous choisissez</h3><p>Ajoutez vos services au panier, d’un ou de plusieurs univers. Les prix de départ sont affichés.</p></li>
+        <li><h3>Vous choisissez</h3><p>Ajoutez vos services au panier, autant que vous voulez. Les prix de départ sont affichés.</p></li>
         <li><h3>Devis ou rendez-vous</h3><p>Un devis gratuit, ou directement un créneau : chez vous, en agence ou à distance.</p></li>
         <li><h3>On intervient</h3><p>Au créneau choisi. Rien n’est fait sans votre accord sur le prix total.</p></li>
         <li><h3>Vous gardez le suivi</h3><p>Numéro de suivi, facture et garantie dans « Mes demandes ». On reste joignables après.</p></li>

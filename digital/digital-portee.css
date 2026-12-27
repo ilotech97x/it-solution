@@ -86,7 +86,9 @@
 .dg .carte p{margin:0;color:var(--doux);font-size:15px}
 .dg .carte .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--a) 18%,transparent)}
 .dg .carte .ic svg{width:24px;height:24px;stroke:var(--a2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.dg .formules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.dg .formules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
+@media(max-width:900px){.dg .formules{margin:0 -14px;padding:0 14px 6px}
+}
 .dg .formule{display:flex;flex-direction:column;background:var(--carte);border:1px solid var(--ligne);border-radius:24px;padding:26px}
 .dg .formule.vedette{border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 24px 60px color-mix(in srgb,var(--a) 28%,transparent)}
 .dg .formule h3{margin:0 0 4px;font-size:21px}

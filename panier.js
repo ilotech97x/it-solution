@@ -158,13 +158,13 @@
   /* ---------- écran 1 : le panier ---------- */
   var ecranPanier = function () {
     var l = articles(), r = calcul(), h = '';
-    h += '<div class="pn-tete"><h1 tabindex="-1">Mon panier</h1>' + (l.length ? '<p>' + l.length + (l.length > 1 ? ' services choisis' : ' service choisi') + ', de un ou plusieurs univers.</p>' : '') + '</div>';
+    h += '<div class="pn-tete"><h1 tabindex="-1">Mon panier</h1>' + (l.length ? '<p>' + l.length + (l.length > 1 ? ' services choisis' : ' service choisi') + '.</p>' : '') + '</div>';
     if (partage) {
       h += '<div class="pn-partage" role="alertdialog" aria-label="Panier partagé"><p><b>Un panier vous a été partagé :</b> ' + partage.map(function (a) { return ech(a.n); }).join(', ') + '</p>'
         + '<div class="actions"><button type="button" class="bt bt-plein" data-act="partage-oui">Remplacer mon panier</button><button type="button" class="bt bt-ligne" data-act="partage-non">Garder le mien</button></div></div>';
     }
     if (!l.length) {
-      h += '<div class="pn-vide"><p><b>Votre panier est vide.</b> Choisissez un univers pour ajouter des services, ou décrivez simplement votre besoin.</p>'
+      h += '<div class="pn-vide"><p><b>Votre panier est vide.</b> Choisissez un besoin pour ajouter des services, ou décrivez simplement votre besoin.</p>'
         + '<ul class="pn-univ">' + D.univers.map(function (u) { return '<li><a href="' + ech(u[2]) + '">' + SVG(D.ico[u[3]] || '') + '<span>' + ech(u[1]) + '</span></a></li>'; }).join('') + '</ul></div>';
     } else {
       h += '<ul class="pn-liste">' + l.map(function (a, i) {

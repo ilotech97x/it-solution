@@ -188,7 +188,7 @@
     var dessinerCote = function (l, t) {
       var pxl = Panier.prixListe(l);
       if (!cote) return;
-      if (!l.length) { cote.innerHTML = '<div class="pc-tete"><h2>' + ICO(PANIER_ICO) + ' Mon panier</h2></div><p class="pc-vide">Ajoutez des services avec le bouton <b>Ajouter</b> : ils s’affichent ici, de tous les univers.</p><a class="bt bt-ligne pc-libre" href="/panier.html?kind=devis">Décrire mon besoin sans choisir</a>'; return; }
+      if (!l.length) { cote.innerHTML = '<div class="pc-tete"><h2>' + ICO(PANIER_ICO) + ' Mon panier</h2></div><p class="pc-vide">Ajoutez des services avec le bouton <b>Ajouter</b> : ils s’affichent ici.</p><a class="bt bt-ligne pc-libre" href="/panier.html?kind=devis">Décrire mon besoin sans choisir</a>'; return; }
       cote.innerHTML = '<div class="pc-tete"><h2>' + ICO(PANIER_ICO) + ' Mon panier <span>(' + t.n + ')</span></h2><button type="button" class="pc-vider">Vider</button></div>'
         + '<ul class="pc-liste">' + l.map(function (a, i) {
           var det = (a.inc ? a.inc.join(' · ') : '') + a.o.map(function (o) { return o[1]; }).join(', ') + (a.app ? (a.o.length ? ' · ' : '') + a.app + ' : ' + (a.panne || '') : '');
@@ -344,7 +344,7 @@
     };
     var ligneVoir = function (id) {   // service rangé dans un autre univers : un lien, pas de doublon
       var x = D.svc[id], d = domaine(x.u), s = d && d.sous.filter(function (z) { return z.svc.indexOf(id) >= 0; })[0];
-      return '<li class="sel-svc sel-voir"><a href="' + ech(d ? d.lien + (s ? '?sous=' + s.id : '') : '/') + '"><span class="sel-txt"><b>' + ech(x.n) + '</b><small>' + ech(x.d) + '</small></span><span class="sel-voir-u">Dans ' + ech(d ? d.nom : '') + ' ' + ICO(FLECHE) + '</span></a></li>';
+      return '<li class="sel-svc sel-voir"><a href="' + ech(d ? d.lien + (s ? '?sous=' + s.id : '') : '/') + '"><span class="sel-txt"><b>' + ech(x.n) + '</b><small>' + ech(x.d) + '</small></span><span class="sel-voir-u">Voir dans « ' + ech(d ? d.nom : '') + ' »' + ' ' + ICO(FLECHE) + '</span></a></li>';
     };
     var ligneBientot = function (b) {
       return '<li class="sel-svc sel-bientot"><div class="sel-lig"><div class="sel-txt"><b>' + ech(b.n) + '</b><small>' + ech(b.d) + '</small></div><span class="sel-badge">Bientôt</span></div></li>';
@@ -381,7 +381,7 @@
       if (!q) { if (U) return tracer(); liste.hidden = true; liste.innerHTML = ''; aide.textContent = ''; return; }
       liste.hidden = false;
       var r = chercher(q);
-      if (!r.length) { liste.innerHTML = '<li class="choix-vide">Rien de précis pour « ' + ech(q) + ' »' + (U ? ' dans ' + ech(U.nom) + '. <a href="/#recherche">Chercher dans tout le site</a> ou <a href="/panier.html?kind=devis">décrivez-nous votre besoin</a>.' : '. <a href="/panier.html?kind=devis">Décrivez-nous votre besoin</a>, on vous répond avec un prix.') + '</li>'; aide.textContent = 'Aucun service trouvé'; return; }
+      if (!r.length) { liste.innerHTML = '<li class="choix-vide">Rien de précis pour « ' + ech(q) + ' »' + (U ? ' sur cette page. <a href="/#recherche">Chercher dans tout le site</a> ou <a href="/panier.html?kind=devis">décrivez-nous votre besoin</a>.' : '. <a href="/panier.html?kind=devis">Décrivez-nous votre besoin</a>, on vous répond avec un prix.') + '</li>'; aide.textContent = 'Aucun service trouvé'; return; }
       liste.innerHTML = r.map(function (id) { return U && ids0.indexOf(id) >= 0 && !U.sous.some(function (s) { return s.svc.indexOf(id) >= 0; }) ? ligneVoir(id) : ligne(id, !U); }).join(''); liste.scrollTop = 0;
       aide.textContent = r.length === 1 ? '1 service correspond' : r.length + ' services correspondent';
     };

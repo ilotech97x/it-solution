@@ -865,14 +865,14 @@ html[data-theme="dark"] .ent-theme svg:last-child { display: block; }
 body.menu-ouvert .panier-mini { display: none; }
 
 /* bulle « ajouté au panier » */
-.bulle { position: fixed; z-index: 90; top: 82px; left: 50%; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 10px 14px;
+#bulle { position: fixed; z-index: 90; top: 82px; left: 50%; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 10px 14px;
   border-radius: 12px; background: var(--sombre); color: #fff; font-weight: 600; font-size: 15px; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6);
   transform: translate(-50%, -14px); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
-.bulle.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-.bulle svg { width: 20px; height: 20px; flex: none; color: #5fd38d; }
-.bulle span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bulle a { flex: none; color: #9cc3ff; text-decoration: underline; white-space: nowrap; }
-@media (max-width: 900px) { .bulle { top: 66px; } }
+#bulle.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#bulle svg { width: 20px; height: 20px; flex: none; color: #5fd38d; }
+#bulle span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bulle a { flex: none; color: #9cc3ff; text-decoration: underline; white-space: nowrap; }
+@media (max-width: 900px) { #bulle { top: 66px; } }
 
 /* glisser entre les pages (comme une appli) : transition de page du navigateur, en-tête et barre du bas fixes */
 @view-transition { navigation: auto; }
@@ -1043,31 +1043,6 @@ html[data-theme="dark"] { --wa: #167a43; }
   .table th .th-txt { max-width: calc(100% - 88px); }
 }
 
-/* ---- Deux parcours dès l'accueil : particuliers / professionnels (15/12/2026) */
-.parcours-bloc { padding-top: 8px; }
-.parcours { list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.parcours-c { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 26px 26px 24px; border-radius: 20px; background: #fff;
-  border: 1px solid #e6ebf5; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 30px rgba(15,23,42,.06); }
-.parcours-c.part { border-top: 4px solid #2b8cff; }
-.parcours-c.pro { border-top: 4px solid #0f172a; background: linear-gradient(180deg,#ffffff,#f3f6fc); }
-.parcours-c .p-ico { font-size: 30px; line-height: 1; }
-.parcours-c h3 { margin: 2px 0 0; font-size: 24px; }
-.parcours-c p { margin: 0; color: #475569; font-size: 16px; }
-.p-liste { list-style: none; margin: 6px 0 14px; padding: 0; display: grid; gap: 6px; font-size: 15px; }
-.p-liste li { display: flex; gap: 8px; align-items: flex-start; }
-.p-liste li::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: #2b8cff; }
-.parcours-c.pro .p-liste li::before { background: #0f172a; }
-.parcours-c .bt { margin-top: auto; justify-content: center; }
-@media (max-width: 760px) {
-  .parcours { grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
-  .parcours-c { padding: 20px 18px; }
-  .parcours-c h3 { font-size: 21px; }
-  .p-liste li:nth-child(n+4) { display: none; }   /* téléphone : on garde trois lignes, le reste est sur la page */
-}
-
-/* ---- 22/12 : lisibilité sur téléphone ---- */
-.illu.illu-vig small, .table th .illu-vig small { display: none; }   /* vignettes de 72 px : la mention est écrite une fois au-dessus de la liste */
-.ouv-question { margin-top: 14px; }
 #choixAide, .choix-aide { text-transform: none; letter-spacing: 0; }
 @media (max-width: 900px) {
   /* pages intérieures : le titre a la place de s'afficher en entier, « Services » devient une icône (son nom reste lu) */
@@ -1114,4 +1089,59 @@ html[data-theme="dark"] { --wa: #167a43; }
   .prix-palier { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 12px; padding: 18px 16px 10px; border-left: 0; }
   .prix-palier + .prix-palier { border-top: 1px solid var(--trait); }
   .prix-n { font-size: 34px; }
+}
+
+/* ---- Accueil : les services rangés par besoin (27/12/2026) */
+.sel-global .choix-q { margin: 0 0 14px; font: 800 clamp(24px, 3vw, 34px)/1.15 var(--titres); letter-spacing: -.02em; color: var(--encre); }
+.besoins-titre { margin: 26px 0 12px; font: 700 20px/1.2 var(--titres); color: var(--encre); }
+#tuiles > .besoins-titre:first-child { margin-top: 6px; }
+.besoins { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.besoins-maison { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.besoins-pro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.besoin { display: flex; flex-direction: column; border: 1px solid var(--trait); border-radius: 16px; background: var(--blanc); overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.besoin:hover { border-color: var(--t); box-shadow: 0 14px 30px -20px rgba(11, 79, 174, .55); }
+.besoin .tuile { height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.besoin .illu-tuile { margin: 0; }
+.besoin-txt { display: block; padding: 14px 16px 4px; }
+.besoin-txt b { display: block; font: 800 24px/1.15 var(--titres); letter-spacing: -.02em; }
+.besoin-txt small { display: block; margin-top: 4px; font-size: 15px; }
+.besoin-liens { list-style: none; margin: 0; padding: 6px 16px 12px; }
+.besoin-liens a { display: flex; align-items: center; min-height: 44px; border-top: 1px solid var(--trait); color: var(--encre-2); font-weight: 500; font-size: 15.5px; line-height: 1.25; text-decoration: none; }
+.besoin-liens li:first-child a { border-top: 0; }
+.besoin-liens a:hover { color: var(--marque); text-decoration: underline; }
+.besoins-pro .besoin .tuile { flex-direction: row; }
+.besoins-pro .illu-tuile { flex: 0 0 38%; aspect-ratio: 4 / 3; border-bottom: 0; }
+.besoins-pro .besoin-txt { align-self: center; }
+.besoins-pro .besoin-liens { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 16px; }
+.besoins-pro .besoin-liens a { padding: 0 14px; border: 1px solid var(--trait-2) !important; border-radius: 10px; }
+.besoin-boutique { flex-direction: row; align-items: center; gap: 14px; height: auto; margin-top: 14px; padding: 14px 16px; }
+.besoin-boutique > svg { position: static; flex: none; background: none; box-shadow: none; color: var(--marque); padding: 0; width: 28px; height: 28px; }
+.besoin-boutique > span { flex: 1; }
+.besoin-boutique b, .besoin-boutique small { display: block; }
+.hesite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 18px; padding: 18px; border-radius: 14px; background: var(--marque-pale); }
+.hesite p { margin: 0; flex: 1 1 300px; }
+.hesite p b { display: block; font: 700 19px/1.25 var(--titres); color: var(--encre); }
+.hesite p span { display: block; margin-top: 3px; color: var(--encre-2); font-size: 15.5px; }
+.hesite div { display: flex; flex-wrap: wrap; gap: 10px; }
+.hesite .bt { min-height: 48px; }
+/* panier ouvert sur le côté : deux colonnes */
+@media (min-width: 901px) and (max-width: 1150px) { .besoins-maison { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .besoins { gap: 10px; }
+  .besoins-maison, .besoins-pro { grid-template-columns: 1fr; }
+  .besoin .tuile { flex-direction: row; align-items: center; padding: 0; }
+  .besoin .illu-tuile, .besoins-pro .illu-tuile { flex: 0 0 104px; width: 104px; aspect-ratio: 1; border-bottom: 0; }
+  .besoin .illu-tuile small { font-size: 10px; bottom: 6px; }
+  .besoin-txt { padding: 8px 12px; min-width: 0; }
+  .besoin-txt b { font-size: 21px; }
+  .besoin-liens, .besoins-pro .besoin-liens { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--trait); }
+  .besoin-liens a, .besoins-pro .besoin-liens a { padding: 0 12px; border: 1px solid var(--trait-2) !important; border-radius: 10px; font-size: 15px; }
+  .hesite { padding: 16px 14px; }
+  .hesite div { width: 100%; }
+  .hesite .bt { flex: 1 1 auto; }
+}
+.besoin-boutique { border-top-color: var(--trait); }
+@media (max-width: 700px) {
+  .ouv-haut .collage { display: none; }   /* téléphone : les choix d’abord, les photos sont dans les cartes */
+  .sel-voir a { flex-direction: column; align-items: flex-start; gap: 4px; }
 }

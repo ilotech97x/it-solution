@@ -50,6 +50,9 @@
   ].filter(f => f.ids.every(svc));
   // anciens identifiants (liens de la page, ?offre= déjà partagés) → services du catalogue
   const ALIAS = { reseaux: ['reseaux'], contenus: ['contenuia'], publication: ['reseaux'], automatisation: ['iapro'], assistant: ['iapro'], 'f-reseaux': ['reseaux'], 'f-contenus': ['contenuia'], 'f-auto': ['iapro'] };
+  // offres dont le prix affiché comprend une option : elle est cochée d'office (l'assistant et l'automatisation s'ajoutent au bilan IA)
+  const OPTION_OFFRE = { assistant: ['iapro', 'assistant'], automatisation: ['iapro', 'auto'] };
+  const cocherOption = id => { const o = OPTION_OFFRE[id]; if (o && state.sel.includes(o[0])) { const l = state.opts[o[0]] || []; if (!l.includes(o[1])) state.opts[o[0]] = l.concat(o[1]); } };
   const resoudre = id => ALIAS[id] ? ALIAS[id].filter(svc) : (svc(id) && ORDRE.includes(id) ? [id] : []);
 
   const CRENEAUX = { matin: { label: 'Matin', heures: '8 h – 12 h' }, aprem: { label: 'Après-midi', heures: '13 h – 17 h' } };
@@ -470,12 +473,12 @@
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-cfg-sel],[data-cfg-pack]');
     if (!a) return;
-    resoudre(a.dataset.cfgSel || a.dataset.cfgPack).forEach(ajouter);
+    resoudre(a.dataset.cfgSel || a.dataset.cfgPack).forEach(ajouter); cocherOption(a.dataset.cfgSel);
     majChoix();
   });
 
   const offre = new URLSearchParams(location.search).get('offre');
-  if (offre) resoudre(offre).forEach(ajouter);
+  if (offre) { resoudre(offre).forEach(ajouter); cocherOption(offre); }
 
   mount();
   render();
