@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr" data-app="nuit">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co https://www.busyx.com https://busyx.com https://cdn.shopify.com; connect-src 'self' https://*.supabase.co; font-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Ultramour</title>
+  <meta name="robots" content="noindex,nofollow">
+  <!-- repère lu par les logiciels de contrôle parental -->
+  <meta name="RATING" content="RTA-5042-1996-1400-1577-RTA">
+  <meta name="theme-color" content="#0E2A2F">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/icone-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ultramour">
+  <link rel="preload" href="fonts/garamond-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/texte-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="nuit.css?v=2">
+  <script src="avant.js?v=1"></script>
+</head>
+<body class="porte-fermee">
+  <div id="porte" role="dialog" aria-modal="true" aria-labelledby="porteT">
+    <i class="grand g" aria-hidden="true"></i><i class="grand d" aria-hidden="true"></i><i class="lueur" aria-hidden="true"></i>
+    <div class="mot"><strong>Ultramour</strong><h1 id="porteT">Avez-vous 18 ans ou plus ?</h1><p>Lingerie, massage, protection : cette boutique est réservée aux adultes.</p>
+      <button class="btn btn-p btn-g" type="button" id="entrer">J’ai 18 ans ou plus</button><button class="btn" type="button" data-sortir>Non, je sors</button>
+      <noscript><p>Cette boutique a besoin de JavaScript pour s’ouvrir.</p></noscript></div>
+  </div>
+  <header class="haut"><div class="wrap">
+    <button class="retour-app" id="retourApp" type="button" aria-label="Retour" hidden>‹</button>
+    <a class="logo" href="#/" aria-label="Ultramour, accueil"><span>Ultramour</span></a>
+    <span class="titre-app" id="titreApp" aria-hidden="true"></span>
+    <nav class="nav" id="navLarge" aria-label="Menu principal"></nav><span id="nav" hidden></span>
+    <div class="haut-outils">
+      <button class="discret-b" type="button" id="discretB" aria-pressed="false" aria-label="Mode discret : fermer les volets sur les photos"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18H4z"/><path d="M12 3v18M6.5 7h3M6.5 11h3M6.5 15h3M14.5 7h3M14.5 11h3M14.5 15h3"/></svg></button>
+      <button class="sortir" type="button" data-sortir>Quitter vite</button>
+    </div>
+  </div></header>
+  <main id="app"><div class="demarrage" aria-hidden="true"></div></main>
+  <footer class="pied"><div class="wrap">
+    <div><h3>Ultramour</h3><p>Boutique réservée aux adultes. Sans compte, sans publicité et sans traceur.</p></div>
+    <ul><li><a href="#/rayon/tout">Tous les rayons</a></li><li><a href="#/livraison">Livraison et colis</a></li><li><a href="#/conseils">Conseils</a></li><li><a href="#/suivi">Suivre ma commande</a></li></ul>
+    <ul><li><a href="#/renoncer">Renoncer au contrat ici</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li><li><a href="mentions.html">Mentions légales</a></li></ul>
+  </div></footer>
+  <nav class="bas" id="bas" aria-label="Navigation"></nav>
+  <script src="pwa.js?v=1" defer></script>
+  <script src="config.js?v=1" defer></script>
+  <script src="lib/supabase.js?v=2.45.4" defer></script>
+  <script src="base.js?v=1" defer></script>
+  <script src="composants.js?v=1" defer></script>
+  <script src="dessins.js?v=1" defer></script>
+  <script src="nuit.js?v=3" defer></script>
+</body>
+</html>
