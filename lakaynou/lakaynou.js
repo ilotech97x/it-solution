@@ -1,16 +1,16 @@
-/* La Kay Nou : services à domicile et accompagnement non médical en Martinique (IloTech).
+/* Karimaison : services à domicile et accompagnement non médical en Martinique (IloTech).
    Même compte que Woolib, EventPass, Sousou et Kaz An Nou. Les 9 services sont fixes (dans ce fichier) ;
    les demandes vivent dans la base (lakaynou/lakaynou.sql : fonctions lakaynou_*) ; ce fichier les affiche.
    Base commune : commun/base.js. Tout est dans une fonction : aucun nom global en plus de APP. */
 'use strict';
 
 const APP = {
-  nom: 'La Kay Nou', titre: 'La Kay Nou — services à domicile et accompagnement non médical en Martinique',
+  nom: 'Karimaison', titre: 'Karimaison — services à domicile et accompagnement non médical en Martinique',
   accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que les prestataires puissent vous joindre',
-  texteConnexion: 'Un seul compte pour La Kay Nou, Woolib, EventPass, Sousou et Kaz An Nou.',
+  texteConnexion: 'Un seul compte pour Karimaison, Woolib, EventPass, Sousou et Kaz An Nou.',
   sansInscription: false,
   menu: () => [], pages: {}, racines: ['#/', '#/maison', '#/personnes', '#/espace'],
-  enteteRail: () => '<a class="rail-logo" href="#/maison" aria-label="La Kay Nou, accueil">La Kay Nou</a>',
+  enteteRail: () => '<a class="rail-logo" href="#/maison" aria-label="Karimaison, accueil">Karimaison</a>',
   menuBas: () => [['#/maison', APP.icones().maison, 'Maison'], ['#/personnes', APP.icones().coeur, 'Personnes'],
     ['#/espace', APP.icones().espace, 'Espace'],
     [moi ? '#/compte' : '#/connexion', APP.icones().compte, moi ? 'Profil' : 'Connexion']],
@@ -69,10 +69,10 @@ const APP = {
 
   // interrupteur : tant que la base n'a pas lakaynou.sql, « ouverture prochaine »
   const ouvert = uneFois(() => q(sb.rpc('lakaynou_version')).then(() => true), false);   // redemandé si le réseau a coupé
-  const prochainement = () => vue(`<div class="wrap lkn"><div class="vide-etat"><span class="ico">${IC.maison}</span><h3>Ouverture prochaine</h3><p class="muted">La Kay Nou, les services à domicile et l’accompagnement non médical, ouvre très bientôt.</p></div></div>`);
+  const prochainement = () => vue(`<div class="wrap lkn"><div class="vide-etat"><span class="ico">${IC.maison}</span><h3>Ouverture prochaine</h3><p class="muted">Karimaison, les services à domicile et l’accompagnement non médical, ouvre très bientôt.</p></div></div>`);
 
   // ---------------------------------------------------------------- accueil : services par catégorie + formulaire de demande
-  const NOTICE = `<div class="notice" role="note"><b>Important :</b> La Kay Nou est une plateforme de mise en relation et de coordination. Les services ne comprennent pas les soins médicaux, les actes infirmiers ni les actes réglementés. Les tarifs affichés sont indicatifs et ne constituent pas un devis.</div>`;
+  const NOTICE = `<div class="notice" role="note"><b>Important :</b> Karimaison est une plateforme de mise en relation et de coordination. Les services ne comprennent pas les soins médicaux, les actes infirmiers ni les actes réglementés. Les tarifs affichés sont indicatifs et ne constituent pas un devis.</div>`;
   // une icône par service (les 9 noms sont ceux de SERVICES ; aucun service ajouté)
   const ICONES_SERVICE = { 'Ménage régulier': '🧹', 'Grand nettoyage': '🧽', 'Repassage': '👕', 'Jardinage': '🌿', 'Petit bricolage': '🔧', 'Lavage auto': '🚗',
     'Nettoyage de vitres': '🪟', 'Débarras et tri': '📦',
@@ -155,16 +155,16 @@ const APP = {
       const tel = String(v.phone).replace(/\D/g, '');
       if (tel.length < 10) { err.textContent = 'Le numéro de téléphone n’est pas valide.'; b.disabled = false; return; }
       const now = new Date(), ref = 'DEV-' + now.toISOString().slice(2, 10).replace(/-/g, '') + '-' + (Math.random().toString(36).slice(2) + 'XXXX').slice(0, 4).toUpperCase();
-      const recap = `Demande La Kay Nou ${ref}\nClient : ${v.name} — ${v.phone}\nService : ${service} (${s[1] === 'POU MOUN AN' ? 'pour les personnes' : 'pour la maison'})\n${resume}\nEstimation : ${total} € (${s[3]} €/h indicatif)` + (v.details.trim() ? `\nPrécisions : ${v.details.trim()}` : '');
+      const recap = `Demande Karimaison ${ref}\nClient : ${v.name} — ${v.phone}\nService : ${service} (${s[1] === 'POU MOUN AN' ? 'pour les personnes' : 'pour la maison'})\n${resume}\nEstimation : ${total} € (${s[3]} €/h indicatif)` + (v.details.trim() ? `\nPrécisions : ${v.details.trim()}` : '');
       const lead = { ref, kind: 'devis', name: v.name.trim(), phone: v.phone.trim(), email: '', consent: true, pref: 'appel', website: '', duree: Date.now() - ouvertLe,
-        agence: 'ducos', agenceNom: 'Ducos', agenceDe: 'de Ducos', servicesLabel: 'La Kay Nou : ' + service, lieu: 'Chez le client — ' + commune + (v.address ? ', ' + v.address.trim() : ''),
+        agence: 'ducos', agenceNom: 'Ducos', agenceDe: 'de Ducos', servicesLabel: 'Karimaison : ' + service, lieu: 'Chez le client — ' + commune + (v.address ? ', ' + v.address.trim() : ''),
         commune, address: v.address.trim(), mode: 'site', desc: [resume, v.details.trim()].filter(Boolean).join(' · '), appareil: '', typeLabel: 'Un particulier', delaiLabel: 'Standard',
-        dateLabel: '', creneauLabel: '', estimate: { lines: [{ label: 'La Kay Nou : ' + service, detail: `${h} h × ${s[3]} €`, prix: total }], min: total, max: total }, recap, source: 'lakaynou' };
+        dateLabel: '', creneauLabel: '', estimate: { lines: [{ label: 'Karimaison : ' + service, detail: `${h} h × ${s[3]} €`, prix: total }], min: total, max: total }, recap, source: 'lakaynou' };
       let ok = false;
       try { const r = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(lead) }); const j = await r.json(); ok = !!j.ok; if (!ok && j.reason === 'trop') { err.textContent = 'Trop de demandes envoyées : écrivez-nous sur WhatsApp.'; } } catch (x) {}
       if (ok) {
         d.innerHTML = `<h2>Demande envoyée</h2><p>Merci. IloTech vous rappelle au ${esc(v.phone)} pour confirmer le jour, l’heure et le prix.</p>
-          <p class="muted petit">Numéro de suivi : <b>${esc(ref)}</b></p><a class="btn btn-wa btn-plein" target="_blank" rel="noopener" href="${wa(WA, 'Bonjour, je viens de demander « ' + service + ' » sur La Kay Nou (' + ref + ').')}">Écrire sur WhatsApp</a>
+          <p class="muted petit">Numéro de suivi : <b>${esc(ref)}</b></p><a class="btn btn-wa btn-plein" target="_blank" rel="noopener" href="${wa(WA, 'Bonjour, je viens de demander « ' + service + ' » sur Karimaison (' + ref + ').')}">Écrire sur WhatsApp</a>
           <button type="button" class="btn btn-sec btn-plein" data-fermer style="margin-top:8px">Fermer</button>`;
         return;
       }
@@ -183,7 +183,7 @@ const APP = {
   const FAQ = [
     ['Faut-il créer un compte ?', 'Non. Vous pouvez demander avec votre nom et votre téléphone. Un compte sert seulement à suivre vos demandes en ligne.'],
     ['Le prix affiché est-il définitif ?', 'C’est un tarif indicatif à l’heure. Le prix exact vous est annoncé au téléphone avant l’intervention.'],
-    ['Qu’est-ce qui n’est pas compris ?', 'Les soins médicaux, les actes infirmiers et les travaux réglementés (électricité, gaz…). La Kay Nou n’intervient pas à leur place.'],
+    ['Qu’est-ce qui n’est pas compris ?', 'Les soins médicaux, les actes infirmiers et les travaux réglementés (électricité, gaz…). Karimaison n’intervient pas à leur place.'],
     ['Dans quelles communes ?', 'Partout en Martinique, selon les prestataires disponibles près de chez vous : nous vous le confirmons quand nous vous rappelons.']
   ];
   const BLOC_FAQ = `<section class="lkn-faq" aria-labelledby="lknFaq"><h2 id="lknFaq">Questions fréquentes</h2>${FAQ.map(([q2, r]) => `<details><summary>${esc(q2)}</summary><p>${esc(r)}</p></details>`).join('')}</section>`;
@@ -213,8 +213,8 @@ const APP = {
       ${ETAPES}
       ${BLOC_FAQ}
       ${NOTICE}
-      <section class="panneau presta-appel presta-mis"><h2>Vous proposez des services à domicile ?</h2><p class="muted" style="margin:0 0 10px">La Kay Nou réunit les demandes des particuliers et les prestataires de proximité. Pour devenir prestataire, écrivez-nous :</p>
-        <a class="btn btn-wa" href="${wa(WA, 'Bonjour IloTech, je propose des services à domicile et je voudrais devenir prestataire La Kay Nou.')}" target="_blank" rel="noopener">Contacter IloTech sur WhatsApp</a></section>
+      <section class="panneau presta-appel presta-mis"><h2>Vous proposez des services à domicile ?</h2><p class="muted" style="margin:0 0 10px">Karimaison réunit les demandes des particuliers et les prestataires de proximité. Pour devenir prestataire, écrivez-nous :</p>
+        <a class="btn btn-wa" href="${wa(WA, 'Bonjour IloTech, je propose des services à domicile et je voudrais devenir prestataire Karimaison.')}" target="_blank" rel="noopener">Contacter IloTech sur WhatsApp</a></section>
       </div>`);
     const fc = $('#lknCommune'); if (fc) { fc.onsubmit = e => e.preventDefault(); fc.querySelector('input').onchange = e => { try { localStorage.setItem('lknCommune', e.target.value.trim()); } catch (x) {} toast('Commune enregistrée : elle sera proposée à chaque réservation.'); }; }
     $('#app').onclick = ev => {
@@ -300,9 +300,9 @@ const APP = {
       <section class="panneau"><div class="profil-l"><span class="pastille" aria-hidden="true">${esc((nom[0] || '?').toUpperCase())}</span>
         <div><b>${esc(nom || 'Mon compte')}</b><br><span class="muted petit">${esc(moi.email || '')}</span><br>
         <span class="tag gris" style="margin-top:6px">${esc(ROLE_LIB[profil?.role] || 'Client')}</span></div></div>
-        <p class="petit muted" style="margin:12px 0 0">Votre compte est le même pour La Kay Nou, Woolib, EventPass, Sousou et Kaz An Nou : nom, téléphone et mot de passe se changent dans le compte commun.</p>
+        <p class="petit muted" style="margin:12px 0 0">Votre compte est le même pour Karimaison, Woolib, EventPass, Sousou et Kaz An Nou : nom, téléphone et mot de passe se changent dans le compte commun.</p>
         <a class="btn btn-sec btn-plein" href="https://ilo-tech.com/pass/#/compte">Gérer mon compte commun</a></section>
-      <section class="panneau"><h2>Mes données (RGPD)</h2><p class="muted petit" style="margin:0 0 10px">Téléchargez tout ce que La Kay Nou garde sur vous (vos demandes).</p>
+      <section class="panneau"><h2>Mes données (RGPD)</h2><p class="muted petit" style="margin:0 0 10px">Téléchargez tout ce que Karimaison garde sur vous (vos demandes).</p>
         <button class="btn btn-sec" id="export">Télécharger mes données</button></section>
       <section class="panneau"><ul class="menu-liens"><li><a href="cgu.html">Conditions d’utilisation <span aria-hidden="true">›</span></a></li><li><a href="confidentialite.html">Confidentialité <span aria-hidden="true">›</span></a></li></ul></section>
       <a class="btn btn-sec btn-plein" href="#/deconnexion">Se déconnecter</a></div>`);

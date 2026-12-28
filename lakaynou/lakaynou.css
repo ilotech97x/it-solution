@@ -251,7 +251,7 @@ h1,h2,h3{overflow-wrap:break-word;text-wrap:balance}
 img{max-width:100%;height:auto}
 @media (max-width:400px){.bas a{font-size:11px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}}
 
-/* La Kay Nou : services à domicile et accompagnement non médical. Thème chaud (orange « maison » + vert « personnes »)
+/* Karimaison : services à domicile et accompagnement non médical. Thème chaud (orange « maison » + vert « personnes »)
    posé sur le design system commun (commun/ds.css).
    Contrastes : action #C2410C sur blanc 4,6:1 ; texte secondaire #7A5E54 sur #FFF8F3 ; chaque état se lit par un mot. */
 :root{--marque:#D9480F;--action:#C2410C;--action-survol:#9A3412;--action-doux:#FFE4D6;--lagon:#15803D;--lagon-fonce:#166534;--lagon-doux:#E1F3EA;

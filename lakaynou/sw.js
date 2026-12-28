@@ -1,17 +1,17 @@
-/* La Kay Nou — service worker (PWA) : l'appli s'installe sur l'écran d'accueil et s'ouvre même sans réseau.
+/* Karimaison — service worker (PWA) : l'appli s'installe sur l'écran d'accueil et s'ouvre même sans réseau.
    Installation : seulement la page d'accueil (rapide, le service worker est actif dès la première visite) ; les fichiers que la page a
    chargés sont rangés ensuite (message « coquille » envoyé par pwa.js, servi par le cache HTTP : aucun téléchargement en double).
    Pages (HTML) : réseau d'abord (version à jour), copie locale si le réseau échoue ou dépasse 4 s, sinon page « hors connexion ».
    Fichiers versionnés (?v=) : cache d'abord (l'adresse change avec le contenu). Autres fichiers : cache puis mise à jour en arrière-plan.
    Jamais les données (Supabase). CACHE à monter à chaque publication. */
 const PREFIXE = 'lakaynou-';
-const CACHE = PREFIXE + 'v12';
+const CACHE = PREFIXE + 'v13';
 const PORTEE = new URL('./', self.registration.scope).pathname;
 const MAX = 220;   // nombre maximal de fichiers gardés
 const API = /\/(rest|auth|storage|functions|realtime)\/v1\//;   // données : jamais gardées, même si l'API est sur la même adresse (tests locaux)
-const SECOURS = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#C2410C"><title>La Kay Nou — hors connexion</title></head>'
+const SECOURS = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#C2410C"><title>Karimaison — hors connexion</title></head>'
   + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#C2410C;color:#2B150B;font:16px/1.5 system-ui,sans-serif;text-align:center"><main style="max-width:420px;padding:24px;background:#FFF8F3;border-radius:18px">'
-  + '<h1 style="margin:0 0 8px;font-size:24px;color:#C2410C">La Kay Nou</h1><p><b>Vous êtes hors connexion.</b></p><p>Cette page n’a pas encore été enregistrée sur votre appareil. Elle s’ouvrira dès que le réseau reviendra.</p>'
+  + '<h1 style="margin:0 0 8px;font-size:24px;color:#C2410C">Karimaison</h1><p><b>Vous êtes hors connexion.</b></p><p>Cette page n’a pas encore été enregistrée sur votre appareil. Elle s’ouvrira dès que le réseau reviendra.</p>'
   + '<p><a href="./" style="display:inline-block;margin-top:8px;padding:12px 22px;border-radius:12px;background:#C2410C;color:#fff;font-weight:700;text-decoration:none">Réessayer</a></p></main></body></html>';
 
 // la copie de CETTE version d'abord : pendant une mise à jour, l'ancienne copie existe encore un instant et passait devant (23/12)
