@@ -10,8 +10,85 @@
   "background_color": "#0E2A2F",
   "theme_color": "#0E2A2F",
   "icons": [
-    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "img/icone-512-masque.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "img/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icone-512-masque.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "Boutique réservée aux adultes, sans compte et discrète.",
+  "categories": [
+    "shopping"
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "shortcuts": [
+    {
+      "name": "Les rayons",
+      "url": "./#/rayon/tout",
+      "icons": [
+        {
+          "src": "img/icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mon panier",
+      "url": "./#/panier",
+      "icons": [
+        {
+          "src": "img/icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Suivre ma commande",
+      "url": "./#/suivi",
+      "icons": [
+        {
+          "src": "img/icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "img/capture-mobile.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "La façade et ses rayons"
+    },
+    {
+      "src": "img/capture-large.webp",
+      "sizes": "1366x768",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "La façade sur ordinateur"
+    }
   ]
 }

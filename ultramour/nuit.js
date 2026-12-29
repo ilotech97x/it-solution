@@ -26,6 +26,8 @@
   // ================================================================ base
   const lecture = (f, a) => q(sb.rpc(f, a)), envoi = (f, a) => qBrut(sb.rpc(f, a));
   const infos = () => memo('accueil', () => q(sb.rpc('nuit_accueil', { majeur: true })), 300000);
+  const liste = f => memo('liste' + JSON.stringify(f), () => q(sb.rpc('nuit_liste', { f })), 15000), article = r => memo('fiche' + r, () => q(sb.rpc('nuit_fiche', { r, majeur: true })), 15000);
+  const filtreDe = (code, p = {}) => ({ majeur: true, famille: code, q: p.q || '', taille: p.taille || '', local: p.local === '1', tri: p.tri || 'choix', page: 1 });
   const compter = (quoi, chaqueFois = false) => { if (!chaqueFois && session('c.' + quoi)) return; session('c.' + quoi, '1'); if (PRET) sb.rpc('nuit_compter', { quoi_c: quoi, provenance_c: session('src') || '' }).then(() => {}, () => {}); };
 
   // ================================================================ petits morceaux d'écran
@@ -52,9 +54,14 @@
   };
   const image = (u, dessinCode, premier) => `<img src="${esc(photo(u))}" alt="" data-dessin="${esc(dessinCode)}" ${premier ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer">`;
   const cadre = (a, u = a.photo, premier = false) => `<span class="cadre">${u ? image(u, a.dessin, premier) + VOLETS : dessin(a.dessin)}</span>`;
-  const carte = a => `<a class="art${a.dispo ? '' : ' epuise'}" href="#/a/${encodeURIComponent(a.ref)}">${cadre(a)}<span class="art-t">${esc(a.titre)}</span>
+  // les volets d'un article s'ouvrent la première fois qu'il arrive à l'écran, puis restent ouverts (retour en arrière compris)
+  const vues = new Set(), ANIME = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const guetteur = ANIME ? new IntersectionObserver(l => l.filter(e => e.isIntersecting).forEach((e, i) => { guetteur.unobserve(e.target); vues.add(e.target.dataset.ref); const x = e.target, im = x.querySelector('img'), ouvre = () => setTimeout(() => x.classList.remove('ferme'), 90 + i * 70);
+    if (!im || im.complete) return ouvre(); const b = setTimeout(ouvre, 2500); ['load', 'error'].forEach(n => im.addEventListener(n, () => { clearTimeout(b); ouvre(); }, { once: true })); }), { rootMargin: '0px 0px -6% 0px' }) : null;
+  const ouvrirVolets = () => { if (guetteur) document.querySelectorAll('.art.ferme').forEach(x => guetteur.observe(x)); };
+  const carte = a => `<a class="art${a.dispo ? '' : ' epuise'}${ANIME && a.photo && !vues.has(a.ref) ? ' ferme' : ''}" data-ref="${esc(a.ref)}" href="#/a/${encodeURIComponent(a.ref)}">${cadre(a)}<span class="art-t">${esc(a.titre)}</span>
     <span class="art-p"><b>${prix(a.prix)}</b>${a.local ? '<em>Déjà en Martinique</em>' : a.dispo ? '' : '<em>Épuisé</em>'}</span></a>`;
-  const fenetre = f => `<a class="fen${f.n ? '' : ' fermee'}" href="#/rayon/${esc(f.code)}"><span class="baie" aria-hidden="true">${dessin(f.dessin)}${VOLETS}</span><b>${esc(f.nom)}</b><small>${f.n ? s(f.n, 'article') : 'Bientôt'}</small></a>`;
+  const fenetre = (f, i) => `<a class="fen${f.n ? '' : ' fermee'}" data-code="${esc(f.code)}" style="--i:${i}" href="#/rayon/${esc(f.code)}"><span class="baie" aria-hidden="true">${dessin(f.dessin)}${VOLETS}</span><b>${esc(f.nom)}</b><small>${f.n ? s(f.n, 'article') : 'Bientôt'}</small></a>`;
   const chercher = v => `<form class="recherche" data-chercher role="search"><input class="champ" type="search" name="q" value="${esc(v)}" placeholder="Nuisette, huile, bougie…" aria-label="Chercher un article" maxlength="60" enterkeyhint="search"><button class="btn">Chercher</button></form>`;
   const ligneMenu = (href, titre, texte) => `<li><a href="${href}"><b>${titre}</b><small>${texte}</small></a></li>`;
   const vide = (titre, texte, href, bouton) => `<div class="wrap tete"><div class="vide-etat"><h1>${titre}</h1><p class="muted">${texte}</p>${href ? `<a class="btn btn-p" href="${href}">${bouton}</a>` : ''}</div></div>`;
@@ -62,35 +69,42 @@
   const parTaille = (a, b) => { const x = ORDRE.indexOf(a.toUpperCase()), y = ORDRE.indexOf(b.toUpperCase()); return x >= 0 && y >= 0 ? x - y : x >= 0 ? -1 : y >= 0 ? 1 : a.localeCompare(b, 'fr', { numeric: true }); };
 
   // ================================================================ accueil : la façade
+  let facadeVue = false;   // les fenêtres s'ouvrent une à une à la première visite, pas à chaque retour
   async function accueil() {
     const d = await infos(); compter('visite');
     const parents = d.familles.filter(f => !f.parent), plein = parents.some(f => f.n);
-    vue(`<section class="facade"><span class="dentelle" aria-hidden="true"></span><div class="wrap facade-g"><div class="facade-t"><h1>Fermez les persiennes.</h1>
+    vue(`<section class="facade${facadeVue ? '' : ' s-ouvre'}"><span class="ciel" aria-hidden="true"><i class="lune"></i></span><div class="wrap facade-g"><div class="facade-t"><h1>Fermez les persiennes.</h1>
         <p>Lingerie, huiles de massage, protection et jeux à deux. Sans compte, et sans nom de boutique sur le colis.</p>${plein ? chercher('') : ''}
         ${plein && d.ouvert ? '' : `<div class="annonce"><p>${plein ? 'La boutique ouvre bientôt : vous pouvez déjà regarder et préparer votre panier.' : 'Les rayons se remplissent. Revenez bientôt.'}</p></div>`}</div>
-        <nav class="fenetres" aria-label="Rayons">${parents.map(fenetre).join('')}</nav></div></section>
+        <div class="case"><span class="toit" aria-hidden="true"></span><span class="dentelle" aria-hidden="true"></span><nav class="fenetres" aria-label="Rayons">${parents.map(fenetre).join('')}</nav></div></div>${dessin.jardin}</section>
       ${d.locaux.length ? `<section class="wrap section"><div class="titre-s"><h2>Déjà en Martinique</h2><a href="#/rayon/tout?local=1">Tout voir</a></div><div class="rang">${d.locaux.map(carte).join('')}</div></section>` : ''}
-      ${d.choix.length ? `<section class="wrap section"><div class="titre-s"><h2>En ce moment</h2><a href="#/rayon/tout">Tous les rayons</a></div><div class="vitrine">${d.choix.map(carte).join('')}</div></section>` : ''}
+      ${parents.filter(f => f.n).map(f => `<section class="wrap section rail" data-rail="${esc(f.code)}"><div class="titre-s"><h2>${esc(f.nom)}</h2><a href="#/rayon/${esc(f.code)}">${f.n > 1 ? `Voir les ${f.n}` : 'Voir'}</a></div><div class="rang" aria-busy="true">${'<i class="sq"></i>'.repeat(4)}</div></section>`).join('')}
+      ${plein ? `<div class="wrap">${blocInstallation()}</div>` : ''}
       <section class="wrap section"><h2>Ce que les autres verront</h2><ul class="promesses">
         <li>${I.colis}<div><h3>Sur le colis</h3><p>Aucun nom de boutique. Vers les outre-mer, la poste impose une déclaration du contenu : le colis groupé et la remise en main propre l’évitent. <a href="#/livraison">Livraison et colis</a></p></div></li>
         ${d.libelle_bancaire ? `<li>${I.carte}<div><h3>Sur le relevé bancaire</h3><p>« ${esc(d.libelle_bancaire)} », rien d’autre.</p></div></li>` : ''}
         <li>${I.message}<div><h3>Dans nos messages</h3><p>Un numéro de commande, jamais le nom d’un article.</p></div></li>
         <li>${I.tel}<div><h3>Sur votre écran</h3><p>Le mode discret ferme les volets sur les photos. « Quitter vite » affiche la météo. <a href="#/aide">Effacer mes traces</a></p></div></li></ul></section>`);
-    brancherCommun();
+    brancherCommun(); facadeVue = true;
+    // un rayon ne se charge qu'en approchant de l'écran ; s'il ne répond pas, il s'efface et les fenêtres restent
+    const remplir = async x => { try { const r = await liste(filtreDe(x.dataset.rail)); if (!x.isConnected) return; const g = x.querySelector('.rang'); g.innerHTML = r.articles.slice(0, 8).map(carte).join(''); g.removeAttribute('aria-busy'); ouvrirVolets(); } catch (e) { x.remove(); } };
+    const rails = [...document.querySelectorAll('[data-rail]')];
+    if (!('IntersectionObserver' in window)) return rails.forEach(remplir);
+    const o = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); remplir(e.target); } }), { rootMargin: '500px 0px' }); rails.forEach(x => o.observe(x));
   }
 
   // ================================================================ rayons
   async function rayon(code = 'tout') {
     const p = param(), d = await infos(), f = d.familles.find(x => x.code === code), parent = f && (f.parent ? d.familles.find(x => x.code === f.parent) : f);
     if (code !== 'tout' && !f) return vue(vide('Ce rayon n’existe pas', 'Il a peut-être changé de nom.', '#/rayon/tout', 'Voir tous les rayons'));
-    const filtre = { majeur: true, famille: f ? code : '', q: p.q || '', taille: p.taille || '', local: p.local === '1', tri: p.tri || 'choix', page: 1 };
-    const r = await lecture('nuit_liste', { f: filtre });
+    const filtre = filtreDe(f ? code : '', p);
+    const r = await liste({ ...filtre });
     const adresse = (c, plus = {}) => { const o = new URLSearchParams(), g = { q: filtre.q, taille: filtre.taille, local: filtre.local ? '1' : '', tri: filtre.tri === 'choix' ? '' : filtre.tri, ...plus }; Object.entries(g).forEach(([k, v]) => v && o.set(k, v)); return `#/rayon/${c}${o.size ? '?' + o : ''}`; };
-    const puce = (c, nom, ici) => `<a href="${adresse(c, { taille: '' })}" ${ici ? 'aria-current="true"' : ''}>${esc(nom)}</a>`;
+    const puce = (c, nom, ici, d) => `<a href="${adresse(c, { taille: '' })}" ${ici ? 'aria-current="true"' : ''}>${d ? dessin(d) : ''}${esc(nom)}</a>`;
     const enfants = parent ? d.familles.filter(x => x.parent === parent.code && x.n) : [], tailles = r.tailles.map(t => t.t).sort(parTaille);
     const n = r.total, titre = f ? f.nom : filtre.q ? 'Recherche' : 'Tous les rayons';
-    vue(`<div class="wrap tete"><h1>${esc(titre)}</h1>${f ? '' : chercher(filtre.q)}
-      <nav class="puces" aria-label="Rayons">${puce('tout', 'Tout', !f)}${d.familles.filter(x => !x.parent && x.n).map(x => puce(x.code, x.nom, parent && parent.code === x.code)).join('')}</nav>
+    vue(`<div class="wrap tete"><div class="tete-r">${parent ? `<span class="baie" aria-hidden="true">${dessin(f.dessin || parent.dessin)}${VOLETS}</span>` : ''}<h1>${esc(titre)}</h1></div>${f ? '' : chercher(filtre.q)}
+      <nav class="puces" aria-label="Rayons">${puce('tout', 'Tout', !f)}${d.familles.filter(x => !x.parent && x.n).map(x => puce(x.code, x.nom, parent && parent.code === x.code, x.dessin)).join('')}</nav>
       ${enfants.length > 1 ? `<nav class="puces" aria-label="${esc(parent.nom)}">${puce(parent.code, 'Tout le rayon', f === parent)}${enfants.map(x => puce(x.code, x.nom, x === f)).join('')}</nav>` : ''}
       <form class="filtres" id="filtres">${tailles.length > 1 || filtre.taille ? `<label class="cache-visuel" for="fTaille">Taille</label><select class="champ" id="fTaille" name="taille"><option value="">Toutes les tailles</option>${[...new Set([...tailles, ...(filtre.taille ? [filtre.taille] : [])])].map(t => `<option ${t === filtre.taille ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
         <label class="cache-visuel" for="fTri">Trier</label><select class="champ" id="fTri" name="tri">${[['choix', 'Notre choix'], ['nouveau', 'Les plus récents'], ['prix', 'Prix croissant'], ['prix-desc', 'Prix décroissant']].map(([v, t]) => `<option value="${v}" ${v === filtre.tri ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -102,7 +116,7 @@
     $('#filtres').onchange = e => { const g = new FormData(e.currentTarget); location.replace(adresse(code, { taille: g.get('taille') || '', tri: g.get('tri') === 'choix' ? '' : g.get('tri'), local: g.get('local') ? '1' : '' })); };
     if (n) $('#suite').onclick = async e => {
       const b = e.currentTarget; b.disabled = true;
-      try { filtre.page += 1; const x = await lecture('nuit_liste', { f: filtre }); $('#vitrine').insertAdjacentHTML('beforeend', x.articles.map(carte).join('')); b.hidden = !x.suite; }
+      try { filtre.page += 1; const x = await lecture('nuit_liste', { f: filtre }); $('#vitrine').insertAdjacentHTML('beforeend', x.articles.map(carte).join('')); ouvrirVolets(); b.hidden = !x.suite; }
       catch (err) { filtre.page -= 1; toast(erreur(err), true); } finally { b.disabled = false; }
     };
   }
@@ -114,8 +128,16 @@
     eau: ['À base d’eau', 'Compatible avec les préservatifs. Se rince à l’eau.'], silicone: ['À base de silicone', 'Compatible avec les préservatifs en latex. Se rince avec de l’eau et du savon.'],
     huile: ['À base d’huile', 'Pour la peau seulement. Ne l’utilisez pas avec un préservatif en latex : l’huile l’abîme.']
   };
+  // description du fournisseur : lignes vides retirées, tirets en vraie liste
+  const texteLong = t => { let h = '', dans = false; String(t).replace(/([^\s-])- (?=[A-ZÀ-Ý])/g, '$1\n- ').split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach(x => { const p = /^[-•*]\s*/.test(x); if (p !== dans) { h += p ? '<ul>' : '</ul>'; dans = p; } const y = esc(x.replace(/^[-•*]\s*/, '')); h += p ? `<li>${y}</li>` : /:$/.test(x) && x.length < 40 ? `<p><b>${y}</b></p>` : `<p>${y}</p>`; }); return h + (dans ? '</ul>' : ''); };
+  // photo absente chez le fournisseur : elle sort de la galerie et des vignettes
+  const retirerPhoto = k => { const g = $('#galerie'), p = g.querySelector('.piste'), m = g.querySelector('.vignettes'); if (p.children.length < 2 || !p.children[k]) return false; p.children[k].remove(); if (m) { m.children[k].remove(); [...m.children].forEach((b, i) => { b.dataset.voir = i; b.setAttribute('aria-label', `Photo ${i + 1}`); }); if (m.children.length < 2) { m.remove(); g.querySelector('.compte-p')?.remove(); } } p.onscroll?.(); return true; };
+  let touche = null;
   async function fiche(ref) {
-    const [a, d] = await Promise.all([lecture('nuit_fiche', { r: decodeURIComponent(ref || ''), majeur: true }), infos()]);
+    const attendu = article(decodeURIComponent(ref || '')), tot = touche && touche.ref === decodeURIComponent(ref || '') ? touche : null;
+    // réseau lent : la photo, le nom et le prix déjà affichés dans le rayon tiennent la place, l'écran ne reste jamais vide
+    if (tot && !await Promise.race([attendu.then(() => 1, () => 1), new Promise(r => setTimeout(r, 90))])) vue(`<div class="wrap fiche"><div class="galerie"><div class="piste">${tot.cadre}</div></div><div aria-busy="true"><h1>${esc(tot.titre)}</h1><p class="prix-f">${esc(tot.prix)}</p><i class="sq sq-l"></i><i class="sq sq-l court"></i></div></div>`);
+    const [a, d] = await Promise.all([article(decodeURIComponent(ref || '')), infos()]);
     if (!a) return vue(vide('Cet article n’est plus en vente', 'Il a été retiré de la boutique.', '#/rayon/tout', 'Voir tous les rayons'));
     compter('fiche', true);
     const v = a.variantes, couleurs = [...new Set(v.map(x => x.couleur).filter(Boolean))], tailles = [...new Set(v.map(x => x.taille).filter(Boolean))].sort(parTaille), photos = a.photos.length ? a.photos : [null];
@@ -125,11 +147,11 @@
     const groupe = (quoi, titre, l) => l.length < 2 ? '' : `<fieldset class="choix"><legend>${titre}</legend><div class="choix-r">${l.map(x => `<label><input type="radio" name="${quoi}" value="${esc(x)}" ${pris[quoi] === x ? 'checked' : ''} ${v.some(y => y.max > 0 && y[quoi] === x) ? '' : 'disabled'}><span>${esc(x)}</span></label>`).join('')}</div></fieldset>`;
     const nat = NATURE[a.nature], modes = d.zones.flatMap(z => z.modes.map(m => ({ ...m, zone: z.zone })));
     vue(`<div class="wrap fiche"><div class="galerie" id="galerie"><div class="piste" tabindex="0" aria-label="Photos">${photos.map((u, i) => cadre(a, u, i === 0)).join('')}</div>${a.photos.length ? '<button class="btn btn-p lever" type="button">Ouvrir les volets</button>' : ''}
-        ${photos.length > 1 ? `<div class="vignettes">${photos.map((u, i) => `<button type="button" data-voir="${i}" aria-label="Photo ${i + 1}" ${i ? '' : 'aria-current="true"'}><img src="${esc(photo(u))}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : ''}</div>
+        ${photos.length > 1 ? `<span class="compte-p" aria-hidden="true">1 / ${photos.length}</span><div class="vignettes">${photos.map((u, i) => `<button type="button" data-voir="${i}" aria-label="Photo ${i + 1}" ${i ? '' : 'aria-current="true"'}><img src="${esc(photo(u))}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : ''}</div>
       <div><h1>${esc(a.titre)}</h1>${a.marque ? `<p class="muted">${esc(a.marque)}</p>` : ''}<p class="prix-f">${prix(a.prix)}</p>
         <form id="options">${groupe('couleur', 'Couleur', couleurs)}${groupe('taille', 'Taille', tailles)}</form><p class="dispo" id="dispo" role="status"></p>
         <div class="achat"><button class="btn btn-p btn-g" type="button" id="ajouter">Ajouter au panier</button></div>
-        <div class="details">${a.description ? `<details open><summary>Description</summary><div class="texte-long">${esc(a.description)}</div></details>` : ''}
+        <div class="details">${a.description ? `<details open><summary>Description</summary><div class="texte-long">${texteLong(a.description)}</div></details>` : ''}
           ${a.matiere ? `<details><summary>Matière</summary><div><p>${esc(a.matiere)}</p></div></details>` : ''}
           ${nat ? `<details open><summary>${nat[0]}</summary><div><p>${nat[1]} <a href="#/conseils/${a.nature === 'huile' ? 'massage' : 'latex'}">Lire le conseil</a></p></div></details>` : ''}
           ${tailles.length > 1 ? '<details><summary>Choisir sa taille</summary><div><p>Chaque marque taille à sa façon. Prenez vos mesures en deux minutes avec un mètre ruban. <a href="#/conseils/tailles">Comment faire</a></p></div></details>' : ''}
@@ -151,7 +173,7 @@
       if (e.currentTarget.dataset.dedans) return aller('#/panier');
       const x = choisi(); if (!x) { $('#options').scrollIntoView({ block: 'center', behavior: 'smooth' }); return toast($('#dispo').textContent, true); }
       const l = panier(); if (l.length >= 20) return toast('Votre panier contient déjà 20 articles différents.', true);
-      poserPanier([...l, { v: x.v, q: 1 }]); maj();
+      poserPanier([...l, { v: x.v, q: 1 }]); maj(); try { navigator.vibrate?.(12); } catch (y) { /* vibreur absent */ }
       UI.feuille(`<p>${esc(a.titre)}${[x.couleur, x.taille].filter(Boolean).length ? `, ${esc([x.couleur, x.taille].filter(Boolean).join(', '))}` : ''}</p><div class="actions"><a class="btn btn-p" href="#/panier" data-ui-action="fermer">Voir le panier</a><button class="btn" type="button" data-ui-action="fermer">Continuer</button></div>`, { titre: 'Ajouté au panier' });
     };
     const piste = document.querySelector('.piste');
@@ -159,7 +181,7 @@
       if (e.target.closest('.lever')) { e.currentTarget.classList.add('vue'); e.currentTarget.querySelectorAll('.cadre').forEach(c => c.classList.add('levee')); return; }
       const b = e.target.closest('[data-voir]'); if (b) piste.scrollTo({ left: piste.clientWidth * Number(b.dataset.voir), behavior: 'smooth' });
     };
-    piste.onscroll = () => { const i = Math.round(piste.scrollLeft / piste.clientWidth); document.querySelectorAll('[data-voir]').forEach(b => { if (Number(b.dataset.voir) === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); };
+    piste.onscroll = () => { const i = Math.round(piste.scrollLeft / piste.clientWidth); document.querySelectorAll('[data-voir]').forEach(b => { if (Number(b.dataset.voir) === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); const c = document.querySelector('.compte-p'); if (c) c.textContent = `${i + 1} / ${piste.children.length}`; };
   }
 
   // ================================================================ panier et commande sur une seule page
@@ -392,13 +414,22 @@
     try { for (const k of await caches.keys()) await caches.delete(k); for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* appli jamais installée */ }
     location.replace(SORTIE);
   }
-  const brancherCommun = () => document.querySelectorAll('[data-chercher]').forEach(f => { f.onsubmit = e => { e.preventDefault(); const m = f.q.value.trim(); aller('#/rayon/tout' + (m ? '?q=' + encodeURIComponent(m) : '')); }; });
+  const brancherCommun = () => { ouvrirVolets(); document.querySelectorAll('[data-chercher]').forEach(f => { f.onsubmit = e => { e.preventDefault(); const m = f.q.value.trim(); aller('#/rayon/tout' + (m ? '?q=' + encodeURIComponent(m) : '')); }; }); };
   document.addEventListener('click', e => { if (e.target.closest('[data-sortir]')) sortir(); const a = e.target.closest('a[data-j]'); if (a) session('j', a.dataset.j); }, true);
   $('#discretB').addEventListener('click', () => { const on = !lire('discret'); poserDiscret(on); toast(on ? 'Volets fermés sur les photos.' : 'Volets ouverts.'); });
   let echap = 0;
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (Date.now() - echap < 700) sortir(); echap = Date.now(); });
   // image absente chez le fournisseur : la silhouette de l'objet prend sa place
-  document.addEventListener('error', e => { const i = e.target; if (i && i.tagName === 'IMG' && i.dataset.dessin) { const c = i.closest('.cadre'); if (c) c.innerHTML = dessin(i.dataset.dessin); } }, true);
+  document.addEventListener('error', e => { const i = e.target; if (i && i.tagName === 'IMG' && i.dataset.dessin) { const c = i.closest('.cadre'); if (c && !(c.closest('#galerie') && retirerPhoto([...c.parentNode.children].indexOf(c)))) c.innerHTML = dessin(i.dataset.dessin); }
+    const m = i && i.closest && i.closest('.vignettes button'); if (m) retirerPhoto([...m.parentNode.children].indexOf(m)); }, true);
+  // la fenêtre touchée s'agrandit jusqu'à la page suivante, qui se charge dès l'appui
+  document.addEventListener('pointerdown', e => { const f = e.target.closest('a.fen[data-code]'), a = e.target.closest('a.art[data-ref]'); if (f) liste(filtreDe(f.dataset.code)).catch(() => {}); else if (a) article(a.dataset.ref).catch(() => {}); });
+  document.addEventListener('click', e => {
+    const x = e.target.closest('a.fen, a.art'); if (!x) return;
+    if (x.matches('.art')) touche = { ref: x.dataset.ref, cadre: x.querySelector('.cadre').outerHTML, titre: x.querySelector('.art-t').textContent, prix: x.querySelector('.art-p b').textContent };
+    if (!document.startViewTransition) return;
+    const nom = x.matches('.fen') ? 'fenetre' : 'photo'; document.querySelectorAll('.baie, .cadre').forEach(y => { y.style.viewTransitionName = 'none'; }); x.querySelector('.baie, .cadre').style.viewTransitionName = nom;
+  }, true);
 
   // ================================================================ navigation
   window.APP = {
