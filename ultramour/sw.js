@@ -5,12 +5,12 @@
    Fichiers versionnés (?v=) : cache d'abord (l'adresse change avec le contenu). Autres fichiers : cache puis mise à jour en arrière-plan.
    Jamais les données (Supabase). CACHE à monter à chaque publication. */
 const PREFIXE = 'nuit-';
-const CACHE = PREFIXE + 'v3';
+const CACHE = PREFIXE + 'v4';
 const PORTEE = new URL('./', self.registration.scope).pathname;
 const MAX = 220;   // nombre maximal de fichiers gardés
 const API = /\/(rest|auth|storage|functions|realtime)\/v1\//;   // données : jamais gardées, même si l'API est sur la même adresse (tests locaux)
-const SECOURS = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0E2A2F"><title>Ultramour — hors connexion</title></head>'
-  + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0E2A2F;color:#F1F5EE;font:16px/1.5 system-ui,sans-serif;text-align:center"><main style="max-width:420px;padding:24px;background:#143940;border-radius:4px">'
+const SECOURS = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17142E"><title>Ultramour — hors connexion</title></head>'
+  + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#17142E;color:#F1F5EE;font:16px/1.5 system-ui,sans-serif;text-align:center"><main style="max-width:420px;padding:24px;background:#143940;border-radius:4px">'
   + '<h1 style="margin:0 0 8px;font-size:28px;font-weight:400;font-family:Georgia,serif;color:#FFE3B3">Ultramour</h1><p><b>Vous êtes hors connexion.</b></p><p>Cette page n’a pas encore été enregistrée sur votre appareil. Elle s’ouvrira dès que le réseau reviendra.</p>'
   + '<p><a href="./" style="display:inline-block;margin-top:8px;padding:12px 22px;border-radius:12px;background:#FFC978;color:#12282B;font-weight:700;text-decoration:none">Réessayer</a></p></main></body></html>';
 

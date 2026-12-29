@@ -48,6 +48,7 @@
   // lecteur d'écran et clavier : une nouvelle page annonce son titre ; la même page redessinée (filtre, panier) rend la main au même champ
   let pageLue = null, champTenu = '';
   const annoncer = f => async (...a) => {
+    if (!/^#\/(rayon|a)\//.test(location.hash)) delete document.body.dataset.piece;
     await f(...a); const h = location.hash.split('?')[0], t = document.querySelector('#app h1');
     if (h === pageLue) { if (champTenu) document.getElementById(champTenu)?.focus({ preventScroll: true }); } else if (pageLue !== null && t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
     pageLue = h; champTenu = '';
@@ -59,9 +60,15 @@
   const guetteur = ANIME ? new IntersectionObserver(l => l.filter(e => e.isIntersecting).forEach((e, i) => { guetteur.unobserve(e.target); vues.add(e.target.dataset.ref); const x = e.target, im = x.querySelector('img'), ouvre = () => setTimeout(() => x.classList.remove('ferme'), 90 + i * 70);
     if (!im || im.complete) return ouvre(); const b = setTimeout(ouvre, 2500); ['load', 'error'].forEach(n => im.addEventListener(n, () => { clearTimeout(b); ouvre(); }, { once: true })); }), { rootMargin: '0px 0px -6% 0px' }) : null;
   const ouvrirVolets = () => { if (guetteur) document.querySelectorAll('.art.ferme').forEach(x => guetteur.observe(x)); };
-  const carte = a => `<a class="art${a.dispo ? '' : ' epuise'}${ANIME && a.photo && !vues.has(a.ref) ? ' ferme' : ''}" data-ref="${esc(a.ref)}" href="#/a/${encodeURIComponent(a.ref)}">${cadre(a)}<span class="art-t">${esc(a.titre)}</span>
+  // « Boxer Ares - Anaïs for Men » : la marque passe sur sa propre ligne, le nom n'est plus coupé
+  const nomNet = a => { const m = /^(.{4,}?)\s+[-–]\s+([^–]{2,40})$/.exec(a.titre), n = x => String(x || '').toLowerCase().replace(/[^a-zà-ÿ0-9]/g, '').replace(/(.)\1/g, '$1'); return m && a.marque && (n(m[2]).startsWith(n(a.marque)) || n(a.marque).startsWith(n(m[2]))) ? m[1] : a.titre; };
+  // chaque rayon est une pièce de la maison : sa couleur, son papier peint
+  const PIECES = ['lingerie', 'homme', 'massage', 'protection', 'jeux', 'soin'];
+  const pieceDe = (code, fam) => { const f = fam.find(x => x.code === code), c = f && (f.parent || f.code); return PIECES.includes(c) ? c : ''; };
+  const entrerDans = c => { if (c) document.body.dataset.piece = c; else delete document.body.dataset.piece; };
+  const carte = a => `<a class="art${a.dispo ? '' : ' epuise'}${ANIME && a.photo && !vues.has(a.ref) ? ' ferme' : ''}" data-ref="${esc(a.ref)}" href="#/a/${encodeURIComponent(a.ref)}">${cadre(a)}${a.marque ? `<small class="art-m">${esc(a.marque)}</small>` : ''}<span class="art-t">${esc(nomNet(a))}</span>
     <span class="art-p"><b>${prix(a.prix)}</b>${a.local ? '<em>Déjà en Martinique</em>' : a.dispo ? '' : '<em>Épuisé</em>'}</span></a>`;
-  const fenetre = (f, i) => `<a class="fen${f.n ? '' : ' fermee'}" data-code="${esc(f.code)}" style="--i:${i}" href="#/rayon/${esc(f.code)}"><span class="baie" aria-hidden="true">${dessin(f.dessin)}${VOLETS}</span><b>${esc(f.nom)}</b><small>${f.n ? s(f.n, 'article') : 'Bientôt'}</small></a>`;
+  const fenetre = (f, i) => `<a class="fen${f.n ? '' : ' fermee'}" data-code="${esc(f.code)}" style="--i:${i}" href="#/rayon/${esc(f.code)}"><span class="baie" aria-hidden="true"><i class="rideau"></i>${dessin(f.dessin)}${VOLETS}</span><b>${esc(f.nom)}</b><small>${f.n ? s(f.n, 'article') : 'Bientôt'}</small></a>`;
   const chercher = v => `<form class="recherche" data-chercher role="search"><input class="champ" type="search" name="q" value="${esc(v)}" placeholder="Nuisette, huile, bougie…" aria-label="Chercher un article" maxlength="60" enterkeyhint="search"><button class="btn">Chercher</button></form>`;
   const ligneMenu = (href, titre, texte) => `<li><a href="${href}"><b>${titre}</b><small>${texte}</small></a></li>`;
   const vide = (titre, texte, href, bouton) => `<div class="wrap tete"><div class="vide-etat"><h1>${titre}</h1><p class="muted">${texte}</p>${href ? `<a class="btn btn-p" href="${href}">${bouton}</a>` : ''}</div></div>`;
@@ -76,9 +83,9 @@
     vue(`<section class="facade${facadeVue ? '' : ' s-ouvre'}"><span class="ciel" aria-hidden="true"><i class="lune"></i></span><div class="wrap facade-g"><div class="facade-t"><h1>Fermez les persiennes.</h1>
         <p>Lingerie, huiles de massage, protection et jeux à deux. Sans compte, et sans nom de boutique sur le colis.</p>${plein ? chercher('') : ''}
         ${plein && d.ouvert ? '' : `<div class="annonce"><p>${plein ? 'La boutique ouvre bientôt : vous pouvez déjà regarder et préparer votre panier.' : 'Les rayons se remplissent. Revenez bientôt.'}</p></div>`}</div>
-        <div class="case"><span class="toit" aria-hidden="true"></span><span class="dentelle" aria-hidden="true"></span><nav class="fenetres" aria-label="Rayons">${parents.map(fenetre).join('')}</nav></div></div>${dessin.jardin}</section>
+        <div class="case"><span class="toit" aria-hidden="true"></span><span class="dentelle" aria-hidden="true"></span><span class="guirlande" aria-hidden="true"></span><nav class="fenetres" aria-label="Rayons">${parents.map(fenetre).join('')}</nav></div></div>${dessin.jardin}</section>
       ${d.locaux.length ? `<section class="wrap section"><div class="titre-s"><h2>Déjà en Martinique</h2><a href="#/rayon/tout?local=1">Tout voir</a></div><div class="rang">${d.locaux.map(carte).join('')}</div></section>` : ''}
-      ${parents.filter(f => f.n).map(f => `<section class="wrap section rail" data-rail="${esc(f.code)}"><div class="titre-s"><h2>${esc(f.nom)}</h2><a href="#/rayon/${esc(f.code)}">${f.n > 1 ? `Voir les ${f.n}` : 'Voir'}</a></div><div class="rang" aria-busy="true">${'<i class="sq"></i>'.repeat(4)}</div></section>`).join('')}
+      ${parents.filter(f => f.n).map(f => `<section class="piece rail" data-piece="${pieceDe(f.code, d.familles)}" data-rail="${esc(f.code)}"><div class="wrap piece-g"><div class="piece-t"><span class="baie" aria-hidden="true"><i class="rideau"></i>${dessin(f.dessin)}</span><h2>${esc(f.nom)}</h2><a class="btn" href="#/rayon/${esc(f.code)}">${f.n > 1 ? `Voir les ${f.n} articles` : 'Voir l’article'}</a></div><div class="rang" aria-busy="true">${'<i class="sq"></i>'.repeat(4)}</div></div></section>`).join('')}
       ${plein ? `<div class="wrap">${blocInstallation()}</div>` : ''}
       <section class="wrap section"><h2>Ce que les autres verront</h2><ul class="promesses">
         <li>${I.colis}<div><h3>Sur le colis</h3><p>Aucun nom de boutique. Vers les outre-mer, la poste impose une déclaration du contenu : le colis groupé et la remise en main propre l’évitent. <a href="#/livraison">Livraison et colis</a></p></div></li>
@@ -102,14 +109,14 @@
     const adresse = (c, plus = {}) => { const o = new URLSearchParams(), g = { q: filtre.q, taille: filtre.taille, local: filtre.local ? '1' : '', tri: filtre.tri === 'choix' ? '' : filtre.tri, ...plus }; Object.entries(g).forEach(([k, v]) => v && o.set(k, v)); return `#/rayon/${c}${o.size ? '?' + o : ''}`; };
     const puce = (c, nom, ici, d) => `<a href="${adresse(c, { taille: '' })}" ${ici ? 'aria-current="true"' : ''}>${d ? dessin(d) : ''}${esc(nom)}</a>`;
     const enfants = parent ? d.familles.filter(x => x.parent === parent.code && x.n) : [], tailles = r.tailles.map(t => t.t).sort(parTaille);
+    entrerDans(pieceDe(f ? code : '', d.familles));
     const n = r.total, titre = f ? f.nom : filtre.q ? 'Recherche' : 'Tous les rayons';
-    vue(`<div class="wrap tete"><div class="tete-r">${parent ? `<span class="baie" aria-hidden="true">${dessin(f.dessin || parent.dessin)}${VOLETS}</span>` : ''}<h1>${esc(titre)}</h1></div>${f ? '' : chercher(filtre.q)}
+    vue(`<div class="wrap tete"><div class="tete-r">${parent ? `<span class="baie" aria-hidden="true"><i class="rideau"></i>${dessin(f.dessin || parent.dessin)}${VOLETS}</span>` : ''}<div><h1>${esc(titre)}</h1><p class="compte-r" role="status">${n ? s(n, 'article') : ''}${filtre.q ? ` pour « ${esc(filtre.q)} »` : ''}</p></div></div>${f ? '' : chercher(filtre.q)}
       <nav class="puces" aria-label="Rayons">${puce('tout', 'Tout', !f)}${d.familles.filter(x => !x.parent && x.n).map(x => puce(x.code, x.nom, parent && parent.code === x.code, x.dessin)).join('')}</nav>
       ${enfants.length > 1 ? `<nav class="puces" aria-label="${esc(parent.nom)}">${puce(parent.code, 'Tout le rayon', f === parent)}${enfants.map(x => puce(x.code, x.nom, x === f)).join('')}</nav>` : ''}
       <form class="filtres" id="filtres">${tailles.length > 1 || filtre.taille ? `<label class="cache-visuel" for="fTaille">Taille</label><select class="champ" id="fTaille" name="taille"><option value="">Toutes les tailles</option>${[...new Set([...tailles, ...(filtre.taille ? [filtre.taille] : [])])].map(t => `<option ${t === filtre.taille ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>` : ''}
         <label class="cache-visuel" for="fTri">Trier</label><select class="champ" id="fTri" name="tri">${[['choix', 'Notre choix'], ['nouveau', 'Les plus récents'], ['prix', 'Prix croissant'], ['prix-desc', 'Prix décroissant']].map(([v, t]) => `<option value="${v}" ${v === filtre.tri ? 'selected' : ''}>${t}</option>`).join('')}</select>
         ${d.locaux.length || filtre.local ? `<label class="bascule"><input type="checkbox" name="local" ${filtre.local ? 'checked' : ''}> Déjà en Martinique</label>` : ''}</form>
-      <p class="compte-r" role="status">${n ? s(n, 'article') : ''}${filtre.q ? ` pour « ${esc(filtre.q)} »` : ''}</p>
       ${n ? `<div class="vitrine" id="vitrine">${r.articles.map(carte).join('')}</div><p class="actions" style="justify-content:center;margin:28px 0 0"><button class="btn" type="button" id="suite" ${r.suite ? '' : 'hidden'}>Voir plus d’articles</button></p>`
         : `<div class="vide-etat"><h2>Rien ici pour le moment</h2><p class="muted">${filtre.q || filtre.taille || filtre.local ? 'Essayez un autre mot, ou enlevez un filtre.' : 'Ce rayon se remplit bientôt.'}</p><a class="btn" href="#/rayon/tout">Voir tous les rayons</a></div>`}</div>`);
     brancherCommun();
@@ -139,7 +146,7 @@
     if (tot && !await Promise.race([attendu.then(() => 1, () => 1), new Promise(r => setTimeout(r, 90))])) vue(`<div class="wrap fiche"><div class="galerie"><div class="piste">${tot.cadre}</div></div><div aria-busy="true"><h1>${esc(tot.titre)}</h1><p class="prix-f">${esc(tot.prix)}</p><i class="sq sq-l"></i><i class="sq sq-l court"></i></div></div>`);
     const [a, d] = await Promise.all([article(decodeURIComponent(ref || '')), infos()]);
     if (!a) return vue(vide('Cet article n’est plus en vente', 'Il a été retiré de la boutique.', '#/rayon/tout', 'Voir tous les rayons'));
-    compter('fiche', true);
+    compter('fiche', true); entrerDans(pieceDe(a.famille, d.familles));
     const v = a.variantes, couleurs = [...new Set(v.map(x => x.couleur).filter(Boolean))], tailles = [...new Set(v.map(x => x.taille).filter(Boolean))].sort(parTaille), photos = a.photos.length ? a.photos : [null];
     const pris = { couleur: couleurs.length === 1 ? couleurs[0] : '', taille: tailles.length === 1 ? tailles[0] : '' };
     const choisi = () => v.length === 1 ? v[0] : v.find(x => (!couleurs.length || x.couleur === pris.couleur) && (!tailles.length || x.taille === pris.taille)) || null;
@@ -148,7 +155,7 @@
     const nat = NATURE[a.nature], modes = d.zones.flatMap(z => z.modes.map(m => ({ ...m, zone: z.zone })));
     vue(`<div class="wrap fiche"><div class="galerie" id="galerie"><div class="piste" tabindex="0" aria-label="Photos">${photos.map((u, i) => cadre(a, u, i === 0)).join('')}</div>${a.photos.length ? '<button class="btn btn-p lever" type="button">Ouvrir les volets</button>' : ''}
         ${photos.length > 1 ? `<span class="compte-p" aria-hidden="true">1 / ${photos.length}</span><div class="vignettes">${photos.map((u, i) => `<button type="button" data-voir="${i}" aria-label="Photo ${i + 1}" ${i ? '' : 'aria-current="true"'}><img src="${esc(photo(u))}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : ''}</div>
-      <div><h1>${esc(a.titre)}</h1>${a.marque ? `<p class="muted">${esc(a.marque)}</p>` : ''}<p class="prix-f">${prix(a.prix)}</p>
+      <div>${a.marque ? `<p class="art-m">${esc(a.marque)}</p>` : ''}<h1>${esc(nomNet(a))}</h1><p class="prix-f">${prix(a.prix)}</p>
         <form id="options">${groupe('couleur', 'Couleur', couleurs)}${groupe('taille', 'Taille', tailles)}</form><p class="dispo" id="dispo" role="status"></p>
         <div class="achat"><button class="btn btn-p btn-g" type="button" id="ajouter">Ajouter au panier</button></div>
         <div class="details">${a.description ? `<details open><summary>Description</summary><div class="texte-long">${texteLong(a.description)}</div></details>` : ''}
@@ -177,6 +184,8 @@
       UI.feuille(`<p>${esc(a.titre)}${[x.couleur, x.taille].filter(Boolean).length ? `, ${esc([x.couleur, x.taille].filter(Boolean).join(', '))}` : ''}</p><div class="actions"><a class="btn btn-p" href="#/panier" data-ui-action="fermer">Voir le panier</a><button class="btn" type="button" data-ui-action="fermer">Continuer</button></div>`, { titre: 'Ajouté au panier' });
     };
     const piste = document.querySelector('.piste');
+    // photo en hauteur : elle remplit le cadre ; objet sur fond blanc : on le voit en entier
+    piste.querySelectorAll('img').forEach(im => { const juger = () => im.closest('.cadre')?.classList.toggle('haute', im.naturalHeight > im.naturalWidth * 1.2); if (im.complete && im.naturalWidth) juger(); else im.addEventListener('load', juger, { once: true }); });
     $('#galerie').onclick = e => {
       if (e.target.closest('.lever')) { e.currentTarget.classList.add('vue'); e.currentTarget.querySelectorAll('.cadre').forEach(c => c.classList.add('levee')); return; }
       const b = e.target.closest('[data-voir]'); if (b) piste.scrollTo({ left: piste.clientWidth * Number(b.dataset.voir), behavior: 'smooth' });
@@ -435,7 +444,7 @@
   window.APP = {
     nom: NOM, titre: NOM, sansInscription: true, texteConnexion: 'Espace réservé à la gestion de la boutique.', accueilConnecte: '#/gestion',
     pages: Object.fromEntries(Object.entries({ '': accueil, rayon, a: fiche, panier: pagePanier, commande, suivi, renoncer, livraison, conseils, aide }).map(([k, f]) => [k, annoncer(f)])),
-    differes: { gestion: ['catalogue-import.js?v=1', 'gestion.js?v=3'] },
+    differes: { gestion: ['catalogue-import.js?v=1', 'gestion.js?v=4'] },
     menu: () => [], menuBas: () => [['#/', I.accueil, 'Accueil'], ['#/rayon/tout', I.rayons, 'Rayons'], ['#/panier', I.panier, 'Panier', nbPanier()], ['#/aide', I.aide, 'Aide']],
     icones: () => I, ongletDe: h => { const p = h.split('?')[0].split('/')[1] || ''; return p === '' ? '#/' : p === 'rayon' || p === 'a' ? '#/rayon/tout' : p === 'panier' ? '#/panier' : '#/aide'; },
     parent: h => /^#\/a\//.test(h) ? '#/rayon/tout' : /^#\/conseils\//.test(h) ? '#/conseils' : '#/',

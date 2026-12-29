@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { lecture, envoi, cadre, s, jour, I, prix, version, nomLigne, enumerer, annoncer } = window.NUIT;
-  const ONGLETS = [['commandes', 'Commandes'], ['achats', 'À acheter'], ['articles', 'Articles'], ['reglages', 'Réglages']];
+  const ONGLETS = [['commandes', 'Commandes'], ['achats', 'À acheter'], ['prix', 'Prix et marges'], ['articles', 'Articles'], ['reglages', 'Réglages']];
   const STATUT = { a_payer: ['att', 'À payer'], payee: ['info', 'Payée'], preparation: ['info', 'En préparation'], expediee: ['info', 'En route'], livree: ['ok', 'Reçue'], annulee: ['ko', 'Annulée'], remboursee: ['gris', 'Remboursée'] };
   const opt = version;
   const nb = v => { const t = String(v ?? '').replace(/\s/g, '').replace(',', '.'); return t === '' ? null : Number(t); };
@@ -20,7 +20,7 @@
     T = await lecture('nuit_admin_tableau', {});
     const r = T.reglages, m = T.mesures_30j, a = T.statuts, afaire = (a.payee || 0) + (a.preparation || 0) + T.a_rembourser.n + (T.anomalies || 0), tete = `<div class="wrap tete"><div class="titre-s"><h1>Gestion</h1><span class="tag ${r.ouvert ? 'ok' : 'att'}">${r.ouvert ? 'Boutique ouverte' : 'Boutique fermée'}</span></div>
       <nav class="onglets-s" aria-label="Gestion">${ONGLETS.map(([c, t]) => `<a href="#/gestion/${c}" class="${c === onglet ? 'on' : ''}" ${c === onglet ? 'aria-current="page"' : ''}>${t}${c === 'commandes' && afaire ? `<span class="badge">${afaire}</span>` : ''}</a>`).join('')}</nav>`;
-    const corps = { commandes, achats, articles, reglages }[onglet]; if (!corps) return rediriger('#/gestion');
+    const corps = { commandes, achats, prix: marges, articles, reglages }[onglet]; if (!corps) return rediriger('#/gestion');
     if (onglet === 'commandes') return corps(tete + `<dl class="chiffres"><div><dt>Ventes, 30 jours</dt><dd>${prix(T.ventes_30j.total)}</dd><small>${s(T.ventes_30j.n, 'commande')}</small></div><div><dt>Marge estimée</dt><dd>${prix(T.marge_30j)}</dd><small>fret, taxes et frais déduits, estimation</small></div>
       <div><dt>Visites</dt><dd>${Number(m.visite || 0).toLocaleString('fr-FR')}</dd><small>${s(m.panier || 0, 'panier')}, ${s(m.caisse || 0, 'caisse')}</small></div><div><dt>Articles en vente</dt><dd>${T.articles.en_vente}</dd><small>${T.articles.epuises} épuisés</small></div></dl>${provenances()}`);
     return corps(tete);
@@ -130,6 +130,58 @@
     $('#app').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const c = d.directs.find(x => x.id === b.closest('[data-c]').dataset.c); if (!c) return;
       if (b.dataset.a === 'copie') return copier([c.numero, c.nom, c.adresse, c.complement, `${c.cp} ${c.ville}`, c.zone, c.tel, '', ...c.lignes.map(l => `${l.qte} x ${l.ref_fournisseur} ${l.titre} ${opt(l)}`)].filter(x => x !== null && x !== undefined).join('\n'));
       if (await faire(b, () => envoi('nuit_admin_avancer', { cmd: c.id, action: 'preparation' }), 'C’est noté.')) rendre(); };
+  }
+
+  // ================================================================ prix et marges : tout le catalogue dans un tableau modifiable
+  // Marge = ce qui reste, une fois l'article, le transport, les taxes, les cotisations et la carte payés, comparé à ce que l'article a coûté rendu en Martinique.
+  const V = { q: '', famille: '', etat: 'tous', tri: 'rayon', vus: 60 };
+  async function marges(tete) {
+    const L = await lecture('nuit_admin_prix', {}), R = T.reglages, frais = R.frais_vente_pct / 100, nomF = c => (T.familles.find(x => x.code === c) || {}).nom || c;
+    const reste = a => a.prix === null ? null : a.prix * (1 - frais) - a.cout_complet, marge = a => a.prix === null ? null : reste(a) / a.cout_complet * 100, pc = v => v === null ? '' : Math.round(v) + '\u00a0%';
+    const couleur = v => v < 30 ? 'faible' : v < 60 ? 'moyen' : 'forte', simple = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const TRIS = [['rayon', 'Par rayon'], ['marge-', 'Marge la plus faible'], ['marge', 'Marge la plus forte'], ['reste', 'Rapporte le plus en €'], ['prix', 'Prix le plus bas'], ['prix-', 'Prix le plus haut'], ['stock', 'Plus gros stock']];
+    const choix = () => { const m = simple(V.q).split(/\s+/).filter(Boolean), l = L.filter(a => (!V.famille || a.famille === V.famille) && (V.etat === 'tous' || (V.etat === 'vente' ? a.actif : V.etat === 'caches' ? !a.actif : V.etat === 'stock' ? a.stock > 0 : a.impose !== null || a.marge_pct !== null)) && m.every(x => simple(a.titre + ' ' + a.ref).includes(x)));
+      const c = { 'marge-': (a, b) => marge(a) - marge(b), marge: (a, b) => marge(b) - marge(a), reste: (a, b) => reste(b) - reste(a), prix: (a, b) => a.prix - b.prix, 'prix-': (a, b) => b.prix - a.prix, stock: (a, b) => b.stock - a.stock }[V.tri]; return c ? l.sort(c) : l; };
+    const somme = (l, f) => l.reduce((n, a) => n + Number(f(a) || 0), 0), moyenne = l => { const c = somme(l, a => a.cout_complet); return c ? somme(l, reste) / c * 100 : 0; };
+    // où part l'argent d'une vente moyenne
+    const partage = l => { const x = l.filter(a => a.prix !== null), tot = somme(x, a => a.prix) || 1, parts = [['Achat', somme(x, a => a.cout_ht), 'p1'], ['Transport et taxes', somme(x, a => a.cout_complet - a.cout_ht), 'p2'], ['Cotisations et carte', somme(x, a => a.prix * frais), 'p3'], ['Pour vous', somme(x, reste), 'p4']];
+      return x.length ? `<div class="partage" role="img" aria-label="Sur 100 € vendus : ${parts.map(p => `${p[0]} ${Math.round(p[1] / tot * 100)} €`).join(', ')}">${parts.map(p => `<i class="${p[2]}" style="flex:${(p[1] / tot).toFixed(4)}"></i>`).join('')}</div><ul class="partage-l">${parts.map(p => `<li class="${p[2]}"><b>${Math.round(p[1] / tot * 100)}\u00a0€</b> ${p[0]}</li>`).join('')}</ul>` : ''; };
+    const ligne = a => { const m = marge(a), fixe = a.impose !== null || a.marge_pct !== null; return `<tr data-ref="${esc(a.ref)}"${a.actif ? '' : ' class="cache"'}><td class="m-art"><button type="button" data-m="fiche">${a.photo ? `<img src="${esc(photo(a.photo))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}<span><b>${esc(a.titre)}</b><small>${esc(nomF(a.famille))}, stock ${a.stock}</small></span></button></td>
+        <td data-t="Achat HT">${a.cout_ht === null ? 'à saisir' : prix(a.cout_ht)}</td><td data-t="Rendu ici">${a.cout_complet === null ? '' : prix(a.cout_complet)}</td><td data-t="Conseillé">${a.conseille === null ? '' : prix(a.conseille)}</td>
+        <td data-t="Notre prix"><span class="m-champ"><input name="prix" value="${a.prix === null ? '' : fr(Number(a.prix).toFixed(2))}" inputmode="decimal" maxlength="8" aria-label="Notre prix, ${esc(a.titre)}" ${a.cout_ht === null ? 'disabled' : ''}>€</span></td>
+        <td data-t="Marge"><span class="m-champ"><input name="marge" value="${m === null ? '' : Math.round(m)}" inputmode="decimal" maxlength="5" aria-label="Marge en %, ${esc(a.titre)}" ${a.cout_ht === null ? 'disabled' : ''}>%</span><i class="m-barre ${couleur(m)}" style="--l:${Math.max(3, Math.min(100, m || 0))}%"></i></td>
+        <td data-t="Pour vous"><b>${m === null ? '' : prix(reste(a))}</b></td><td class="m-fin"><label class="m-vente"><input type="checkbox" name="actif" ${a.actif ? 'checked' : ''} ${a.prix === null ? 'disabled' : ''} aria-label="En vente, ${esc(a.titre)}"><span>En vente</span></label>${fixe ? '<button type="button" class="lien" data-m="auto">Remettre le prix calculé</button>' : ''}</td></tr>`; };
+    const rayons = T.familles.map(f => ({ f, l: L.filter(a => a.famille === f.code && a.prix !== null) })).filter(x => x.l.length).map(x => ({ ...x, m: moyenne(x.l) })).sort((a, b) => b.l.length - a.l.length), max = Math.max(...rayons.map(x => x.m), 1);
+    vue(`${tete}<div class="marges"><section class="m-haut"><div><h2>Sur 100 € vendus</h2><div id="mPart"></div></div><div><h2>Marge par rayon</h2><div class="m-rayons">${rayons.map(x => `<button type="button" data-f="${esc(x.f.code)}" ${x.f.code === V.famille ? 'aria-pressed="true"' : 'aria-pressed="false"'}><span>${esc(x.f.nom)} <small>${x.l.length}</small></span><i class="m-barre ${couleur(x.m)}" style="--l:${Math.round(x.m / max * 100)}%"></i><b>${pc(x.m)}</b></button>`).join('')}</div></div></section>
+      <form class="filtres" id="mCherche"><input class="champ" type="search" name="q" value="${esc(V.q)}" placeholder="Nom ou référence" aria-label="Chercher un article" style="flex:2 1 200px;width:auto"><select class="champ" name="famille" aria-label="Rayon"><option value="">Tous les rayons</option>${rayons.map(x => `<option value="${esc(x.f.code)}" ${x.f.code === V.famille ? 'selected' : ''}>${esc(x.f.nom)}</option>`).join('')}</select>
+        <select class="champ" name="etat" aria-label="État">${[['tous', 'Tout le catalogue'], ['vente', 'En vente'], ['caches', 'Cachés'], ['stock', 'En stock'], ['fixes', 'Prix fixés par vous']].map(([v, t]) => `<option value="${v}" ${v === V.etat ? 'selected' : ''}>${t}</option>`).join('')}</select><select class="champ" name="tri" aria-label="Trier">${TRIS.map(([v, t]) => `<option value="${v}" ${v === V.tri ? 'selected' : ''}>${t}</option>`).join('')}</select></form>
+      <form class="m-lot" id="mLot"><p id="mCombien" role="status"></p><label>Même marge pour tous <span class="m-champ"><input name="m" inputmode="decimal" maxlength="5" aria-label="Marge en % pour les articles affichés">%</span></label><button class="btn btn-p btn-s">Appliquer</button><button class="btn btn-s" type="button" id="mAuto">Prix calculés</button><button class="btn btn-s" type="button" id="mCsv">Fichier Excel</button></form>
+      <div class="m-cadre"><table class="m-table"><thead><tr><th>Article</th><th>Achat HT</th><th>Rendu ici</th><th>Conseillé</th><th>Notre prix</th><th>Marge</th><th>Pour vous</th><th>Boutique</th></tr></thead><tbody id="mCorps"></tbody></table></div><p class="actions" style="justify-content:center;margin:20px 0"><button class="btn" type="button" id="mPlus">Voir la suite</button></p>
+      <p class="aide">Rendu ici : achat, transport et taxes d’arrivée. Marge : ce qui vous reste, comparé à ce que l’article a coûté. Fret, octroi, cotisations et marge minimale se changent dans <a href="#/gestion/reglages">Réglages</a>. Un prix ne descend jamais sous le coût.</p></div></div>`);
+    let l = [];
+    const peindre = () => { l = choix(); $('#mCorps').innerHTML = l.slice(0, V.vus).map(ligne).join('') || '<tr><td colspan="8">Aucun article.</td></tr>'; $('#mPlus').hidden = l.length <= V.vus; $('#mPart').innerHTML = partage(l); $('#mCombien').innerHTML = `<b>${s(l.length, 'article')}</b>, marge moyenne ${pc(moyenne(l.filter(a => a.prix !== null)))}`; document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === V.famille))); };
+    peindre();
+    const relire = async refs => { oublier('');
+      if (refs.length === 1) { const p = (await lecture('nuit_admin_articles', { f: { q: refs[0] } })).articles.find(x => x.ref === refs[0]); if (p) Object.assign(L.find(x => x.ref === p.ref), { prix: p.prix, impose: p.prix_impose, marge_pct: p.marge_pct, actif: p.actif, cout_ht: p.cout_ht, cout_complet: p.cout_complet }); return; }
+      const n = new Map((await lecture('nuit_admin_prix', {})).map(a => [a.ref, a])); refs.forEach(r => Object.assign(L.find(a => a.ref === r), n.get(r))); };
+    const refaire = ref => { const tr = document.querySelector(`#mCorps tr[data-ref="${CSS.escape(ref)}"]`), a = L.find(x => x.ref === ref); if (tr) { const actif = document.activeElement?.name; tr.outerHTML = ligne(a); if (actif) document.querySelector(`#mCorps tr[data-ref="${CSS.escape(ref)}"] [name="${actif}"]`)?.focus({ preventScroll: true }); } $('#mPart').innerHTML = partage(l); };
+    const f = $('#mCherche'), filtrer = () => { Object.assign(V, { q: f.q.value.trim(), famille: f.famille.value, etat: f.etat.value, tri: f.tri.value, vus: 60 }); peindre(); };
+    f.onsubmit = e => e.preventDefault(); f.oninput = filtrer; $('#mPlus').onclick = () => { V.vus += 120; peindre(); };
+    document.querySelector('.m-rayons').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; f.famille.value = V.famille === b.dataset.f ? '' : b.dataset.f; filtrer(); $('#mCherche').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+    $('#mCorps').onchange = async e => {
+      const i = e.target, tr = i.closest('tr'), a = L.find(x => x.ref === tr.dataset.ref), v = nb(i.value); let ok;
+      if (i.name === 'actif') ok = await faire(i, () => envoi('nuit_admin_vendre', { refs: [a.ref], en_vente: i.checked }).then(() => true), i.checked ? 'En vente.' : 'Retiré de la vente.');
+      else if (!(v >= 0) || (i.name === 'prix' && v === 0)) toast('Écrivez un nombre, par exemple 24,90.', true);
+      else ok = await faire(i, () => (i.name === 'prix' ? envoi('nuit_admin_article', { d: { ref: a.ref, prix_impose: v } }) : envoi('nuit_admin_marge', { refs: [a.ref], marge: v })).then(() => true), 'Prix enregistré.');
+      if (ok) await faire(null, () => relire([a.ref])); refaire(a.ref);
+    };
+    $('#mCorps').onclick = async e => { const b = e.target.closest('[data-m]'); if (!b) return; const ref = b.closest('tr').dataset.ref;
+      if (b.dataset.m === 'auto') { if (await faire(b, () => envoi('nuit_admin_marge', { refs: [ref], marge: null }).then(() => true), 'Prix calculé remis.')) { await faire(null, () => relire([ref])); refaire(ref); } return; }
+      const r = await faire(b, () => lecture('nuit_admin_articles', { f: { q: ref } })), a = r && r.articles.find(x => x.ref === ref); if (a) editer(a); };
+    const lot = async (b, m, texte) => { const refs = l.filter(a => a.cout_ht !== null).map(a => a.ref); if (!refs.length || !await UI.confirmer(texte(refs.length), { titre: 'Changer ces prix ?', oui: 'Changer', non: 'Annuler' })) return; const k = await faire(b, () => envoi('nuit_admin_marge', { refs, marge: m })); if (k === undefined) return; await faire(null, () => relire(refs)); toast(`${s(k, 'prix changé', 'prix changés')}.`); peindre(); };
+    $('#mLot').onsubmit = e => { e.preventDefault(); const m = nb(e.target.m.value); if (!(m >= 0 && m <= 500) || m === null) return toast('Écrivez une marge entre 0 et 500 %.', true); lot(e.target.querySelector('.btn-p'), m, n => `${s(n, 'article')} auront une marge de ${fr(m)} %. Le prix suivra tout seul si le prix d’achat change.`); };
+    $('#mAuto').onclick = e => lot(e.target, null, n => `${s(n, 'article')} reprennent le prix calculé : prix conseillé, jamais sous la marge minimale.`);
+    $('#mCsv').onclick = () => telecharger('ultramour-prix-et-marges.csv', csv([['Reference', 'Article', 'Rayon', 'Stock', 'Achat HT', 'Rendu Martinique', 'Prix conseille', 'Notre prix', 'Reste', 'Marge %', 'En vente', 'Photo'], ...l.map(a => [a.ref, a.titre, nomF(a.famille), a.stock, fr(a.cout_ht), fr(a.cout_complet), fr(a.conseille), fr(a.prix), a.prix === null ? '' : fr(reste(a).toFixed(2)), a.prix === null ? '' : Math.round(marge(a)), a.actif ? 'oui' : 'non', a.photo || ''])]));
   }
 
   // ================================================================ articles
