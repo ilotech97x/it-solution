@@ -1,4 +1,4 @@
-/* Tropik — les univers (5e lot, 13/12/2026).
+/* Karibazar — les univers (5e lot, 13/12/2026).
    Une seule boutique, plusieurs mondes : la boutique et l'occasion s'achètent en ligne ; l'automobile, l'immobilier et les services
    se contactent (pas de panier, pas de taille). Les univers viennent de la base (tk_univers) : tant que tropik5.sql n'est pas installé,
    tk_version() vaut 4 et ce fichier ne montre rien. Rien n'est inventé ici : les champs affichés sont ceux que le serveur a acceptés. */
@@ -27,7 +27,7 @@
   TK.univers = async () => {
     if (cache) return cache;
     try { cache = await rpc('tk_univers_liste'); } catch (e) { cache = []; }
-    // l'univers « services » est retiré de Tropik (décision du 15/12) : même si la base le renvoie encore, l'appli ne l'affiche pas
+    // l'univers « services » est retiré de Karibazar (décision du 15/12) : même si la base le renvoie encore, l'appli ne l'affiche pas
     cache = Array.isArray(cache) ? cache.filter(z => z && z.code !== 'services') : [];
     return cache;
   };
@@ -85,13 +85,13 @@
 
   Object.assign(APP.pages, { u: pageUnivers });
 
-  // contact d'une annonce : la messagerie Tropik d'abord, le téléphone du professionnel ensuite
+  // contact d'une annonce : la messagerie Karibazar d'abord, le téléphone du professionnel ensuite
   TK.blocContact = p => {
     const v = p.vendeur || {};
     const tel = v.telephone ? String(v.telephone).replace(/[^0-9+]/g, '') : '';
     const moiVend = typeof moi !== 'undefined' && moi && v.id === moi.id;
     return `<div class="carte contact-v"><h3>Ce bien ou ce service se contacte</h3>
-      <p>Pas de panier ici : demandez les photos, l’état, une visite ou un devis au vendeur. Le prix est celui affiché par le vendeur ; Tropik ne le modifie pas.</p>
+      <p>Pas de panier ici : demandez les photos, l’état, une visite ou un devis au vendeur. Le prix est celui affiché par le vendeur ; Karibazar ne le modifie pas.</p>
       <div class="actions-r">
         ${moiVend ? '<span class="petit muted">C’est votre annonce.</span>' : `<a class="btn btn-p" href="#/messages/${v.id}?p=${p.id}">💬 Écrire au vendeur</a>`}
         ${tel ? `<a class="btn btn-sec" href="tel:${esc(tel)}">📞 ${esc(v.telephone)}</a>` : ''}

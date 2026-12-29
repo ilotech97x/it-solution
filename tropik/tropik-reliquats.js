@@ -1,4 +1,4 @@
-/* Tropik — reliquats de la matrice (19/11/2026) : facture ou reçu imprimable (#/facture/<id>), mes données et suppression du compte
+/* Karibazar — reliquats de la matrice (19/11/2026) : facture ou reçu imprimable (#/facture/<id>), mes données et suppression du compte
    (#/mes-donnees), import d'un tableau de produits par le vendeur (#/import-produits), aperçu rapide d'un produit, rappel du panier
    laissé, langue de l'interface (FR, EN, ES : menus et boutons ; les annonces restent dans la langue du vendeur), bouton Google.
    Tout est dans une fonction : aucun nom global ajouté. Les montants viennent de la base (tk_facture, tk_fiche). Base : tropik3.sql
@@ -18,7 +18,7 @@
     try { f = await q(sb.rpc('tk_facture', { c: id })); } catch (e) { return vue(`<div class="wrap tk"><div class="vide-etat"><h3>Document indisponible</h3><p class="muted">${esc(erreur(e))}</p><a class="btn btn-p" href="#/commandes">Mes commandes</a></div></div>`); }
     const titre = { facture: 'Facture', recu: 'Reçu de vente entre particuliers', bon_commande: 'Bon de commande' }[f.document], v = f.vendeur;
     vue(`<div class="wrap tk tk-facture"><p class="no-print"><a href="#/commande/${esc(id)}">‹ Retour à la commande</a></p>
-      <section class="carte doc-f"><div class="doc-tete"><div><p class="petit muted" style="margin:0">Tropik · commande n° ${esc(f.numero)}</p><h1 style="margin:4px 0">${titre} n° TK-${esc(f.numero)}</h1>
+      <section class="carte doc-f"><div class="doc-tete"><div><p class="petit muted" style="margin:0">Karibazar · commande n° ${esc(f.numero)}</p><h1 style="margin:4px 0">${titre} n° TK-${esc(f.numero)}</h1>
         <p class="petit" style="margin:0">Commande du ${esc(dateF(f.date))}${f.remise_le ? ' · remise le ' + esc(dateF(f.remise_le)) : ''}</p></div></div>
         <div class="doc-parties"><div><h2>Vendeur</h2><p><b>${esc(v.nom)}</b><br>${v.type === 'professionnel' ? `${esc(v.adresse || '')}${v.commune ? ', ' + esc(v.commune) : ''}<br>SIRET ${esc(v.siret || '')}${v.telephone ? '<br>Tél. ' + esc(v.telephone) : ''}` : `Particulier${v.commune ? ', ' + esc(v.commune) : ''}`}</p></div>
           <div><h2>Client</h2><p><b>${esc(f.client.nom)}</b>${f.client.adresse ? '<br>' + esc(f.client.adresse) : ''}</p></div></div>
@@ -28,7 +28,7 @@
           <div class="gros"><span>Total TTC</span><b>${eurF(f.total)}</b></div></div>
         <p class="petit muted">${f.document === 'facture' ? 'Facture établie par le vendeur, seul responsable de la vente et des mentions fiscales qui lui sont propres. Paiement à la remise. '
           : f.document === 'bon_commande' ? 'La facture sera disponible ici après la remise de la commande. ' : 'Vente entre particuliers : pas de TVA, pas de garantie légale de conformité ni de droit de rétractation. '}
-          Tropik (IloTech) met en relation acheteurs et vendeurs et n’est pas partie à la vente.</p>
+          Karibazar (IloTech) met en relation acheteurs et vendeurs et n’est pas partie à la vente.</p>
         <p class="actions-r no-print"><button class="btn btn-p" type="button" data-act="imprimer">Imprimer ou enregistrer en PDF</button></p></section></div>`);
     $('#app').onclick = e => { if (e.target.closest('[data-act=imprimer]')) window.print(); };
   };

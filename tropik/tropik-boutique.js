@@ -1,4 +1,4 @@
-/* Tropik — refonte de la boutique (lot 8, 17/12/2026).
+/* Karibazar — refonte de la boutique (lot 8, 17/12/2026).
    Accueil boutique (familles, rails), liste avec une rangée de filtres en haut : chaque filtre ouvre un panneau
    (cases à cocher, nombre d'articles par choix, bouton « Voir N articles ») ; tout est gardé dans l'adresse (partageable, bouton retour).
    Pages Déposer, Fait aux Antilles, Créateur local. Les compteurs viennent de tk_catalogue (calculés en SQL, jamais ici).
@@ -166,7 +166,7 @@
       ${S.g !== 'auto' && S.g !== 'immo' || p.promo ? `<label class="f8-c f8-seul"><input type="checkbox" data-f8b="promo" ${p.promo ? 'checked' : ''}><span>Seulement les promotions</span>${compte(fa.promos)}</label>` : ''}`;
   };
   const nombres = (S, l) => `<div class="f8-prix">${l.map(([k, lib, ph]) => `<label>${lib}<input type="number" min="0" inputmode="numeric" data-f8n="${k}" value="${esc(S.p[k] || '')}" placeholder="${esc(ph || '')}"></label>`).join('')}</div>`;
-  const createurBloc = S => `<label class="f8-c f8-seul"><input type="checkbox" data-f8b="crea" ${S.p.crea ? 'checked' : ''}><span>Créateur local vérifié par Tropik</span>${compte(S.r.facettes.createur)}</label>
+  const createurBloc = S => `<label class="f8-c f8-seul"><input type="checkbox" data-f8b="crea" ${S.p.crea ? 'checked' : ''}><span>Créateur local vérifié par Karibazar</span>${compte(S.r.facettes.createur)}</label>
     ${(S.r.facettes.origines || []).length || L(S.p, 'orig').length ? coches('orig', S.r.facettes.origines, S) : ''}`;
 
   // 18/12 : les filtres proposés dépendent de l'univers et restent proposés même quand le catalogue est vide (valeurs par défaut, sans compteur)
@@ -180,8 +180,9 @@
   };
   const proposes = (fa, p, g) => {
     let a = PAR_GENRE[g] || PAR_GENRE.tout;
-    if (p.rub === 'chaussures') a = a.filter(k => k !== 'taille');
-    if (p.rub === 'vetements') a = a.filter(k => k !== 'pointure');
+    const ray = L(p, 'rayon'), tous = d => ray.length > 0 && ray.every(x => x.startsWith(d));   // 28/12 : le rayon compte aussi, pas seulement la rubrique
+    if (p.rub === 'chaussures' || tous('chaussures')) a = a.filter(k => k !== 'taille');
+    if (p.rub === 'vetements' || tous('vetements')) a = a.filter(k => k !== 'pointure');
     if (g === 'objets') a = a.filter(k => k !== 'marque' || (fa.marques || []).length || L(p, k).length);
     a = [...a];
     if (g === 'tout' || g === 'objets' || g === 'mode') {   // résultats mélangés : on ajoute ce que la base trouve, et ce qu'un lien a déjà posé (retirable)
@@ -260,7 +261,7 @@
   const intro = (uni, seul, p) => uni && uni.mode === 'contact' ? `<p class="muted r8-intro">${esc(uni.chapo || '')} Ici, on ne commande pas en ligne : ouvrez une annonce pour écrire au vendeur.</p>`
     : seul === 'enchere' ? `<p class="muted r8-intro">Une offre dans les 2 dernières minutes repousse la fin de 2 minutes. Le gagnant paie à la remise ou au retrait.${moi ? ' <a href="#/mes-encheres">Mes enchères</a>' : ''}</p>`
     : seul === 'location' ? `<p class="muted r8-intro">Choisissez vos dates sur la fiche : le loueur accepte ou refuse, la caution se règle avec lui.${moi ? ' <a href="#/locations">Mes locations</a>' : ''}</p>`
-    : p.crea ? '<p class="muted r8-intro">Des créations de vendeurs dont Tropik a vérifié l’atelier aux Antilles. <a href="#/fait-aux-antilles">Découvrir les créateurs</a></p>' : '';
+    : p.crea ? '<p class="muted r8-intro">Des créations de vendeurs dont Karibazar a vérifié l’atelier aux Antilles. <a href="#/fait-aux-antilles">Découvrir les créateurs</a></p>' : '';
   const pageRecherche8 = ouverte(async () => {
     const p0 = param(), pn = normaliser(p0);
     if (pn) return location.replace(hash8(pn));   // ancien lien : même page, adresse propre (le bouton retour ne boucle pas)
@@ -367,7 +368,7 @@
     const v = moi ? await q(sb.from('tk_vendeurs').select('*').eq('id', moi.id).maybeSingle()).catch(() => null) : null;
     const lien = cible => !moi ? '#/connexion?retour=' + encodeURIComponent(cible) : !v || v.statut === 'refuse' ? '#/devenir-vendeur' : cible;
     const msg = !moi ? '<p class="muted">Connectez-vous ou créez votre compte : c’est gratuit, et le même compte sert pour acheter et vendre.</p>'
-      : !v ? '<div class="bandeau-b">Première annonce ? Présentez-vous en une minute (particulier, professionnel ou loueur) : Tropik vérifie chaque vendeur avant la mise en ligne.</div>'
+      : !v ? '<div class="bandeau-b">Première annonce ? Présentez-vous en une minute (particulier, professionnel ou loueur) : Karibazar vérifie chaque vendeur avant la mise en ligne.</div>'
       : v.statut === 'demande' ? '<div class="avert">Votre espace vendeur est en cours de vérification. Vous pourrez publier dès qu’il sera validé ; vous serez prévenu.</div>'
       : v.statut === 'suspendu' ? '<div class="avert avert-ko">Votre espace vendeur est suspendu : vous ne pouvez pas publier.</div>' : '';
     const bloque = v && (v.statut === 'demande' || v.statut === 'suspendu');
@@ -381,7 +382,7 @@
   APP.pages['fait-aux-antilles'] = ouverte(async () => {
     const [crs, r] = await Promise.all([rpc('tk_createurs', { lim: 60 }), rpc('tk_catalogue', { f: { createur: true, limite: 24, tri: 'recents' } })]);
     vue(`<div class="wrap tk fa8"><h1>Fait aux Antilles</h1>
-      <p class="fa8-chapo">Des créateurs, artisans et petites marques des Antilles. Le badge n’est pas donné parce qu’un vendeur habite ici : Tropik vérifie d’abord ce qu’il fabrique, où et comment.</p>
+      <p class="fa8-chapo">Des créateurs, artisans et petites marques des Antilles. Le badge n’est pas donné parce qu’un vendeur habite ici : Karibazar vérifie d’abord ce qu’il fabrique, où et comment.</p>
       <ul class="fa8-sens"><li><b>Fabriqué aux Antilles</b> : produit fabriqué sur place.</li><li><b>Conçu aux Antilles</b> : dessiné ici, fabriqué ailleurs.</li><li><b>Fait main aux Antilles</b> : fabrication artisanale sur place.</li></ul>
       ${crs.length ? `<section class="sect-s"><div class="sect-t"><h2>Les créateurs</h2></div><div class="b8-creas-g">${crs.map(carteCreateur).join('')}</div></section>` : ''}
       ${r.total ? `<section class="sect-s"><div class="sect-t"><h2>Leurs créations</h2><a href="#/recherche?crea=1">Filtrer (${nb(r.total)})</a></div>${grille(r.produits)}</section>`

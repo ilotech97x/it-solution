@@ -1,12 +1,12 @@
-/* Tropik : la boutique en ligne multi-vendeurs (chaussures, vêtements, accessoires de marque), Antilles d'abord.
+/* Karibazar : la boutique en ligne multi-vendeurs (chaussures, vêtements, accessoires de marque), Antilles d'abord.
    Les prix, promotions, totaux, stocks, statuts et commissions sont décidés par la base (tropik.sql : fonctions tk_*, droits par ligne) ; ce fichier les affiche.
    Paiement à la remise ou au retrait pour l'instant ; Stripe Connect viendra plus tard (aucun paiement en ligne ici).
    Base commune : commun/base.js (APP, pages, connexion, transitions). Tout est dans une fonction : aucun nom global en plus de APP. */
 'use strict';
 
 const APP = {
-  nom: 'Tropik', titre: 'Tropik — la marketplace multi-univers des Antilles', accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que le vendeur puisse vous joindre pour votre commande',
-  texteConnexion: 'Un seul compte pour Tropik, Woolib, EventPass et Kaz An Nou.',
+  nom: 'Karibazar', titre: 'Karibazar — la marketplace multi-univers des Antilles', accueilConnecte: '#/', apresInscription: '#/', pourTel: 'que le vendeur puisse vous joindre pour votre commande',
+  texteConnexion: 'Un seul compte pour Karibazar, Woolib, EventPass et Kaz An Nou.',
   menu: () => [], pages: {}, racines: ['#/'],
   // 22/12 : la barre du bas = les 5 espaces (source unique : TK.ESPACES, plus bas). Le rail d'ordinateur n'existe plus (barre cachée, onglets dans l'en-tête).
   menuBas: () => ['accueil', 'objets', 'mode', 'auto', 'immobilier'].map(k => { const e = APP.tk.ESPACES[k]; return [e.lien, APP.icones()[e.ic], e.nom]; }),
@@ -90,11 +90,11 @@ const APP = {
   const terrVide = () => { const t = terr(); return t ? `<p class="petit terr-vide">Annonces de <b>${esc(t)}</b> seulement. <button type="button" class="lien-b" data-terr-tous>Voir tous les territoires</button></p>` : ''; };
   const choisirTerr = t => { try { if (TERRS_ANN.includes(t)) localStorage.setItem('tropik-terr', t); else localStorage.removeItem('tropik-terr'); } catch (e) { /* stockage refusé : choix pour cette page seulement */ } };
 
-  // la base Tropik est-elle installée ? sinon : « ouverture prochaine » (interrupteur)
+  // la base Karibazar est-elle installée ? sinon : « ouverture prochaine » (interrupteur)
   let infosP = null;
   const infos = () => garderLecture(infosP || (infosP = rpcPartage('tk_infos').then(x => x, () => { infosP = null; return null; })));
-  const fermee = () => vue(`<div class="wrap tk"><section class="hero-t"><h1>Ouverture prochaine</h1><p>Tropik réunit bientôt des commerçants des Antilles : chaussures, vêtements et accessoires de marque, avec retrait chez le vendeur ou livraison, et paiement à la remise.</p></section>
-    <section class="carte"><h2>Vous êtes commerçant ?</h2><p class="muted">Les demandes de boutique ouvriront avec la boutique. Pour en parler : <a href="${esc(wa('', 'Bonjour, je voudrais vendre sur Tropik.'))}" target="_blank" rel="noopener">WhatsApp</a>.</p><p class="petit"><a href="#/aide">Nos engagements envers les acheteurs et les vendeurs</a></p></section></div>`);
+  const fermee = () => vue(`<div class="wrap tk"><section class="hero-t"><h1>Ouverture prochaine</h1><p>Karibazar réunit bientôt des commerçants des Antilles : chaussures, vêtements et accessoires de marque, avec retrait chez le vendeur ou livraison, et paiement à la remise.</p></section>
+    <section class="carte"><h2>Vous êtes commerçant ?</h2><p class="muted">Les demandes de boutique ouvriront avec la boutique. Pour en parler : <a href="${esc(wa('', 'Bonjour, je voudrais vendre sur Karibazar.'))}" target="_blank" rel="noopener">WhatsApp</a>.</p><p class="petit"><a href="#/aide">Nos engagements envers les acheteurs et les vendeurs</a></p></section></div>`);
   // une page qui a besoin de la base : squelette, puis la page (ou « ouverture prochaine »)
   const ouverte = f => async (...a) => { attente(); const i = await infos(); if (!i) return fermee(); try { return await f(i, ...a); } catch (e) { return erreurPage(e); } };
 
@@ -236,13 +236,13 @@ const APP = {
 
   // ---------------------------------------------------------------- compte
   const pageCompte = ouverte(async () => {
-    if (!moi) return vue(`<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">👤</span><h3>Votre compte Tropik</h3><p>Connectez-vous pour suivre vos commandes, garder vos favoris et vendre.</p><a class="btn btn-p" href="#/connexion?retour=${encodeURIComponent('#/compte')}">Se connecter</a><a class="btn btn-sec" href="#/inscription">Créer un compte</a></div></div>`);
+    if (!moi) return vue(`<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">👤</span><h3>Votre compte Karibazar</h3><p>Connectez-vous pour suivre vos commandes, garder vos favoris et vendre.</p><a class="btn btn-p" href="#/connexion?retour=${encodeURIComponent('#/compte')}">Se connecter</a><a class="btn btn-sec" href="#/inscription">Créer un compte</a></div></div>`);
     const [vend, mod] = await Promise.all([q(sb.from('tk_vendeurs').select('id, statut, nom').eq('id', moi.id).maybeSingle()).catch(() => null), rpc('tk_moderation_file').then(() => true, () => false)]);
     vue(`<div class="wrap tk"><h1>Bonjour ${esc((profil && profil.prenom) || '')}</h1>
       <section class="carte" aria-labelledby="hCreateur"><h2 id="hCreateur">Espace créateur</h2><p class="muted">C’est ici que vous postez, comme sur Instagram : déposez une annonce, gérez votre boutique et vos ventes depuis votre profil.</p>
       <div class="actions"><a class="btn btn-p" href="#/deposer">＋ Déposer une annonce</a><a class="btn btn-sec" href="#/${vend && vend.statut === 'valide' ? 'vendeur' : 'devenir-vendeur'}">${vend ? 'Mon espace vendeur' : 'Ouvrir ma boutique'}</a> <a class="btn btn-sec" href="#/pub">📢 Faire de la pub</a></div></section>
       <div class="menu-v"><a href="#/commandes">📦 Mes commandes<small>Suivi et avis</small></a><a href="#/favoris">♥ Mes favoris<small>Produits gardés</small></a>
-      <a href="#/${vend && vend.statut === 'valide' ? 'vendeur' : 'devenir-vendeur'}">🏪 ${vend ? 'Mon espace vendeur' : 'Vendre sur Tropik'}<small>${vend ? esc(vend.nom) : 'Ouvrir une boutique'}</small></a><a href="#/notifs">🔔 Notifications<small>${nbNotifs ? pluriel(nbNotifs, 'nouvelle', 'nouvelles') : 'Aucune nouvelle'}</small></a>
+      <a href="#/${vend && vend.statut === 'valide' ? 'vendeur' : 'devenir-vendeur'}">🏪 ${vend ? 'Mon espace vendeur' : 'Vendre sur Karibazar'}<small>${vend ? esc(vend.nom) : 'Ouvrir une boutique'}</small></a><a href="#/notifs">🔔 Notifications<small>${nbNotifs ? pluriel(nbNotifs, 'nouvelle', 'nouvelles') : 'Aucune nouvelle'}</small></a>
       ${mod ? '<a href="#/moderation">🛡️ Modération<small>Signalements</small></a><a href="#/createurs-file">🌴 Créateurs à vérifier<small>Badge Fait aux Antilles</small></a>' : ''}<a href="#/aide">ℹ️ Vos droits<small>Classement, commission, retours</small></a></div>
       <p><a class="btn btn-sec" href="#/deconnexion">Se déconnecter</a></p></div>`);
   });
@@ -254,7 +254,7 @@ const APP = {
     if (v && v.statut === 'valide') return aller('#/vendeur');
     if (v && v.statut === 'demande') return vue(`<div class="wrap tk"><div class="vide-etat"><span class="ico" aria-hidden="true">⏳</span><h3>Demande en cours de vérification</h3><p>Votre boutique « ${esc(v.nom)} » est examinée par la modération. Vous serez prévenu ici dès la décision.</p><a class="btn btn-sec" href="#/compte">Retour</a></div></div>`);
     if (v && v.statut === 'suspendu') return vue(`<div class="wrap tk"><div class="vide-etat"><h3>Boutique suspendue</h3><p>${esc(v.motif_refus || '')}</p><p class="petit">Pour répondre, écrivez à ilotech.contact@gmail.com.</p></div></div>`);
-    vue(`<div class="wrap tk"><h1>Vendre sur Tropik</h1>${v && v.statut === 'refuse' ? `<div class="avert avert-ko"><b>Votre demande n’a pas été validée</b> : ${esc(v.motif_refus || '')}. Corrigez puis renvoyez-la.</div>` : ''}
+    vue(`<div class="wrap tk"><h1>Vendre sur Karibazar</h1>${v && v.statut === 'refuse' ? `<div class="avert avert-ko"><b>Votre demande n’a pas été validée</b> : ${esc(v.motif_refus || '')}. Corrigez puis renvoyez-la.</div>` : ''}
       <section class="carte"><p style="margin:0">Une commission de <b>${i.commission_pct} %</b> est prélevée sur chaque vente terminée (articles seulement). Chaque demande est vérifiée par la modération, qui peut la refuser en donnant le motif. <a href="#/aide">Détails</a></p></section>
       <form class="f carte" id="fVend"><fieldset class="choix-2" style="${p7 ? 'border:0;padding:0;margin:0;grid-template-columns:repeat(3,minmax(0,1fr))' : 'border:0;padding:0;margin:0'}"><label><input type="radio" name="type_vendeur" value="professionnel" ${!v || v.type_vendeur === 'professionnel' ? 'checked' : ''}>Professionnel<small>Entreprise ou auto-entrepreneur : SIRET exigé</small></label>
           <label><input type="radio" name="type_vendeur" value="particulier" ${v && v.type_vendeur === 'particulier' ? 'checked' : ''}>Particulier<small>Vide-dressing, occasion</small></label>${p7 ? `
@@ -268,7 +268,7 @@ const APP = {
         <fieldset class="f-liste" style="border:0;padding:0"><label><input type="checkbox" name="retrait_ok" checked>Retrait chez moi</label><label><input type="checkbox" name="livraison_ok" ${v && v.livraison_ok ? 'checked' : ''}>Livraison</label></fieldset>
         <label>Frais de livraison (€) <span class="aide">(0 = gratuite)</span><input name="frais_livraison" type="number" min="0" max="100" step="0.5" value="${v ? v.frais_livraison : 0}"></label>
         <label>Politique de retour <span class="aide">(facultatif, s’ajoute à la loi)</span><textarea name="politique_retour" maxlength="600">${esc(v ? v.politique_retour : '')}</textarea></label>
-        <p class="petit muted">DAC7 : au-delà de 30 ventes ou 2 000 € par an, Tropik déclare vos ventes à l’administration fiscale, comme la loi l’exige.</p>
+        <p class="petit muted">DAC7 : au-delà de 30 ventes ou 2 000 € par an, Karibazar déclare vos ventes à l’administration fiscale, comme la loi l’exige.</p>
         <label style="display:flex;gap:8px;font-weight:600"><input type="checkbox" name="cgu" required style="width:auto"> <span>J’accepte les <a href="cgu.html" target="_blank">conditions générales</a>, je vends des produits authentiques et licites.</span></label>
         <button class="btn btn-p">Envoyer ma demande</button></form></div>`);
     const bascule = () => { const pro = $('#fVend [name=type_vendeur]:checked').value === 'professionnel'; document.querySelectorAll('#fVend [data-pro]').forEach(e => { e.hidden = !pro && e.tagName !== 'SPAN'; }); };
@@ -288,7 +288,7 @@ const APP = {
     const s = await rpc('tk_stats_vendeur', { jours: 30 });
     vue(`<div class="wrap tk"><h1>${esc(v.nom)}</h1>${menuVendeur('')}
       ${s.a_traiter ? `<a class="avert" href="#/vendeur/commandes" style="display:block;color:var(--encre)"><b>${pluriel(s.a_traiter, 'commande à accepter', 'commandes à accepter')}</b> : répondez vite, le stock est réservé.</a>` : ''}
-      ${s.dac7 ? '<div class="avert"><b>DAC7 :</b> vous avez dépassé 30 ventes ou 2 000 € cette année : Tropik déclare vos ventes à l’administration fiscale.</div>' : ''}
+      ${s.dac7 ? '<div class="avert"><b>DAC7 :</b> vous avez dépassé 30 ventes ou 2 000 € cette année : Karibazar déclare vos ventes à l’administration fiscale.</div>' : ''}
       <div class="chiffres"><div class="chiffre ${s.a_traiter ? 'alerte' : ''}"><span>À accepter</span><b>${s.a_traiter}</b></div><div class="chiffre"><span>En cours</span><b>${s.en_cours}</b></div><div class="chiffre"><span>Ventes, 30 jours</span><b>${eur(s.ventes)}</b></div><div class="chiffre"><span>Produits en vente</span><b>${s.produits}</b></div></div>
       <section class="carte"><h2>Commission</h2><p style="margin:0">Taux publié : <b>${String(s.taux_commission).replace('.', ',')} %</b> sur le prix des articles, à la fin de chaque vente. À régler à IloTech : <b>${eur(s.commission_due)}</b>${s.commission_payee ? ' · déjà réglé : ' + eur(s.commission_payee) : ''}.</p></section>
       <section class="carte"><h2>Chiffres</h2><p style="margin:0">${s.commandes} commandes en 30 jours, ${s.refusees} refusées ou annulées. ${s.stock_bas ? `<b>${pluriel(s.stock_bas, 'variante presque épuisée', 'variantes presque épuisées')}</b>. ` : ''}${s.nb_avis ? `Note : ★ ${String(s.note).replace('.', ',')} (${s.nb_avis} avis).` : 'Pas encore d’avis.'}</p>
@@ -325,7 +325,7 @@ const APP = {
         <div><b>Photos</b> <span class="aide">(au moins une pour publier, 8 au plus)</span><div class="photos-f" id="photosF">${photosHtml()}</div><label class="btn btn-sec btn-s" style="margin-top:8px;cursor:pointer">Ajouter une photo<input type="file" accept="image/*" id="phIn" hidden></label></div>
         <div id="zVar"><b>Tailles, couleurs et stock</b><div class="var-l" id="varL">${(p && p.tk_variantes.length ? p.tk_variantes : [{}]).map(ligneVar).join('')}</div><button type="button" class="btn btn-sec btn-s" data-act="var-ajoute" style="margin-top:8px">+ Ajouter une taille ou une couleur</button></div></div>
         <div class="actions-r"><button class="btn btn-sec" value="brouillon" ${p && p.statut === 'publie' ? 'hidden' : ''}>Enregistrer en brouillon</button><button class="btn btn-p" value="publie">${p && p.statut === 'publie' ? 'Enregistrer' : 'Publier'}</button></div></form>
-      ${p && p.statut === 'publie' ? `<section class="carte"><h2>Vente flash</h2><p class="petit muted">Un prix plus bas pendant une durée limitée (14 jours au plus). Le prix barré sera le plus bas des 30 derniers jours : Tropik le calcule, vous ne le saisissez pas.</p>
+      ${p && p.statut === 'publie' ? `<section class="carte"><h2>Vente flash</h2><p class="petit muted">Un prix plus bas pendant une durée limitée (14 jours au plus). Le prix barré sera le plus bas des 30 derniers jours : Karibazar le calcule, vous ne le saisissez pas.</p>
         ${flashs.map(f => `<div class="total-l"><span>${eur(f.prix)} du ${esc(jourHeure(f.debut))} au ${esc(jourHeure(f.fin))}</span><button class="btn btn-sec btn-s" data-act="flash-ote" data-id="${f.id}">Annuler</button></div>`).join('')}
         <form class="f" id="fFlash" data-id="${p.id}"><div class="ligne3"><label>Prix flash (€)<input name="prix" type="number" min="1" step="0.01" required></label><label>Début<input name="debut" type="datetime-local" required></label><label>Fin<input name="fin" type="datetime-local" required></label></div><button class="btn btn-sec">Programmer la vente flash</button></form></section>` : ''}</div>`);
     // l'univers du rayon choisi décide des champs : une voiture demande année et kilométrage, une robe des tailles
@@ -388,16 +388,16 @@ const APP = {
   // ---------------------------------------------------------------- aide : droits, classement, commission
   const pageAide = async () => {
     const i = await infos();
-    vue(`<div class="wrap tk"><h1>Vos droits sur Tropik</h1>
-      <section class="carte"><h2>Qui vend ?</h2><p style="margin:0">Tropik est une <b>place de marché</b> : le contrat est conclu avec le vendeur, pas avec Tropik. Chaque fiche dit si le vendeur est <b>professionnel</b> (nom, SIRET, adresse, téléphone affichés) ou <b>particulier</b>. Chaque vendeur est vérifié avant d’ouvrir sa boutique.</p></section>
+    vue(`<div class="wrap tk"><h1>Vos droits sur Karibazar</h1>
+      <section class="carte"><h2>Qui vend ?</h2><p style="margin:0">Karibazar est une <b>place de marché</b> : le contrat est conclu avec le vendeur, pas avec Karibazar. Chaque fiche dit si le vendeur est <b>professionnel</b> (nom, SIRET, adresse, téléphone affichés) ou <b>particulier</b>. Chaque vendeur est vérifié avant d’ouvrir sa boutique.</p></section>
       <section class="carte"><h2>Le classement des produits</h2><p style="margin:0">Par défaut, par <b>pertinence</b> : d’abord les produits dont le titre ou la marque correspond à votre recherche, puis les plus récents. <b>Aucun vendeur ne paie pour être mieux placé.</b> Vous pouvez trier par nouveautés, prix, popularité ou promotions.</p></section>
-      <section class="carte"><h2>Prix barrés honnêtes</h2><p style="margin:0">Un prix barré n’apparaît que s’il est le <b>prix le plus bas des 30 derniers jours</b> avant la réduction, calculé par Tropik à partir de l’historique. Les ventes flash ont des dates affichées.</p></section>
+      <section class="carte"><h2>Prix barrés honnêtes</h2><p style="margin:0">Un prix barré n’apparaît que s’il est le <b>prix le plus bas des 30 derniers jours</b> avant la réduction, calculé par Karibazar à partir de l’historique. Les ventes flash ont des dates affichées.</p></section>
       <section class="carte"><h2>Rétractation de 14 jours</h2><p style="margin:0">Chez un vendeur <b>professionnel</b>, vous pouvez vous rétracter 14 jours après la remise, depuis votre commande. Entre particuliers, ce droit n’existe pas : c’est indiqué avant de commander.</p></section>
       <section class="carte"><h2>Paiement</h2><p style="margin:0">À la remise ou au retrait, directement au vendeur. Aucun paiement en ligne pour l’instant.</p></section>
       <section class="carte"><h2>Contrefaçons et signalements</h2><p style="margin:0">Le vendeur déclare l’authenticité de chaque produit de marque. Le bouton « Signaler » de chaque fiche envoie votre signalement à la modération, qui décide et motive sa décision.</p></section>
       <section class="carte"><h2>Louer ses articles</h2><p style="margin:0">La location (à la journée) est réservée aux vendeurs inscrits comme <b>loueurs</b> : on choisit « Loueur » en ouvrant sa boutique, ou on le devient depuis son espace vendeur. Un loueur ne peut mettre en location que ses propres articles ; la caution se règle directement avec lui.</p></section>
-      <section class="carte"><h2>Pour les vendeurs</h2><p style="margin:0">Commission : <b>${i ? i.commission_pct + ' %' : 'publiée à l’ouverture'}</b> du prix des articles, à chaque vente terminée, sans effet sur le classement. Au-delà de 30 ventes ou 2 000 € par an, Tropik déclare vos ventes à l’administration fiscale (DAC7).</p></section>
-      <section class="carte"><h2>Médiation</h2><p style="margin:0">En cas de litige avec un vendeur professionnel, écrivez d’abord au vendeur puis à Tropik ; vous pouvez ensuite saisir gratuitement un médiateur de la consommation.</p><p class="cgu-lien"><a href="cgu.html">Lire les conditions générales complètes</a></p></section></div>`);
+      <section class="carte"><h2>Pour les vendeurs</h2><p style="margin:0">Commission : <b>${i ? i.commission_pct + ' %' : 'publiée à l’ouverture'}</b> du prix des articles, à chaque vente terminée, sans effet sur le classement. Au-delà de 30 ventes ou 2 000 € par an, Karibazar déclare vos ventes à l’administration fiscale (DAC7).</p></section>
+      <section class="carte"><h2>Médiation</h2><p style="margin:0">En cas de litige avec un vendeur professionnel, écrivez d’abord au vendeur puis à Karibazar ; vous pouvez ensuite saisir gratuitement un médiateur de la consommation.</p><p class="cgu-lien"><a href="cgu.html">Lire les conditions générales complètes</a></p></section></div>`);
   };
 
   // ---------------------------------------------------------------- actions (un seul écouteur : le contenu des pages est remplacé à chaque affichage)

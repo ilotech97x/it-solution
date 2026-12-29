@@ -1,4 +1,4 @@
-/* Tropik — rayon « Adulte 18+ » (bien-être intime), 12/12/2026. Chargé seulement par adulte.html (page non référencée, noindex), jamais par l'accueil.
+/* Karibazar — rayon « Adulte 18+ » (bien-être intime), 12/12/2026. Chargé seulement par adulte.html (page non référencée, noindex), jamais par l'accueil.
    Porte d'âge : déclaration « j'ai 18 ans ou plus » gardée dans le navigateur ET, une fois connecté, dans la base (tk_majorite) ; rien n'est demandé à la base avant.
    Textes et visuels sobres : pictogrammes seulement, aucune photo. Prix, panier et totaux : calculés par la base (tropik4.sql : tk_adulte_liste, tk_adulte_panier,
    tk_adulte_commander). Dropshipping : la commande crée une ligne « à transmettre au fournisseur » ; aucun paiement ni appel automatique.
@@ -24,14 +24,14 @@
     <a href="#/" class="ad-quitter">Quitter</a></nav>`;
   const bandeau = () => `<ul class="ad-garanties"><li><span aria-hidden="true">📦</span> Colis discret : emballage neutre, sans mention du contenu</li>
     <li><span aria-hidden="true">🚚</span> Livraison comprise dans le prix, Antilles et outre-mer</li><li><span aria-hidden="true">🔒</span> Messages et notifications sans nom d’article</li></ul>`;
-  const mentions = () => `<p class="petit muted ad-mentions">Vente réservée aux personnes majeures. Expédié par un fournisseur partenaire, sans stock chez Tropik : délai indicatif de 8 à 20 jours.
+  const mentions = () => `<p class="petit muted ad-mentions">Vente réservée aux personnes majeures. Expédié par un fournisseur partenaire, sans stock chez Karibazar : délai indicatif de 8 à 20 jours.
     Droit de rétractation de 14 jours, <b>sauf</b> pour les articles d’hygiène descellés après la livraison (article L221-28, 5°, du Code de la consommation). Les accessoires de bien-être ne soignent aucune maladie ;
     en cas de doute, demandez conseil à un professionnel de santé. <a href="cgu.html#adulte">Conditions</a></p>`;
 
   // ---------------------------------------------------------------- porte d'âge : rien d'autre n'est affiché ni demandé avant la déclaration
   const porte = () => vue(`<div class="wrap tk"><section class="carte ad-porte" aria-labelledby="adT"><h1 id="adT">Espace réservé aux adultes</h1>
     <p>Cet espace propose des accessoires de bien-être intime. Il est réservé aux personnes de 18 ans ou plus.</p>
-    <p class="petit muted">Votre déclaration est gardée sur cet appareil et, si vous avez un compte, sur votre compte. Les produits ne sont jamais mis en avant ailleurs sur Tropik.</p>
+    <p class="petit muted">Votre déclaration est gardée sur cet appareil et, si vous avez un compte, sur votre compte. Les produits ne sont jamais mis en avant ailleurs sur Karibazar.</p>
     <div class="ad-actions"><button class="btn btn-p" type="button" data-act="ad-majeur">J’ai 18 ans ou plus</button><a class="btn btn-sec" href="#/">Quitter</a></div></section></div>`);
   const declarer = async () => { ecrireAge(); if (moi) { try { await q(sb.rpc('tk_adulte_declarer')); } catch (e) { /* la déclaration est redemandée à la commande */ } } };
   const majeur = async () => { if (lireAge()) return true; if (!moi) return false; try { const m = await q(sb.rpc('tk_adulte_majeur')); if (m) ecrireAge(); return !!m; } catch (e) { return false; } };

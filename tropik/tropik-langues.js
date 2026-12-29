@@ -1,4 +1,4 @@
-/* Tropik : traductions des menus et boutons (anglais, espagnol), faites par une API gratuite (Groq) le 19/11/2026 puis contrôlées.
+/* Karibazar : traductions des menus et boutons (anglais, espagnol), faites par une API gratuite (Groq) le 19/11/2026 puis contrôlées.
    Utilisées par tropik-reliquats.js quand une autre langue est choisie (page Compte). Les annonces restent dans la langue du vendeur. */
 window.TK_LANGUES = {
  "en": {
@@ -81,8 +81,8 @@ window.TK_LANGUES = {
   "Utiliser": "Use",
   "Valider la commande": "Confirm order",
   "Vendeur": "Seller",
-  "Vendez sur Tropik": "Sell on Tropik",
-  "Vendre sur Tropik": "Sell on Tropik",
+  "Vendez sur Karibazar": "Sell on Karibazar",
+  "Vendre sur Karibazar": "Sell on Karibazar",
   "Vente flash": "Flash sale",
   "Vente, location ou enchère": "Sale, rental or auction",
   "Vide-dressing, occasion": "Closet sale, second-hand",
@@ -96,7 +96,7 @@ window.TK_LANGUES = {
   "Voir plus d’articles": "View more items",
   "Vos coordonnées": "Your details",
   "Vos droits et le classement": "Your rights and ranking",
-  "Vos droits sur Tropik": "Your rights on Tropik",
+  "Vos droits sur Karibazar": "Your rights on Karibazar",
   "Vous êtes commerçant ?": "Are you a merchant?",
   "Vêtements": "Clothing",
   "À accepter, en cours": "To accept, pending",
@@ -260,8 +260,8 @@ window.TK_LANGUES = {
   "Utiliser": "Usar",
   "Valider la commande": "Confirmar el pedido",
   "Vendeur": "Vendedor",
-  "Vendez sur Tropik": "Vende en Tropik",
-  "Vendre sur Tropik": "Vender en Tropik",
+  "Vendez sur Karibazar": "Vende en Karibazar",
+  "Vendre sur Karibazar": "Vender en Karibazar",
   "Vente flash": "Venta flash",
   "Vente, location ou enchère": "Venta, alquiler o subasta",
   "Vide-dressing, occasion": "Ropa de segunda mano",
@@ -275,7 +275,7 @@ window.TK_LANGUES = {
   "Voir plus d’articles": "Ver más artículos",
   "Vos coordonnées": "Tus datos de contacto",
   "Vos droits et le classement": "Tus derechos y la clasificación",
-  "Vos droits sur Tropik": "Tus derechos en Tropik",
+  "Vos droits sur Karibazar": "Tus derechos en Karibazar",
   "Vous êtes commerçant ?": "¿Eres comerciante?",
   "Vêtements": "Ropa",
   "À accepter, en cours": "Pendiente de aceptación, en curso",

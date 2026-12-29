@@ -1,4 +1,4 @@
-/* Tropik — « Déposer une annonce » (20/12/2026) : petite annonce entre particuliers, vérifiée avant publication.
+/* Karibazar — « Déposer une annonce » (20/12/2026) : petite annonce entre particuliers, vérifiée avant publication.
    Écrit dans la file de validation du réseau (commun/reseau2.sql : rs_annonce_deposer, rs_mes_annonces). Toutes les règles (titre, prix, commune,
    arnaques, liens, numéros, quota) sont contrôlées par la base ; ici on ne fait que les afficher. Aucun prix calculé dans le navigateur.
    Tarifs (commun/reseau3.sql) : après le dépôt, écran « Faites-la voir plus » ; page « Faire de la pub » (#/pub). Aucun paiement : on enregistre une demande,
@@ -62,7 +62,7 @@
     annPhotos = [];
     vue(`<div class="wrap tk"><h1>Déposer une annonce</h1>
       ${annRecue ? '<div class="bandeau-b" id="annRecue" role="status"><b>Annonce reçue, elle sera vérifiée avant publication.</b> Vous voyez son état dans « Mes annonces » ci-dessous.</div>' : ''}
-      <p class="muted">Gratuit. Chaque annonce est lue par la modération avant d’être publiée. Pas de numéro de téléphone dans le texte : les acheteurs vous contactent par Tropik.</p>
+      <p class="muted">Gratuit. Chaque annonce est lue par la modération avant d’être publiée. Pas de numéro de téléphone dans le texte : les acheteurs vous contactent par Karibazar.</p>
       <form class="f carte" id="fAnn">
         <label>Titre<input name="titre" required minlength="5" maxlength="120" autocomplete="off"></label>
         <label>Prix (€)<input name="prix" type="number" inputmode="decimal" min="0.01" max="999999" step="0.01" required></label>
@@ -83,7 +83,7 @@
     vue(`<div class="wrap tk"><h1>Règles des annonces</h1><section class="carte"><ul class="garanties">
       <li><span>Aucune arnaque : pas de paiement d’avance, de mandat cash, de Western Union, de PCS ni de Transcash.</span></li>
       <li><span>Aucun objet interdit : armes, drogues, contrefaçons et tout ce que la loi interdit de vendre.</span></li>
-      <li><span>Aucun numéro de téléphone ni lien extérieur dans l’annonce : le contact passe par Tropik.</span></li>
+      <li><span>Aucun numéro de téléphone ni lien extérieur dans l’annonce : le contact passe par Karibazar.</span></li>
       <li><span>Des photos de l’objet réellement proposé, un prix juste et une commune exacte.</span></li>
       <li><span>Chaque annonce est vérifiée avant publication ; elle peut être refusée avec un motif. Au plus 5 dépôts par 24 heures.</span></li></ul></section>
       <p><a class="btn btn-p" href="#/annonce">Déposer une annonce</a></p></div>`);
@@ -102,7 +102,7 @@
     }).join('');
     vue(`<div class="wrap tk"><h1>Nos chaînes WhatsApp</h1>
       <p>Gratuites, sans inscription : appuyez sur une chaîne puis sur « S’abonner » dans WhatsApp. Votre numéro reste invisible des autres abonnés.</p>
-      <p class="petit">Actu : météo du matin, routes, coupures, alertes, l’essentiel du jour à 18 h, avec la source de chaque info. Annonces : les petites annonces vérifiées de Tropik.</p>
+      <p class="petit">Actu : météo du matin, routes, coupures, alertes, l’essentiel du jour à 18 h, avec la source de chaque info. Annonces : les petites annonces vérifiées de Karibazar.</p>
       ${lignes || '<section class="carte"><p>Les chaînes arrivent bientôt.</p></section>'}
       <p><a class="btn btn-sec" href="#/annonce">Déposer une annonce</a></p></div>`);
   });
@@ -116,7 +116,7 @@
     const cartes = offres.map((o, k) => `<label class="carte" style="margin:0;cursor:pointer;display:block"><input type="radio" name="offre" value="${esc(o.code)}" required${k === 0 ? ' checked' : ''} style="width:auto">
       <b>${esc(o.nom)}</b><br><b class="annPrixOffre">${annOffrePrix(o)}</b><br><span class="petit muted">${esc(o.description)}</span></label>`).join('');
     vue(`<div class="wrap tk"><h1>Faire de la pub</h1>
-      <p class="muted">Faites connaître votre entreprise sur Tropik, dans nos chaînes Actu et Tropik et dans le journal vidéo Actu. Chaque publicité est étiquetée « Publicité » en première ligne et lue avant diffusion. Aucun paiement maintenant : IloTech vous contacte pour confirmer et encaisser.</p>
+      <p class="muted">Faites connaître votre entreprise sur Karibazar, dans nos chaînes Actu et Karibazar et dans le journal vidéo Actu. Chaque publicité est étiquetée « Publicité » en première ligne et lue avant diffusion. Aucun paiement maintenant : IloTech vous contacte pour confirmer et encaisser.</p>
       ${!offres.length ? '<p class="muted">Les offres ne sont pas disponibles pour le moment.</p>' : !moi ? `<div class="carte"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">${offres.map(o => `<div class="carte" style="margin:0"><b>${esc(o.nom)}</b><br><b class="annPrixOffre">${annOffrePrix(o)}</b><br><span class="petit muted">${esc(o.description)}</span></div>`).join('')}</div>
         <p>Le plus simple : dites-nous votre activité et votre commune sur WhatsApp.</p><p><a class="btn btn-p" id="pubWa" href="${PUB_WA}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></p>
         <p class="petit muted">Ou faites votre demande en ligne, avec un compte gratuit :</p><a class="btn btn-sec" href="#/connexion?retour=${encodeURIComponent('#/pub')}">Se connecter</a> <a class="btn btn-sec" href="#/inscription">Créer un compte</a></div>`

@@ -1,4 +1,4 @@
-/* Tropik v2 : l'interface vivante. Barre du haut immersive, suggestions de recherche, mode sombre, animations (GSAP hébergé, jamais de CDN), apparition des sections,
+/* Karibazar v2 : l'interface vivante. Barre du haut immersive, suggestions de recherche, mode sombre, animations (GSAP hébergé, jamais de CDN), apparition des sections,
    comptes à rebours des enchères, vue 360°. Tout s'arrête avec prefers-reduced-motion. Dernier fichier chargé : il démarre l'application. */
 'use strict';
 (() => {
@@ -21,7 +21,7 @@
   const O = x => ({ rub: 'objets', ...x }), M = x => ({ rub: 'mode', ...x }), A = x => ({ univers: 'automobile', ...x }), I = x => ({ univers: 'immobilier', ...x });
   const ENC = { mode: 'enchere', tri: 'fin_proche' };
   const MENUS = {
-    accueil: { ph: 'Rechercher sur Tropik', items: [
+    accueil: { ph: 'Rechercher sur Karibazar', items: [
       R('tout','Tout','▦',null,'#/'), R('objets','Objets','📦',null,'#/u/objets'), R('mode','Mode','👗',null,'#/u/mode'),
       R('auto','Auto','🚗',null,'#/u/automobile'), R('immobilier','Immobilier','⌂',null,'#/u/immobilier'),
       R('encheres','Enchères','🔨',{ ...ENC, ctx:'encheres' }), R('roue','Roue','◎',null,'#/roue'), R('autre','Toutes les catégories','☰',null,'#/rayons')] },
@@ -48,9 +48,9 @@
     encheres: { ph: 'Rechercher une enchère…', items: [
       R('tout','Toutes','🔨',{ ...ENC, ctx:'encheres' }), R('objets','Objets','📦',{ ...ENC, rub:'objets', ctx:'encheres' }), R('mode','Mode','👗',{ ...ENC, rub:'mode', ctx:'encheres' }),
       R('auto','Auto','🚗',{ ...ENC, univers:'automobile', ctx:'encheres' }), R('immobilier','Immobilier','⌂',{ ...ENC, univers:'immobilier', ctx:'encheres' })] },
-    roue: { ph: 'Rechercher sur Tropik', items: [
+    roue: { ph: 'Rechercher sur Karibazar', items: [
       R('roue','Roue du jour','◎',null,'#/roue'), R('promos','Promotions','🏷',{promo:'1',tri:'promos',ctx:'roue'}), R('fidelite','Fidélité','⭐',null,'#/fidelite')] },
-    compte: { ph: 'Rechercher sur Tropik', items: [
+    compte: { ph: 'Rechercher sur Karibazar', items: [
       R('compte','Mon compte','👤',null,'#/compte'), R('favoris','Favoris','♥',null,'#/favoris'), R('alertes','Alertes','🔔',null,'#/alertes'),
       R('commandes','Commandes','▦',null,'#/commandes'), R('createur','Espace créateur','✚',null,'#/vendeur')] }
   };
@@ -100,7 +100,7 @@
     if (!bj) { bj = document.createElement('div'); bj.className = 'mb-bonjour'; pf && pf.after(bj); }
     const prenom = (typeof profil !== 'undefined' && profil && profil.prenom) ? String(profil.prenom).trim() : '';
     const nom = (typeof profil !== 'undefined' && profil && profil.nom) ? String(profil.nom).trim() : '';
-    bj.innerHTML = `<small>Bonjour</small><b>${esc(prenom || 'Tropik')}</b>`;
+    bj.innerHTML = `<small>Bonjour</small><b>${esc(prenom || 'Karibazar')}</b>`;
     const ini = pf && pf.querySelector('.mb-initiales');
     if (ini) ini.textContent = prenom ? (prenom[0] + (nom[0] || '')).toUpperCase() : '☰';
     const cl = $('#clocheApp');
@@ -121,7 +121,7 @@
       uni = document.createElement('nav'); uni.className = 'mb-univers';
       const rech = wrap.querySelector('.rch-t'); rech ? wrap.insertBefore(uni, rech) : wrap.appendChild(uni);
     }
-    uni.setAttribute('aria-label', ctx === 'accueil' ? 'Univers Tropik' : 'Rubriques');
+    uni.setAttribute('aria-label', ctx === 'accueil' ? 'Univers Karibazar' : 'Rubriques');
     const actif = rubriqueActive(ctx, menu.items);
     // 21/12 Erwan : l'espace où l'on est (Mode, Auto…) monte dans la 1re ligne, à côté de la lune et de la cloche (téléphone) ;
     // 22/12 : sur ordinateur, les 5 espaces sont des onglets dans l'en-tête (on passe de Mode à Immobilier en un clic).
@@ -137,7 +137,7 @@
     } else if (puce) puce.remove();
     const espNav = TK.espaceDe(location.hash || '#/');
     let tabs = wrap.querySelector('.mb-espaces');
-    if (!tabs) { tabs = document.createElement('nav'); tabs.className = 'mb-espaces'; tabs.setAttribute('aria-label', 'Espaces Tropik'); const lg = wrap.querySelector('.logo'); lg ? lg.after(tabs) : wrap.prepend(tabs); }
+    if (!tabs) { tabs = document.createElement('nav'); tabs.className = 'mb-espaces'; tabs.setAttribute('aria-label', 'Espaces Karibazar'); const lg = wrap.querySelector('.logo'); lg ? lg.after(tabs) : wrap.prepend(tabs); }
     tabs.innerHTML = ['accueil', 'objets', 'mode', 'auto', 'immobilier'].map(k => `<a href="${ES[k].lien}" data-esp="${k}" class="${k === espNav ? 'on' : ''}" ${k === espNav ? 'aria-current="page"' : ''}>${ES[k].nom}</a>`).join('');
     uni.innerHTML = menu.items.map(it => `<a href="${lienRub(it)}" data-rub="${it.id}" class="${it.id === actif ? 'on' : ''}" ${it.id === actif ? 'aria-current="page" aria-label="' + it.t + ', rubrique actuelle"' : ''}>${it.id === actif ? `<span aria-hidden="true">${it.i}</span> ${it.t}` : it.t}</a>`).join('');
     const a = uni.querySelector('a.on');
@@ -198,7 +198,7 @@
     const d = document.createElement('dialog'); d.className = 'terr-d'; d.setAttribute('aria-labelledby', 'terrT');
     const ligne = (v, nom) => `<button type="button" class="terr-o${v === cur ? ' on' : ''}" data-terr="${esc(v)}" aria-pressed="${v === cur}"><b>${esc(nom)}</b><i data-n="${esc(v)}"></i></button>`;
     d.innerHTML = `<form method="dialog" class="terr-in"><button class="terr-x" aria-label="Fermer">×</button>
-      <h2 id="terrT">Où cherchez-vous ?</h2><p class="muted">Tropik montre les annonces du territoire choisi. Vous pouvez changer quand vous voulez.</p>
+      <h2 id="terrT">Où cherchez-vous ?</h2><p class="muted">Karibazar montre les annonces du territoire choisi. Vous pouvez changer quand vous voulez.</p>
       <div class="terr-l">${ligne('', 'Tous les territoires')}${TK.TERRS_ANN.map(t => ligne(t, t)).join('')}</div></form>`;
     document.body.appendChild(d); d.showModal();
     d.addEventListener('close', () => d.remove());
@@ -308,18 +308,18 @@
     if (document.getElementById('universAccueil')) return;
     const app = document.getElementById('app'); if (!app) return;
     const wrap = app.querySelector('.accueil-t') || app;
-    // Synthèse Mon Tropik : total réel du panier, œil masquer/afficher, grande carte + 4 tuiles.
+    // Synthèse Mon Karibazar : total réel du panier, œil masquer/afficher, grande carte + 4 tuiles.
     const panier = APP.nbPanier ? APP.nbPanier() : 0;
     let masque = false; try { masque = localStorage.getItem('tropik-synthese-masquee') === '1'; } catch (e) {}
-    const synth = document.createElement('section'); synth.className = 'mb-synthese'; synth.setAttribute('aria-label','Mon Tropik');
+    const synth = document.createElement('section'); synth.className = 'mb-synthese'; synth.setAttribute('aria-label','Mon Karibazar');
     const lien = r => moi ? r : '#/connexion?retour=' + encodeURIComponent(r);
     synth.innerHTML = `
-      <div class="mb-synthese-t"><div><small>Mon Tropik</small><strong data-total>${masque ? '••••' : panier + (panier > 1 ? ' articles suivis' : panier ? ' article suivi' : ' article suivi')}</strong></div>
+      <div class="mb-synthese-t"><div><small>Mon Karibazar</small><strong data-total>${masque ? '••••' : panier + (panier > 1 ? ' articles suivis' : panier ? ' article suivi' : ' article suivi')}</strong></div>
       <div class="mb-synthese-actions"><button type="button" class="mb-rond" data-oeil aria-pressed="${masque}" aria-label="${masque ? 'Afficher le total' : 'Masquer le total'}">${masque ? '◉' : '⊘'}</button></div></div>
       <div class="mb-carte"><div class="mb-carte-t"><div><h2>Mon panier</h2><p>Vendeurs identifiés · paiement à la remise</p></div><div class="mb-valeur"><span data-valeur>${masque ? '••••' : panier}</span><small>${panier > 1 ? 'articles' : 'article'}</small></div></div>
       <div class="mb-progression" aria-hidden="true"><i style="width:${Math.min(100, panier * 25)}%"></i></div>
       <div class="mb-carte-pied"><span>Aucune avance à envoyer</span><a href="#/panier">Voir le panier</a></div></div>
-      <nav class="mb-raccourcis" aria-label="Raccourcis Tropik">
+      <nav class="mb-raccourcis" aria-label="Raccourcis Karibazar">
         <a href="#/favoris"><span aria-hidden="true">♥</span>Favoris</a>
         <a href="${lien('#/alertes')}"><span aria-hidden="true">🔔</span>Alertes</a>
         <a href="${lien('#/commandes')}"><span aria-hidden="true">▦</span>Commandes</a>
@@ -340,7 +340,7 @@
       <a class="mb-promo" href="#/recherche?mode=enchere&tri=fin_proche"><span class="mb-icone" aria-hidden="true">🔨</span><span><b>Enchères en cours</b><small>Offres suivies en direct</small></span></a>
       <a class="mb-promo" href="#/roue"><span class="mb-icone" aria-hidden="true">◎</span><span><b>Roue du jour</b><small>Un tour gratuit par jour</small></span></a>
       <a class="mb-promo" href="#/faq"><span class="mb-icone" aria-hidden="true">🛡</span><span><b>Aide anti-arnaque</b><small>Jamais d’avance à un inconnu</small></span></a>
-      <a class="mb-promo" href="#/recherche?promo=1&tri=promos"><span class="mb-icone" aria-hidden="true">🏷</span><span><b>Promotions honnêtes</b><small>Prix barrés calculés par Tropik</small></span></a>
+      <a class="mb-promo" href="#/recherche?promo=1&tri=promos"><span class="mb-icone" aria-hidden="true">🏷</span><span><b>Promotions honnêtes</b><small>Prix barrés calculés par Karibazar</small></span></a>
     </div><div class="mb-points" role="group" aria-label="Choisir une carte">${[0,1,2,3].map(i=>`<button type="button" data-point="${i}" class="${i===0?'on':''}" aria-label="Carte ${i+1}"></button>`).join('')}</div>`;
     const rail = car.querySelector('.mb-carrousel'), pts = [...car.querySelectorAll('[data-point]')];
     pts.forEach((b,i)=>b.addEventListener('click',()=>rail.scrollTo({left:i*(rail.clientWidth*.86),behavior:reduit()?'auto':'smooth'})));

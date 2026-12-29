@@ -251,7 +251,7 @@ h1,h2,h3{overflow-wrap:break-word;text-wrap:balance}
 img{max-width:100%;height:auto}
 @media (max-width:400px){.bas a{font-size:11px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}}
 
-/* Tropik : boutique multi-vendeurs. Thème chaud et tropical mais pro (lagon profond, corail, sable), posé sur le design system commun (commun/ds.css).
+/* Karibazar : boutique multi-vendeurs. Thème chaud et tropical mais pro (lagon profond, corail, sable), posé sur le design system commun (commun/ds.css).
    Contrastes : action #0A6B6A sur blanc 6,3:1 ; texte secondaire #566866 sur #FBF7F0 5,4:1 ; corail #B8431F sur blanc 5,3:1 (prix promo).
    Chaque état se lit par un mot, jamais par la couleur seule. */
 :root{--marque:#F97316;--action:#C2410C;--action-survol:#9A3412;--action-doux:#FFEDD5;--lagon:#0E7C86;--lagon-fonce:#0A5C64;--lagon-doux:#D9F1F3;
@@ -381,8 +381,10 @@ html[data-sens] #app>*{animation:none}
 
 /* performance (17/11) : place réservée avant que tropik.js n écrive la page (le pied de page ne saute plus) */
 #app{min-height:calc(100svh - 60px)}
+/* 28/12 : en sombre, --encre devient clair ; le message (« Ajouté au panier ») était blanc sur crème */
+[data-theme=dark] .toast{color:#0B1020}
 
-/* Tropik v2 : identité de l'ancien Tropik (orange, nuit, grands visuels) portée en mieux. Chaque état se lit par un mot, jamais par la couleur seule.
+/* Karibazar v2 : identité de l'ancien Karibazar (orange, nuit, grands visuels) portée en mieux. Chaque état se lit par un mot, jamais par la couleur seule.
    Animations : GSAP en local ; tout s'arrête avec prefers-reduced-motion. */
 html{scroll-behavior:auto}
 body{font-feature-settings:"kern","liga"}
@@ -578,7 +580,7 @@ h1,h2{letter-spacing:-.02em}.tk h1{font-size:clamp(26px,4vw,38px);font-weight:90
 .contact-v p{margin:0 0 10px;color:var(--texte-2)}
 
 /* ================================================================ refonte du 13/12/2026 : lisibilité, cibles tactiles, PWA
-   Le socle (ds.css) reste commun aux applis IloTech ; ici, uniquement ce que Tropik change. */
+   Le socle (ds.css) reste commun aux applis IloTech ; ici, uniquement ce que Karibazar change. */
 :root{--r-pilule:999px;--ombre-carte:0 1px 2px rgba(11,16,32,.05),0 10px 30px rgba(11,16,32,.06)}
 body{-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--action-doux);color:var(--action-survol)}
@@ -800,11 +802,11 @@ html,body{overflow-x:hidden;max-width:100%}
  .prod-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
 
-/* 18/12 Tropik repensé : accès et filtres rapides visibles mobile/tablette */
+/* 18/12 Karibazar repensé : accès et filtres rapides visibles mobile/tablette */
 
-/* 18/12 refonte accueil Tropik */
+/* 18/12 refonte accueil Karibazar */
 
-/* 18/12 audit UX/UI complet Tropik : plus stylée, belle, fonctionnelle */
+/* 18/12 audit UX/UI complet Karibazar : plus stylée, belle, fonctionnelle */
 :root{--r-carte:20px;--r-btn:14px;--r-champ:14px;--ombre-1:0 2px 6px rgba(58,20,8,.06),0 10px 28px rgba(58,20,8,.07);--ombre-2:0 18px 44px rgba(58,20,8,.16)}
 html{scroll-behavior:smooth}body{background:radial-gradient(900px 420px at 85% -80px,rgba(249,115,22,.16),transparent 60%),radial-gradient(700px 380px at -10% 180px,rgba(14,124,134,.13),transparent 55%),var(--fond)}
 :focus-visible{outline:3px solid var(--lagon);outline-offset:3px;border-radius:8px}

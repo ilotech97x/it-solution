@@ -1,4 +1,4 @@
-/* Tropik — l'appli s'installe et se met à jour sans surprise (13/12/2026).
+/* Karibazar — l'appli s'installe et se met à jour sans surprise (13/12/2026).
    Le service worker est déjà posé par commun/pwa.js ; ici, ce qui manque au client :
    proposer l'installation quand le navigateur l'autorise, et passer à la nouvelle version sans rien demander. */
 (function () {
