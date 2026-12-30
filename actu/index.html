@@ -4,177 +4,232 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
-<title>Actu Outre-mer — l'info de votre île : Martinique, Guadeloupe, Guyane, Réunion…</title>
-<meta name="description" content="Actu Outre-mer : météo, vigilance, routes, coupures et l'essentiel du jour en Martinique, Guadeloupe, Guyane, Saint-Martin, La Réunion, Mayotte, Nouvelle-Calédonie, Polynésie, Wallis-et-Futuna et Saint-Pierre-et-Miquelon. Gratuit, sources citées, chaînes WhatsApp par territoire.">
+<title>Actu Outre-mer — l’info de votre île : Martinique, Guadeloupe, Guyane, Réunion…</title>
+<meta name="description" content="Actu Outre-mer : météo, vigilance, routes, coupures et l’essentiel du jour en Martinique, Guadeloupe, Guyane, Saint-Martin, La Réunion, Mayotte, Nouvelle-Calédonie, Polynésie, Wallis-et-Futuna et Saint-Pierre-et-Miquelon. Gratuit, sources citées, chaînes WhatsApp par territoire.">
 <link rel="canonical" href="https://ilo-tech.com/actu/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Actu Outre-mer">
-<meta property="og:title" content="Actu Outre-mer — l'info de votre île">
-<meta property="og:description" content="Météo, vigilance et l'essentiel du jour, territoire par territoire. Gratuit, sources citées.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Actu Outre-mer">
+<meta property="og:title" content="Actu Outre-mer — l’info de votre île">
+<meta property="og:description" content="Météo, vigilance et l’essentiel du jour, territoire par territoire. Gratuit, sources citées.">
 <meta property="og:url" content="https://ilo-tech.com/actu/">
 <meta property="og:image" content="https://ilo-tech.com/actu/img/hero-mq.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0B3B4A">
-<link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="actu.css?v=3">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0A2E3A">
+<link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="img/hero-mq.webp" fetchpriority="high">
+<link rel="stylesheet" href="actu.css?v=4">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Actu Outre-mer","url":"https://ilo-tech.com/actu/","inLanguage":"fr","publisher":{"@type":"Organization","name":"IloTech","url":"https://ilo-tech.com/"}}</script>
 </head>
 <body>
-<header class="top">
-  <div class="wrap barre">
-    <a class="marque" href="./"><span class="pastille">A</span> Actu <em>Outre-mer</em></a>
+<header>
+  <div class="barre"><div class="wrap barre-in">
+    <a class="marque" href="./"><span class="pastille">A</span>Actu <em>Outre-mer</em></a>
     <nav class="reseaux" aria-label="Réseaux Actu Outre-mer">
       <a href="https://www.youtube.com/@ActuOutremer" rel="noopener">YouTube</a>
       <a href="https://www.tiktok.com/@ilo.actu" rel="noopener">TikTok</a>
-      <a href="https://www.instagram.com/actumq972/" rel="noopener">Instagram</a>
+      <a href="https://www.instagram.com/actumq972/" rel="noopener">Instagram MQ</a>
       <a href="https://x.com/actuoutremer" rel="noopener">X</a>
-    </nav>
+    </nav></div>
   </div>
-  <figure class="hero-photo"><img src="img/hero-mq.jpg" alt="Saint-Pierre et la Montagne Pelée, Martinique" width="1600" height="1066" fetchpriority="high"><figcaption>Saint-Pierre et la Montagne Pelée, Martinique — photo Rehcral, CC BY-SA 4.0 (Wikimedia Commons)</figcaption></figure>
-  <div class="wrap hero">
-    <p class="date" id="date-jour">Édition du jour</p>
-    <h1>Votre île, l'essentiel du jour.</h1>
-    <p class="chapeau">Météo, vigilance, routes, coupures et infos vérifiées — chaque info donne sa source et son heure. Choisissez votre territoire, ou suivez tout l'outre-mer.</p>
-  </div>
-  <nav class="wrap chips" id="chips" aria-label="Choisir un territoire">
-    <button type="button" data-filtre="TOUT" class="actif">Tout l'outre-mer</button>
-    <button type="button" data-filtre="MQ">MQ · Martinique</button>
-    <button type="button" data-filtre="GP">GP · Guadeloupe</button>
-    <button type="button" data-filtre="GF">GF · Guyane</button>
-    <button type="button" data-filtre="MF">MF · Saint-Martin</button>
-    <button type="button" data-filtre="RE">RE · La Réunion</button>
-    <button type="button" data-filtre="YT">YT · Mayotte</button>
-    <button type="button" data-filtre="NC">NC · Nouvelle-Calédonie</button>
-    <button type="button" data-filtre="PF">PF · Polynésie</button>
-    <button type="button" data-filtre="WF">WF · Wallis-et-Futuna</button>
-    <button type="button" data-filtre="PM">PM · Saint-Pierre-et-Miquelon</button>
-  </nav>
+  <figure class="hero">
+    <img src="img/hero-mq.webp" alt="Saint-Pierre et la Montagne Pelée, Martinique" width="1400" height="932" fetchpriority="high">
+    <span class="hero-voile"></span>
+    <div class="wrap hero-txt">
+      <p class="date" id="date-jour">Édition du jour</p>
+      <h1>Votre île,<br>l’essentiel du jour.</h1>
+      <p class="chapeau">Météo, vigilance, routes, coupures et infos vérifiées — chaque info donne sa source et son heure. Choisissez votre territoire, ou suivez tout l’outre-mer.</p>
+      <p class="hero-cta"><a class="wa wa-grand" href="#chaines"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Ma chaîne WhatsApp, île par île</a><a class="hero-lien" href="#actus-titre">Lire les actus ↓</a></p>
+    </div>
+    <figcaption>Saint-Pierre et la Montagne Pelée, Martinique — photo Rehcral, CC BY-SA 4.0 (Wikimedia Commons)</figcaption>
+  </figure>
+  <div class="ticker" aria-label="À retenir"><div class="wrap ticker-in"><b>À retenir</b><span>Vigilance jaune vagues-submersion en Martinique</span><span>Sécheresse : toute La Réunion en restriction d’eau</span><span>Mayotte : reprise des travaux de dessalement</span><span>Vega-C : lancement réussi depuis Kourou</span></div></div>
+  <nav class="chips-bar" aria-label="Choisir un territoire"><div class="wrap chips" id="chips"><button type="button" data-filtre="TOUT" class="actif">Tout l’outre-mer</button><button type="button" data-filtre="MQ">MQ · Martinique</button><button type="button" data-filtre="GP">GP · Guadeloupe</button><button type="button" data-filtre="GF">GF · Guyane</button><button type="button" data-filtre="MF">MF · Saint-Martin</button><button type="button" data-filtre="RE">RE · La Réunion</button><button type="button" data-filtre="YT">YT · Mayotte</button><button type="button" data-filtre="NC">NC · Nouvelle-Calédonie</button><button type="button" data-filtre="PF">PF · Polynésie française</button><button type="button" data-filtre="WF">WF · Wallis-et-Futuna</button><button type="button" data-filtre="PM">PM · Saint-Pierre-et-Miquelon</button></div></nav>
 </header>
 <main class="wrap">
   <section class="meteo" aria-label="Météo">
-    <div>
+    <img src="img/gp.webp" alt="Les Chutes du Carbet, Guadeloupe" loading="lazy" width="900" height="1200">
+    <div class="meteo-corps"><p class="kicker">Météo en direct</p>
       <h2 id="meteo-titre">Météo — Fort-de-France</h2>
       <p id="meteo-texte">Chargement de la météo en direct…</p>
       <p class="source">Données Open-Meteo (modèles météo publics). Alertes officielles : <a href="https://vigilance.meteofrance.fr/fr" rel="noopener">vigilance Météo-France</a>.</p>
-    </div>
-    <p class="temp" id="meteo-temp">—°</p>
+    </div><p class="temp" id="meteo-temp">—°</p>
+  </section>
+
+  <section aria-label="Rubriques">
+    <div class="titre-section"><h2>Nos rubriques, en images</h2><p>Touchez une rubrique pour filtrer les actus ci-dessous.</p></div>
+    <div class="rubs"><button type="button" class="rub" data-rubrique-choix="meteo"><img src="img/hero-mq.webp" alt="" loading="lazy" width="900" height="500"><span class="terr-voile"></span><span class="rub-txt"><b>Météo</b><small>Vigilance, houle, pluie — l’état du ciel, île par île.</small></span></button><button type="button" class="rub" data-rubrique-choix="alerte"><img src="img/secheresse.webp" alt="" loading="lazy" width="900" height="500"><span class="terr-voile"></span><span class="rub-txt"><b>Alertes</b><small>Eau, routes, coupures : ce qui change aujourd’hui.</small></span></button><button type="button" class="rub" data-rubrique-choix="faits-divers"><img src="img/sainte-anne.webp" alt="" loading="lazy" width="900" height="500"><span class="terr-voile"></span><span class="rub-txt"><b>Faits divers</b><small>Sécurité et vie locale, sources officielles citées.</small></span></button><button type="button" class="rub" data-rubrique-choix="economie"><img src="img/pointe-a-pitre.webp" alt="" loading="lazy" width="900" height="500"><span class="terr-voile"></span><span class="rub-txt"><b>Économie</b><small>Commerces, chantiers et grands projets des territoires.</small></span></button><button type="button" class="rub" data-rubrique-choix="sport"><img src="img/futsal.webp" alt="" loading="lazy" width="900" height="500"><span class="terr-voile"></span><span class="rub-txt"><b>Sport</b><small>Les clubs et les résultats de nos îles.</small></span></button></div>
   </section>
 
   <section aria-label="Dernières actualités">
-    <div class="titre-section"><h2>Dernières actus</h2><p id="maj">Édition relevée le 30 décembre 2026 à 4 h 15 (heure de Martinique) — sources citées sous chaque info, article complet chez la source.</p></div>
+    <div class="titre-section" id="actus-titre"><h2>Dernières actus</h2><p id="maj">Édition relevée le 30 décembre 2026 à 4 h 15 (heure de Martinique) — sources citées sous chaque info, article complet chez la source.</p></div>
     <div class="grille" id="actus">
-      <article class="carte une" data-ile="MQ"><figure class="carte-img"><img src="img/mq.jpg" alt="La Montagne Pelée et la baie de Saint-Pierre, Martinique" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="meteo" class="carte une" data-ile="MQ"><figure class="carte-img"><img src="img/mq.webp" alt="La Montagne Pelée et la baie de Saint-Pierre, Martinique" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">MQ</span> Martinique · Météo</p>
         <h3><a href="https://www.facebook.com/prefet.martinique/posts/pfbid02PsGa6m6t8ggUJXofGhbLgp5HQgWRfFjPp62dAYtWAko1DgzKsBcZgp5FYmHw5hWzl" rel="noopener">Vigilance jaune vagues-submersion en Martinique</a></h3>
         <p>La préfecture appelle à la prudence sur le littoral : respectez les consignes et suivez l'évolution auprès de Météo-France.</p>
         <p class="source">Source : Préfet de la Martinique · 29 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="MQ"><figure class="carte-img"><img src="img/sainte-anne.jpg" alt="Le bourg de Sainte-Anne, Martinique" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="faits-divers" class="carte" data-ile="MQ"><figure class="carte-img"><img src="img/sainte-anne.webp" alt="Le bourg de Sainte-Anne, Martinique" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">MQ</span> Martinique · Sécurité</p>
         <h3><a href="https://www.facebook.com/gendarmerie.de.la.martinique/posts/pfbid0rVcMoui3eC3h7bwZ7kKvECS2TdYEdpNVfoBL4C1dXSD85sESWoFb2qjZAsLdQbR4l" rel="noopener">Saisie record de 1,7 tonne de lambis à Sainte-Anne</a></h3>
         <p>Dans la nuit du 24 au 25 décembre, les gendarmes ont intercepté plus de 1 700 kg de lambis en contrebande. Un homme est sous contrôle judiciaire, un second est recherché.</p>
         <p class="source">Source : Gendarmerie de Martinique · 29 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="MQ"><figure class="carte-img"><img src="img/mq.jpg" alt="Le littoral martiniquais sous la Montagne Pelée" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="alerte" class="carte" data-ile="MQ"><figure class="carte-img"><img src="img/mq.webp" alt="Le littoral martiniquais sous la Montagne Pelée" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">MQ</span> Martinique · Littoral</p>
         <h3><a href="https://matinikinfo.fr/articles/breve-7062b090f9f113f1425237cc" rel="noopener">Le Marigot démonte en partie son barrage anti-sargasses face à une houle de 3,5 m</a></h3>
         <p>La vigilance orange a été levée à la mi-journée du 29 décembre, repassée en jaune, avec encore 2,5 à 3 m de vagues attendues.</p>
         <p class="source">Source : Matinik Info · 29 décembre 2026, 20 h 02</p>
       </div></article>
-      <article class="carte" data-ile="GP"><figure class="carte-img"><img src="img/pointe-a-pitre.jpg" alt="Pointe-à-Pitre, Guadeloupe" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="faits-divers" class="carte" data-ile="GP"><figure class="carte-img"><img src="img/pointe-a-pitre.webp" alt="Pointe-à-Pitre, Guadeloupe" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">GP</span> Guadeloupe · Société</p>
         <h3><a href="https://www.maximini.com/guadeloupe/rassemblement-solidaire-a-pointe-a-pitre-des-guadeloupeens-soutiennent-cuba-face-aux-frappes-americaines-73931" rel="noopener">Rassemblement solidaire à Pointe-à-Pitre en soutien à Cuba</a></h3>
         <p>Près de 300 personnes se sont réunies à Pointe-à-Pitre après les frappes américaines sur La Havane.</p>
         <p class="source">Source : MaxiMini · 29 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="MQ GP"><figure class="carte-img"><img src="img/gp.jpg" alt="Les Chutes du Carbet, Guadeloupe" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="economie" class="carte" data-ile="MQ GP"><figure class="carte-img"><img src="img/gp.webp" alt="Les Chutes du Carbet, Guadeloupe" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">MQ·GP</span> Antilles · Région</p>
         <h3><a href="https://www.outremernews.fr/frappes-americaines-cuba-reactions-antilles/" rel="noopener">Frappes américaines contre Cuba : vive inquiétude aux Antilles</a></h3>
         <p>Élus, exécutifs locaux et syndicats de Martinique et de Guadeloupe condamnent l'offensive et appellent à une mobilisation caribéenne.</p>
         <p class="source">Source : Outremer News · 29 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="GF"><figure class="carte-img"><img src="img/gf.jpg" alt="La fusée Vega au Centre spatial guyanais, Kourou" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="economie" class="carte" data-ile="GF"><figure class="carte-img"><img src="img/gf.webp" alt="La fusée Vega au Centre spatial guyanais, Kourou" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">GF</span> Guyane · Espace</p>
         <h3><a href="https://actulocale365.fr/outre-mer/guyane/" rel="noopener">Vega-C : lancement réussi des satellites depuis Kourou</a></h3>
         <p>Le vol VV31 a décollé du Centre spatial guyanais le 28 décembre. Le nouveau préfet de Guyane, Laurent Lenoble, a aussi pris ses fonctions le même jour.</p>
         <p class="source">Sources : GuyaWeb / France-Guyane, relevées le 29 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="RE"><figure class="carte-img"><img src="img/secheresse.jpg" alt="Terre sèche et craquelée" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="alerte" class="carte" data-ile="RE"><figure class="carte-img"><img src="img/secheresse.webp" alt="Terre sèche et craquelée" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">RE</span> La Réunion · Eau</p>
         <h3><a href="https://varanguepublique.re/editions/2026/12/2026-12-29/" rel="noopener">Sécheresse : toute l'île sous mesures de restriction d'eau</a></h3>
         <p>Depuis le 28 décembre, les 24 communes sont en vigilance ou restriction ; Saint-Joseph est en crise, huit communes en alerte renforcée.</p>
         <p class="source">Source : Varangue Publique (arrêtés préfectoraux) · 29 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="YT"><figure class="carte-img"><img src="img/dessalement.jpg" alt="Usine de dessalement par osmose inverse" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="alerte" class="carte" data-ile="YT"><figure class="carte-img"><img src="img/dessalement.webp" alt="Usine de dessalement par osmose inverse" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">YT</span> Mayotte · Eau</p>
         <h3><a href="https://www.lemonde.fr/politique/article/2026/12/27/crise-de-l-eau-a-mayotte-la-reprise-autorisee-des-travaux-de-l-usine-de-dessalement-ne-repond-pas-aux-urgences_6825882_823448.html" rel="noopener">Crise de l'eau : les travaux de l'usine de dessalement peuvent reprendre</a></h3>
         <p>Le tribunal administratif a rejeté le recours contre l'usine d'Ironi Bé ; reprise annoncée mi-février, mise en service pas avant 2028.</p>
         <p class="source">Source : Le Monde · 27 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="NC"><figure class="carte-img"><img src="img/futsal.jpg" alt="Match de futsal" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="sport" class="carte" data-ile="NC"><figure class="carte-img"><img src="img/futsal.webp" alt="Match de futsal" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">NC</span> Nouvelle-Calédonie · Sport</p>
         <h3><a href="https://unifoottv.fr/actualites/2026-12-29-futsal-la-nouvelle-caledonie-vise-une-place-en-coupe-nationale/" rel="noopener">Futsal : la Nouvelle-Calédonie vise une place en Coupe nationale</a></h3>
         <p>La fédération calédonienne a engagé des échanges avec la FFF pour ouvrir la Coupe nationale aux clubs calédoniens.</p>
         <p class="source">Source : Unifoot TV · 29 décembre 2026</p>
       </div></article>
-      <article class="carte" data-ile="RE"><figure class="carte-img"><img src="img/re.jpg" alt="Le Piton de la Fournaise, La Réunion" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
+      <article data-rubrique="sport" class="carte" data-ile="RE"><figure class="carte-img"><img src="img/re.webp" alt="Le Piton de la Fournaise, La Réunion" loading="lazy" width="900" height="560"></figure><div class="carte-corps">
         <p class="kicker"><span class="code">RE</span> La Réunion · Sport</p>
         <h3><a href="https://unifoottv.fr/actualites/2026-12-29-la-reunion-une-saison-de-plus-d-un-an-pour-changer-de-calendrier/" rel="noopener">Football : une saison de transition pour changer de calendrier</a></h3>
         <p>Les licences 2027-2028 sont ouvertes depuis le 23 décembre ; saison de transition de mars 2027 à mai 2028.</p>
         <p class="source">Source : Unifoot TV · 29 décembre 2026</p>
       </div></article>
     </div>
-    <p class="vide" id="vide" hidden>Pas d'info vérifiée pour ce territoire dans cette édition. La chaîne WhatsApp ci-dessous reçoit l'essentiel chaque jour, dès qu'une info officielle tombe.</p>
+    <p class="vide" id="vide" hidden>Pas d’info vérifiée pour ce choix dans cette édition. La chaîne WhatsApp de votre territoire ci-dessous reçoit l’essentiel chaque jour, dès qu’une info officielle tombe.</p>
   </section>
 
   <aside class="pub" aria-label="Publicité">
-    <p class="pub-tag">Publicité</p>
+    <img src="img/pointe-a-pitre.webp" alt="Pointe-à-Pitre, Guadeloupe" loading="lazy" width="900" height="459">
+    <div><p class="pub-tag">Publicité</p>
     <p><strong>Commerçant, artisan, événement local ?</strong> Votre annonce ici, devant les lecteurs de votre île — toujours étiquetée « Publicité », jamais déguisée en info.</p>
-    <p class="source">Contact via les <a href="/mentions-legales.html">mentions légales</a> de l'éditeur.</p>
+    <p class="source">Contact via les <a href="/mentions-legales.html">mentions légales</a> de l’éditeur.</p></div>
   </aside>
 
-  <section aria-label="Nos territoires en images">
-    <div class="titre-section"><h2>Nos îles, en vrai</h2><p>Touchez une photo pour ne voir que l'info de ce territoire.</p></div>
-    <div class="galerie"><button type="button" class="ile-carte" data-ile-choix="MQ"><img src="img/mq.jpg" alt="Saint-Pierre et la Montagne Pelée" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/MQ.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Martinique</b><small>Saint-Pierre et la Montagne Pelée</small></span></button><button type="button" class="ile-carte" data-ile-choix="GP"><img src="img/gp.jpg" alt="Les Chutes du Carbet" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/GP.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Guadeloupe</b><small>Les Chutes du Carbet</small></span></button><button type="button" class="ile-carte" data-ile-choix="GF"><img src="img/gf.jpg" alt="Vega à Kourou" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/GF.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Guyane</b><small>Vega à Kourou</small></span></button><button type="button" class="ile-carte" data-ile-choix="MF"><img src="img/mf.jpg" alt="Marigot et sa baie" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/MF.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Saint-Martin</b><small>Marigot et sa baie</small></span></button><button type="button" class="ile-carte" data-ile-choix="RE"><img src="img/re.jpg" alt="Le Piton de la Fournaise" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/RE.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>La Réunion</b><small>Le Piton de la Fournaise</small></span></button><button type="button" class="ile-carte" data-ile-choix="YT"><img src="img/yt.jpg" alt="Le port de Mamoudzou" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/YT.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Mayotte</b><small>Le port de Mamoudzou</small></span></button><button type="button" class="ile-carte" data-ile-choix="NC"><img src="img/nc.jpg" alt="Nouméa et sa baie" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/NC.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Nouvelle-Calédonie</b><small>Nouméa et sa baie</small></span></button><button type="button" class="ile-carte" data-ile-choix="PF"><img src="img/pf.jpg" alt="Moorea vue du ciel" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/PF.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Polynésie française</b><small>Moorea vue du ciel</small></span></button><button type="button" class="ile-carte" data-ile-choix="WF"><img src="img/wf.jpg" alt="Mata-Utu" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/WF.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Wallis-et-Futuna</b><small>Mata-Utu</small></span></button><button type="button" class="ile-carte" data-ile-choix="PM"><img src="img/pm.jpg" alt="Saint-Pierre vu du ciel" loading="lazy" width="900" height="600"><span class="ile-voile"></span><img class="ile-logo" src="logos/PM.webp" alt="" width="54" height="54" loading="lazy"><span class="ile-nom"><b>Saint-Pierre-et-Miquelon</b><small>Saint-Pierre vu du ciel</small></span></button></div>
-  </section>
-
-  <section aria-label="Chaînes WhatsApp Actu">
-    <div class="titre-section"><h2>L'info sur WhatsApp, île par île</h2><p>Touchez votre territoire, puis « Suivre ». Gratuit, votre numéro reste caché. L'heure affichée est celle de là-bas, en ce moment.</p></div>
-    <ul id="iles">
-      <li><a data-ile="MQ" data-zone="America/Martinique" href="https://whatsapp.com/channel/0029Vb9hBCZB4hdSUNMK9R3a" rel="noopener"><img src="logos/MQ.webp" alt="Logo Actu Martinique MQ" width="56" height="56" loading="lazy"><b>Martinique <span class="code">MQ</span></b><span class="salut">Bonjou Matinik · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="GP" data-zone="America/Guadeloupe" href="https://whatsapp.com/channel/0029Vb9MmlN8PgsC1uKb883L" rel="noopener"><img src="logos/GP.webp" alt="Logo Actu Guadeloupe GP" width="56" height="56" loading="lazy"><b>Guadeloupe <span class="code">GP</span></b><span class="salut">Bonjou Gwadloup · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="GF" data-zone="America/Cayenne" href="https://whatsapp.com/channel/0029Vb9eAj4DOQIOE74lKb1W" rel="noopener"><img src="logos/GF.webp" alt="Logo Actu Guyane GF" width="56" height="56" loading="lazy"><b>Guyane <span class="code">GF</span></b><span class="salut">Bonjou Lagwiyann · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="RE" data-zone="Indian/Reunion" href="https://whatsapp.com/channel/0029Vb9jtLcEquiHP1sPcZ2I" rel="noopener"><img src="logos/RE.webp" alt="Logo Actu La Réunion RE" width="56" height="56" loading="lazy"><b>La Réunion <span class="code">RE</span></b><span class="salut">Bonzour La Rényon · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="YT" data-zone="Indian/Mayotte" href="https://whatsapp.com/channel/0029VbEsd23Gk1Fkuohjiw3I" rel="noopener"><img src="logos/YT.webp" alt="Logo Actu Mayotte YT" width="56" height="56" loading="lazy"><b>Mayotte <span class="code">YT</span></b><span class="salut">Kwezi Maoré · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="MF" data-zone="America/Marigot" href="https://whatsapp.com/channel/0029Vb9xjsALCoX3thYTmt3h" rel="noopener"><img src="logos/MF.webp" alt="Logo Actu Saint-Martin MF" width="56" height="56" loading="lazy"><b>Saint-Martin <span class="code">MF</span></b><span class="salut">Hello Saint-Martin · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="NC" data-zone="Pacific/Noumea" href="https://whatsapp.com/channel/0029VbF5rGJ5kg702ctvsy09" rel="noopener"><img src="logos/NC.webp" alt="Logo Actu Nouvelle-Calédonie NC" width="56" height="56" loading="lazy"><b>Nouvelle-Calédonie <span class="code">NC</span></b><span class="salut">Bonjour le Caillou · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="PF" data-zone="Pacific/Tahiti" href="https://whatsapp.com/channel/0029Vb9r1fn7j6g8lb8d1v0i" rel="noopener"><img src="logos/PF.webp" alt="Logo Actu Polynésie française PF" width="56" height="56" loading="lazy"><b>Polynésie française <span class="code">PF</span></b><span class="salut">Ia ora na · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="WF" data-zone="Pacific/Wallis" href="https://whatsapp.com/channel/0029Vb9Gvvv35fLnPtez5Y3q" rel="noopener"><img src="logos/WF.webp" alt="Logo Actu Wallis-et-Futuna WF" width="56" height="56" loading="lazy"><b>Wallis-et-Futuna <span class="code">WF</span></b><span class="salut">Mālō · chaîne WhatsApp</span><time></time></a></li>
-      <li><a data-ile="PM" data-zone="America/Miquelon" href="https://whatsapp.com/channel/0029VbEM022IiRowpOl3cu0v" rel="noopener"><img src="logos/PM.webp" alt="Logo Actu Saint-Pierre-et-Miquelon PM" width="56" height="56" loading="lazy"><b>Saint-Pierre-et-Miquelon <span class="code">PM</span></b><span class="salut">Bonjour l’archipel · chaîne WhatsApp</span><time></time></a></li>
-    </ul>
+  <section id="chaines" aria-label="Chaînes WhatsApp par territoire">
+    <div class="titre-section"><h2>Nos îles, en vrai — et leur chaîne</h2><p>Chaque territoire a <strong>sa photo et son lien WhatsApp direct</strong> : touchez le bouton vert de votre île, puis « Suivre ». Gratuit, votre numéro reste caché. L’heure affichée est celle de là-bas, en ce moment.</p></div>
+    <div class="terrs"><article class="terr" data-ile="MQ">
+      <div class="terr-photo"><img src="img/mq.webp" alt="Saint-Pierre et la Montagne Pelée — Martinique" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/MQ.webp" alt="Logo Actu Martinique MQ" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="America/Martinique"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">MQ</span><h3>Martinique</h3><p>Bonjou Matinik · Saint-Pierre et la Montagne Pelée</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029Vb9hBCZB4hdSUNMK9R3a" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Martinique</a><a class="wa wa-ann" href="https://whatsapp.com/channel/0029VbEmpIq4inow8tojmk2G" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Annonces MQ</a><button type="button" class="voir" data-ile-choix="MQ">Voir l’info MQ</button></div>
+    </article>
+<article class="terr" data-ile="GP">
+      <div class="terr-photo"><img src="img/gp.webp" alt="Les Chutes du Carbet — Guadeloupe" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/GP.webp" alt="Logo Actu Guadeloupe GP" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="America/Guadeloupe"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">GP</span><h3>Guadeloupe</h3><p>Bonjou Gwadloup · Les Chutes du Carbet</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029Vb9MmlN8PgsC1uKb883L" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Guadeloupe</a><a class="wa wa-ann" href="https://whatsapp.com/channel/0029Vb9pKV8ADTOFR08KSd3I" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Annonces GP</a><button type="button" class="voir" data-ile-choix="GP">Voir l’info GP</button></div>
+    </article>
+<article class="terr" data-ile="GF">
+      <div class="terr-photo"><img src="img/gf.webp" alt="Vega à Kourou — Guyane" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/GF.webp" alt="Logo Actu Guyane GF" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="America/Cayenne"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">GF</span><h3>Guyane</h3><p>Bonjou Lagwiyann · Vega à Kourou</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029Vb9eAj4DOQIOE74lKb1W" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Guyane</a><button type="button" class="voir" data-ile-choix="GF">Voir l’info GF</button></div>
+    </article>
+<article class="terr" data-ile="MF">
+      <div class="terr-photo"><img src="img/mf.webp" alt="Marigot et sa baie — Saint-Martin" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/MF.webp" alt="Logo Actu Saint-Martin MF" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="America/Marigot"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">MF</span><h3>Saint-Martin</h3><p>Hello Saint-Martin · Marigot et sa baie</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029Vb9xjsALCoX3thYTmt3h" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Saint-Martin</a><button type="button" class="voir" data-ile-choix="MF">Voir l’info MF</button></div>
+    </article>
+<article class="terr" data-ile="RE">
+      <div class="terr-photo"><img src="img/re.webp" alt="Le Piton de la Fournaise — La Réunion" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/RE.webp" alt="Logo Actu La Réunion RE" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="Indian/Reunion"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">RE</span><h3>La Réunion</h3><p>Bonzour La Rényon · Le Piton de la Fournaise</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029Vb9jtLcEquiHP1sPcZ2I" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp La Réunion</a><button type="button" class="voir" data-ile-choix="RE">Voir l’info RE</button></div>
+    </article>
+<article class="terr" data-ile="YT">
+      <div class="terr-photo"><img src="img/yt.webp" alt="Le port de Mamoudzou — Mayotte" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/YT.webp" alt="Logo Actu Mayotte YT" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="Indian/Mayotte"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">YT</span><h3>Mayotte</h3><p>Kwezi Maoré · Le port de Mamoudzou</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029VbEsd23Gk1Fkuohjiw3I" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Mayotte</a><button type="button" class="voir" data-ile-choix="YT">Voir l’info YT</button></div>
+    </article>
+<article class="terr" data-ile="NC">
+      <div class="terr-photo"><img src="img/nc.webp" alt="Nouméa et sa baie — Nouvelle-Calédonie" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/NC.webp" alt="Logo Actu Nouvelle-Calédonie NC" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="Pacific/Noumea"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">NC</span><h3>Nouvelle-Calédonie</h3><p>Bonjour le Caillou · Nouméa et sa baie</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029VbF5rGJ5kg702ctvsy09" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Nouvelle-Calédonie</a><button type="button" class="voir" data-ile-choix="NC">Voir l’info NC</button></div>
+    </article>
+<article class="terr" data-ile="PF">
+      <div class="terr-photo"><img src="img/pf.webp" alt="Moorea vue du ciel — Polynésie française" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/PF.webp" alt="Logo Actu Polynésie française PF" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="Pacific/Tahiti"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">PF</span><h3>Polynésie française</h3><p>Ia ora na · Moorea vue du ciel</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029Vb9r1fn7j6g8lb8d1v0i" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Polynésie française</a><button type="button" class="voir" data-ile-choix="PF">Voir l’info PF</button></div>
+    </article>
+<article class="terr" data-ile="WF">
+      <div class="terr-photo"><img src="img/wf.webp" alt="Mata-Utu — Wallis-et-Futuna" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/WF.webp" alt="Logo Actu Wallis-et-Futuna WF" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="Pacific/Wallis"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">WF</span><h3>Wallis-et-Futuna</h3><p>Mālō · Mata-Utu</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029Vb9Gvvv35fLnPtez5Y3q" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Wallis-et-Futuna</a><button type="button" class="voir" data-ile-choix="WF">Voir l’info WF</button></div>
+    </article>
+<article class="terr" data-ile="PM">
+      <div class="terr-photo"><img src="img/pm.webp" alt="Saint-Pierre vu du ciel — Saint-Pierre-et-Miquelon" loading="lazy" width="900" height="600"><span class="terr-voile"></span>
+      <img class="terr-logo" src="logos/PM.webp" alt="Logo Actu Saint-Pierre-et-Miquelon PM" width="58" height="58" loading="lazy">
+      <span class="terr-heure"><time data-zone="America/Miquelon"></time><small>heure locale</small></span>
+      <div class="terr-nom"><span class="code">PM</span><h3>Saint-Pierre-et-Miquelon</h3><p>Bonjour l’archipel · Saint-Pierre vu du ciel</p></div></div>
+      <div class="terr-actions"><a class="wa" href="https://whatsapp.com/channel/0029VbEM022IiRowpOl3cu0v" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg> Chaîne WhatsApp Saint-Pierre-et-Miquelon</a><button type="button" class="voir" data-ile-choix="PM">Voir l’info PM</button></div>
+    </article>
+</div>
     <div class="duo">
-      <a href="https://whatsapp.com/channel/0029Vb9gVVGBvvseCb3E5N1n" rel="noopener"><b>Actu Outre-mer</b><span>Toutes les îles, un message par jour à midi</span></a>
-      <a href="https://whatsapp.com/channel/0029VbE6JdfF6sn7OtgiQe1o" rel="noopener"><b>Actu Antilles-Guyane</b><span>Le point du soir, MQ · GP · GF · MF</span></a>
+      <a href="https://whatsapp.com/channel/0029Vb9gVVGBvvseCb3E5N1n" rel="noopener"><img src="img/pf.webp" alt="" loading="lazy"><span><b>Actu Outre-mer — toutes les îles</b><small>Un message par jour à midi, sur WhatsApp</small></span></a>
+      <a href="https://whatsapp.com/channel/0029VbE6JdfF6sn7OtgiQe1o" rel="noopener"><img src="img/mf.webp" alt="" loading="lazy"><span><b>Actu Antilles-Guyane</b><small>Le point du soir, MQ · GP · GF · MF, sur WhatsApp</small></span></a>
     </div>
   </section>
 
   <section class="video" aria-label="Actu en vidéo">
-    <h2>Le journal en vidéo</h2>
-    <p>Chaque jour, l'essentiel de votre île en vidéo courte, avec les sources à l'écran.</p>
+    <img src="img/nc.webp" alt="Nouméa et sa baie, Nouvelle-Calédonie" loading="lazy" width="900" height="675">
+    <span class="terr-voile"></span>
+    <div class="video-txt"><h2>Le journal en vidéo</h2>
+    <p>Chaque jour, l’essentiel de votre île en vidéo courte, avec les sources à l’écran.</p>
     <p class="boutons">
       <a href="https://www.youtube.com/@ActuOutremer" rel="noopener">YouTube @ActuOutremer</a>
       <a href="https://www.tiktok.com/@ilo.actu" rel="noopener">TikTok @ilo.actu</a>
-      <a href="https://www.instagram.com/actumq972/" rel="noopener">Instagram</a>
+      <a href="https://www.instagram.com/actumq972/" rel="noopener">Instagram Martinique @actumq972</a>
       <a href="https://x.com/actuoutremer" rel="noopener">X @actuoutremer</a>
-    </p>
+    </p></div>
   </section>
 </main>
+<div class="mosaic" aria-hidden="true"><img src="img/mq.webp" alt="" loading="lazy" width="450" height="300"><img src="img/gp.webp" alt="" loading="lazy" width="450" height="300"><img src="img/gf.webp" alt="" loading="lazy" width="450" height="300"><img src="img/mf.webp" alt="" loading="lazy" width="450" height="300"><img src="img/re.webp" alt="" loading="lazy" width="450" height="300"><img src="img/yt.webp" alt="" loading="lazy" width="450" height="300"><img src="img/nc.webp" alt="" loading="lazy" width="450" height="300"><img src="img/pf.webp" alt="" loading="lazy" width="450" height="300"><img src="img/wf.webp" alt="" loading="lazy" width="450" height="300"><img src="img/pm.webp" alt="" loading="lazy" width="450" height="300"></div>
 <footer class="wrap">
-  <p><strong>Actu Outre-mer</strong> — info locale gratuite, sources citées, aucune rumeur. Textes préparés par ordinateur à partir des sources citées ; voix de synthèse et images d'illustration dans les vidéos. Une erreur ? Répondez sous la vidéo, nous corrigeons.</p>
-  <p>Vous vivez en Europe ? Suivez votre île d'origine : les heures ci-dessus sont celles de là-bas.</p>
+  <p><strong>Actu Outre-mer</strong> — info locale gratuite, sources citées, aucune rumeur. Textes préparés par ordinateur à partir des sources citées ; voix de synthèse et images d’illustration dans les vidéos. Une erreur ? Répondez sous la vidéo, nous corrigeons.</p>
+  <p>Vous vivez en Europe ? Suivez votre île d’origine : les heures ci-dessus sont celles de là-bas.</p>
   <p>Photos réelles Wikimedia Commons : <a href="https://commons.wikimedia.org/wiki/File:Ville_de_Saint-Pierre.jpg" rel="noopener">Ville de Saint-Pierre</a> (Rehcral, CC BY-SA 4.0) · <a href="https://commons.wikimedia.org/wiki/File:Chutesducarbet.jpg" rel="noopener">Chutesducarbet</a> (bobyfume, CC BY-SA 3.0) · <a href="https://commons.wikimedia.org/wiki/File:Sentinel-2_and_vega.jpg" rel="noopener">Sentinel-2 and vega</a> (ESA_events, CC BY-SA 2.0) · <a href="https://commons.wikimedia.org/wiki/File:Marigot_2.jpg" rel="noopener">Marigot 2</a> (Original uploader was Darwinek at en.wikipedia, CC BY-SA 3.0) · <a href="https://commons.wikimedia.org/wiki/File:Piton_de_La_Fournaise_-_Paysage_de_l%27%C3%AEle_de_La_R%C3%A9union.jpg" rel="noopener">Piton de La Fournaise - Paysage de l'île de La Réunion</a> (Alexandre Péribé, CC BY-SA 4.0) · <a href="https://commons.wikimedia.org/wiki/File:Mamoudzou_(10029936275).jpg" rel="noopener">Mamoudzou (10029936275)</a> (David Stanley from Nanaimo, Canada, CC BY 2.0) · <a href="https://commons.wikimedia.org/wiki/File:Noumea_centre_1402561139_375c811796_o.jpg" rel="noopener">Noumea centre 1402561139 375c811796 o</a> (Thomas@RUN, CC BY 2.0) · <a href="https://commons.wikimedia.org/wiki/File:Moorea_-_Vue_avion_(1).JPG" rel="noopener">Moorea - Vue avion (1)</a> (Remi Jouan, CC BY-SA 3.0) · <a href="https://commons.wikimedia.org/wiki/File:Mata-Utu_seen_from_a_drone_(Wallis_and_Futuna).png" rel="noopener">Mata-Utu seen from a drone (Wallis and Futuna)</a> (LymLog, CC BY 3.0) · <a href="https://commons.wikimedia.org/wiki/File:Saint-Pierre,_Saint_Pierre_and_Miquelon,_France_(cropped).jpg" rel="noopener">Saint-Pierre, Saint Pierre and Miquelon, France (cropped)</a> (Quintin Soloviev, CC BY 4.0) · <a href="https://commons.wikimedia.org/wiki/File:Sainte_Anne_Martinique.JPG" rel="noopener">Sainte Anne Martinique</a> (Mica, CC BY 3.0) · <a href="https://commons.wikimedia.org/wiki/File:Pointe-%C3%A0-Pitre.JPG" rel="noopener">Pointe-à-Pitre</a> (Zivax, CC BY-SA 3.0) · <a href="https://commons.wikimedia.org/wiki/File:Terre_seche.JPG" rel="noopener">Terre seche</a> (KoS, Public domain) · <a href="https://commons.wikimedia.org/wiki/File:Reverse_osmosis_desalination_plant.JPG" rel="noopener">Reverse osmosis desalination plant</a> (James Grellier, CC BY-SA 3.0) · <a href="https://commons.wikimedia.org/wiki/File:20150523_Sporting_Club_de_Paris_vs_Kremlin-Bic%C3%AAtre_United_41.jpg" rel="noopener">20150523 Sporting Club de Paris vs Kremlin-Bicêtre United 41</a> (Pierre-Yves Beaudouin, CC BY-SA 4.0).<br>Éditeur : <a href="/mentions-legales.html">mentions légales</a> · <a href="/">ilo-tech.com</a></p>
 </footer>
-<script src="actu.js?v=3"></script>
+<script src="actu.js?v=4"></script>
 </body>
 </html>
