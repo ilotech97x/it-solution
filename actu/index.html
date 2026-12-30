@@ -3,54 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>Actu Outre-mer : la chaîne WhatsApp de votre île</title>
-<meta name="description" content="Martinique, Guadeloupe, Guyane, Saint-Martin, La Réunion, Mayotte, Nouvelle-Calédonie, Polynésie, Wallis-et-Futuna, Saint-Pierre-et-Miquelon : météo, routes, coupures et l’essentiel du jour, gratuitement sur WhatsApp.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<title>Actu Outre-mer — l'info de votre île : Martinique, Guadeloupe, Guyane, Réunion…</title>
+<meta name="description" content="Actu Outre-mer : météo, vigilance, routes, coupures et l'essentiel du jour en Martinique, Guadeloupe, Guyane, Saint-Martin, La Réunion, Mayotte, Nouvelle-Calédonie, Polynésie, Wallis-et-Futuna et Saint-Pierre-et-Miquelon. Gratuit, sources citées, chaînes WhatsApp par territoire.">
 <link rel="canonical" href="https://ilo-tech.com/actu/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Actu Outre-mer : la chaîne WhatsApp de votre île">
-<meta property="og:description" content="Météo, routes, coupures et l’essentiel du jour. Gratuit, votre numéro reste caché.">
+<meta property="og:site_name" content="Actu Outre-mer">
+<meta property="og:title" content="Actu Outre-mer — l'info de votre île">
+<meta property="og:description" content="Météo, vigilance et l'essentiel du jour, territoire par territoire. Gratuit, sources citées.">
 <meta property="og:url" content="https://ilo-tech.com/actu/">
+<meta property="og:image" content="https://ilo-tech.com/actu/logos/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B3B4A">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="actu.css?v=1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Actu Outre-mer","url":"https://ilo-tech.com/actu/","inLanguage":"fr"}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="actu.css?v=2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Actu Outre-mer","url":"https://ilo-tech.com/actu/","inLanguage":"fr","publisher":{"@type":"Organization","name":"IloTech","url":"https://ilo-tech.com/"}}</script>
 </head>
 <body>
-<header>
-  <p class="nom">Actu Outre-mer</p>
-  <h1>Votre île, sur WhatsApp</h1>
-  <p class="pourquoi">Météo du matin, routes, coupures, alertes et l’essentiel du jour. Chaque info donne sa source.</p>
+<header class="top">
+  <div class="wrap barre">
+    <a class="marque" href="./"><span class="pastille">A</span> Actu <em>Outre-mer</em></a>
+    <nav class="reseaux" aria-label="Réseaux Actu Outre-mer">
+      <a href="https://www.youtube.com/@ActuOutremer" rel="noopener">YouTube</a>
+      <a href="https://www.tiktok.com/@ilo.actu" rel="noopener">TikTok</a>
+      <a href="https://www.instagram.com/actumq972/" rel="noopener">Instagram</a>
+      <a href="https://x.com/actuoutremer" rel="noopener">X</a>
+    </nav>
+  </div>
+  <div class="wrap hero">
+    <p class="date" id="date-jour">Édition du jour</p>
+    <h1>Votre île, l'essentiel du jour.</h1>
+    <p class="chapeau">Météo, vigilance, routes, coupures et infos vérifiées — chaque info donne sa source et son heure. Choisissez votre territoire, ou suivez tout l'outre-mer.</p>
+  </div>
+  <nav class="wrap chips" id="chips" aria-label="Choisir un territoire">
+    <button type="button" data-filtre="TOUT" class="actif">Tout l'outre-mer</button>
+    <button type="button" data-filtre="MQ">MQ · Martinique</button>
+    <button type="button" data-filtre="GP">GP · Guadeloupe</button>
+    <button type="button" data-filtre="GF">GF · Guyane</button>
+    <button type="button" data-filtre="MF">MF · Saint-Martin</button>
+    <button type="button" data-filtre="RE">RE · La Réunion</button>
+    <button type="button" data-filtre="YT">YT · Mayotte</button>
+    <button type="button" data-filtre="NC">NC · Nouvelle-Calédonie</button>
+    <button type="button" data-filtre="PF">PF · Polynésie</button>
+    <button type="button" data-filtre="WF">WF · Wallis-et-Futuna</button>
+    <button type="button" data-filtre="PM">PM · Saint-Pierre-et-Miquelon</button>
+  </nav>
 </header>
-<main>
-  <p class="mode">Touchez votre île, puis « Suivre ». C’est gratuit et votre numéro reste caché.</p>
-  <ul id="iles">
-    <li><a data-ile="MQ" data-zone="America/Martinique" href="https://whatsapp.com/channel/0029Vb9hBCZB4hdSUNMK9R3a" rel="noopener"><b>Martinique</b><span class="salut">Bonjou Matinik</span><time></time></a></li>
-    <li><a data-ile="GP" data-zone="America/Guadeloupe" href="https://whatsapp.com/channel/0029Vb9MmlN8PgsC1uKb883L" rel="noopener"><b>Guadeloupe</b><span class="salut">Bonjou Gwadloup</span><time></time></a></li>
-    <li><a data-ile="GF" data-zone="America/Cayenne" href="https://whatsapp.com/channel/0029Vb9eAj4DOQIOE74lKb1W" rel="noopener"><b>Guyane</b><span class="salut">Bonjou Lagwiyann</span><time></time></a></li>
-    <li><a data-ile="RE" data-zone="Indian/Reunion" href="https://whatsapp.com/channel/0029Vb9jtLcEquiHP1sPcZ2I" rel="noopener"><b>La Réunion</b><span class="salut">Bonzour La Rényon</span><time></time></a></li>
-    <li><a data-ile="YT" data-zone="Indian/Mayotte" href="https://whatsapp.com/channel/0029VbEsd23Gk1Fkuohjiw3I" rel="noopener"><b>Mayotte</b><span class="salut">Kwezi Maoré</span><time></time></a></li>
-    <li><a data-ile="MF" data-zone="America/Marigot" href="https://whatsapp.com/channel/0029Vb9xjsALCoX3thYTmt3h" rel="noopener"><b>Saint-Martin</b><span class="salut">Hello Saint-Martin</span><time></time></a></li>
-    <li><a data-ile="NC" data-zone="Pacific/Noumea" href="https://whatsapp.com/channel/0029VbF5rGJ5kg702ctvsy09" rel="noopener"><b>Nouvelle-Calédonie</b><span class="salut">Bonjour le Caillou</span><time></time></a></li>
-    <li><a data-ile="PF" data-zone="Pacific/Tahiti" href="https://whatsapp.com/channel/0029Vb9r1fn7j6g8lb8d1v0i" rel="noopener"><b>Polynésie française</b><span class="salut">Ia ora na</span><time></time></a></li>
-    <li><a data-ile="WF" data-zone="Pacific/Wallis" href="https://whatsapp.com/channel/0029Vb9Gvvv35fLnPtez5Y3q" rel="noopener"><b>Wallis-et-Futuna</b><span class="salut">Mālō</span><time></time></a></li>
-    <li><a data-ile="PM" data-zone="America/Miquelon" href="https://whatsapp.com/channel/0029VbEM022IiRowpOl3cu0v" rel="noopener"><b>Saint-Pierre-et-Miquelon</b><span class="salut">Bonjour l’archipel</span><time></time></a></li>
-  </ul>
-  <section class="videos">
-    <h2>Toutes les îles d’un coup</h2>
-    <p>Un seul message par jour.</p>
-    <p><a href="https://whatsapp.com/channel/0029Vb9gVVGBvvseCb3E5N1n" rel="noopener">Actu Outre-mer, à midi</a> <a href="https://whatsapp.com/channel/0029VbE6JdfF6sn7OtgiQe1o" rel="noopener">Actu Antilles-Guyane, le soir</a></p>
+<main class="wrap">
+  <section class="meteo" aria-label="Météo">
+    <div>
+      <h2 id="meteo-titre">Météo — Fort-de-France</h2>
+      <p id="meteo-texte">Chargement de la météo en direct…</p>
+      <p class="source">Données Open-Meteo (modèles météo publics). Alertes officielles : <a href="https://vigilance.meteofrance.fr/fr" rel="noopener">vigilance Météo-France</a>.</p>
+    </div>
+    <p class="temp" id="meteo-temp">—°</p>
   </section>
-  <section class="loin">
-    <h2>Vous vivez en Europe&nbsp;?</h2>
-    <p>Suivez votre île d’origine : les heures ci-dessus sont celles de là-bas, en ce moment.</p>
+
+  <section aria-label="Dernières actualités">
+    <div class="titre-section"><h2>Dernières actus</h2><p id="maj">Édition relevée le 30 décembre 2026 à 4 h 15 (heure de Martinique) — sources citées sous chaque info, article complet chez la source.</p></div>
+    <div class="grille" id="actus">
+      <article class="carte une" data-ile="MQ">
+        <p class="kicker"><span class="code">MQ</span> Martinique · Météo</p>
+        <h3><a href="https://www.facebook.com/prefet.martinique/posts/pfbid02PsGa6m6t8ggUJXofGhbLgp5HQgWRfFjPp62dAYtWAko1DgzKsBcZgp5FYmHw5hWzl" rel="noopener">Vigilance jaune vagues-submersion en Martinique</a></h3>
+        <p>La préfecture appelle à la prudence sur le littoral : respectez les consignes et suivez l'évolution auprès de Météo-France.</p>
+        <p class="source">Source : Préfet de la Martinique · 29 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="MQ">
+        <p class="kicker"><span class="code">MQ</span> Martinique · Sécurité</p>
+        <h3><a href="https://www.facebook.com/gendarmerie.de.la.martinique/posts/pfbid0rVcMoui3eC3h7bwZ7kKvECS2TdYEdpNVfoBL4C1dXSD85sESWoFb2qjZAsLdQbR4l" rel="noopener">Saisie record de 1,7 tonne de lambis à Sainte-Anne</a></h3>
+        <p>Dans la nuit du 24 au 25 décembre, les gendarmes ont intercepté plus de 1 700 kg de lambis en contrebande. Un homme est sous contrôle judiciaire, un second est recherché.</p>
+        <p class="source">Source : Gendarmerie de Martinique · 29 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="MQ">
+        <p class="kicker"><span class="code">MQ</span> Martinique · Littoral</p>
+        <h3><a href="https://matinikinfo.fr/articles/breve-7062b090f9f113f1425237cc" rel="noopener">Le Marigot démonte en partie son barrage anti-sargasses face à une houle de 3,5 m</a></h3>
+        <p>La vigilance orange a été levée à la mi-journée du 29 décembre, repassée en jaune, avec encore 2,5 à 3 m de vagues attendues.</p>
+        <p class="source">Source : Matinik Info · 29 décembre 2026, 20 h 02</p>
+      </article>
+      <article class="carte" data-ile="GP">
+        <p class="kicker"><span class="code">GP</span> Guadeloupe · Société</p>
+        <h3><a href="https://www.maximini.com/guadeloupe/rassemblement-solidaire-a-pointe-a-pitre-des-guadeloupeens-soutiennent-cuba-face-aux-frappes-americaines-73931" rel="noopener">Rassemblement solidaire à Pointe-à-Pitre en soutien à Cuba</a></h3>
+        <p>Près de 300 personnes se sont réunies à Pointe-à-Pitre après les frappes américaines sur La Havane.</p>
+        <p class="source">Source : MaxiMini · 29 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="MQ GP">
+        <p class="kicker"><span class="code">MQ·GP</span> Antilles · Région</p>
+        <h3><a href="https://www.outremernews.fr/frappes-americaines-cuba-reactions-antilles/" rel="noopener">Frappes américaines contre Cuba : vive inquiétude aux Antilles</a></h3>
+        <p>Élus, exécutifs locaux et syndicats de Martinique et de Guadeloupe condamnent l'offensive et appellent à une mobilisation caribéenne.</p>
+        <p class="source">Source : Outremer News · 29 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="GF">
+        <p class="kicker"><span class="code">GF</span> Guyane · Espace</p>
+        <h3><a href="https://actulocale365.fr/outre-mer/guyane/" rel="noopener">Vega-C : lancement réussi des satellites depuis Kourou</a></h3>
+        <p>Le vol VV31 a décollé du Centre spatial guyanais le 28 décembre. Le nouveau préfet de Guyane, Laurent Lenoble, a aussi pris ses fonctions le même jour.</p>
+        <p class="source">Sources : GuyaWeb / France-Guyane, relevées le 29 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="RE">
+        <p class="kicker"><span class="code">RE</span> La Réunion · Eau</p>
+        <h3><a href="https://varanguepublique.re/editions/2026/12/2026-12-29/" rel="noopener">Sécheresse : toute l'île sous mesures de restriction d'eau</a></h3>
+        <p>Depuis le 28 décembre, les 24 communes sont en vigilance ou restriction ; Saint-Joseph est en crise, huit communes en alerte renforcée.</p>
+        <p class="source">Source : Varangue Publique (arrêtés préfectoraux) · 29 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="YT">
+        <p class="kicker"><span class="code">YT</span> Mayotte · Eau</p>
+        <h3><a href="https://www.lemonde.fr/politique/article/2026/12/27/crise-de-l-eau-a-mayotte-la-reprise-autorisee-des-travaux-de-l-usine-de-dessalement-ne-repond-pas-aux-urgences_6825882_823448.html" rel="noopener">Crise de l'eau : les travaux de l'usine de dessalement peuvent reprendre</a></h3>
+        <p>Le tribunal administratif a rejeté le recours contre l'usine d'Ironi Bé ; reprise annoncée mi-février, mise en service pas avant 2028.</p>
+        <p class="source">Source : Le Monde · 27 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="NC">
+        <p class="kicker"><span class="code">NC</span> Nouvelle-Calédonie · Sport</p>
+        <h3><a href="https://unifoottv.fr/actualites/2026-12-29-futsal-la-nouvelle-caledonie-vise-une-place-en-coupe-nationale/" rel="noopener">Futsal : la Nouvelle-Calédonie vise une place en Coupe nationale</a></h3>
+        <p>La fédération calédonienne a engagé des échanges avec la FFF pour ouvrir la Coupe nationale aux clubs calédoniens.</p>
+        <p class="source">Source : Unifoot TV · 29 décembre 2026</p>
+      </article>
+      <article class="carte" data-ile="RE">
+        <p class="kicker"><span class="code">RE</span> La Réunion · Sport</p>
+        <h3><a href="https://unifoottv.fr/actualites/2026-12-29-la-reunion-une-saison-de-plus-d-un-an-pour-changer-de-calendrier/" rel="noopener">Football : une saison de transition pour changer de calendrier</a></h3>
+        <p>Les licences 2027-2028 sont ouvertes depuis le 23 décembre ; saison de transition de mars 2027 à mai 2028.</p>
+        <p class="source">Source : Unifoot TV · 29 décembre 2026</p>
+      </article>
+    </div>
+    <p class="vide" id="vide" hidden>Pas d'info vérifiée pour ce territoire dans cette édition. La chaîne WhatsApp ci-dessous reçoit l'essentiel chaque jour, dès qu'une info officielle tombe.</p>
   </section>
-  <section class="videos">
-    <h2>En vidéo</h2>
-    <p><a href="https://www.youtube.com/@ActuOutremer" rel="noopener">YouTube</a> <a href="https://www.instagram.com/actumq972/" rel="noopener">Instagram</a> <a href="https://www.tiktok.com/@ilo.actu" rel="noopener">TikTok</a> <a href="https://x.com/actuoutremer" rel="noopener">X</a></p>
+
+  <aside class="pub" aria-label="Publicité">
+    <p class="pub-tag">Publicité</p>
+    <p><strong>Commerçant, artisan, événement local ?</strong> Votre annonce ici, devant les lecteurs de votre île — toujours étiquetée « Publicité », jamais déguisée en info.</p>
+    <p class="source">Contact via les <a href="/mentions-legales.html">mentions légales</a> de l'éditeur.</p>
+  </aside>
+
+  <section aria-label="Chaînes WhatsApp Actu">
+    <div class="titre-section"><h2>L'info sur WhatsApp, île par île</h2><p>Touchez votre territoire, puis « Suivre ». Gratuit, votre numéro reste caché. L'heure affichée est celle de là-bas, en ce moment.</p></div>
+    <ul id="iles">
+      <li><a data-ile="MQ" data-zone="America/Martinique" href="https://whatsapp.com/channel/0029Vb9hBCZB4hdSUNMK9R3a" rel="noopener"><img src="logos/MQ.webp" alt="Logo Actu Martinique MQ" width="56" height="56" loading="lazy"><b>Martinique <span class="code">MQ</span></b><span class="salut">Bonjou Matinik · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="GP" data-zone="America/Guadeloupe" href="https://whatsapp.com/channel/0029Vb9MmlN8PgsC1uKb883L" rel="noopener"><img src="logos/GP.webp" alt="Logo Actu Guadeloupe GP" width="56" height="56" loading="lazy"><b>Guadeloupe <span class="code">GP</span></b><span class="salut">Bonjou Gwadloup · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="GF" data-zone="America/Cayenne" href="https://whatsapp.com/channel/0029Vb9eAj4DOQIOE74lKb1W" rel="noopener"><img src="logos/GF.webp" alt="Logo Actu Guyane GF" width="56" height="56" loading="lazy"><b>Guyane <span class="code">GF</span></b><span class="salut">Bonjou Lagwiyann · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="RE" data-zone="Indian/Reunion" href="https://whatsapp.com/channel/0029Vb9jtLcEquiHP1sPcZ2I" rel="noopener"><img src="logos/RE.webp" alt="Logo Actu La Réunion RE" width="56" height="56" loading="lazy"><b>La Réunion <span class="code">RE</span></b><span class="salut">Bonzour La Rényon · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="YT" data-zone="Indian/Mayotte" href="https://whatsapp.com/channel/0029VbEsd23Gk1Fkuohjiw3I" rel="noopener"><img src="logos/YT.webp" alt="Logo Actu Mayotte YT" width="56" height="56" loading="lazy"><b>Mayotte <span class="code">YT</span></b><span class="salut">Kwezi Maoré · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="MF" data-zone="America/Marigot" href="https://whatsapp.com/channel/0029Vb9xjsALCoX3thYTmt3h" rel="noopener"><img src="logos/MF.webp" alt="Logo Actu Saint-Martin MF" width="56" height="56" loading="lazy"><b>Saint-Martin <span class="code">MF</span></b><span class="salut">Hello Saint-Martin · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="NC" data-zone="Pacific/Noumea" href="https://whatsapp.com/channel/0029VbF5rGJ5kg702ctvsy09" rel="noopener"><img src="logos/NC.webp" alt="Logo Actu Nouvelle-Calédonie NC" width="56" height="56" loading="lazy"><b>Nouvelle-Calédonie <span class="code">NC</span></b><span class="salut">Bonjour le Caillou · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="PF" data-zone="Pacific/Tahiti" href="https://whatsapp.com/channel/0029Vb9r1fn7j6g8lb8d1v0i" rel="noopener"><img src="logos/PF.webp" alt="Logo Actu Polynésie française PF" width="56" height="56" loading="lazy"><b>Polynésie française <span class="code">PF</span></b><span class="salut">Ia ora na · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="WF" data-zone="Pacific/Wallis" href="https://whatsapp.com/channel/0029Vb9Gvvv35fLnPtez5Y3q" rel="noopener"><img src="logos/WF.webp" alt="Logo Actu Wallis-et-Futuna WF" width="56" height="56" loading="lazy"><b>Wallis-et-Futuna <span class="code">WF</span></b><span class="salut">Mālō · chaîne WhatsApp</span><time></time></a></li>
+      <li><a data-ile="PM" data-zone="America/Miquelon" href="https://whatsapp.com/channel/0029VbEM022IiRowpOl3cu0v" rel="noopener"><img src="logos/PM.webp" alt="Logo Actu Saint-Pierre-et-Miquelon PM" width="56" height="56" loading="lazy"><b>Saint-Pierre-et-Miquelon <span class="code">PM</span></b><span class="salut">Bonjour l’archipel · chaîne WhatsApp</span><time></time></a></li>
+    </ul>
+    <div class="duo">
+      <a href="https://whatsapp.com/channel/0029Vb9gVVGBvvseCb3E5N1n" rel="noopener"><b>Actu Outre-mer</b><span>Toutes les îles, un message par jour à midi</span></a>
+      <a href="https://whatsapp.com/channel/0029VbE6JdfF6sn7OtgiQe1o" rel="noopener"><b>Actu Antilles-Guyane</b><span>Le point du soir, MQ · GP · GF · MF</span></a>
+    </div>
+  </section>
+
+  <section class="video" aria-label="Actu en vidéo">
+    <h2>Le journal en vidéo</h2>
+    <p>Chaque jour, l'essentiel de votre île en vidéo courte, avec les sources à l'écran.</p>
+    <p class="boutons">
+      <a href="https://www.youtube.com/@ActuOutremer" rel="noopener">YouTube @ActuOutremer</a>
+      <a href="https://www.tiktok.com/@ilo.actu" rel="noopener">TikTok @ilo.actu</a>
+      <a href="https://www.instagram.com/actumq972/" rel="noopener">Instagram</a>
+      <a href="https://x.com/actuoutremer" rel="noopener">X @actuoutremer</a>
+    </p>
   </section>
 </main>
-<footer><p>Une info à signaler, une erreur&nbsp;? Répondez sous la vidéo, nous corrigeons. Textes préparés par ordinateur à partir des sources citées ; voix de synthèse et images d’illustration dans les vidéos.</p><p>Éditeur : <a href="/mentions-legales.html">mentions légales</a>.</p></footer>
+<footer class="wrap">
+  <p><strong>Actu Outre-mer</strong> — info locale gratuite, sources citées, aucune rumeur. Textes préparés par ordinateur à partir des sources citées ; voix de synthèse et images d'illustration dans les vidéos. Une erreur ? Répondez sous la vidéo, nous corrigeons.</p>
+  <p>Vous vivez en Europe ? Suivez votre île d'origine : les heures ci-dessus sont celles de là-bas.</p>
+  <p>Éditeur : <a href="/mentions-legales.html">mentions légales</a> · <a href="/">ilo-tech.com</a></p>
+</footer>
 <script src="actu.js?v=2"></script>
 </body>
 </html>
