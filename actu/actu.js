@@ -15,17 +15,15 @@
   };
   const CIEL = c => c === 0 ? "ciel dégagé" : c <= 2 ? "peu nuageux" : c === 3 ? "couvert" : c <= 48 ? "brume" : c <= 57 ? "bruine" : c <= 67 ? "pluie" : c <= 77 ? "neige" : c <= 82 ? "averses" : c <= 86 ? "averses de neige" : "orages";
 
-  const liens = [...document.querySelectorAll("#iles a")];
-  const regler = () => liens.forEach(a => {
-    const h = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: a.dataset.zone }).format(new Date());
-    a.querySelector("time").textContent = h.replace(":", " h ");
-    const n = parseInt(h, 10);
-    a.classList.toggle("nuit", n < 6 || n >= 19);
+  const liens = [...document.querySelectorAll(".terr .wa:not(.wa-ann)")];
+  const regler = () => document.querySelectorAll(".terr-heure time").forEach(t => {
+    const h = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: t.dataset.zone }).format(new Date());
+    t.textContent = h.replace(":", " h ");
   });
   regler(); setInterval(regler, 30000);
 
   const code = (new URLSearchParams(location.search).get("ile") || "").toUpperCase();
-  const mienne = liens.find(a => a.dataset.ile === code);
+  const mienne = document.querySelector(`.terr[data-ile="${code}"] .wa:not(.wa-ann)`);
   const direct = mienne || (/^(HT|JM|DO|EU|OM)$/.test(code) && document.querySelector('a[href*="0029Vb9gVVGBvvseCb3E5N1n"]'));
   if (direct) { setTimeout(() => location.assign(direct.href), 60); return; }
 
@@ -58,7 +56,13 @@
     meteo(c === "TOUT" ? "MQ" : c);
   };
   document.querySelectorAll("#chips button").forEach(b => b.addEventListener("click", () => filtrer(b.dataset.filtre)));
-  document.querySelectorAll("[data-ile-choix]").forEach(b => b.addEventListener("click", () => { filtrer(b.dataset.ileChoix); document.getElementById("actus").scrollIntoView({ behavior: "smooth" }); }));
+  document.querySelectorAll("[data-ile-choix]").forEach(b => b.addEventListener("click", () => { filtrer(b.dataset.ileChoix); document.getElementById("actus-titre").scrollIntoView({ behavior: "smooth" }); }));
+  document.querySelectorAll("[data-rubrique-choix]").forEach(b => b.addEventListener("click", () => {
+    let n = 0;
+    cartes.forEach(k => { const v = k.dataset.rubrique === b.dataset.rubriqueChoix; k.hidden = !v; if (v) n++; });
+    document.getElementById("vide").hidden = n > 0;
+    document.getElementById("actus-titre").scrollIntoView({ behavior: "smooth" });
+  }));
   filtrer("TOUT");
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
