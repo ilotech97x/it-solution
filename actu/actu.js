@@ -58,6 +58,7 @@
     meteo(c === "TOUT" ? "MQ" : c);
   };
   document.querySelectorAll("#chips button").forEach(b => b.addEventListener("click", () => filtrer(b.dataset.filtre)));
+  document.querySelectorAll("[data-ile-choix]").forEach(b => b.addEventListener("click", () => { filtrer(b.dataset.ileChoix); document.getElementById("actus").scrollIntoView({ behavior: "smooth" }); }));
   filtrer("TOUT");
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
