@@ -157,7 +157,7 @@ const RES = Object.entries(CONFIG.reseaux || {}).filter(([k, u]) => u && P[k]);
 
 // ---------- gabarit commun à toutes les pages du site ----------
 const APPLIS = [['Woolib', 'https://woolib.ilo-tech.com/', 'repas, courses, colis'], ['Sousou', 'https://sousou.ilo-tech.com/', 'tontine entre proches'], ['Kaz An Nou', 'https://immo.ilo-tech.com/', 'logements et gîtes'],
-  ['EventPass', '/pass/', 'sorties et billets'], ['NEXORA', '/nexora/', 'gestion pour entreprises'], ['Travay', '/emploi/', 'offres d’emploi']];
+  ['EventPass', '/pass/', 'sorties et billets'], ['NEXORA', '/nexora/', 'gestion pour entreprises'], ['Travay', '/emploi/', 'offres d’emploi'], ['Actu Outre-mer', '/actu/', 'l’info de votre île'], ['Karibazar', '/tropik/', 'annonces et boutiques'], ['Karimaison', '/lakaynou/', 'services à domicile']];
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://mocntvrlwdndyuiwrxen.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
 const CSP_ENVOI = CSP.replace("connect-src 'self'", "connect-src 'self' https://script.google.com https://script.googleusercontent.com https://formsubmit.co");
 const tete = o => `<!doctype html>
@@ -561,7 +561,8 @@ const COLLAGE = [['starlink-carre', 'Starlink'], ['reparation', 'Dépannage'], [
 const FORMULE_PHOTO = { video: 'camera', starlink: 'starlink-carre', cyclonemaison: 'domo', wifi: 'wifi' };
 const APPLIS_CARTES = [['Woolib', 'https://woolib.ilo-tech.com/', '/img/woolib-logo.svg', 'Repas, courses et colis.'], ['Sousou', 'https://sousou.ilo-tech.com/', '/img/sousou-logo.svg', 'Une tontine entre proches.'],
   ['Karimaison', '/lakaynou/', '/lakaynou/img/logo.svg', 'Services à domicile, réservation sans compte.'], ['EventPass', '/pass/', '/img/events-logo.svg', 'Sorties et billets.'],
-  ['Kaz An Nou', 'https://immo.ilo-tech.com/', '/img/immo-logo.svg', 'Logements et gîtes.'], ['NEXORA', '/nexora/', '/nexora/img/logo.svg', 'Gestion pour entreprises.']];
+  ['Kaz An Nou', 'https://immo.ilo-tech.com/', '/img/immo-logo.svg', 'Logements et gîtes.'], ['NEXORA', '/nexora/', '/nexora/img/logo.svg', 'Gestion pour entreprises.'],
+  ['Karibazar', '/tropik/', '/tropik/img/logo.svg', 'Annonces et boutiques des Antilles.'], ['Travay', '/emploi/', '/emploi/img/logo.svg', 'Offres d’emploi de nos îles.'], ['Actu Outre-mer', '/actu/', '/actu/icone.svg', 'L’info de votre île, en direct.']];
 // les prix simples des particuliers (data.js → PALIERS) : quatre prix, chaque ligne ajoute le bon service au panier
 const PRIX_SIMPLES = `<section class="bloc prix-bloc" id="prix" aria-labelledby="prixTitre">
     <div class="cadre">
