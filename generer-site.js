@@ -257,6 +257,7 @@ const pied = o => `<footer class="pied2">
         <li><a href="/panier.html">Mon panier</a></li>
         <li><a href="/espace-client.html">Mes demandes</a></li>
         <li><a href="/digital/">Nos réalisations Digital</a></li>
+        <li><a href="/commerces.html">Pour les commerces</a></li>
         <li><a href="/conseils.html">Conseils et guides</a></li>
         <li><a href="/outils-gratuits.html">Outils gratuits</a></li>
       </ul></nav>
@@ -532,7 +533,7 @@ CATALOGUE.filter(d => d.sous.length).forEach(d => {
   ${bandeConfiance()}
   <section class="bloc sel-bloc" aria-label="Choisir vos services"><div class="cadre">${selecteurHtml({ univers: d.id, cote: true, repli: ids.map(x => `<li><a href="${lienSvc(x)}"><span>${esc(S(x).nom)}<small>${esc(S(x).desc || '')}</small></span><span class="px">${prixTxt(S(x))}</span></a></li>`).join('') })}</div></section>
   ${t.repa ? `<section class="bloc bloc-blanc"><div class="cadre">${blocRepa(t.repa, 'Réparer un appareil', 'Choisissez l’appareil, le modèle et la panne : le prix de la main-d’œuvre s’affiche tout de suite.')}</div></section>` : ''}
-  ${d.id === 'digital' ? `<section class="bloc${t.repa ? '' : ' bloc-blanc'}"><div class="cadre"><a class="lien-large" href="/digital/"><span><b>Découvrir l’agence IloTech Digital</b><small>Ce que l’IA et le marketing peuvent faire pour votre entreprise, les tarifs et les étapes</small></span>${ico('fleche')}</a></div></section>` : ''}
+  ${d.id === 'digital' ? `<section class="bloc${t.repa ? '' : ' bloc-blanc'}"><div class="cadre"><a class="lien-large" href="/commerces.html"><span><b>Essayer avec le nom de votre commerce</b><small>Une démonstration : votre commerce répond à un client, même fermé</small></span>${ico('fleche')}</a><a class="lien-large" href="/digital/"><span><b>Découvrir l’agence IloTech Digital</b><small>Ce que l’IA et le marketing peuvent faire pour votre entreprise, les tarifs et les étapes</small></span>${ico('fleche')}</a></div></section>` : ''}
   ${pagesLiees.length ? `<section class="bloc${t.repa || d.id === 'digital' ? '' : ' bloc-blanc'}" aria-labelledby="guidesTitre"><div class="cadre">
       <div class="tete"><h2 id="guidesTitre">En détail</h2><p>Comment on travaille, exemples et questions fréquentes.</p></div>
       <ul class="cartes-detail">${pagesLiees.map(p => `<li><a href="/${p.slug}.html">${PH_PAGE[p.slug] ? illuCarte(PH_PAGE[p.slug]) : ''}<span class="cd-txt"><b>${esc(p.h1)}</b><small>${esc(S(p.services[0]).desc || '')}</small></span>${ico('fleche')}</a></li>`).join('')}</ul>
@@ -736,5 +737,5 @@ console.log('site.css?v=' + V);
 
 // Outils du gabarit, réutilisés par les générateurs des autres pages (generer-site-pages.js, generer-site-applis.js).
 // Attention : require('./generer-site.js') régénère aussi l'accueil, le devis et les pages de service (rapide, sans effet de bord).
-module.exports = { prestations, PH_SVC, PH_PAGE, PH_ALT, illuHero, illuCarte, collant, bandeConfiance, dir, ecrire, tete, ENTETE, PIED, CSP, CSP_ENVOI, CATALOGUE, SUIVI, esc, eur, ico, P, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, ENTREPRISE, AGENCES, ZONES, HORAIRES,
+module.exports = { prestations, PH_SVC, PH_PAGE, PH_ALT, illuHero, illuCarte, collant, bandeConfiance, dir, ecrire, tete, ENTETE, PIED, CSP, CSP_ENVOI, CATALOGUE, SUIVI, esc, eur, ico, P, S, SITE, TEL, TEL_INT, WA, CONFIG, SERVICES, ENTREPRISE, AGENCES, ZONES, COMMUNES, HORAIRES,
   fil, PRIX_SIMPLES, filLd, faqLd, remplir, finale, prixTxt, lignesSvc, lienSvc, CHOIX_POLES, POLE_PAGE, V };
