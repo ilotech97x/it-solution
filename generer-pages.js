@@ -64,7 +64,7 @@ function page(p) {
   const c = catDe(p.cat), coul = c.couleur, url = SITE + lien(p);
   const s0 = svc(p.services[0]);
   const autres = PAGES.filter(x => x !== p).sort((a, b) => (catDe(b.cat).univers === c.univers) - (catDe(a.cat).univers === c.univers)).slice(0, 8);
-  const zones = Object.entries(ZONES).map(([k, z]) => `<li><b>${esc(z.nom)}</b> (${z.prix ? 'déplacement ' + eur(z.prix) : 'déplacement offert'}) : ${COMMUNES.filter(x => x[1] === k).map(x => esc(x[0])).join(', ')}</li>`).join('');
+  const zones = Object.entries(ZONES).map(([k, z]) => `<li><b>${esc(z.nom)}</b> (déplacement ${eur(z.prix)}) : ${COMMUNES.filter(x => x[1] === k).map(x => esc(x[0])).join(', ')}</li>`).join('');
   const faq = p.faq.map(([q, r]) => [q, remplir(r)]);
   const wa = waUrl(AGENCES.ducos.tel, `Bonjour IloTech, je suis intéressé(e) par : ${p.h1}.`);
   const ld = [

@@ -119,7 +119,9 @@ const ligneTarif = ([id, nom, sous]) => { const s = S(id); return `<tr><th scope
 
 // ---------- zones ----------
 const communesDe = z => COMMUNES.filter(c => c[1] === z).map(c => c[0]);
-const ZONE_TXT = { agence: 'Ducos et Le Robert', centre: communesDe('centre').slice(0, 5).join(', ') + '…', sud: communesDe('sud').slice(0, 4).join(', ') + '…', nord: communesDe('nord').slice(0, 4).join(', ') + '…' };
+const ZONE_TXT = Object.fromEntries(Object.keys(ZONES).map(z => [z, communesDe(z).join(', ')]));
+const DEPL = Object.values(ZONES).map(z => z.prix), H = CONFIG.heure;
+const HEURE_TXT = `${eur(H.premiere)} la première heure, puis ${eur(H.quart)} par quart d’heure`;
 
 // ---------- horaires ----------
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -128,7 +130,8 @@ const horaires = (() => { const sem = HORAIRES[1], sam = HORAIRES[6]; return `Lu
 
 // ---------- questions ----------
 const FAQ = [
-  ['Combien coûte un dépannage ?', `${eur(S('repair').base)} pour un ordinateur, quel que soit le souci : panne, lenteur, virus ou pièce à changer. Un téléphone, une TV ou une imprimante : ${eur(S('mobile').base)}. Seule une pièce à remplacer s’ajoute, avec votre accord. S’y ajoute le déplacement selon votre commune (de 0 à ${ZONES.nord.prix} €), ou rien si vous passez en agence. Le prix vous est annoncé avant l’intervention, jamais après.`],
+  ['Combien coûte un dépannage ?', `En agence, prix fixe : ${eur(S('repair').base)} pour un ordinateur, quel que soit le souci, ${eur(S('mobile').base)} pour un téléphone ou une imprimante. Chez vous, au temps passé : ${HEURE_TXT}, plus le déplacement selon votre commune (de ${Math.min(...DEPL)} à ${Math.max(...DEPL)} €). Une pièce à remplacer s’ajoute, avec votre accord. Le prix vous est annoncé avant l’intervention, jamais après.`],
+  ['Et si c’est plus long que prévu chez moi ?', `On vous le dit avant de continuer, jamais après. Vous choisissez : on continue au quart d’heure, ou on emporte l’ordinateur en agence et vous payez le prix fixe de l’agence, plus le déplacement.`],
   ['Vous venez partout en Martinique ?', 'Oui, dans les ' + COMMUNES.length + ' communes. Nos deux agences, à Ducos et au Robert, couvrent le Centre, le Sud, l’Atlantique et le Nord. Beaucoup de pannes se règlent aussi à distance, sans déplacement.'],
   ['Quand pouvez-vous intervenir ?', 'Les rendez-vous se prennent en ligne à partir du lendemain, le matin ou l’après-midi. Pour une urgence, appelez ou écrivez sur WhatsApp : on vous dit tout de suite ce qui est possible.'],
   ['Comment se passe le paiement ?', `À la fin de l’intervention, ou selon l’échéancier prévu sur le devis. Les projets à partir de ${eur(CONFIG.paiement3fois)} peuvent se régler en 3 fois sans frais. ${esc(CONFIG.mentionPrix)} : les prix affichés sont ceux que vous payez.`],
@@ -363,6 +366,7 @@ const CATALOGUE_JSON = {
     if (x.mensuel) o.m = 1;
     if (x.fixe) o.f = ['upgrade', 'hwfixe', 'hwportable', 'mobile', 'stockage', 'gamer'].includes(id) ? 2 : 1;   // 2 : pièce en plus
     if (x.gr) o.g = x.gr;
+    if (x.maison) o.h = (x.modes || []).includes('atelier') ? 1 : 2;   // au temps passé chez le client (2 : uniquement chez lui)
     if (page) o.l = '/' + page.slug + '.html';
     if (REPA_GROUPES[id]) o.r = REPA_GROUPES[id];
     return [id, o];
@@ -371,6 +375,7 @@ const CATALOGUE_JSON = {
   // formules à prix fixe : rangées dans l'univers qui contient le premier service de la formule
   packs: Object.fromEntries(PACKS.map(k => { const v = Object.entries(k.items).reduce((t, [sid, ops]) => t + S(sid).base + ops.reduce((u, o) => u + S(sid).options.find(x => x[0] === o)[2], 0), 0);
     return [k.id, { n: k.nom, p: k.prix, v: k.promo && v > k.prix ? v : 0, i: k.inclus, s: Object.keys(k.items) }]; })),
+  heure: H,
   ico: Object.fromEntries([...new Set([...CATALOGUE.map(d => d.ico), ...CATALOGUE.flatMap(d => d.sous.map(x => x.ico))])].map(n => { if (!P[n]) throw new Error('pictogramme manquant : ' + n); return [n, P[n]]; })),
 };
 const idsDomaine = id => CHOIX_POLES.find(p => p.id === id).svc;
@@ -422,7 +427,8 @@ const selecteurHtml = o => {
 // Pages de service (35 adresses connues de Google, mêmes textes : contenu-pages.js) et pages de domaine
 // =====================================================================================================
 const remplir = t => String(t).replace(/\{(\w+)\}/g, (m, id) => { const s = SERVICES.find(x => x.id === id); return s ? (s.base ? (s.fixe ? '' : 'dès ') + eur(s.base) + (s.mensuel ? '/mois' : '') : 'Gratuit') : m; }).replace(/ à dès /g, ' à ');
-const prixTxt = s => s.base ? `${s.fixe ? '' : 'dès '}<b>${eur(s.base)}</b>${s.mensuel ? '/mois' : ''}` : '<b>Gratuit</b>';
+const ouTxt = s => s.maison ? (s.modes.includes('atelier') ? `<small class="ou">en agence ; chez vous dès ${eur(H.premiere)}</small>` : '<small class="ou">la première heure</small>') : '';
+const prixTxt = s => s.base ? `${s.fixe ? '' : 'dès '}<b>${eur(s.base)}</b>${s.mensuel ? '/mois' : ''}${ouTxt(s)}` : '<b>Gratuit</b>';
 const poleDe = ids => CHOIX_POLES.find(p => ids.some(id => p.svc.includes(id))) || CHOIX_POLES[0];
 const fil = items => `<nav class="fil" aria-label="Fil d’Ariane"><a href="/">Accueil</a>${items.map(([t, h]) => h ? ` <span>›</span> <a href="${h}">${esc(t)}</a>` : ` <span>›</span> <span aria-current="page">${esc(t)}</span>`).join('')}</nav>`;
 const filLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['IloTech', '/'], ...items].map(([t, h], i) => ({ '@type': 'ListItem', position: i + 1, name: t, ...(h ? { item: SITE + h.replace(/^\//, '') } : {}) })) });
@@ -487,7 +493,7 @@ const pageService = p => {
 </main>`;
   const ldSvc = { '@context': 'https://schema.org', '@type': 'Service', name: p.h1, serviceType: s0.nom, provider: { '@id': SITE + '#ilotech' }, url: SITE + p.slug + '.html',
     areaServed: [{ '@type': 'AdministrativeArea', name: 'Martinique' }, ...(p.distance ? ['Guadeloupe', 'Guyane', 'Saint-Martin', 'Saint-Barthélemy'].map(n => ({ '@type': 'AdministrativeArea', name: n })) : [])],
-    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: String(s0.base), description: (s0.fixe ? 'Main-d’œuvre, prix fixe, ' : 'Prix de départ, ') + CONFIG.mentionPrix } };
+    offers: { '@type': 'Offer', priceCurrency: 'EUR', price: String(s0.base), description: (s0.fixe ? 'Main-d’œuvre, prix fixe' + (s0.maison ? ' en agence' : '') + ', ' : 'Prix de départ, ') + CONFIG.mentionPrix } };
   return ecrire(p.slug + '.html', { url: p.slug + '.html', service: true, parent: POLE_PAGE[pole.id], court: pole.nom, titre: remplir(p.titre), desc: remplir(p.desc), ld: [ldSvc, filLd(ariane), faqLd(p.faq)], corps });
 };
 PAGES.forEach(pageService);
@@ -566,10 +572,15 @@ const APPLIS_CARTES = [['Woolib', 'https://woolib.ilo-tech.com/', '/img/woolib-l
 // les prix simples des particuliers (data.js → PALIERS) : quatre prix, chaque ligne ajoute le bon service au panier
 const PRIX_SIMPLES = `<section class="bloc prix-bloc" id="prix" aria-labelledby="prixTitre">
     <div class="cadre">
-      <div class="tete"><h2 id="prixTitre">Quatre prix, simples et fixes</h2><p>Choisissez votre besoin : la main-d’œuvre est comprise et ne change pas, même si c’est plus long que prévu.</p></div>
+      <div class="tete"><h2 id="prixTitre">En agence, un prix fixe. Chez vous, au temps passé.</h2><p>Dans les deux cas, le prix est annoncé avant de commencer.</p></div>
       <ol class="prix-liste">${PALIERS.map(p => `<li class="prix-palier"><p class="prix-n">${eur(p.prix)}</p><div><h3>${esc(p.nom)}</h3><p class="prix-pour">${esc(p.pour)}</p>
         <ul>${p.ex.map(([n, s]) => { const [id, o] = s.split(':'); return `<li><a href="/panier.html?svc=${id}${o ? '&amp;opt=' + o : ''}" data-mesure="Prix ${p.prix} : ${id}"><span>${esc(n)}</span>${ico('fleche')}</a></li>`; }).join('')}</ul></div></li>`).join('')}</ol>
-      <p class="prix-note">En plus, toujours annoncé avant : la pièce ou le matériel à acheter, et le déplacement (de 0 à ${eur(ZONES.nord.prix)} selon la commune, rien en agence ou à distance). Plusieurs soucis sur le même ordinateur : un seul forfait.</p>
+      <dl class="prix-heure">
+        <div><dt>Chez vous</dt><dd><b>${eur(H.premiere)}</b> la première heure, puis ${eur(H.quart)} par quart d’heure<small>Ordinateur, téléphone, imprimante, TV. Déplacement de ${Math.min(...DEPL)} à ${eur(Math.max(...DEPL))} selon la <a href="#tarifs">commune</a>.</small></dd></div>
+        <div><dt>À distance</dt><dd><b>${eur(H.distance)}</b> la première demi-heure, puis ${eur(H.quart)} par quart d’heure<small>Par internet, sans déplacement.</small></dd></div>
+        <div><dt>C’est trop long ?</dt><dd>On emporte l’ordinateur : vous payez le prix fixe de l’agence<small>Plus le déplacement. Rien ne continue sans votre accord.</small></dd></div>
+      </dl>
+      <p class="prix-note">La pièce ou le matériel à acheter s’ajoute, avec un prix annoncé avant. En agence, plusieurs soucis sur le même ordinateur : un seul forfait.</p>
     </div>
   </section>`;
 // Demandes hors catalogue (27/12) : aucun prix ni promesse, un appui ouvre la demande de devis déjà écrite ; on répond oui ou non
@@ -659,8 +670,8 @@ const ACCUEIL = `<main id="contenu">
         </div>
         <div class="encart">
           <h3>Frais de déplacement</h3>
-          <table class="table"><tbody>${Object.entries(ZONES).map(([k, z]) => `<tr><th scope="row">${esc(k === 'agence' ? 'Communes des agences' : 'Zone ' + z.nom)}<small>${esc(ZONE_TXT[k])}</small></th><td>${z.prix ? `<b>${eur(z.prix)}</b>` : '<b>Offert</b>'}</td></tr>`).join('')}</tbody></table>
-          <p>Aller-retour, une fois par intervention. Rien à payer si vous venez en agence ou si on vous aide à distance.</p>
+          <table class="table"><tbody>${Object.entries(ZONES).map(([k, z]) => `<tr><th scope="row">${esc(z.nom)}<small>${esc(ZONE_TXT[k])}</small></th><td>${z.prix ? `<b>${eur(z.prix)}</b>` : '<b>Offert</b>'}</td></tr>`).join('')}</tbody></table>
+          <p>Aller-retour, une fois par visite. Rien à payer si vous venez en agence ou si on vous aide à distance.</p>
         </div>
       </div>
     </div>
@@ -698,14 +709,14 @@ console.log('index.html', ecrire('index.html', { url: '', titre: 'IloTech | Dép
 // ---------- panier unique : panier → devis ou rendez-vous → finaliser → confirmation (panier.js) ----------
 {
   const PANIER_DONNEES = {
-    svc: Object.fromEntries(SERVICES.map(x => [x.id, Object.assign({ n: x.nom, b: x.base, modes: x.modes || ['site'], o: (x.options || []).map(o => [o[0], o[1], o[2] || 0]) }, x.mensuel ? { m: 1 } : {}, x.fixe ? { f: 1 } : {}, x.gr ? { g: x.gr } : {}, x.appareil ? { app: 1 } : {}, univDe(x.id) ? { u: univDe(x.id) } : {})])),
+    svc: Object.fromEntries(SERVICES.map(x => [x.id, Object.assign({ n: x.nom, b: x.base, modes: x.modes || ['site'], ...(x.maison ? { hm: x.maison } : {}), ...(x.loin ? { hd: x.loin } : {}), ...(x.seance ? { se: x.seance } : {}), o: (x.options || []).map(o => [o[0], o[1], o[2] || 0]) }, x.mensuel ? { m: 1 } : {}, x.fixe ? { f: 1 } : {}, x.gr ? { g: x.gr } : {}, x.appareil ? { app: 1 } : {}, univDe(x.id) ? { u: univDe(x.id) } : {})])),
     packs: Object.fromEntries(PACKS.map(k => [k.id, { n: k.nom, p: k.prix, items: k.items, i: k.inclus }])),
     anciens: PACKS_ANCIENS,
     univers: CATALOGUE.map(d => [d.id, d.nom, d.lien, d.ico]),
     ico: Object.fromEntries(CATALOGUE.map(d => [d.ico, P[d.ico]])),
     communes: COMMUNES.map(c => [c[0], c[1], c[2]]), zones: ZONES, agences: Object.fromEntries(Object.entries(AGENCES).map(([k, a]) => [k, { nom: a.nom, de: a.de, detail: a.detail, tel: a.tel }])),
     creneaux: CRENEAUX, delais: DELAIS, horaires: HORAIRES, types: TYPES, pref: CONTACT_PREF,
-    cfg: { endpoint: CONFIG.endpoint, emailReception: CONFIG.emailReception, emailCopie: CONFIG.emailCopie, validiteDevis: CONFIG.validiteDevis, delaiMinJours: CONFIG.delaiMinJours, places: CONFIG.placesParCreneau, agenceDistance: CONFIG.agenceDistance, mentionPrix: CONFIG.mentionPrix, deplacementOffertDes: CONFIG.deplacementOffertDes },
+    cfg: { endpoint: CONFIG.endpoint, emailReception: CONFIG.emailReception, emailCopie: CONFIG.emailCopie, heure: H, validiteDevis: CONFIG.validiteDevis, delaiMinJours: CONFIG.delaiMinJours, places: CONFIG.placesParCreneau, agenceDistance: CONFIG.agenceDistance, mentionPrix: CONFIG.mentionPrix, deplacementOffertDes: CONFIG.deplacementOffertDes },
     tel: TEL, telInt: TEL_INT, wa: TEL_INT.slice(1)
   };
   const vPn = require('crypto').createHash('md5').update(fs.readFileSync(path.join(dir, 'panier.js'))).digest('hex').slice(0, 8);

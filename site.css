@@ -1200,3 +1200,15 @@ html[data-theme="dark"] { --wa: #167a43; }
 .autres div .autres-libre { background: var(--marque); border-color: var(--marque); color: #fff; font-weight: 600; }
 .autres div .autres-libre:hover { color: #fff; text-decoration: underline; }
 @media (max-width: 600px) { .autres { padding: 16px 14px; } }
+/* 02/01/2027 : prix fixe en agence, temps passé chez le client */
+.prix-heure { margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.prix-heure dt { font: 700 19px/1.25 var(--titres); color: var(--encre); }
+.prix-heure dd { margin: 4px 0 0; color: var(--encre-2); font-size: 16px; line-height: 1.45; }
+.prix-heure dd b { color: var(--marque); font: 800 24px/1 var(--titres); }
+.prix-heure dd small { display: block; margin-top: 4px; color: var(--gris); font-size: 14.5px; }
+.pn-px small { display: block; margin-top: 3px; text-align: right; font-size: 13px; color: var(--gris); }
+.pn-temps { margin: 10px 0; font-size: 14.5px; line-height: 1.45; color: var(--encre-2); }
+.pn-px, .sel-svc .px { text-align: right; }
+@media (max-width: 640px) { .sel-svc:not(.sel-pack) .px small + small { display: block; margin: 2px 0 0; text-align: left; white-space: normal; } .sel-svc .px { white-space: normal; } }
+small.ou { display: block; font-size: 13px; font-weight: 400; color: var(--gris); white-space: normal; }
+@media (max-width: 860px) { .prix-heure { grid-template-columns: 1fr; gap: 16px; } }

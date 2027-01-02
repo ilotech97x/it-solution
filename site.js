@@ -122,7 +122,7 @@
       message: function () {
         var l = lire(), t = this.totaux(), px = prixListe(l);
         return 'Bonjour IloTech, voici ma demande :\n' + l.map(function (a, i) { return '- ' + a.n + (a.o.length ? ' (' + a.o.map(function (o) { return o[1]; }).join(', ') + ')' : '') + (a.app ? ' [' + a.app + ' : ' + (a.panne || '') + ']' : '') + ' : ' + (a.g && !px[i] ? 'compris dans le forfait' : (a.pk || a.f ? '' : 'dès ') + eur(px[i])) + (a.m ? '/mois' : ''); }).join('\n')
-          + '\nTotal : ' + texteTotal(t) + '\nMerci de me recontacter.';
+          + '\nTotal : ' + texteTotal(t) + (l.some(function (a) { return a.h === 1; }) ? ' en agence (chez moi : au temps passé)' : '') + '\nMerci de me recontacter.';
       }
     };
   })();
@@ -314,7 +314,7 @@
     // options cochées d'un service : celles du panier s'il y est, sinon celles de la liste
     var cochees = function (id) { var a = Panier.a(id); return a ? a.o.map(function (o) { return o[0]; }) : (coches[id] || []); };
     var optionsDe = function (id, ids) { return D.svc[id].o.filter(function (o) { return ids.indexOf(o[0]) >= 0; }).map(function (o) { return [o[0], o[1], o[2] || 0]; }); };
-    var prixLigne = function (id) { var x = D.svc[id], ch = cochees(id); return '<span class="px">' + (!x.b && !x.o.length ? '<b>Gratuit</b>' : (ch.length || x.f ? '' : 'dès ') + '<b>' + eur(x.b + optionsDe(id, ch).reduce(function (t, o) { return t + o[2]; }, 0)) + '</b>' + (x.m ? '/mois' : '') + (x.f ? '<small>prix fixe' + (x.f === 2 ? ', hors pièce' : '') + '</small>' : '')) + '</span>'; };
+    var prixLigne = function (id) { var x = D.svc[id], ch = cochees(id); return '<span class="px">' + (!x.b && !x.o.length ? '<b>Gratuit</b>' : (ch.length || x.f ? '' : 'dès ') + '<b>' + eur(x.b + optionsDe(id, ch).reduce(function (t, o) { return t + o[2]; }, 0)) + '</b>' + (x.m ? '/mois' : '') + (x.h === 2 ? '<small>la première heure</small>' : x.h ? '<small>en agence' + (x.f === 2 ? ', hors pièce' : '') + '</small><small>chez vous dès ' + eur(D.heure.premiere) + '</small>' : x.f ? '<small>prix fixe' + (x.f === 2 ? ', hors pièce' : '') + '</small>' : '')) + '</span>'; };
     var ligne = function (id, avecDom) {
       var x = D.svc[id], dedans = !!Panier.a(id), ch = cochees(id), nom = ech(x.n);
       var opts = x.o.map(function (o) {
@@ -414,7 +414,7 @@
       var id = li.getAttribute('data-id'), x = D.svc[id];
       if (e.target.closest('.sel-add')) {
         if (Panier.a(id)) Panier.retirer(id);
-        else { Panier.ajouter({ id: id, n: x.n, b: x.b, m: x.m ? 1 : 0, f: x.f, g: x.g, o: optionsDe(id, cochees(id)) }); annonce(x.n + ' ajouté au panier'); }
+        else { Panier.ajouter({ id: id, n: x.n, b: x.b, m: x.m ? 1 : 0, f: x.f, g: x.g, h: x.h, o: optionsDe(id, cochees(id)) }); annonce(x.n + ' ajouté au panier'); }
         return;
       }
       var p = e.target.closest('.sel-prec');
@@ -455,7 +455,7 @@
         else if (!g.svc) h += '<p class="repa-q" tabindex="-1">Que se passe-t-il ?</p><div class="sel-choix-liste">' + CAS.map(function (x, i) { return bouton('data-g="cas" data-v="' + i + '"', x); }).join('') + '</div>';
         else {
           var x = D.svc[g.svc], dedans = !!Panier.a(g.svc);
-          h += '<p class="repa-q" tabindex="-1">On vous conseille :</p><div class="sel-conseil"><b>' + ech(x.n) + '</b><small>' + ech(x.d) + '</small><span class="px">' + (x.b ? (x.f ? '' : 'dès ') + '<b>' + eur(x.b) + '</b>' + (x.m ? '/mois' : '') : '<b>Gratuit</b>') + '</span>'
+          h += '<p class="repa-q" tabindex="-1">On vous conseille :</p><div class="sel-conseil"><b>' + ech(x.n) + '</b><small>' + ech(x.d) + '</small><span class="px">' + (x.b ? (x.f ? '' : 'dès ') + '<b>' + eur(x.b) + '</b>' + (x.m ? '/mois' : '') + (x.h === 1 ? ' en agence' : '') : '<b>Gratuit</b>') + '</span>'
             + '<div class="sel-act"><button type="button" class="sel-add" data-g="ajouter" aria-pressed="' + dedans + '">' + (dedans ? '✓ Ajouté' : 'Ajouter au panier') + '</button><button type="button" class="sel-prec" data-g="voir">Voir cette catégorie</button><button type="button" class="sel-prec" data-g="refaire">Recommencer</button></div></div>';
         }
         liste.innerHTML = h + '</li>'; aide.textContent = 'Aide au choix';
@@ -468,7 +468,7 @@
         if (a === 'fermer') return fermer();
         if (a === 'pour') g.pour = v; else if (a === 'sujet') g.sujet = +v; else if (a === 'cas') g.svc = SUJETS[g.pour][g.sujet][1][+v];
         else if (a === 'refaire') g = { pour: '', sujet: -1, svc: '' };
-        else if (a === 'ajouter') { var x = D.svc[g.svc]; if (Panier.a(g.svc)) Panier.retirer(g.svc); else Panier.ajouter({ id: g.svc, n: x.n, b: x.b, m: x.m ? 1 : 0, o: [] }); }
+        else if (a === 'ajouter') { var x = D.svc[g.svc]; if (Panier.a(g.svc)) Panier.retirer(g.svc); else Panier.ajouter({ id: g.svc, n: x.n, b: x.b, m: x.m ? 1 : 0, f: x.f, g: x.g, h: x.h, o: [] }); }
         else if (a === 'voir') { var l = lieu(g.svc), dd = domaine(l[0]); if (dd) location.href = dd.lien + (l[1] ? '?sous=' + l[1] : ''); return; }
         tracerGuide();
       };
@@ -530,7 +530,7 @@
           var lien = p[4] + '&app=' + encodeURIComponent(app) + '&panne=' + encodeURIComponent(p[1]) + '&kind=rdv';
           var msg = 'Bonjour IloTech, ' + p[1].toLowerCase() + ' sur mon ' + app + '. Pouvez-vous me dire le prix exact de la pièce ?';
           h += '<div class="repa-res"><h3 tabindex="-1">' + ech(app) + ' : ' + ech(p[1].toLowerCase()) + '</h3><dl>'
-            + '<dt>Main-d’œuvre</dt><dd><b>' + eur(p[2]) + '</b></dd>'
+            + '<dt>Main-d’œuvre en agence</dt><dd><b>' + eur(p[2]) + '</b></dd>'
             + '<dt>Pièce</dt><dd>' + (p[3] ? 'de ' + p[3][0] + ' à ' + p[3][1] + ' € selon le modèle, prix exact confirmé avant la réparation' : 'pas de pièce prévue (sauf si le diagnostic en montre une)') + '</dd>'
             + '<dt>Où</dt><dd>En agence à Ducos ou au Robert (sans frais), ou chez vous (déplacement selon la commune)</dd></dl>'
             + '<div class="actions"><button type="button" class="bt bt-ligne" data-ajouter-repa="1" aria-pressed="' + (st.ajoute ? 'true' : 'false') + '" data-mesure="Réparation : panier">' + (st.ajoute ? '✓ Ajouté au panier' : 'Ajouter au panier') + '</button><a class="bt bt-plein" href="' + ech(lien) + '" data-mesure="Réparation : devis">Choisir une date ' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>'

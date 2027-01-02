@@ -14,7 +14,7 @@ const PAGES = [
     pourquoi: ['Repérage du ciel avec l’application avant de percer', 'Fixation adaptée au vent et aux cyclones', 'Câble passé proprement, sans trou inutile', 'Wi-Fi réglé dans toutes les pièces', 'Aide à la commande et à l’activation, offerte'],
     faq: [
       ['Starlink fonctionne-t-il en Martinique ?', 'Oui. Starlink est disponible en Martinique. Le débit dépend surtout de l’emplacement de l’antenne : il lui faut un grand morceau de ciel dégagé, c’est ce que nous vérifions avant la pose.'],
-      ['Combien coûte l’installation ?', 'Pose complète au sol ou au mur : 119 €. Sur la toiture : 199 €. Mise en service seule : 59 €. La formule « Starlink installé, Wi-Fi partout » (fixation sur le toit et bornes Wi-Fi) est à prix fixe. Pour le kit, trois choix : vous l’avez déjà, vous le commandez vous-même sur starlink.com (nous vous guidons), ou nous le fournissons, livré et prêt à poser (273,50 € pour le kit Standard). L’abonnement se prend toujours chez Starlink, à votre nom.'],
+      ['Combien coûte l’installation ?', 'Pose complète au sol ou au mur : 119 €. Sur la toiture : 199 €. Mise en service seule : 59 €. Le temps sur place est compris (de 45 min à 3 h selon la pose). La formule « Starlink installé, Wi-Fi partout » (fixation sur le toit et bornes Wi-Fi) est à prix fixe. Pour le kit, trois choix : vous l’avez déjà, vous le commandez vous-même sur starlink.com (nous vous guidons), ou nous le fournissons, livré et prêt à poser (273,50 € pour le kit Standard). L’abonnement se prend toujours chez Starlink, à votre nom.'],
       ['Que se passe-t-il pendant une coupure de courant ?', 'Sans électricité, l’antenne s’arrête comme une box. Avec un onduleur adapté, internet reste allumé pendant les coupures courtes : nous le dimensionnons pour votre installation.'],
       ['Peut-on garder sa box internet ?', 'Oui. Nous pouvons relier la box et Starlink : si l’un tombe, l’autre prend le relais automatiquement.'],
       ['Et sur un bateau ou un chantier ?', 'Le Starlink Mini se règle pour un bateau, un véhicule ou un chantier. Nous vous montrons comment l’orienter et l’alimenter.']
@@ -29,10 +29,10 @@ const PAGES = [
       'Nous commençons toujours par un diagnostic, puis nous vous annonçons le prix avant de réparer. Vos fichiers sont préservés. Selon la panne, nous intervenons chez vous, dans nos agences de Ducos et du Robert, ou à distance en quelques minutes.'
     ],
     exemple: { titre: 'Exemple : le PC portable de Mme L., au Lamentin', avant: ['Démarrage en 1 min 40', 'Fenêtres de publicité partout', 'Ventilateur bruyant'], apres: ['Démarrage en 14 s', 'Logiciels inutiles et pubs retirés', 'Nettoyage interne : PC silencieux'] },
-    pourquoi: ['Diagnostic et prix annoncé avant toute réparation', '79 €, quel que soit le souci, diagnostic compris', 'Chez vous, en agence ou à distance', 'Vos fichiers préservés'],
+    pourquoi: ['Diagnostic et prix annoncé avant toute réparation', '79 € en agence, quel que soit le souci, diagnostic compris', 'Chez vous, en agence ou à distance', 'Vos fichiers préservés'],
     faq: [
-      ['Combien coûte un dépannage d’ordinateur ?', 'Un dépannage coûte {repair}, diagnostic compris. Le prix exact est confirmé avant de réparer. En agence ou à distance, il n’y a pas de frais de déplacement.'],
-      ['Intervenez-vous à domicile ?', 'Oui, dans toute la Martinique. Le déplacement est offert dans les communes d’agence et à partir d’un certain montant ; sinon il dépend de la zone (Centre, Sud, Nord).'],
+      ['Combien coûte un dépannage d’ordinateur ?', 'En agence : {repair}, diagnostic compris, quel que soit le souci. Chez vous : 69 € la première heure, puis 15 € par quart d’heure, plus le déplacement. À distance : 30 € la première demi-heure. Le prix est toujours annoncé avant.'],
+      ['Intervenez-vous à domicile ?', 'Oui, dans toute la Martinique. Le déplacement dépend de votre commune, de 15 à 130 € aller-retour ; il s’affiche avant de réserver. Si vous déposez l’appareil en agence, il n’y a rien à payer pour la route.'],
       ['Mes fichiers vont-ils être effacés ?', 'Non. Nous préservons vos documents et vos photos. Si une réinstallation est nécessaire, nous les sauvegardons avant.'],
       ['Pouvez-vous intervenir à distance ?', 'Oui, pour la plupart des problèmes logiciels (lenteur, logiciels, imprimante, emails) : vous nous donnez l’accès temporairement et nous réglons tout en direct.']
     ] },

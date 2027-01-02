@@ -78,9 +78,13 @@
   };
   var delaiCle = function (date) { if (!date) return 'standard'; var n = joursDepuis(date); return n <= 0 ? 'urgence' : n <= 2 ? 'rapide' : 'standard'; };
 
+  var dureeTxt = function (m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + pad(r) : '') : r + ' min'; };
+  var tarifHeure = function (mode) { var H = D.cfg.heure; return mode === 'distance' ? eur(H.distance) + ' la première demi-heure, puis ' + eur(H.quart) + ' par quart d’heure' : eur(H.premiere) + ' la première heure, puis ' + eur(H.quart) + ' par quart d’heure'; };
+
   // même calcul que l'ancien configurateur (app.js calc) : lignes, déplacement, délai, créneau du samedi
   var calcul = function () {
     var d = st.d, lignes = [], des = false, presta = 0, mensuel = 0, pack = null, savings = 0;
+    var mode = st.e === 'panier' ? '' : d.mode, H = D.cfg.heure, minutes = 0, groupes = {}, visites = 1;   // avant le choix du lieu : prix en agence
     var tous = articles(), prix = P.prixListe(tous.map(function (a) { return a.pk ? { b: prixDe(a), o: [] } : { b: D.svc[a.id].b, g: D.svc[a.id].g, app: a.app, o: optsDe(a) }; }));
     tous.forEach(function (a, i) {
       var px = prix[i];
@@ -88,26 +92,44 @@
       var s = D.svc[a.id], o = optsDe(a), det = o.map(function (x) { return x[1]; });
       if (a.app) det.push(a.app + (a.panne ? ' : ' + a.panne : ''));
       if (s.g && !px) det.push('compris dans le forfait ordinateur');
+      // chez le client ou à distance : au temps passé (durée habituelle, le devis confirme) ; un même ordinateur n'est compté qu'une fois
+      var min = mode === 'site' ? s.hm : mode === 'distance' ? s.hd : 0;
+      if (min) {
+        var mat = o.reduce(function (t, x) { return t + x[2]; }, 0), cle = s.g ? s.g + '|' + (a.app || '') : '';
+        if (!cle) minutes += min; else { minutes += Math.max(0, min - (groupes[cle] || 0)); groupes[cle] = Math.max(min, groupes[cle] || 0); }
+        presta += mat; lignes.push({ label: s.n, detail: det.filter(function (x) { return x !== 'compris dans le forfait ordinateur'; }).join(', '), prix: mat, temps: true }); return;
+      }
+      if (s.se) {   // séances : supplément à domicile, un déplacement par séance
+        var carnet = o.some(function (x) { return x[0] === 'carnet'; }) ? s.se.carnet : 1, h2 = o.some(function (x) { return x[0] === 'h2'; }) ? s.se.h2 : 1;
+        if (mode === 'site') { px += s.se.plus * Math.max(carnet, h2); visites = Math.max(visites, carnet); }
+      }
       if (!s.f) des = true;
       if (s.m) { mensuel += px; lignes.push({ label: s.n, detail: det.join(', '), prix: px, mensuel: true }); return; }
       presta += px; lignes.push({ label: s.n, detail: det.join(', '), prix: px });
     });
+    var coutTemps = 0;
+    if (minutes) {
+      var base = mode === 'site' ? 60 : 30, quarts = Math.ceil(Math.max(0, minutes - base) / 15);
+      coutTemps = (mode === 'site' ? H.premiere : H.distance) + quarts * H.quart; presta += coutTemps;
+      lignes.push({ label: (mode === 'site' ? 'Temps chez vous' : 'Temps à distance') + ', estimé à ' + dureeTxt(minutes), detail: tarifHeure(mode), prix: coutTemps });
+    }
     var depl = 0, deplPlein = 0, deplLabel = '', offert = false, c = commune(d.commune);
     if (d.mode === 'site' && c) {
-      depl = deplPlein = D.zones[c[1]].prix;
-      deplLabel = c[1] === 'agence' ? 'Déplacement (commune d’agence)' : 'Déplacement zone ' + D.zones[c[1]].nom;
+      depl = deplPlein = D.zones[c[1]].prix * visites;
+      deplLabel = 'Déplacement à ' + c[0].replace(/^Le /, 'au ').replace(/^Les /, 'aux ') + (visites > 1 ? ' (' + visites + ' séances)' : '');
+      deplLabel = deplLabel.replace('à au ', 'au ').replace('à aux ', 'aux ');
       if (depl > 0 && D.cfg.deplacementOffertDes && presta >= D.cfg.deplacementOffertDes) { offert = true; depl = 0; }
     } else if (d.mode === 'atelier') deplLabel = 'Dépôt en agence (' + D.agences[d.agence].nom + ')';
     else if (d.mode === 'distance') deplLabel = 'Intervention à distance';
     var delai = st.kind === 'rdv' ? delaiCle(d.date) : 'standard', urg = D.delais[delai].prix;
     var cren = st.kind === 'rdv' && d.mode === 'site' && d.creneau && D.creneaux[d.creneau] ? D.creneaux[d.creneau].prix : 0;
     var extras = depl + urg + cren;
-    return { lines: lignes, des: des, px: prix, presta: presta, depl: depl, deplPlein: deplPlein, deplLabel: deplLabel, offert: offert, delai: delai, urg: urg, cren: cren,
+    return { lines: lignes, des: des, px: prix, presta: presta, minutes: minutes, temps: coutTemps, depl: depl, deplPlein: deplPlein, deplLabel: deplLabel, offert: offert, delai: delai, urg: urg, cren: cren,
       pack: pack, savings: savings, mensuel: mensuel, min: presta ? presta + extras : 0, max: presta ? presta + extras : 0 };
   };
   var texteEstimation = function (r) {
     var seulesFormules = articles().length && !r.des;
-    var une = r.min ? (seulesFormules ? eur(r.min) : 'À partir de ' + eur(r.min)) : '', mois = r.mensuel ? eur(r.mensuel) + '/mois' : '';
+    var une = r.min ? (r.minutes ? 'Environ ' + eur(r.min) : seulesFormules ? eur(r.min) : 'À partir de ' + eur(r.min)) : '', mois = r.mensuel ? eur(r.mensuel) + '/mois' : '';
     return [une, mois].filter(Boolean).join(' + ') || (articles().length ? 'Gratuit' : 'Sur devis');
   };
 
@@ -130,7 +152,7 @@
     var q = new URLSearchParams(location.search), h = location.hash;
     var article = function (id, ops) {
       var s = D.svc[id]; if (!s) return null;
-      return { id: id, n: s.n, b: s.b, m: s.m ? 1 : 0, f: s.f, g: s.g, o: s.o.filter(function (o) { return ops.indexOf(o[0]) >= 0; }).map(function (o) { return [o[0], o[1], o[2]]; }) };
+      return { id: id, n: s.n, b: s.b, m: s.m ? 1 : 0, f: s.f, g: s.g, h: s.hm ? (s.modes.indexOf('atelier') >= 0 ? 1 : 2) : 0, o: s.o.filter(function (o) { return ops.indexOf(o[0]) >= 0; }).map(function (o) { return [o[0], o[1], o[2]]; }) };
     };
     var analyser = function (txt) {
       var l = [];
@@ -173,13 +195,13 @@
         if (a.app) det += (det ? ' · ' : '') + a.app + (a.panne ? ' : ' + a.panne : '');
         var edit = s && s.o.length ? '<button type="button" class="pn-lien" data-act="preciser" data-id="' + ech(a.id) + '" aria-expanded="false">Préciser</button>' : '';
         return '<li class="pn-art" data-id="' + ech(a.id) + '"><div class="pn-art-l"><span class="pn-nom">' + ech(a.pk ? 'Formule « ' + D.packs[a.pk].n + ' »' : s.n) + (det ? '<small>' + ech(det) + '</small>' : '') + '</span>'
-          + '<span class="pn-px">' + (s && s.g && !r.px[i] ? '<b>compris</b>' : (a.pk || s.f ? '' : 'dès ') + '<b>' + eur(r.px[i]) + '</b>') + (s && s.m ? '/mois' : '') + '</span></div>'
+          + '<span class="pn-px">' + (s && s.g && !r.px[i] ? '<b>compris</b>' : (a.pk || s.f ? '' : 'dès ') + '<b>' + eur(r.px[i]) + '</b>') + (s && s.m ? '/mois' : '') + (s && s.hm ? '<small>' + (s.modes.indexOf('atelier') >= 0 ? 'en agence' : 'la première heure') + '</small>' : '') + '</span></div>'
           + '<div class="pn-art-act">' + edit + '<button type="button" class="pn-lien pn-retirer" data-act="retirer" data-id="' + ech(a.id) + '" aria-label="Retirer ' + ech(a.n) + '">Retirer</button></div>'
           + (s && s.o.length ? '<div class="pn-opts" hidden>' + s.o.map(function (x) { var c = a.o.some(function (y) { return y[0] === x[0]; }); return '<label class="sel-opt"><input type="checkbox" data-opt="' + ech(x[0]) + '"' + (c ? ' checked' : '') + '><span>' + ech(x[1]) + '</span><em>' + (x[2] ? '+' + eur(x[2]) : 'inclus') + '</em></label>'; }).join('') + '</div>' : '')
           + '</li>';
       }).join('') + '</ul>';
       h += '<div class="pn-totaux">' + (r.presta || !r.mensuel ? '<p><span>Une fois</span><b>' + (r.presta ? (r.des ? 'dès ' : '') + eur(r.presta) : 'Gratuit') + '</b></p>' : '') + (r.mensuel ? '<p><span>Par mois</span><b>' + eur(r.mensuel) + '/mois</b></p>' : '')
-        + '<small>' + (r.des ? 'Prix de départ de la main-d’œuvre.' : 'Main-d’œuvre comprise, prix fixe ; seule une pièce ou un matériel à fournir s’ajoute, avec votre accord.') + ' Déplacement selon la commune (affiché à l’étape suivante). Le devis précise le total, gratuit et sans engagement. ' + ech(D.cfg.mentionPrix) + '.</small></div>';
+        + '<small>' + (l.some(function (a) { return !a.pk && D.svc[a.id].hm; }) ? 'En agence, prix fixe. Chez vous, au temps passé : ' + tarifHeure('site') + '. Le total estimé s’affiche à l’étape suivante.' : r.des ? 'Prix de départ de la main-d’œuvre.' : 'Main-d’œuvre comprise, prix fixe ; seule une pièce ou un matériel à fournir s’ajoute, avec votre accord.') + ' Déplacement selon la commune. Le devis précise le total, gratuit et sans engagement. ' + ech(D.cfg.mentionPrix) + '.</small></div>';
       h += '<p class="pn-plus">Ajouter un service : ' + D.univers.filter(function (u) { return u[0] !== 'boutique'; }).map(function (u) { return '<a href="' + ech(u[2]) + '">' + ech(u[1]) + '</a>'; }).join(' · ') + '</p>';
     }
     h += '<h2 class="pn-q">' + (l.length ? 'Comment voulez-vous continuer ?' : 'Ou décrivez votre besoin') + '</h2>'
@@ -234,13 +256,13 @@
     // 1. Où
     h += '<fieldset class="pn-bloc"><legend><span class="pn-n">1</span> Où ?</legend><div class="pn-radios pn-lieux">'
       + (modes.indexOf('site') >= 0 ? choixCarte('mode', 'site', d.mode === 'site', 'Chez moi', 'Un technicien se déplace', I.maison) : '')
-      + (modes.indexOf('atelier') >= 0 ? choixCarte('mode', 'atelier', d.mode === 'atelier', 'En agence', 'Ducos ou Le Robert, sans frais', I.agence) : '')
-      + (modes.indexOf('distance') >= 0 ? choixCarte('mode', 'distance', d.mode === 'distance', 'À distance', 'Par internet, sans frais', I.distance) : '') + '</div>';
+      + (modes.indexOf('atelier') >= 0 ? choixCarte('mode', 'atelier', d.mode === 'atelier', 'En agence', 'Ducos ou Le Robert, prix fixe', I.agence) : '')
+      + (modes.indexOf('distance') >= 0 ? choixCarte('mode', 'distance', d.mode === 'distance', 'À distance', 'Par internet, sans déplacement', I.distance) : '') + '</div>';
     if (d.mode === 'site') {
       var c = commune(d.commune);
       h += '<div class="pn-champ"><label for="pnCommune">Votre commune <span class="req">*</span></label><select id="pnCommune" data-d="commune" required><option value="">Choisir…</option>'
         + D.communes.map(function (x) { return '<option' + (x[0] === d.commune ? ' selected' : '') + '>' + ech(x[0]) + '</option>'; }).join('') + '</select>'
-        + '<p class="pn-frais" id="pnFrais">' + (c ? (D.zones[c[1]].prix ? 'Déplacement : <b>' + eur(D.zones[c[1]].prix) + '</b> (zone ' + ech(D.zones[c[1]].nom) + ', aller-retour)' : 'Déplacement <b>offert</b> (commune d’agence)') : 'Les frais de déplacement s’affichent dès que la commune est choisie.') + '</p></div>'
+        + '<p class="pn-frais" id="pnFrais">' + (c ? 'Déplacement : <b>' + eur(D.zones[c[1]].prix) + '</b>, aller-retour' : 'Les frais de déplacement s’affichent dès que la commune est choisie.') + '</p></div>'
         + '<div class="pn-champ"><label for="pnAdresse">Adresse <span class="fac">(facultatif)</span></label><input id="pnAdresse" data-d="address" autocomplete="street-address" value="' + ech(d.address) + '"></div>';
     } else if (d.mode === 'atelier') {
       h += '<div class="pn-radios pn-agences" role="radiogroup" aria-label="Agence">' + Object.keys(D.agences).map(function (k) { var a = D.agences[k]; return choixCarte('agence', k, d.agence === k, 'Agence ' + ech(a.nom), ech(a.detail)); }).join('') + '</div>';
@@ -280,12 +302,13 @@
   var recap = function () {
     var z = racine.querySelector('#pnRecap'); if (!z) return;
     var r = calcul(), d = st.d, l = articles();
-    var h = '<h2>Récapitulatif</h2><ul>' + (l.length ? r.lines.map(function (x) { return '<li><span>' + ech(x.label) + (x.detail ? '<small>' + ech(x.detail) + '</small>' : '') + '</span><b>' + (x.prix ? eur(x.prix) + (x.mensuel ? '/mois' : '') : 'Gratuit') + '</b></li>'; }).join('') : '<li><span>Demande libre<small>Le prix vous est donné après échange</small></span><b>Sur devis</b></li>');
+    var h = '<h2>Récapitulatif</h2><ul>' + (l.length ? r.lines.map(function (x) { return '<li><span>' + ech(x.label) + (x.detail ? '<small>' + ech(x.detail) + '</small>' : '') + '</span><b>' + (x.prix ? (x.temps ? '+' : '') + eur(x.prix) + (x.mensuel ? '/mois' : '') : x.temps ? 'Au temps passé' : 'Gratuit') + '</b></li>'; }).join('') : '<li><span>Demande libre<small>Le prix vous est donné après échange</small></span><b>Sur devis</b></li>');
     if (r.deplLabel) h += '<li><span>' + ech(r.deplLabel) + '</span><b>' + (r.offert ? 'Offert' : r.depl ? eur(r.depl) : d.mode === 'site' ? '—' : 'Gratuit') + '</b></li>';
     if (r.urg) h += '<li><span>Rendez-vous ' + ech(D.delais[r.delai].label.toLowerCase()) + ' <small>' + ech(D.delais[r.delai].desc) + '</small></span><b>+' + eur(r.urg) + '</b></li>';
     if (r.cren) h += '<li><span>' + ech(D.creneaux[d.creneau].label) + '</span><b>+' + eur(r.cren) + '</b></li>';
     h += '</ul><p class="pn-total"><span>Estimation</span><b>' + ech(texteEstimation(r)) + '</b></p>';
     if (st.kind === 'rdv' && d.date) h += '<p class="pn-quand">' + SVG(I.rdv) + '<span>' + ech(frDate(d.date)) + (d.creneau && D.creneaux[d.creneau] ? ', ' + ech(D.creneaux[d.creneau].label.toLowerCase()) + ' (' + ech(D.creneaux[d.creneau].heures) + ')' : '') + '</span></p>';
+    if (r.minutes) h += '<p class="pn-temps">Durée habituelle, à confirmer avec vous. ' + (d.mode === 'site' && modesPermis().indexOf('atelier') >= 0 ? 'Si c’est plus long, on vous prévient avant : on continue avec votre accord, ou on emporte l’appareil au prix fixe de l’agence.' : 'Si c’est plus long, on vous prévient avant de continuer.') + '</p>';
     z.innerHTML = h + '<small>Devis gratuit. Rien n’est fait sans votre accord sur le prix total. ' + ech(D.cfg.mentionPrix) + '.</small>';
   };
 
@@ -341,7 +364,7 @@
       'Client : ' + lead.name + ' — ' + lead.phone + ' — ' + lead.email,
       kind === 'rdv' ? 'Rendez-vous : ' + lead.dateLabel + ', ' + lead.creneauLabel : '',
       'Lieu : ' + lead.lieu, '',
-    ].concat(r.lines.map(function (x) { return '- ' + x.label + (x.detail ? ' (' + x.detail + ')' : '') + ' : ' + (x.prix ? ligneVal(x) : 'gratuit'); }), [
+    ].concat(r.lines.map(function (x) { return '- ' + x.label + (x.detail ? ' (' + x.detail + ')' : '') + ' : ' + (x.prix ? ligneVal(x) : x.temps ? 'au temps passé' : 'gratuit'); }), [
       r.deplLabel ? '- ' + r.deplLabel + ' : ' + (r.offert ? 'offert' : r.depl ? eur(r.depl) : 'gratuit') : '',
       r.urg ? '- Délai ' + D.delais[r.delai].label.toLowerCase() + ' : +' + eur(r.urg) : '',
       r.cren ? '- ' + D.creneaux[d.creneau].label + ' : +' + eur(r.cren) : '',
@@ -454,7 +477,7 @@
     if (t.name === 'creneau') { st.d.creneau = t.value; garder(); racine.querySelectorAll('#pnCreneaux .pn-radio').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); }); recap(); return; }
     var k = garderChamp(t);
     if (k === 'commune') { st.d.creneau = ''; var c = commune(st.d.commune), f = racine.querySelector('#pnFrais');
-      if (f) f.innerHTML = c ? (D.zones[c[1]].prix ? 'Déplacement : <b>' + eur(D.zones[c[1]].prix) + '</b> (zone ' + ech(D.zones[c[1]].nom) + ', aller-retour)' : 'Déplacement <b>offert</b> (commune d’agence)') : '';
+      if (f) f.innerHTML = c ? 'Déplacement : <b>' + eur(D.zones[c[1]].prix) + '</b>, aller-retour' : '';
       chargerCreneaux(st.d.date); zoneCreneaux(); recap(); }
     if (k === 'type') dessiner(false);
   });

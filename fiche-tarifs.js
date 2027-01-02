@@ -18,11 +18,13 @@
       <div class="f-meta mono"><b>FICHE TARIFS</b><span>À jour le ${today}</span>
         ${Object.values(AGENCES).map(a => `<span>${esc(a.nom)} · ${esc(a.tel)}</span>`).join('')}</div>
     </header>
-    <p class="f-intro">Prix main d'œuvre ; le matériel fourni est indiqué à part, comme sur nos devis. Sans « dès », le prix est fixe : la main-d’œuvre est comprise, seule une pièce ou un matériel fourni s'ajoute. Le prix « dès » comprend le diagnostic et la prise en charge. Quand il faut choisir (pose complète, mise en service seule…), le prix indiqué est le total de la prestation ; le matériel et les compléments s'ajoutent. Devis gratuit, prix confirmé avant toute intervention${CONFIG.mentionPrix ? ' · ' + esc(CONFIG.mentionPrix) : ''}.</p>`;
+    <p class="f-intro">Prix main d'œuvre ; le matériel fourni est indiqué à part, comme sur nos devis. Sans « dès », le prix est fixe en agence : la main-d’œuvre est comprise, seule une pièce ou un matériel fourni s'ajoute. Le prix « dès » comprend le diagnostic et la prise en charge. Quand il faut choisir (pose complète, mise en service seule…), le prix indiqué est le total de la prestation ; le matériel et les compléments s'ajoutent. Devis gratuit, prix confirmé avant toute intervention${CONFIG.mentionPrix ? ' · ' + esc(CONFIG.mentionPrix) : ''}.</p>`;
 
   // Prix simples des particuliers
-  h += `<h2>Quatre prix, simples et fixes</h2><div class="f-packs">${PALIERS.map(p => `
+  h += `<h2>En agence, un prix fixe</h2><div class="f-packs">${PALIERS.map(p => `
     <div class="f-pack"><b>${esc(p.nom)}</b><span class="mono">${eur(p.prix)}</span><small>${esc(p.ex.map(e => e[0]).join(' · '))}</small></div>`).join('')}</div>`;
+
+  h += `<p class="f-note"><b>Chez vous, au temps passé :</b> ${eur(CONFIG.heure.premiere)} la première heure, puis ${eur(CONFIG.heure.quart)} par quart d’heure commencé. <b>À distance :</b> ${eur(CONFIG.heure.distance)} la première demi-heure, puis ${eur(CONFIG.heure.quart)} par quart d’heure. Déplacement selon la commune, ci-dessous.</p>`;
 
   // Packs
   h += `<h2>Packs à prix fixe</h2><div class="f-packs">${PACKS.map(p => `
@@ -38,7 +40,7 @@
   // Déplacement, délais, conditions
   h += `<h2>Déplacement, délais et remises</h2><div class="f-grid">
     <section class="f-svc"><h3><span>Déplacement</span></h3><table>
-      ${Object.entries(ZONES).map(([k, z]) => `<tr><td>${esc(z.nom)}<small>${COMMUNES.filter(c => c[1] === k).map(c => esc(c[0])).join(', ')}</small></td><td class="mono">${z.prix ? eur(z.prix) : 'Offert'}</td></tr>`).join('')}
+      ${Object.entries(ZONES).map(([k, z]) => `<tr><td>${esc(z.nom)}<small>${COMMUNES.filter(c => c[1] === k).map(c => esc(c[0])).join(', ')}</small></td><td class="mono">${eur(z.prix)}</td></tr>`).join('')}
       <tr><td>En agence ou à distance</td><td class="mono">Gratuit</td></tr></table>
       ${CONFIG.deplacementOffertDes ? `<p class="f-note">Déplacement offert dès ${eur(CONFIG.deplacementOffertDes)} de prestation.</p>` : ''}</section>
     <section class="f-svc"><h3><span>Délai et créneau</span></h3><table>

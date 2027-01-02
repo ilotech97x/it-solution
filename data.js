@@ -26,12 +26,18 @@ const CONFIG = {
   mentionPrix: 'TVA non applicable, art. 293 B du CGI',  // franchise en base de TVA (micro-entreprise) — affiché sur les devis et tarifs
   agenceDistance: 'ducos',   // agence qui traite les interventions à distance
   deplacementOffertDes: 0,   // 0 : jamais offert, le déplacement suit la zone (comme sur les devis) ; sinon montant de prestation qui l'offre (€)
+  // Tarif au temps passé (02/01/2027) : chez le client et à distance. En agence, les prix restent fixes.
+  heure: { premiere: 69, quart: 15, distance: 30 },   // 1re heure chez le client ; quart d'heure commencé ensuite ; 1re demi-heure à distance
   margeHaute: 1,             // 1 = pas de fourchette : on affiche « à partir de » (les formules ont un prix fixe)
   validiteDevis: 30,         // jours
   paiement3fois: 500,        // paiement en 3 fois sans frais à partir de ce montant (sites, applications, installations)
   placesParCreneau: 3,       // clients max par agence le matin, et autant l'après-midi (même valeur que CAPACITE dans le script Google)
   delaiMinJours: 1           // pas de rendez-vous le jour même : premier jour réservable = demain
 };
+
+// Phrases de prix reprises dans les notes des services
+const CHEZ_VOUS = `Chez vous, au temps passé : ${CONFIG.heure.premiere} € la première heure, puis ${CONFIG.heure.quart} € par quart d’heure.`;
+const AU_DELA = `Au-delà, ${CONFIG.heure.quart} € par quart d’heure, seulement avec votre accord.`;
 
 // Identité légale (mentions sur les devis et pages légales)
 const ENTREPRISE = {
@@ -49,28 +55,32 @@ const AGENCES = {
   robert: { nom: 'Le Robert', de: 'du Robert', detail: 'Atlantique et Nord', tel: '0696 48 26 78', lat: 14.6775, lng: -60.9408 }
 };
 
-// Frais de déplacement par zone (aller-retour, par intervention)
+// Frais de déplacement par zone (aller-retour, par visite). Calculés le 02/01/2027 commune par commune : kilomètres réels par la route depuis l'agence,
+// 0,70 € par km (carburant au prix de Martinique, usure, assurance), cotisations et carte (14,5 %), et la route payée au moins 12 € de l'heure. Calcul : docs/technique/TARIFS-ILOTECH.md
 const ZONES = {
-  agence: { nom: "Commune d'agence", prix: 0,  delai: 'Intervention la plus rapide' },
-  centre: { nom: 'Centre',           prix: 10, delai: 'Sous 24 à 48 h' },
-  sud:    { nom: 'Sud',              prix: 20, delai: 'Sous 48 h' },
-  nord:   { nom: 'Nord',             prix: 25, delai: 'Sous 48 à 72 h' }
+  agence: { nom: 'Zone 1', prix: 15,  delai: 'Intervention la plus rapide' },
+  centre: { nom: 'Zone 2', prix: 25,  delai: 'Sous 24 à 48 h' },
+  proche: { nom: 'Zone 3', prix: 35,  delai: 'Sous 24 à 48 h' },
+  sud:    { nom: 'Zone 4', prix: 50,  delai: 'Sous 48 h' },
+  loin:   { nom: 'Zone 5', prix: 70,  delai: 'Sous 48 h' },
+  nord:   { nom: 'Zone 6', prix: 100, delai: 'Sous 48 à 72 h' },
+  bout:   { nom: 'Zone 7', prix: 130, delai: 'Sous 48 à 72 h' }
 };
 
 // [commune, zone, agence la plus proche, latitude, longitude] — coordonnées du centre-ville, pour estimer les distances
 const COMMUNES = [
   ['Ducos', 'agence', 'ducos', 14.5754, -60.9772], ['Le Robert', 'agence', 'robert', 14.6775, -60.9408],
-  ['Fort-de-France', 'centre', 'ducos', 14.6160, -61.0580], ['Le Lamentin', 'centre', 'ducos', 14.6150, -60.9960], ['Schœlcher', 'centre', 'ducos', 14.6170, -61.1000],
-  ['Saint-Joseph', 'centre', 'robert', 14.6660, -61.0340], ['Le François', 'centre', 'robert', 14.6150, -60.9020], ['Rivière-Salée', 'centre', 'ducos', 14.5270, -60.9780],
+  ['Fort-de-France', 'proche', 'ducos', 14.6160, -61.0580], ['Le Lamentin', 'centre', 'ducos', 14.6150, -60.9960], ['Schœlcher', 'sud', 'ducos', 14.6170, -61.1000],
+  ['Saint-Joseph', 'sud', 'robert', 14.6660, -61.0340], ['Le François', 'proche', 'robert', 14.6150, -60.9020], ['Rivière-Salée', 'centre', 'ducos', 14.5270, -60.9780],
   ['Saint-Esprit', 'centre', 'ducos', 14.5620, -60.9360],
-  ['Les Trois-Îlets', 'sud', 'ducos', 14.5380, -61.0340], ["Les Anses-d'Arlet", 'sud', 'ducos', 14.4900, -61.0800], ['Le Diamant', 'sud', 'ducos', 14.4800, -61.0260],
-  ['Sainte-Luce', 'sud', 'ducos', 14.4680, -60.9210], ['Rivière-Pilote', 'sud', 'ducos', 14.4870, -60.9030], ['Le Marin', 'sud', 'ducos', 14.4710, -60.8680],
-  ['Sainte-Anne', 'sud', 'ducos', 14.4350, -60.8780], ['Le Vauclin', 'sud', 'robert', 14.5450, -60.8380],
-  ['La Trinité', 'nord', 'robert', 14.7360, -60.9630], ['Le Gros-Morne', 'nord', 'robert', 14.7070, -61.0030], ['Sainte-Marie', 'nord', 'robert', 14.7830, -60.9960],
-  ['Le Marigot', 'nord', 'robert', 14.8220, -61.0290], ['Le Lorrain', 'nord', 'robert', 14.8330, -61.0550], ['Basse-Pointe', 'nord', 'robert', 14.8690, -61.1210],
-  ['Ajoupa-Bouillon', 'nord', 'robert', 14.8140, -61.1250], ['Macouba', 'nord', 'robert', 14.8770, -61.1400], ["Grand'Rivière", 'nord', 'robert', 14.8740, -61.1770],
-  ['Le Morne-Rouge', 'nord', 'robert', 14.7760, -61.1350], ['Saint-Pierre', 'nord', 'ducos', 14.7430, -61.1750], ['Le Prêcheur', 'nord', 'ducos', 14.8010, -61.2240],
-  ['Le Carbet', 'nord', 'ducos', 14.7130, -61.1810], ['Bellefontaine', 'nord', 'ducos', 14.6740, -61.1610], ['Case-Pilote', 'nord', 'ducos', 14.6420, -61.1390],
+  ['Les Trois-Îlets', 'proche', 'ducos', 14.5380, -61.0340], ["Les Anses-d'Arlet", 'loin', 'ducos', 14.4900, -61.0800], ['Le Diamant', 'sud', 'ducos', 14.4800, -61.0260],
+  ['Sainte-Luce', 'sud', 'ducos', 14.4680, -60.9210], ['Rivière-Pilote', 'sud', 'ducos', 14.4870, -60.9030], ['Le Marin', 'loin', 'ducos', 14.4710, -60.8680],
+  ['Sainte-Anne', 'nord', 'ducos', 14.4350, -60.8780], ['Le Vauclin', 'loin', 'robert', 14.5450, -60.8380],
+  ['La Trinité', 'centre', 'robert', 14.7360, -60.9630], ['Le Gros-Morne', 'proche', 'robert', 14.7070, -61.0030], ['Sainte-Marie', 'sud', 'robert', 14.7830, -60.9960],
+  ['Le Marigot', 'loin', 'robert', 14.8220, -61.0290], ['Le Lorrain', 'loin', 'robert', 14.8330, -61.0550], ['Basse-Pointe', 'nord', 'robert', 14.8690, -61.1210],
+  ['Ajoupa-Bouillon', 'nord', 'robert', 14.8140, -61.1250], ['Macouba', 'nord', 'robert', 14.8770, -61.1400], ["Grand'Rivière", 'bout', 'robert', 14.8740, -61.1770],
+  ['Le Morne-Rouge', 'nord', 'robert', 14.7760, -61.1350], ['Saint-Pierre', 'bout', 'ducos', 14.7430, -61.1750], ['Le Prêcheur', 'bout', 'ducos', 14.8010, -61.2240],
+  ['Le Carbet', 'nord', 'ducos', 14.7130, -61.1810], ['Bellefontaine', 'nord', 'ducos', 14.6740, -61.1610], ['Case-Pilote', 'loin', 'ducos', 14.6420, -61.1390],
   ['Le Morne-Vert', 'nord', 'ducos', 14.7060, -61.1460], ['Fonds-Saint-Denis', 'nord', 'ducos', 14.7320, -61.1320]
 ];
 
@@ -79,78 +89,78 @@ const COMMUNES = [
 // note : message affiché à l'étape « Détails »
 const SERVICES = [
   // --- Ordinateur : pannes, lenteur, réparations matérielles
-  { id: 'repair', icon: 'monitor', nom: 'Dépannage PC', desc: 'Ne démarre plus, plantages', base: 79, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
-    note: '79 € par ordinateur, quel que soit le souci : si nous trouvons aussi un virus ou une lenteur, c’est le même prix.',
+  { id: 'repair', icon: 'monitor', nom: 'Dépannage PC', desc: 'Ne démarre plus, plantages', base: 79, maison: 120, loin: 60, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
+    note: 'En agence : 79 € par ordinateur, même si nous trouvons aussi un virus ou une lenteur. ' + CHEZ_VOUS,
     compris: ['Diagnostic de la panne', 'Prix confirmé avant de réparer', 'Vos fichiers préservés'], pasCompris: ['Pièces à remplacer (prix annoncé avant)'],
     options: [['boot', 'Windows ne démarre plus', 0, 'Compris'], ['bsod', 'Écran bleu, plantages', 0, 'Compris'], ['screen', 'Écran noir au démarrage', 0, 'Compris'], ['slow', 'PC très lent', 0, 'Compris'], ['reinstall', 'Réinstallation de Windows', 0, 'Compris'], ['mac', 'Mac lent, bloqué ou à réinstaller', 0, 'Compris'], ['son', 'Plus de son, de webcam ou de Wi-Fi', 0, 'Compris'], ['orage', 'Appareil touché par un orage ou une coupure de courant : diagnostic', 0, 'Compris'], ['constat', 'Constat de panne écrit, à donner à votre assurance', 0, 'Compris'], ['mail', 'Messagerie ou Outlook qui ne marche plus', 0, 'Compris']] },
-  { id: 'boost', icon: 'zap', nom: 'Accélérer Windows', desc: 'Nettoyage et optimisation', base: 79, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
-    note: '79 € par ordinateur, quel que soit le souci : si nous trouvons aussi un virus ou une lenteur, c’est le même prix.',
+  { id: 'boost', icon: 'zap', nom: 'Accélérer Windows', desc: 'Nettoyage et optimisation', base: 79, maison: 90, loin: 60, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
+    note: 'En agence : 79 € par ordinateur, même si nous trouvons aussi un virus ou une lenteur. ' + CHEZ_VOUS,
     options: [['startup', 'Démarrage rapide', 0, 'Compris'], ['clean', 'Nettoyage Windows', 0, 'Compris'], ['drivers', 'Pilotes / mises à jour', 0, 'Compris'], ['bloat', 'Logiciels inutiles retirés', 0, 'Compris'], ['gaming', 'Optimisation jeux', 0, 'Compris'],
       ['win11', 'Passage de Windows 10 à Windows 11 (si le PC le permet)', 0, 'Compris'], ['linux', 'Vieux PC relancé avec Linux', 0, 'Compris']] },
-  { id: 'upgrade', icon: 'tower', nom: 'Améliorer un PC ou un PC gamer', desc: 'Carte graphique, mémoire, SSD, refroidissement', base: 79, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
-    note: 'Main-d’œuvre 79 €, une ou plusieurs pièces changées, réglages et tests compris. Pièces en plus : liste et prix annoncés avant l’achat, ou vos propres pièces.',
+  { id: 'upgrade', icon: 'tower', nom: 'Améliorer un PC ou un PC gamer', desc: 'Carte graphique, mémoire, SSD, refroidissement', base: 79, maison: 90, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
+    note: CHEZ_VOUS + ' En agence : main-d’œuvre 79 €, une ou plusieurs pièces changées, réglages et tests compris. Pièces en plus : liste et prix annoncés avant l’achat, ou vos propres pièces.',
     options: [['conseil', 'Conseil : quelle pièce change vraiment quelque chose', 0, 'Compris'], ['gpu', 'Carte graphique plus puissante', 0, 'Compris'], ['ram', 'Plus de mémoire (RAM)', 0, 'Compris'],
       ['ssd', 'SSD pour démarrer et charger plus vite', 0, 'Compris'], ['cpu', 'Processeur ou carte mère', 0, 'Compris'], ['psu', 'Alimentation adaptée', 0, 'Compris'], ['cool', 'Refroidissement : nettoyage, pâte thermique, ventilateurs', 0, 'Compris'],
       ['fps', 'Jeux plus fluides : réglages et pilotes', 0, 'Compris'], ['ping', 'Moins de latence en ligne', 0, 'Compris']] },
-  { id: 'hwfixe', icon: 'tower', nom: 'Réparation PC fixe', desc: 'Pièces, montage, upgrade', base: 79, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
-    note: 'Main-d’œuvre 79 €, une ou plusieurs pièces changées. Pièce en plus, prix confirmé avant la réparation. À titre indicatif : alimentation 50 à 90 €, 8 Go de mémoire 30 à 50 €.',
+  { id: 'hwfixe', icon: 'tower', nom: 'Réparation PC fixe', desc: 'Pièces, montage, upgrade', base: 79, maison: 90, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
+    note: CHEZ_VOUS + ' En agence : main-d’œuvre 79 €, une ou plusieurs pièces changées. Pièce en plus, prix confirmé avant la réparation. À titre indicatif : alimentation 50 à 90 €, 8 Go de mémoire 30 à 50 €.',
     options: [['psu', 'Alimentation en panne', 0, 'Compris'], ['gpu', 'Pose ou changement carte graphique', 0, 'Compris'], ['ram', 'Ajout de mémoire (RAM)', 0, 'Compris'],
       ['fan', 'Surchauffe, bruit : nettoyage et pâte thermique', 0, 'Compris'], ['cm', 'Carte mère ou processeur en panne', 0, 'Compris']] },
-  { id: 'hwportable', icon: 'laptop', nom: 'Réparation PC portable', desc: 'Écran, clavier, batterie', base: 79, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
-    note: 'Main-d’œuvre 79 €, une ou plusieurs pièces changées. Pièce en plus, prix confirmé avant la réparation selon le modèle. À titre indicatif : écran 80 à 180 €, clavier 40 à 90 €, batterie 60 à 120 €.',
+  { id: 'hwportable', icon: 'laptop', nom: 'Réparation PC portable', desc: 'Écran, clavier, batterie', base: 79, maison: 90, fixe: true, gr: 'ordi', modes: ['atelier', 'site'], appareil: true,
+    note: CHEZ_VOUS + ' En agence : main-d’œuvre 79 €, une ou plusieurs pièces changées. Pièce en plus, prix confirmé avant la réparation selon le modèle. À titre indicatif : écran 80 à 180 €, clavier 40 à 90 €, batterie 60 à 120 €.',
     options: [['screen', 'Écran cassé', 0, 'Compris'], ['keyboard', 'Clavier', 0, 'Compris'], ['battery', 'Batterie', 0, 'Compris'],
       ['charge', 'Prise de charge', 0, 'Compris'], ['hinge', 'Charnière cassée', 0, 'Compris'], ['fan', 'Surchauffe : nettoyage et pâte thermique', 0, 'Compris'],
       ['ram', 'Ajout de mémoire (RAM), si le modèle le permet', 0, 'Compris'], ['ports', 'Port USB, son ou webcam en panne', 0, 'Compris'], ['eau', 'Liquide renversé : diagnostic', 0, 'Compris']] },
   // --- Sécurité
-  { id: 'antivirus', icon: 'shield', nom: 'Antivirus & virus', desc: 'Suppression et protection', base: 79, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
-    note: '79 € par ordinateur, quel que soit le souci : si nous trouvons aussi un virus ou une lenteur, c’est le même prix.',
+  { id: 'antivirus', icon: 'shield', nom: 'Antivirus & virus', desc: 'Suppression et protection', base: 79, maison: 90, loin: 60, fixe: true, gr: 'ordi', modes: ['site', 'atelier', 'distance'], appareil: true,
+    note: 'En agence : 79 € par ordinateur, même si nous trouvons aussi un virus ou une lenteur. ' + CHEZ_VOUS,
     options: [['virus', 'Suppression de virus et pubs', 0, 'Compris'], ['install', 'Installation d’un antivirus', 0, 'Compris'], ['scan', 'Analyse complète du PC', 0, 'Compris'],
       ['browser', 'Navigateur nettoyé (pop-ups, faux messages)', 0, 'Compris'], ['ransom', 'Rançongiciel : diagnostic', 0, 'Compris']] },
-  { id: 'comptes', icon: 'lock', nom: 'Comptes & arnaques', desc: 'Piratage, mots de passe', base: 59, fixe: true, modes: ['site', 'atelier', 'distance'],
-    note: 'Nous sécurisons vos comptes et appareils. En cas de fraude bancaire, prévenez aussi votre banque et déposez plainte.',
+  { id: 'comptes', icon: 'lock', nom: 'Comptes & arnaques', desc: 'Piratage, mots de passe', base: 59, maison: 60, loin: 30, fixe: true, modes: ['site', 'atelier', 'distance'],
+    note: CHEZ_VOUS + ' Nous sécurisons vos comptes et appareils. En cas de fraude bancaire, prévenez aussi votre banque et déposez plainte.',
     options: [['hack', 'Compte piraté (email, Facebook…)', 0, 'Compris'], ['pass', 'Gestionnaire de mots de passe', 0, 'Compris'], ['2fa', 'Double authentification', 0, 'Compris'],
       ['parent', 'Contrôle parental', 0, 'Compris'], ['scam', 'Aide après une arnaque en ligne', 0, 'Compris'], ['oubli', 'Mot de passe oublié, compte bloqué', 0, 'Compris'], ['doute', 'Message, site ou vendeur douteux : on vérifie avec vous', 0, 'Compris']] },
   // --- Données
-  { id: 'sauvegarde', icon: 'cloud', nom: 'Sauvegarde', desc: 'Automatique, en ligne, NAS', base: 59, fixe: true, modes: ['site', 'atelier', 'distance'], appareil: true,
+  { id: 'sauvegarde', icon: 'cloud', nom: 'Sauvegarde', desc: 'Automatique, en ligne, NAS', base: 59, maison: 60, loin: 45, fixe: true, modes: ['site', 'atelier', 'distance'], appareil: true,
     materiel: { q: 'Le disque réseau (NAS) : vous l’avez déjà ?', ids: ['nasdeja', 'nas2', 'nasdevis'], si: ['nas'] },
     options: [['auto', 'Sauvegarde automatique du PC', 0, 'Compris'], ['cloud', 'Sauvegarde en ligne (cloud)', 0, 'Compris'], ['nas', 'Disque réseau (NAS) : installation, comptes, accès à distance', 119],
       ['nasdeja', 'J’ai déjà le NAS et ses disques', 0, 'Sans frais'], ['nas2', 'NAS 2 baies + 2 disques de 4 To fournis (copie en double)', 549],
       ['nasdevis', 'Autre NAS fourni (prix annoncé avant l’achat)', 0, 'Sur devis'], ['photos', 'Photos du téléphone et du PC sauvegardées ensemble', 0, 'Compris'], ['check', 'Vérification d’une sauvegarde existante', 0, 'Compris']] },
   { id: 'recup', icon: 'database', nom: 'Récupération de données', desc: 'Fichiers effacés, disque en panne', base: 99, fixe: true, modes: ['atelier', 'site'], appareil: true,
-    note: '99 € pour un appareil. Un disque ouvert en laboratoire (choc, bruit de claquement) se fait chez un spécialiste, sur devis.',
+    note: '99 € pour un appareil, travail fait en agence : si vous ne pouvez pas venir, nous passons le chercher (déplacement en plus). Un disque ouvert en laboratoire (choc, bruit de claquement) se fait chez un spécialiste, sur devis.',
     options: [['deleted', 'Fichiers effacés par erreur', 0, 'Compris'], ['disk', 'Disque endommagé ou muet', 0, 'Compris'], ['usb', 'Clé USB ou carte mémoire', 0, 'Compris'], ['pcdead', 'PC en panne : sauver les fichiers', 0, 'Compris']] },
-  { id: 'stockage', icon: 'drive', nom: 'Stockage & transfert', desc: 'SSD, disque, transfert', base: 59, fixe: true, modes: ['atelier', 'site'], appareil: true,
+  { id: 'stockage', icon: 'drive', nom: 'Stockage & transfert', desc: 'SSD, disque, transfert', base: 59, maison: 90, fixe: true, modes: ['atelier', 'site'], appareil: true,
     options: [['ssd', 'Passage au SSD', 0, 'Compris'], ['upgrade', 'Agrandir le stockage', 0, 'Compris'], ['transfer', 'Transfert vers un nouveau PC ou disque', 0, 'Compris'], ['clone', 'Copie complète du disque (clonage)', 0, 'Compris'], ['ssd500', 'SSD 500 Go fourni', 69]] },
   { id: 'recyclage', icon: 'recycle', nom: 'Reprise & recyclage', desc: 'Effacement sécurisé, recyclage', base: 0, modes: ['atelier', 'site'], appareil: true,
     options: [['wipe', 'Effacement sécurisé des données', 19], ['recycle', 'Récupération pour recyclage', 0, 'Gratuit']] },
   // --- Installation
-  { id: 'install', icon: 'laptop', nom: 'PC neuf & logiciels', desc: 'Prêt à l’emploi, fichiers transférés', base: 99, fixe: true, modes: ['site', 'atelier', 'distance'], appareil: true,
-    note: 'Tout est compris pour un ordinateur : mise en service, fichiers repris de l’ancien, messagerie, logiciels et imprimante. Les licences payantes (Office…) sont en plus.',
+  { id: 'install', icon: 'laptop', nom: 'PC neuf & logiciels', desc: 'Prêt à l’emploi, fichiers transférés', base: 99, maison: 120, loin: 60, fixe: true, modes: ['site', 'atelier', 'distance'], appareil: true,
+    note: CHEZ_VOUS + ' En agence, tout est compris pour un ordinateur : mise en service, fichiers repris de l’ancien, messagerie, logiciels et imprimante. Les licences payantes (Office…) sont en plus.',
     options: [['newpc', 'Mise en service PC neuf', 0, 'Compris'], ['imprimante', 'Imprimante branchée et réglée', 0, 'Compris'], ['transfer', 'Transfert depuis l’ancien PC', 0, 'Compris'], ['office', 'Office / messagerie', 0, 'Compris'], ['soft', 'Installation de logiciels', 0, 'Compris'],
       ['conseil', 'Conseil avant achat : quel ordinateur choisir', 0, 'Compris'], ['ecrans', 'Double écran et poste de travail', 0, 'Compris'], ['stream', 'Poste de jeu ou de streaming : casque, micro, webcam, OBS', 0, 'Compris']] },
-  { id: 'printer', icon: 'printer', nom: 'Imprimante & scanner', desc: 'Installation et dépannage', base: 59, fixe: true, modes: ['site', 'distance'], appareil: true,
+  { id: 'printer', icon: 'printer', nom: 'Imprimante & scanner', desc: 'Installation et dépannage', base: 59, maison: 60, loin: 30, fixe: true, modes: ['atelier', 'site', 'distance'], appareil: true,
     options: [['wifi', 'Connexion Wi-Fi / réseau', 0, 'Compris'], ['scan', 'Scanner et numérisation', 0, 'Compris'], ['multi', 'Partage sur plusieurs PC', 0, 'Compris'], ['panne', 'Dépannage (bourrage, pilote, erreur)', 0, 'Compris'], ['encre', 'Cartouches ou encre non reconnues', 0, 'Compris']] },
-  { id: 'ups', icon: 'battery', nom: 'Onduleur', desc: 'Protection contre les coupures', base: 59, fixe: true, modes: ['site'], appareil: true,
+  { id: 'ups', icon: 'battery', nom: 'Onduleur', desc: 'Protection contre les coupures', base: 59, maison: 60, fixe: true, modes: ['atelier', 'site'], appareil: true,
     note: 'Nous posons votre onduleur, ou nous le fournissons, choisi selon ce qu’il doit protéger.',
     materiel: { q: 'Avez-vous déjà l’onduleur ?', ids: ['deja', 'ups600', 'ups1500'] },
     options: [['deja', 'J’ai déjà l’onduleur', 0, 'Sans frais'], ['ups600', 'Onduleur 600 VA fourni (PC, box, TV)', 99], ['ups1500', 'Onduleur 1500 VA fourni (serveur, caisse)', 279],
       ['auto', 'Arrêt automatique du PC', 0, 'Compris'], ['box', 'Protection box et TV', 0, 'Compris'], ['battery', 'Changement de batterie', 0, 'Compris'], ['pro', 'Onduleur pour serveur ou caisse', 59], ['station', 'Batterie nomade pour les coupures, fournie et réglée', 0, 'Sur devis'], ['foudre', 'Multiprise parafoudre : choix et branchement', 0, 'Compris'], ['cyclone', 'Maison prête pour les cyclones : courant, internet, téléphone', 0, 'Compris']] },
   // --- Consoles
-  { id: 'console', icon: 'gamepad', nom: 'Entretien console', desc: 'Nettoyage, stockage, réparation', base: 59, modes: ['atelier', 'site'], appareil: true,
+  { id: 'console', icon: 'gamepad', nom: 'Entretien console', desc: 'Nettoyage, stockage, réparation', base: 59, maison: 60, modes: ['atelier', 'site'], appareil: true,
     options: [['clean', 'Nettoyage complet + pâte thermique', 0, 'Compris'], ['storage', 'Changer / agrandir le stockage', 0, 'Compris'], ['update', 'Mises à jour et configuration', 0, 'Compris'],
       ['manette', 'Manette qui dérive', 0, 'Compris'], ['ligne', 'Jeu en ligne, comptes et contrôle parental', 0, 'Compris'], ['vr', 'Casque VR installé et réglé', 0, 'Compris'], ['hdmi', 'Réparation port HDMI', 30]] },
-  { id: 'emulation', icon: 'joystick', nom: 'Émulation & rétro', desc: 'Émulateurs, console rétro', base: 59, fixe: true, modes: ['atelier', 'site'], appareil: true,
-    note: 'Nous installons uniquement des émulateurs légaux. Les jeux doivent provenir de copies que vous possédez.',
+  { id: 'emulation', icon: 'joystick', nom: 'Émulation & rétro', desc: 'Émulateurs, console rétro', base: 59, maison: 90, fixe: true, modes: ['atelier', 'site'], appareil: true,
+    note: CHEZ_VOUS + ' Nous installons uniquement des émulateurs légaux. Les jeux doivent provenir de copies que vous possédez.',
     options: [['emu', 'Installation d’émulateurs', 0, 'Compris'], ['retro', 'Console rétro sur Raspberry Pi (hors matériel)', 0, 'Compris'], ['handheld', 'Steam Deck / console portable PC', 0, 'Compris']] },
-  { id: 'gamer', icon: 'tower', nom: 'PC gamer sur mesure', desc: 'Conseil, montage, optimisation', base: 149, fixe: true, modes: ['atelier', 'site'],
-    note: '149 € pour un PC monté, installé, réglé et testé. Vos pièces, ou une configuration choisie pour votre budget : liste et prix annoncés avant l’achat. Pour améliorer un PC que vous avez déjà : « Améliorer un PC ou un PC gamer », 79 €.',
+  { id: 'gamer', icon: 'tower', nom: 'PC gamer sur mesure', desc: 'Conseil, montage, optimisation', base: 149, maison: 180, fixe: true, modes: ['atelier', 'site'],
+    note: CHEZ_VOUS + ' En agence : 149 € pour un PC monté, installé, réglé et testé. Vos pièces, ou une configuration choisie pour votre budget : liste et prix annoncés avant l’achat. Pour améliorer un PC que vous avez déjà : « Améliorer un PC ou un PC gamer ».',
     materiel: { q: 'Avez-vous déjà les pièces ?', ids: ['deja', 'fourni'] },
     options: [['deja', 'J’ai déjà les pièces', 0, 'Sans frais'], ['fourni', 'IloTech fournit les pièces (liste et prix annoncés avant l’achat)', 0, 'Sur devis'],
       ['build', 'Montage complet', 0, 'Compris'], ['windows', 'Windows et pilotes installés', 0, 'Compris'], ['tuning', 'Optimisation jeux et tests', 0, 'Compris'],
       ['cable', 'Gestion des câbles et RGB', 0, 'Compris']] },
   // --- Caméras
-  { id: 'camera', icon: 'camera', nom: 'Vidéosurveillance', desc: 'Réglage 79 €, pose de 2 caméras 299 €, de 4 caméras 449 €', base: 79, modes: ['site'],
-    note: 'Le prix de pose dépend du nombre de caméras. Vous avez déjà le matériel ? Nous le posons. Sinon, nous fournissons un kit fiable, choisi pour la chaleur, l’humidité et l’air salin.',
+  { id: 'camera', icon: 'camera', nom: 'Vidéosurveillance', desc: 'Réglage 79 €, pose de 2 caméras 299 €, de 4 caméras 449 €', base: 79, duree: '1 à 8 h', modes: ['site'],
+    note: 'Le prix de pose dépend du nombre de caméras. Temps compris sur place : 1 h pour un réglage, 3 h pour 2 caméras, 5 h pour 4, 7 h pour 6, 8 h pour 8. ' + AU_DELA + ' Vous avez déjà le matériel ? Nous le posons. Sinon, nous fournissons un kit fiable, choisi pour la chaleur, l’humidité et l’air salin.',
     compris: ['Repérage des angles et des zones à couvrir', 'Réglage de l’application sur vos téléphones', 'Alertes de mouvement', 'Explications et mode d’emploi'],
     pasCompris: ['Câblage dans les murs ou en tranchée (sur devis)'],
     travail: { q: 'Que faut-il faire ?', ids: ['cam2', 'cam4', 'cam6', 'cam8', 'solaire', 'reglage'] },
@@ -161,30 +171,30 @@ const SERVICES = [
       ['cam2', 'Pose de 2 caméras', 220], ['cam4', 'Pose de 4 caméras', 370], ['cam6', 'Pose de 6 caméras', 520], ['cam8', 'Pose de 8 caméras', 670], ['reglage', 'Réglage seul : vos caméras sont déjà posées', 0, 'Rien en plus'],
       ['night', 'Réglage vision de nuit et zones de détection', 0, 'Compris'], ['remote', 'Accès smartphone pour toute la famille', 0, 'Compris'], ['nvr', 'Enregistreur avec disque fourni (si absent du kit)', 190],
       ['solaire', 'Caméra solaire 4G fournie et posée (sans prise ni Wi-Fi)', 270]] },
-  { id: 'alarme', icon: 'bell', nom: 'Alarme & accès', desc: 'Alarme, visiophone, serrure', base: 99, fixe: true, modes: ['site'],
-    note: '99 € de pose et réglage, jusqu’à 2 équipements (alarme et ses détecteurs, visiophone, serrure, portail). Au-delà, le devis précise. Le matériel : le vôtre, un kit fourni, ou un devis avant l’achat.',
+  { id: 'alarme', icon: 'bell', nom: 'Alarme & accès', desc: 'Alarme, visiophone, serrure', base: 99, duree: '1 h 30', fixe: true, modes: ['site'],
+    note: '99 € de pose et réglage, 1 h 30 sur place comprise. ' + AU_DELA + ' Jusqu’à 2 équipements (alarme et ses détecteurs, visiophone, serrure, portail). Au-delà, le devis précise. Le matériel : le vôtre, un kit fourni, ou un devis avant l’achat.',
     plus: ['alarm', 'visio', 'lock', 'portail', 'detect', 'appel', 'traceur'],
     materiel: { q: 'Avez-vous déjà le matériel ?', ids: ['deja', 'kitalarme', 'fourni'] },
     options: [['deja', 'J’ai déjà le matériel', 0, 'Sans frais'], ['kitalarme', 'Kit alarme connectée fourni (centrale, sirène, 2 détecteurs, badges)', 249], ['fourni', 'IloTech fournit le matériel (prix annoncé avant l’achat)', 0, 'Sur devis'],
       ['alarm', 'Pose et réglage de l’alarme connectée', 0, 'Compris'], ['visio', 'Visiophone / sonnette vidéo', 0, 'Compris'], ['lock', 'Serrure connectée', 0, 'Compris'],
       ['portail', 'Portail ou garage connecté', 0, 'Compris'], ['detect', 'Détecteurs (fumée, ouverture)', 0, 'Compris'], ['appel', 'Bouton ou montre d’appel d’urgence pour un proche', 0, 'Compris'], ['traceur', 'Traceur GPS pour voiture, scooter ou bateau', 0, 'Compris']] },
   // --- Domotique
-  { id: 'domotique', icon: 'home', nom: 'Domotique', desc: 'Maison connectée, automatismes', base: 99, fixe: true, modes: ['site'],
-    note: '99 € de pose et réglage, jusqu’à 10 appareils connectés (lampes, prises, clim, volets). Au-delà, le devis précise. Le matériel : le vôtre, un pack de départ fourni, ou un devis avant l’achat.',
+  { id: 'domotique', icon: 'home', nom: 'Domotique', desc: 'Maison connectée, automatismes', base: 99, duree: '1 h 30', fixe: true, modes: ['site'],
+    note: '99 € de pose et réglage, 1 h 30 sur place comprise. ' + AU_DELA + ' Jusqu’à 10 appareils connectés (lampes, prises, clim, volets). Au-delà, le devis précise. Le matériel : le vôtre, un pack de départ fourni, ou un devis avant l’achat.',
     plus: ['hub', 'light', 'plug', 'clim', 'scenes', 'energy', 'jardin', 'robot'],
     materiel: { q: 'Avez-vous déjà le matériel ?', ids: ['deja', 'kitdomo', 'fourni'] },
     options: [['deja', 'J’ai déjà le matériel', 0, 'Sans frais'], ['kitdomo', 'Pack de départ fourni (box + 4 prises connectées)', 149], ['fourni', 'IloTech fournit le matériel (prix annoncé avant l’achat)', 0, 'Sur devis'],
       ['hub', 'Box domotique / assistant vocal', 0, 'Compris'], ['light', 'Éclairage connecté (par pièce)', 0, 'Compris'], ['plug', 'Prises connectées et programmation', 0, 'Compris'],
       ['clim', 'Clim et volets pilotés au téléphone', 0, 'Compris'], ['scenes', 'Scénarios automatiques (départ, nuit)', 0, 'Compris'], ['energy', 'Suivi de la consommation électrique', 0, 'Compris'], ['jardin', 'Éclairage extérieur solaire à détecteur', 0, 'Compris'], ['robot', 'Robot aspirateur et électroménager connecté', 0, 'Compris']] },
   // --- TV & multimédia
-  { id: 'multimedia', icon: 'tv', nom: 'TV, box & multimédia', desc: 'Installation et réglages', base: 59, fixe: true, modes: ['site'],
+  { id: 'multimedia', icon: 'tv', nom: 'TV, box & multimédia', desc: 'Installation et réglages', base: 69, maison: 60, modes: ['site'],
     plus: ['tv', 'box', 'son', 'proj', 'cast', 'mural', 'support', 'tnt', 'appli', 'affiche'], fourni: ['support'],
     options: [['tv', 'Installation et réglage TV connectée', 0, 'Compris'], ['box', 'Box internet / TV et chaînes', 0, 'Compris'], ['son', 'Barre de son / home cinéma', 0, 'Compris'],
       ['proj', 'Vidéoprojecteur', 0, 'Compris'], ['cast', 'Afficher le téléphone sur la TV', 0, 'Compris'], ['mural', 'Fixation murale de la TV (hors support)', 0, 'Compris'], ['support', 'Support mural fourni (jusqu’à 65 pouces)', 49], ['tnt', 'TNT : antenne intérieure et recherche des chaînes', 0, 'Compris'], ['appli', 'Applications de films et de chaînes sur la TV', 0, 'Compris'], ['affiche', 'Écran d’affichage en magasin ou en salle d’attente', 0, 'Compris']] },
   // --- Wi-Fi
-  { id: 'starlink', icon: 'satellite', nom: 'Installation Starlink', desc: 'Mise en service 59 €, pose complète 119 €, sur toiture 199 €', base: 59, modes: ['site'],
+  { id: 'starlink', icon: 'satellite', nom: 'Installation Starlink', desc: 'Mise en service 59 €, pose complète 119 €, sur toiture 199 €', base: 59, duree: '45 min à 3 h', modes: ['site'],
     baseNom: 'mise en service et tests', baseDetail: 'Configuration de la connexion et du Wi-Fi Starlink, tests de connexion et explications.',
-    note: 'Vous avez déjà le kit ? Nous le posons. Sinon, deux choix : vous le commandez vous-même sur starlink.com et nous vous guidons, ou nous le fournissons, prêt à poser. L’abonnement mensuel se prend toujours chez Starlink, à votre nom. Starlink apporte internet, pas les chaînes : un abonnement TV séparé reste nécessaire.',
+    note: 'Temps compris sur place : 45 min pour la mise en service, 1 h pour un dépannage, 2 h pour une pose au sol ou au mur, 3 h sur toiture. ' + AU_DELA + ' Vous avez déjà le kit ? Nous le posons. Sinon, deux choix : vous le commandez vous-même sur starlink.com et nous vous guidons, ou nous le fournissons, prêt à poser. L’abonnement mensuel se prend toujours chez Starlink, à votre nom. Starlink apporte internet, pas les chaînes : un abonnement TV séparé reste nécessaire.',
     compris: ['Mise en service du kit et réglage du Wi-Fi Starlink', 'Contrôle de l’accès internet et test de débit devant vous', 'Explications pour l’application Starlink'],
     pasCompris: ['Abonnement Starlink (à votre nom, payé à Starlink)', 'Abonnements TV (Molotov, CANAL+…) et boîtier TV', 'Gros travaux de maçonnerie, peinture ou reprise', 'Pose en hauteur au-delà d’un étage (sur devis)'],
     travail: { q: 'Que faut-il faire ?', ids: ['pose', 'config', 'reprise'] },
@@ -207,29 +217,30 @@ const SERVICES = [
       ['mesh', '2 bornes Wi-Fi mesh fournies et réglées (toute la maison)', 199],
       ['secours', 'Secours automatique : box et Starlink ensemble', 59], ['onduleur', 'Onduleur fourni : internet maintenu pendant les coupures', 139],
       ['mini', 'Starlink Mini : réglage bateau, véhicule ou chantier', 29]] },
-  { id: 'network', icon: 'wifi', nom: 'Internet et Wi-Fi', desc: 'Toute la maison, un seul prix', base: 99, modes: ['site'],
+  { id: 'network', icon: 'wifi', nom: 'Internet et Wi-Fi', desc: 'Toute la maison, 1 h 30 sur place comprise', base: 99, duree: '1 h 30', modes: ['site'],
+    note: 'Prix fixe, 1 h 30 sur place comprise (3 h avec câblage). ' + AU_DELA,
     travail: { q: 'Que faut-il faire ?', ids: ['config', 'mesh', 'cabling'] },
     materiel: { q: 'Faut-il du matériel ?', ids: ['rien', 'deja', 'mesh2', 'mesh3'], si: ['mesh'] },
     plus: { config: ['router', 'audit', 'panne', 'box4g', 'fibre', 'demenage'], mesh: ['router', 'audit'], cabling: ['router', 'mesh'] },
     options: [['config', 'Réglage seul : la box ou le Wi-Fi sont déjà en place', 0, 'Rien en plus'], ['rien', 'Pas de matériel à ajouter (réglages seulement)', 0, 'Sans frais'], ['deja', 'J’ai déjà le matériel', 0, 'Sans frais'], ['mesh2', '2 bornes Wi-Fi mesh fournies', 179], ['mesh3', '3 bornes Wi-Fi mesh fournies (grande maison, étage)', 249],
       ['audit', 'Diagnostic Wi-Fi', 0, 'Compris'], ['wifi', 'Amélioration Wi-Fi', 0, 'Compris'], ['mesh', 'Wi-Fi dans toute la maison : pose et réglage des bornes', 0, 'Compris'], ['router', 'Configuration box / routeur', 0, 'Compris'], ['panne', 'Internet ne marche plus : diagnostic', 0, 'Compris'], ['box4g', 'Box 4G ou 5G installée', 0, 'Compris'], ['cabling', 'Câblage', 99], ['pro', 'Réseau professionnel', 199], ['fibre', 'Passage de l’ADSL à la fibre : box changée, appareils reconnectés', 0, 'Compris'], ['demenage', 'Déménagement : internet et appareils rebranchés', 0, 'Compris']] },
   // --- Aide & suivi
-  { id: 'cours', icon: 'users', nom: 'Cours & accompagnement', desc: 'Débutants, seniors, à domicile', base: 39, modes: ['site', 'atelier', 'distance'],
-    note: 'Séance d’1 h à votre rythme. Cochez les sujets qui vous intéressent.',
+  { id: 'cours', icon: 'users', nom: 'Cours & accompagnement', desc: 'Débutants, seniors, à domicile', base: 39, seance: { plus: 10, h2: 2, carnet: 5 }, modes: ['site', 'atelier', 'distance'],
+    note: '39 € la séance d’1 h en agence ou à distance, 49 € chez vous, à votre rythme. Cochez les sujets qui vous intéressent.',
     options: [['mail', 'Emails, WhatsApp, appels vidéo', 0, 'Inclus'], ['banque', 'Banque et démarches en ligne', 0, 'Inclus'], ['photos', 'Photos : ranger et partager', 0, 'Inclus'],
-      ['arnaques', 'Repérer les arnaques', 0, 'Inclus'], ['ia', 'Découvrir l’intelligence artificielle (ChatGPT…) sans risque', 0, 'Inclus'], ['h2', 'Séance de 2 h au lieu d’1 h', 25], ['carnet', 'Carnet de 5 séances', 99], ['mobile', 'Prendre en main son téléphone ou sa tablette', 0, 'Inclus'], ['bureau', 'Word, Excel et CV', 0, 'Inclus'], ['creer', 'Créer ses visuels et vendre en ligne', 0, 'Inclus'], ['ados', 'Enfants et ados : internet sans danger', 0, 'Inclus']] },
-  { id: 'demarches', icon: 'doc', nom: 'Démarches en ligne', desc: 'CAF, impôts, Ameli, France Travail, ANTS', base: 29, modes: ['atelier', 'distance', 'site'],
-    note: 'Séance d’1 h : on fait la démarche AVEC vous, sur votre compte, et vous repartez en sachant la refaire. Apportez vos identifiants et vos papiers (ou on crée les comptes ensemble).',
+      ['arnaques', 'Repérer les arnaques', 0, 'Inclus'], ['ia', 'Découvrir l’intelligence artificielle (ChatGPT…) sans risque', 0, 'Inclus'], ['h2', 'Séance de 2 h au lieu d’1 h', 35], ['carnet', 'Carnet de 5 séances (36 € la séance, 46 € chez vous)', 141], ['mobile', 'Prendre en main son téléphone ou sa tablette', 0, 'Inclus'], ['bureau', 'Word, Excel et CV', 0, 'Inclus'], ['creer', 'Créer ses visuels et vendre en ligne', 0, 'Inclus'], ['ados', 'Enfants et ados : internet sans danger', 0, 'Inclus']] },
+  { id: 'demarches', icon: 'doc', nom: 'Démarches en ligne', desc: 'CAF, impôts, Ameli, France Travail, ANTS', base: 29, seance: { plus: 20, carnet: 4 }, modes: ['atelier', 'distance', 'site'],
+    note: '29 € la séance d’1 h en agence ou à distance, 49 € chez vous : on fait la démarche AVEC vous, sur votre compte, et vous repartez en sachant la refaire. Apportez vos identifiants et vos papiers (ou on crée les comptes ensemble).',
     compris: ['La démarche faite ensemble, pas à pas', 'Création ou déblocage des comptes (FranceConnect, CAF, Ameli, impôts)', 'Justificatifs photographiés et envoyés', 'Une fiche pour la refaire seul'],
     pasCompris: ['Frais demandés par l’administration (timbres fiscaux, photos d’identité)'],
     options: [['comptes', 'Créer ou débloquer mes comptes (FranceConnect, CAF, Ameli, impôts)', 0, 'Inclus'], ['scan', 'Photographier et envoyer mes justificatifs', 0, 'Inclus'],
-      ['long', 'Dossier long : déclaration de revenus, prime d’activité, retraite, logement (30 min de plus)', 15], ['carnet', 'Carnet de 4 séances (25 € la séance)', 71], ['papiers', 'Passeport, carte d’identité, permis, carte grise', 0, 'Inclus'], ['emploi', 'CV, lettre et espace France Travail', 0, 'Inclus'], ['etudes', 'Parcoursup, bourse, logement étudiant', 0, 'Inclus'], ['voyage', 'Aide au voyage vers l’Hexagone (continuité territoriale)', 0, 'Inclus']] },
+      ['long', 'Dossier long : déclaration de revenus, prime d’activité, retraite, logement (30 min de plus)', 15], ['carnet', 'Carnet de 4 séances (25 € la séance, 45 € chez vous)', 71], ['papiers', 'Passeport, carte d’identité, permis, carte grise', 0, 'Inclus'], ['emploi', 'CV, lettre et espace France Travail', 0, 'Inclus'], ['etudes', 'Parcoursup, bourse, logement étudiant', 0, 'Inclus'], ['voyage', 'Aide au voyage vers l’Hexagone (continuité territoriale)', 0, 'Inclus']] },
   { id: 'abonnement', icon: 'repeat', nom: 'Abonnement entretien', desc: 'Suivi mensuel de votre PC', base: 9.9, mensuel: true, modes: ['distance', 'site'],
     note: 'Inclus chaque mois : contrôle de votre PC à distance, suivi de vos sauvegardes et tarif réduit sur les dépannages.',
-    options: [['pc2', 'Ordinateur supplémentaire', 4.9], ['visite', 'Visite annuelle à domicile', 5], ['prio', 'Intervention prioritaire', 3]] },
+    options: [['pc2', 'Ordinateur supplémentaire', 4.9], ['visite', 'Visite annuelle d’1 h à domicile (hors déplacement)', 5], ['prio', 'Intervention prioritaire', 3]] },
   // --- Mobile & tablette
-  { id: 'mobile', icon: 'smartphone', nom: 'Smartphone & tablette', desc: 'Réparation, transfert, réglages', base: 59, fixe: true, modes: ['atelier', 'site'], appareil: true,
-    note: 'Main-d’œuvre 59 €, quel que soit le souci. Pièce en plus, prix confirmé avant la réparation selon le modèle. À titre indicatif : écran 60 à 250 €, batterie 40 à 90 €.',
+  { id: 'mobile', icon: 'smartphone', nom: 'Smartphone & tablette', desc: 'Réparation, transfert, réglages', base: 59, maison: 60, fixe: true, modes: ['atelier', 'site'], appareil: true,
+    note: CHEZ_VOUS + ' En agence : main-d’œuvre 59 €, quel que soit le souci. Pièce en plus, prix confirmé avant la réparation selon le modèle. À titre indicatif : écran 60 à 250 €, batterie 40 à 90 €.',
     options: [['screen', 'Écran cassé', 0, 'Compris'], ['battery', 'Batterie qui ne tient plus', 0, 'Compris'], ['eau', 'Tombé dans l’eau : diagnostic', 0, 'Compris'],
       ['transfer', 'Transfert vers un nouveau téléphone', 0, 'Compris'], ['backup', 'Sauvegarde des photos et contacts', 0, 'Compris'], ['setup', 'Configuration et applications', 0, 'Compris'],
       ['parent', 'Contrôle parental', 0, 'Compris'], ['charge', 'Ne charge plus', 0, 'Compris'], ['lent', 'Téléphone lent ou mémoire pleine', 0, 'Compris'], ['montre', 'Montre connectée reliée au téléphone', 0, 'Compris'], ['sim', 'Carte SIM, eSIM, changement d’opérateur', 0, 'Compris'], ['voiture', 'Téléphone relié à la voiture (CarPlay, Android Auto)', 0, 'Compris']] },
@@ -371,11 +382,11 @@ const SERVICES = [
     pasCompris: ['Conseil juridique', 'Délégué à la protection des données externalisé'],
     options: [['contrats', 'Clauses pour vos devis et contrats', 59], ['salaries', 'Information des salariés (modèle)', 39], ['form', 'Sensibilisation de l’équipe (1 h)', 99]] },
   // --- Seniors : visite mensuelle à domicile (île la plus âgée de France en 2050)
-  { id: 'seniors', icon: 'users', nom: 'Accompagnement seniors', desc: 'Une visite par mois, la famille rassurée', base: 39, mensuel: true, modes: ['site'],
-    note: 'Pour vos parents ou grands-parents : chaque mois, la même personne passe à la maison, règle ce qui bloque et répond aux questions. Idéal quand les enfants vivent loin.',
+  { id: 'seniors', icon: 'users', nom: 'Accompagnement seniors', desc: 'Une visite par mois, la famille rassurée', base: 49, mensuel: true, modes: ['site'],
+    note: 'Pour vos parents ou grands-parents : chaque mois, la même personne passe à la maison, règle ce qui bloque et répond aux questions. Déplacement en plus à chaque visite, selon la commune. Idéal quand les enfants vivent loin.',
     compris: ['Une visite d’1 h par mois à domicile', 'Démarches en ligne (impôts, Ameli, CAF, banque)', 'Messages et appels douteux vérifiés ensemble', 'Téléphone, tablette et PC à jour'],
     pasCompris: ['Réparations et pièces (tarif réduit pour les abonnés)', 'Achat de matériel'],
-    options: [['visite2', 'Deuxième visite dans le mois', 29], ['tel', 'Aide par téléphone sans limite', 9], ['distance', 'Contrôle à distance du téléphone et du PC', 5],
+    options: [['visite2', 'Deuxième visite dans le mois', 45], ['tel', 'Aide par téléphone sans limite', 9], ['distance', 'Contrôle à distance du téléphone et du PC', 5],
       ['famille', 'Compte rendu à la famille après chaque visite', 0, 'Inclus']] },
   // --- Formation des équipes : arnaques et IA
   { id: 'formation', icon: 'users', nom: 'Former l’équipe aux arnaques', desc: 'Faux emails, mots de passe, IA au travail', base: 290, modes: ['site', 'distance'],
@@ -741,12 +752,12 @@ const APPAREILS = { fixe: 'PC fixe', portable: 'PC portable', aio: 'PC tout-en-u
 // anciennes formules devenues des forfaits (24/12/2026) : les liens et paniers déjà partagés ouvrent le bon service
 const PACKS_ANCIENS = { boost: 'boost:startup+clean+drivers+bloat', virus: 'antivirus:virus+install+scan', donnees: 'recup', backup: 'sauvegarde:auto+cloud', newpc: 'install:newpc+transfer+office+imprimante', phone: 'mobile:transfer+backup+setup', tv: 'multimedia:tv+box+cast' };
 
-// Les prix simples des particuliers (24/12/2026) : un prix fixe par type de besoin, main-d’œuvre tout compris. Chaque service doit avoir ce prix de base (generer-site.js vérifie).
+// Les prix simples des particuliers (24/12/2026, revus le 02/01/2027) : prix fixe en agence par type de besoin ; chez le client, au temps passé (CONFIG.heure). Chaque service doit avoir ce prix de base (generer-site.js vérifie).
 const PALIERS = [
-  { prix: 39, nom: 'Apprendre', pour: 'Une heure avec vous, à votre rythme', svc: ['cours'], ex: [['Téléphone, emails, WhatsApp', 'cours:mail'], ['Ranger ses photos', 'cours:photos'], ['Repérer les arnaques', 'cours:arnaques']] },
-  { prix: 59, nom: 'Petit appareil', pour: 'Réglé ou réparé', svc: ['mobile', 'multimedia', 'printer', 'console', 'comptes', 'sauvegarde', 'stockage', 'ups', 'emulation'], ex: [['Téléphone ou tablette', 'mobile'], ['TV et box internet', 'multimedia'], ['Imprimante', 'printer'], ['Console de jeux', 'console'], ['Compte piraté', 'comptes'], ['Sauvegarde des fichiers', 'sauvegarde']] },
-  { prix: 79, nom: 'Ordinateur', pour: 'Quel que soit le souci', svc: ['repair', 'boost', 'upgrade', 'antivirus', 'hwfixe', 'hwportable'], ex: [['En panne ou bloqué', 'repair'], ['Lent', 'boost'], ['À améliorer (carte graphique, mémoire, SSD)', 'upgrade'], ['Virus et publicités', 'antivirus'], ['Portable cassé (écran, clavier, batterie)', 'hwportable'], ['PC fixe à réparer', 'hwfixe']] },
-  { prix: 99, nom: 'Installation', pour: 'Posé, réglé, expliqué', svc: ['install', 'network', 'alarme', 'domotique', 'recup'], ex: [['Ordinateur neuf, fichiers repris', 'install'], ['Wi-Fi dans toute la maison', 'network'], ['Alarme, visiophone, serrure', 'alarme'], ['Maison connectée', 'domotique'], ['Fichiers perdus', 'recup']] }
+  { prix: 39, nom: 'Apprendre', pour: 'La séance d’1 h, 49 € chez vous', svc: ['cours'], ex: [['Téléphone, emails, WhatsApp', 'cours:mail'], ['Ranger ses photos', 'cours:photos'], ['Repérer les arnaques', 'cours:arnaques']] },
+  { prix: 59, nom: 'Petit appareil', pour: 'Réglé ou réparé en agence', svc: ['mobile', 'printer', 'console', 'comptes', 'sauvegarde', 'stockage', 'ups', 'emulation'], ex: [['Téléphone ou tablette', 'mobile'], ['Imprimante', 'printer'], ['Console de jeux', 'console'], ['Compte piraté', 'comptes'], ['Sauvegarde des fichiers', 'sauvegarde']] },
+  { prix: 79, nom: 'Ordinateur', pour: 'En agence, quel que soit le souci', svc: ['repair', 'boost', 'upgrade', 'antivirus', 'hwfixe', 'hwportable'], ex: [['En panne ou bloqué', 'repair'], ['Lent', 'boost'], ['À améliorer (carte graphique, mémoire, SSD)', 'upgrade'], ['Virus et publicités', 'antivirus'], ['Portable cassé (écran, clavier, batterie)', 'hwportable'], ['PC fixe à réparer', 'hwfixe']] },
+  { prix: 99, nom: 'Installation', pour: 'Posé et réglé chez vous, 1 h 30 comprise', svc: ['install', 'network', 'alarme', 'domotique', 'recup'], ex: [['Ordinateur neuf, en agence', 'install'], ['Wi-Fi dans toute la maison', 'network'], ['Alarme, visiophone, serrure', 'alarme'], ['Maison connectée', 'domotique'], ['Fichiers perdus, en agence', 'recup']] }
 ];
 
 const PACKS = [
@@ -858,8 +869,8 @@ const SYMPTOMES = [
 
 const MODES = {
   site:     { icon: 'car',    label: 'Chez vous',  desc: 'Un technicien se déplace' },
-  atelier:  { icon: 'store',  label: 'En agence',  desc: 'Vous déposez le matériel — gratuit' },
-  distance: { icon: 'remote', label: 'À distance', desc: 'Par internet — gratuit' }
+  atelier:  { icon: 'store',  label: 'En agence',  desc: 'Vous déposez le matériel, prix fixe' },
+  distance: { icon: 'remote', label: 'À distance', desc: 'Par internet, sans déplacement' }
 };
 
 // Le délai est calculé à partir de la date choisie
