@@ -41,7 +41,7 @@ const logo = '<a class="logo" href="/" aria-label="IloTech, accueil">' + MARQUE 
 
 // ---------- les 7 univers (catalogue.js, plan du site v3) ----------
 const { INTENTIONS, CATEGORIES, PACKS, PACKS_ANCIENS, PALIERS, TYPES, CONTACT_PREF, CRENEAUX, DELAIS, SUIVI } = vm.runInContext('({ INTENTIONS, CATEGORIES, PACKS, PACKS_ANCIENS, PALIERS, TYPES, CONTACT_PREF, CRENEAUX, DELAIS, SUIVI })', ctx);
-PALIERS.forEach(p => { p.svc.forEach(id => { if (S(id).base !== p.prix) throw new Error(`data.js : ${id} coûte ${S(id).base} € mais il est affiché à ${p.prix} € (PALIERS)`); }); p.ex.forEach(([n, s]) => { if (!p.svc.includes(s.split(':')[0])) throw new Error('PALIERS : ' + n); }); });
+PALIERS.forEach(p => { p.svc.forEach(ref => { const [id, op] = ref.split(':'), px = S(id).base + (op ? S(id).options.find(o => o[0] === op)[2] : 0); if (px !== p.prix) throw new Error(`data.js : ${ref} coûte ${px} € mais il est affiché à ${p.prix} € (PALIERS)`); }); p.ex.forEach(([n, s]) => { if (!p.svc.some(x => x === s || x === s.split(':')[0])) throw new Error('PALIERS : ' + n); }); });
 const { CATALOGUE } = require('./catalogue.js');
 const CHOIX_POLES = CATALOGUE.map(d => ({ id: d.id, nom: d.nom, ico: d.ico, svc: [...new Set(d.sous.flatMap(x => x.svc))] }));
 const POLE_PAGE = Object.fromEntries(CATALOGUE.map(d => [d.id, d.lien]));
@@ -569,7 +569,7 @@ const APPLIS_CARTES = [['Woolib', 'https://woolib.ilo-tech.com/', '/img/woolib-l
   ['Karimaison', '/lakaynou/', '/lakaynou/img/logo.svg', 'Services à domicile, réservation sans compte.'], ['EventPass', '/pass/', '/img/events-logo.svg', 'Sorties et billets.'],
   ['Kaz An Nou', 'https://immo.ilo-tech.com/', '/img/immo-logo.svg', 'Logements et gîtes.'], ['NEXORA', '/nexora/', '/nexora/img/logo.svg', 'Gestion pour entreprises.'],
   ['Karibazar', '/tropik/', '/tropik/img/logo.svg', 'Annonces et boutiques des Antilles.'], ['Travay', '/emploi/', '/emploi/img/logo.svg', 'Offres d’emploi de nos îles.'], ['Actu Outre-mer', '/actu/', '/actu/icone.svg', 'L’info de votre île, en direct.']];
-// les prix simples des particuliers (data.js → PALIERS) : quatre prix, chaque ligne ajoute le bon service au panier
+// les prix simples des particuliers (data.js → PALIERS) : cinq prix, chaque ligne ajoute le bon service au panier
 const PRIX_SIMPLES = `<section class="bloc prix-bloc" id="prix" aria-labelledby="prixTitre">
     <div class="cadre">
       <div class="tete"><h2 id="prixTitre">En agence, un prix fixe. Chez vous, au temps passé.</h2><p>Dans les deux cas, le prix est annoncé avant de commencer.</p></div>
@@ -709,7 +709,7 @@ console.log('index.html', ecrire('index.html', { url: '', titre: 'IloTech | Dép
 // ---------- panier unique : panier → devis ou rendez-vous → finaliser → confirmation (panier.js) ----------
 {
   const PANIER_DONNEES = {
-    svc: Object.fromEntries(SERVICES.map(x => [x.id, Object.assign({ n: x.nom, b: x.base, modes: x.modes || ['site'], ...(x.maison ? { hm: x.maison } : {}), ...(x.loin ? { hd: x.loin } : {}), ...(x.seance ? { se: x.seance } : {}), o: (x.options || []).map(o => [o[0], o[1], o[2] || 0]) }, x.mensuel ? { m: 1 } : {}, x.fixe ? { f: 1 } : {}, x.gr ? { g: x.gr } : {}, x.appareil ? { app: 1 } : {}, univDe(x.id) ? { u: univDe(x.id) } : {})])),
+    svc: Object.fromEntries(SERVICES.map(x => [x.id, Object.assign({ n: x.nom, b: x.base, modes: x.modes || ['site'], ...(x.maison ? { hm: x.maison } : {}), ...(x.loin ? { hd: x.loin } : {}), ...(x.seance ? { se: x.seance } : {}), ...(x.enAgence ? { ag: x.enAgence } : {}), o: (x.options || []).map(o => [o[0], o[1], o[2] || 0]) }, x.mensuel ? { m: 1 } : {}, x.fixe ? { f: 1 } : {}, x.gr ? { g: x.gr } : {}, x.appareil ? { app: 1 } : {}, univDe(x.id) ? { u: univDe(x.id) } : {})])),
     packs: Object.fromEntries(PACKS.map(k => [k.id, { n: k.nom, p: k.prix, items: k.items, i: k.inclus }])),
     anciens: PACKS_ANCIENS,
     univers: CATALOGUE.map(d => [d.id, d.nom, d.lien, d.ico]),

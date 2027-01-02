@@ -2,7 +2,7 @@
    Lus par generer-pages.js (anciennes pages) et generer-site.js (refonte). Prix : écrire {id} (ex. {starlink}), remplacé par le prix de data.js. */
 const PAGES = [
   { slug: 'installation-starlink-martinique', cat: 'starlink', scene: 'starlink', services: ['starlink', 'network', 'ups'], nouveau: true,
-    titre: 'Installation Starlink en Martinique dès 59 € | IloTech',
+    titre: 'Installation Starlink en Martinique dès 75 € | IloTech',
     desc: 'Installation Starlink en Martinique : pose de l’antenne sur le toit, câble, Wi-Fi dans toute la maison et secours pendant les coupures. Kit fourni ou le vôtre, pose complète 119 €, sur toiture 199 €. Ducos, Le Robert, toute l’île.',
     h1: 'Installation Starlink en Martinique',
     accroche: 'Internet rapide partout, même dans les mornes, au bout d’une trace ou sur un bateau : on installe votre Starlink proprement et on règle le Wi-Fi de toute la maison.',
@@ -14,7 +14,7 @@ const PAGES = [
     pourquoi: ['Repérage du ciel avec l’application avant de percer', 'Fixation adaptée au vent et aux cyclones', 'Câble passé proprement, sans trou inutile', 'Wi-Fi réglé dans toutes les pièces', 'Aide à la commande et à l’activation, offerte'],
     faq: [
       ['Starlink fonctionne-t-il en Martinique ?', 'Oui. Starlink est disponible en Martinique. Le débit dépend surtout de l’emplacement de l’antenne : il lui faut un grand morceau de ciel dégagé, c’est ce que nous vérifions avant la pose.'],
-      ['Combien coûte l’installation ?', 'Pose complète au sol ou au mur : 119 €. Sur la toiture : 199 €. Mise en service seule : 59 €. Le temps sur place est compris (de 45 min à 3 h selon la pose). La formule « Starlink installé, Wi-Fi partout » (fixation sur le toit et bornes Wi-Fi) est à prix fixe. Pour le kit, trois choix : vous l’avez déjà, vous le commandez vous-même sur starlink.com (nous vous guidons), ou nous le fournissons, livré et prêt à poser (273,50 € pour le kit Standard). L’abonnement se prend toujours chez Starlink, à votre nom.'],
+      ['Combien coûte l’installation ?', 'Pose complète au sol ou au mur : 119 €. Sur la toiture : 199 €. Mise en service seule : 75 €. Le temps sur place est compris (de 45 min à 3 h selon la pose). La formule « Starlink installé, Wi-Fi partout » (fixation sur le toit et bornes Wi-Fi) est à prix fixe. Pour le kit, trois choix : vous l’avez déjà, vous le commandez vous-même sur starlink.com (nous vous guidons), ou nous le fournissons, livré et prêt à poser (273,50 € pour le kit Standard). L’abonnement se prend toujours chez Starlink, à votre nom.'],
       ['Que se passe-t-il pendant une coupure de courant ?', 'Sans électricité, l’antenne s’arrête comme une box. Avec un onduleur adapté, internet reste allumé pendant les coupures courtes : nous le dimensionnons pour votre installation.'],
       ['Peut-on garder sa box internet ?', 'Oui. Nous pouvons relier la box et Starlink : si l’un tombe, l’autre prend le relais automatiquement.'],
       ['Et sur un bateau ou un chantier ?', 'Le Starlink Mini se règle pour un bateau, un véhicule ou un chantier. Nous vous montrons comment l’orienter et l’alimenter.']
@@ -32,7 +32,7 @@ const PAGES = [
     pourquoi: ['Diagnostic et prix annoncé avant toute réparation', '79 € en agence, quel que soit le souci, diagnostic compris', 'Chez vous, en agence ou à distance', 'Vos fichiers préservés'],
     faq: [
       ['Combien coûte un dépannage d’ordinateur ?', 'En agence : {repair}, diagnostic compris, quel que soit le souci. Chez vous : 69 € la première heure, puis 15 € par quart d’heure, plus le déplacement. À distance : 30 € la première demi-heure. Le prix est toujours annoncé avant.'],
-      ['Intervenez-vous à domicile ?', 'Oui, dans toute la Martinique. Le déplacement dépend de votre commune, de 15 à 130 € aller-retour ; il s’affiche avant de réserver. Si vous déposez l’appareil en agence, il n’y a rien à payer pour la route.'],
+      ['Intervenez-vous à domicile ?', 'Oui, dans toute la Martinique. Le déplacement dépend de votre commune, de 15 à 70 € aller-retour ; il s’affiche avant de réserver. Si vous déposez l’appareil en agence, il n’y a rien à payer pour la route.'],
       ['Mes fichiers vont-ils être effacés ?', 'Non. Nous préservons vos documents et vos photos. Si une réinstallation est nécessaire, nous les sauvegardons avant.'],
       ['Pouvez-vous intervenir à distance ?', 'Oui, pour la plupart des problèmes logiciels (lenteur, logiciels, imprimante, emails) : vous nous donnez l’accès temporairement et nous réglons tout en direct.']
     ] },

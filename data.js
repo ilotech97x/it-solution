@@ -56,15 +56,13 @@ const AGENCES = {
 };
 
 // Frais de déplacement par zone (aller-retour, par visite). Calculés le 02/01/2027 commune par commune : kilomètres réels par la route depuis l'agence,
-// 0,70 € par km (carburant au prix de Martinique, usure, assurance), cotisations et carte (14,5 %), et la route payée au moins 12 € de l'heure. Calcul : docs/technique/TARIFS-ILOTECH.md
+// 0,70 € par km (carburant au prix de Martinique, usure, assurance), cotisations et carte (14,5 %), et la route payée au moins 12 € de l'heure dans les zones 1 à 4. Plafond de 70 € décidé par Erwan le 02/01/2027 : l'essence est payée partout, le coût complet de la voiture presque partout. Calcul : docs/technique/TARIFS-ILOTECH.md
 const ZONES = {
   agence: { nom: 'Zone 1', prix: 15,  delai: 'Intervention la plus rapide' },
   centre: { nom: 'Zone 2', prix: 25,  delai: 'Sous 24 à 48 h' },
   proche: { nom: 'Zone 3', prix: 35,  delai: 'Sous 24 à 48 h' },
   sud:    { nom: 'Zone 4', prix: 50,  delai: 'Sous 48 h' },
-  loin:   { nom: 'Zone 5', prix: 70,  delai: 'Sous 48 h' },
-  nord:   { nom: 'Zone 6', prix: 100, delai: 'Sous 48 à 72 h' },
-  bout:   { nom: 'Zone 7', prix: 130, delai: 'Sous 48 à 72 h' }
+  loin:   { nom: 'Zone 5', prix: 70,  delai: 'Sous 48 à 72 h' }
 };
 
 // [commune, zone, agence la plus proche, latitude, longitude] — coordonnées du centre-ville, pour estimer les distances
@@ -75,13 +73,13 @@ const COMMUNES = [
   ['Saint-Esprit', 'centre', 'ducos', 14.5620, -60.9360],
   ['Les Trois-Îlets', 'proche', 'ducos', 14.5380, -61.0340], ["Les Anses-d'Arlet", 'loin', 'ducos', 14.4900, -61.0800], ['Le Diamant', 'sud', 'ducos', 14.4800, -61.0260],
   ['Sainte-Luce', 'sud', 'ducos', 14.4680, -60.9210], ['Rivière-Pilote', 'sud', 'ducos', 14.4870, -60.9030], ['Le Marin', 'loin', 'ducos', 14.4710, -60.8680],
-  ['Sainte-Anne', 'nord', 'ducos', 14.4350, -60.8780], ['Le Vauclin', 'loin', 'robert', 14.5450, -60.8380],
+  ['Sainte-Anne', 'loin', 'ducos', 14.4350, -60.8780], ['Le Vauclin', 'loin', 'robert', 14.5450, -60.8380],
   ['La Trinité', 'centre', 'robert', 14.7360, -60.9630], ['Le Gros-Morne', 'proche', 'robert', 14.7070, -61.0030], ['Sainte-Marie', 'sud', 'robert', 14.7830, -60.9960],
-  ['Le Marigot', 'loin', 'robert', 14.8220, -61.0290], ['Le Lorrain', 'loin', 'robert', 14.8330, -61.0550], ['Basse-Pointe', 'nord', 'robert', 14.8690, -61.1210],
-  ['Ajoupa-Bouillon', 'nord', 'robert', 14.8140, -61.1250], ['Macouba', 'nord', 'robert', 14.8770, -61.1400], ["Grand'Rivière", 'bout', 'robert', 14.8740, -61.1770],
-  ['Le Morne-Rouge', 'nord', 'robert', 14.7760, -61.1350], ['Saint-Pierre', 'bout', 'ducos', 14.7430, -61.1750], ['Le Prêcheur', 'bout', 'ducos', 14.8010, -61.2240],
-  ['Le Carbet', 'nord', 'ducos', 14.7130, -61.1810], ['Bellefontaine', 'nord', 'ducos', 14.6740, -61.1610], ['Case-Pilote', 'loin', 'ducos', 14.6420, -61.1390],
-  ['Le Morne-Vert', 'nord', 'ducos', 14.7060, -61.1460], ['Fonds-Saint-Denis', 'nord', 'ducos', 14.7320, -61.1320]
+  ['Le Marigot', 'loin', 'robert', 14.8220, -61.0290], ['Le Lorrain', 'loin', 'robert', 14.8330, -61.0550], ['Basse-Pointe', 'loin', 'robert', 14.8690, -61.1210],
+  ['Ajoupa-Bouillon', 'loin', 'robert', 14.8140, -61.1250], ['Macouba', 'loin', 'robert', 14.8770, -61.1400], ["Grand'Rivière", 'loin', 'robert', 14.8740, -61.1770],
+  ['Le Morne-Rouge', 'loin', 'robert', 14.7760, -61.1350], ['Saint-Pierre', 'loin', 'ducos', 14.7430, -61.1750], ['Le Prêcheur', 'loin', 'ducos', 14.8010, -61.2240],
+  ['Le Carbet', 'loin', 'ducos', 14.7130, -61.1810], ['Bellefontaine', 'loin', 'ducos', 14.6740, -61.1610], ['Case-Pilote', 'loin', 'ducos', 14.6420, -61.1390],
+  ['Le Morne-Vert', 'loin', 'ducos', 14.7060, -61.1460], ['Fonds-Saint-Denis', 'loin', 'ducos', 14.7320, -61.1320]
 ];
 
 // modes : où le service peut être réalisé (site = chez le client, atelier = dépôt en agence, distance = télé-assistance)
@@ -138,9 +136,9 @@ const SERVICES = [
     note: CHEZ_VOUS + ' En agence, tout est compris pour un ordinateur : mise en service, fichiers repris de l’ancien, messagerie, logiciels et imprimante. Les licences payantes (Office…) sont en plus.',
     options: [['newpc', 'Mise en service PC neuf', 0, 'Compris'], ['imprimante', 'Imprimante branchée et réglée', 0, 'Compris'], ['transfer', 'Transfert depuis l’ancien PC', 0, 'Compris'], ['office', 'Office / messagerie', 0, 'Compris'], ['soft', 'Installation de logiciels', 0, 'Compris'],
       ['conseil', 'Conseil avant achat : quel ordinateur choisir', 0, 'Compris'], ['ecrans', 'Double écran et poste de travail', 0, 'Compris'], ['stream', 'Poste de jeu ou de streaming : casque, micro, webcam, OBS', 0, 'Compris']] },
-  { id: 'printer', icon: 'printer', nom: 'Imprimante & scanner', desc: 'Installation et dépannage', base: 59, maison: 60, loin: 30, fixe: true, modes: ['atelier', 'site', 'distance'], appareil: true,
-    options: [['wifi', 'Connexion Wi-Fi / réseau', 0, 'Compris'], ['scan', 'Scanner et numérisation', 0, 'Compris'], ['multi', 'Partage sur plusieurs PC', 0, 'Compris'], ['panne', 'Dépannage (bourrage, pilote, erreur)', 0, 'Compris'], ['encre', 'Cartouches ou encre non reconnues', 0, 'Compris']] },
-  { id: 'ups', icon: 'battery', nom: 'Onduleur', desc: 'Protection contre les coupures', base: 59, maison: 60, fixe: true, modes: ['atelier', 'site'], appareil: true,
+  { id: 'printer', icon: 'printer', nom: 'Imprimante & scanner', desc: 'Dépannage 59 €, installation 75 €', base: 59, maison: 60, loin: 30, fixe: true, modes: ['atelier', 'site', 'distance'], appareil: true, enAgence: ['pose'],   // enAgence : supplément du prix fixe, pas compté au temps passé
+    options: [['pose', 'Installation d’une imprimante neuve (75 € en agence)', 16], ['wifi', 'Connexion Wi-Fi / réseau', 0, 'Compris'], ['scan', 'Scanner et numérisation', 0, 'Compris'], ['multi', 'Partage sur plusieurs PC', 0, 'Compris'], ['panne', 'Dépannage (bourrage, pilote, erreur)', 0, 'Compris'], ['encre', 'Cartouches ou encre non reconnues', 0, 'Compris']] },
+  { id: 'ups', icon: 'battery', nom: 'Onduleur', desc: 'Protection contre les coupures', base: 75, maison: 60, fixe: true, modes: ['atelier', 'site'], appareil: true,
     note: 'Nous posons votre onduleur, ou nous le fournissons, choisi selon ce qu’il doit protéger.',
     materiel: { q: 'Avez-vous déjà l’onduleur ?', ids: ['deja', 'ups600', 'ups1500'] },
     options: [['deja', 'J’ai déjà l’onduleur', 0, 'Sans frais'], ['ups600', 'Onduleur 600 VA fourni (PC, box, TV)', 99], ['ups1500', 'Onduleur 1500 VA fourni (serveur, caisse)', 279],
@@ -192,7 +190,7 @@ const SERVICES = [
     options: [['tv', 'Installation et réglage TV connectée', 0, 'Compris'], ['box', 'Box internet / TV et chaînes', 0, 'Compris'], ['son', 'Barre de son / home cinéma', 0, 'Compris'],
       ['proj', 'Vidéoprojecteur', 0, 'Compris'], ['cast', 'Afficher le téléphone sur la TV', 0, 'Compris'], ['mural', 'Fixation murale de la TV (hors support)', 0, 'Compris'], ['support', 'Support mural fourni (jusqu’à 65 pouces)', 49], ['tnt', 'TNT : antenne intérieure et recherche des chaînes', 0, 'Compris'], ['appli', 'Applications de films et de chaînes sur la TV', 0, 'Compris'], ['affiche', 'Écran d’affichage en magasin ou en salle d’attente', 0, 'Compris']] },
   // --- Wi-Fi
-  { id: 'starlink', icon: 'satellite', nom: 'Installation Starlink', desc: 'Mise en service 59 €, pose complète 119 €, sur toiture 199 €', base: 59, duree: '45 min à 3 h', modes: ['site'],
+  { id: 'starlink', icon: 'satellite', nom: 'Installation Starlink', desc: 'Mise en service 75 €, pose complète 119 €, sur toiture 199 €', base: 75, duree: '45 min à 3 h', modes: ['site'],
     baseNom: 'mise en service et tests', baseDetail: 'Configuration de la connexion et du Wi-Fi Starlink, tests de connexion et explications.',
     note: 'Temps compris sur place : 45 min pour la mise en service, 1 h pour un dépannage, 2 h pour une pose au sol ou au mur, 3 h sur toiture. ' + AU_DELA + ' Vous avez déjà le kit ? Nous le posons. Sinon, deux choix : vous le commandez vous-même sur starlink.com et nous vous guidons, ou nous le fournissons, prêt à poser. L’abonnement mensuel se prend toujours chez Starlink, à votre nom. Starlink apporte internet, pas les chaînes : un abonnement TV séparé reste nécessaire.',
     compris: ['Mise en service du kit et réglage du Wi-Fi Starlink', 'Contrôle de l’accès internet et test de débit devant vous', 'Explications pour l’application Starlink'],
@@ -201,9 +199,9 @@ const SERVICES = [
     materiel: { q: 'Avez-vous déjà le kit Starlink ?', ids: ['deja', 'commande', 'kitstd', 'kitmini'], si: ['pose'] },
     plus: { pose: ['toit', 'support', 'fixations', 'cable', 'wifiexist', 'tvweb', 'mesh', 'secours'], config: ['wifiexist', 'tvweb', 'mesh', 'secours'], reprise: ['toit', 'support', 'fixations', 'cable', 'wifiexist'] },
     fourni: ['support', 'mat', 'fixations', 'cable45', 'mesh', 'onduleur'],
-    options: [['pose', 'Installation complète : préparation, pose et raccordement', 60, '', 'Repérage de l’emplacement, pose au sol ou au mur, câble acheminé et raccordé entre l’antenne et le routeur.'],
+    options: [['pose', 'Installation complète : préparation, pose et raccordement', 44, '', 'Repérage de l’emplacement, pose au sol ou au mur, câble acheminé et raccordé entre l’antenne et le routeur.'],
       ['config', 'Mise en service seule : l’antenne est déjà posée et raccordée', 0, 'Rien en plus'],
-      ['reprise', 'Dépannage ou déplacement d’une antenne déjà posée', 20, '', 'Diagnostic des coupures, nouvel emplacement sans obstacle si besoin, câble repris et testé.'],
+      ['reprise', 'Dépannage ou déplacement d’une antenne déjà posée', 4, '', 'Diagnostic des coupures, nouvel emplacement sans obstacle si besoin, câble repris et testé.'],
       ['deja', 'J’ai déjà le kit Starlink', 0, 'Sans frais'], ['commande', 'Je le commande moi-même sur starlink.com, avec votre aide (prix Starlink du moment, payé à Starlink)', 0, 'Aide offerte'],
       ['kitstd', 'Kit Starlink Standard fourni : antenne et routeur Wi-Fi', 273.5, '', 'Antenne et équipement principal de réception internet par satellite.'],
       ['kitmini', 'Kit Starlink Mini fourni (bateau, véhicule, petit logement)', 399],
@@ -755,9 +753,10 @@ const PACKS_ANCIENS = { boost: 'boost:startup+clean+drivers+bloat', virus: 'anti
 // Les prix simples des particuliers (24/12/2026, revus le 02/01/2027) : prix fixe en agence par type de besoin ; chez le client, au temps passé (CONFIG.heure). Chaque service doit avoir ce prix de base (generer-site.js vérifie).
 const PALIERS = [
   { prix: 39, nom: 'Apprendre', pour: 'La séance d’1 h, 49 € chez vous', svc: ['cours'], ex: [['Téléphone, emails, WhatsApp', 'cours:mail'], ['Ranger ses photos', 'cours:photos'], ['Repérer les arnaques', 'cours:arnaques']] },
-  { prix: 59, nom: 'Petit appareil', pour: 'Réglé ou réparé en agence', svc: ['mobile', 'printer', 'console', 'comptes', 'sauvegarde', 'stockage', 'ups', 'emulation'], ex: [['Téléphone ou tablette', 'mobile'], ['Imprimante', 'printer'], ['Console de jeux', 'console'], ['Compte piraté', 'comptes'], ['Sauvegarde des fichiers', 'sauvegarde']] },
+  { prix: 59, nom: 'Petit appareil', pour: 'Réglé ou réparé en agence', svc: ['mobile', 'printer', 'console', 'comptes', 'sauvegarde', 'stockage', 'emulation'], ex: [['Téléphone ou tablette', 'mobile'], ['Imprimante en panne', 'printer'], ['Console de jeux', 'console'], ['Compte piraté', 'comptes'], ['Sauvegarde des fichiers', 'sauvegarde']] },
+  { prix: 75, nom: 'Petite installation', pour: 'Posé, réglé et testé', svc: ['starlink', 'ups', 'printer:pose'], ex: [['Starlink : mise en service chez vous', 'starlink:config'], ['Imprimante neuve, en agence', 'printer:pose'], ['Onduleur, en agence', 'ups']] },
   { prix: 79, nom: 'Ordinateur', pour: 'En agence, quel que soit le souci', svc: ['repair', 'boost', 'upgrade', 'antivirus', 'hwfixe', 'hwportable'], ex: [['En panne ou bloqué', 'repair'], ['Lent', 'boost'], ['À améliorer (carte graphique, mémoire, SSD)', 'upgrade'], ['Virus et publicités', 'antivirus'], ['Portable cassé (écran, clavier, batterie)', 'hwportable'], ['PC fixe à réparer', 'hwfixe']] },
-  { prix: 99, nom: 'Installation', pour: 'Posé et réglé chez vous, 1 h 30 comprise', svc: ['install', 'network', 'alarme', 'domotique', 'recup'], ex: [['Ordinateur neuf, en agence', 'install'], ['Wi-Fi dans toute la maison', 'network'], ['Alarme, visiophone, serrure', 'alarme'], ['Maison connectée', 'domotique'], ['Fichiers perdus, en agence', 'recup']] }
+  { prix: 99, nom: 'Installation complète', pour: 'Posé et réglé chez vous, 1 h 30 comprise', svc: ['install', 'network', 'alarme', 'domotique', 'recup'], ex: [['Ordinateur neuf, en agence', 'install'], ['Wi-Fi dans toute la maison', 'network'], ['Alarme, visiophone, serrure', 'alarme'], ['Maison connectée', 'domotique'], ['Fichiers perdus, en agence', 'recup']] }
 ];
 
 const PACKS = [

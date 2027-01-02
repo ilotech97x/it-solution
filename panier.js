@@ -95,7 +95,7 @@
       // chez le client ou à distance : au temps passé (durée habituelle, le devis confirme) ; un même ordinateur n'est compté qu'une fois
       var min = mode === 'site' ? s.hm : mode === 'distance' ? s.hd : 0;
       if (min) {
-        var mat = o.reduce(function (t, x) { return t + x[2]; }, 0), cle = s.g ? s.g + '|' + (a.app || '') : '';
+        var mat = o.reduce(function (t, x) { return t + (s.ag && s.ag.indexOf(x[0]) >= 0 ? 0 : x[2]); }, 0), cle = s.g ? s.g + '|' + (a.app || '') : '';
         if (!cle) minutes += min; else { minutes += Math.max(0, min - (groupes[cle] || 0)); groupes[cle] = Math.max(min, groupes[cle] || 0); }
         presta += mat; lignes.push({ label: s.n, detail: det.filter(function (x) { return x !== 'compris dans le forfait ordinateur'; }).join(', '), prix: mat, temps: true }); return;
       }

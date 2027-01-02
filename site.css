@@ -1068,8 +1068,8 @@ html[data-theme="dark"] { --wa: #167a43; }
 @media (prefers-reduced-motion: reduce) { .cta-collant { transition: none; } }
 @media (max-width: 380px) { .ent-int .ent-titre { font-size: 16px; } }
 
-/* ---------- quatre prix (24/12/2026) ---------- */
-.prix-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--trait); border-radius: var(--rayon-l); background: var(--blanc); overflow: hidden; }
+/* ---------- cinq prix (24/12/2026, revus le 02/01/2027) ---------- */
+.prix-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--trait); border-radius: var(--rayon-l); background: var(--blanc); overflow: hidden; }
 .prix-palier { padding: 24px 22px 18px; border-left: 1px solid var(--trait); }
 .prix-palier:first-child { border-left: 0; }
 .prix-n { margin: 0 0 14px; font: 800 46px/1 var(--titres); letter-spacing: -.03em; color: var(--marque); white-space: nowrap; }
@@ -1083,7 +1083,7 @@ html[data-theme="dark"] { --wa: #167a43; }
 .prix-note { margin: 14px 0 0; color: var(--encre-2); font-size: 15px; max-width: 78ch; }
 .sel-svc .px small { display: block; font-size: 12.5px; color: var(--gris); text-align: right; }
 @media (max-width: 640px) { .sel-svc:not(.sel-pack) .px small { display: inline; margin-left: 6px; } }
-@media (max-width: 1000px) { .prix-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prix-palier:nth-child(odd) { border-left: 0; } .prix-palier:nth-child(n+3) { border-top: 1px solid var(--trait); } }
+@media (max-width: 1100px) { .prix-liste { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prix-palier:nth-child(odd) { border-left: 0; } .prix-palier:last-child { grid-column: 1 / -1; } .prix-palier:nth-child(n+3) { border-top: 1px solid var(--trait); } }
 @media (max-width: 640px) {
   .prix-liste { grid-template-columns: 1fr; }
   .prix-palier { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 12px; padding: 18px 16px 10px; border-left: 0; }
