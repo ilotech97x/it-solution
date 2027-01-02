@@ -5,7 +5,7 @@
 :root{--mb-bg:#04181d;--mb-card:#0d2b33;--mb-card2:#123842;--mb-texte:#fff8ec;--mb-gris:#c9d8cf;--mb-menthe:#2bd9c7;--mb-menthe2:#17b8a6;--mb-ligne:rgba(255,248,236,.16);--mb-tuile:#0f3d3a;
   --mb-accent:#2bd9c7;--mb-accent2:#35c759;--mb-sur-accent:#03251f;--mb-accent-fonce:#2bd9c7}
 [data-theme=light]{--mb-bg:#fff7e8;--mb-card:#fffdf7;--mb-card2:#ffefd6;--mb-texte:#17312e;--mb-gris:#5f6f66;--mb-menthe:#0a7c6e;--mb-menthe2:#0a7c6e;--mb-ligne:#ecd9bd;--mb-tuile:#dff3e8;--mb-accent-fonce:#0a7c6e}
-[data-theme=dark]{--fond:#04181d;--surface:#0d2b33;--doux-fond:#123842;--encre:#fff8ec;--texte-2:#c9d8cf;--ligne:#1d4652;--bord-champ:#2c5a66;--action:#2bd9c7;--action-survol:#6ff0dd;--action-doux:#0f3d3a;--lagon:#2bd9c7;--lagon-doux:#0f3d3a;color-scheme:dark}
+[data-theme=dark]{--lagon-fonce:#8fe9de;--fond:#04181d;--surface:#0d2b33;--doux-fond:#123842;--encre:#fff8ec;--texte-2:#c9d8cf;--ligne:#1d4652;--bord-champ:#2c5a66;--action:#2bd9c7;--action-survol:#6ff0dd;--action-doux:#0f3d3a;--lagon:#2bd9c7;--lagon-doux:#0f3d3a;color-scheme:dark}
 /* une couleur par univers, partagée par le haut et le bas */
 body[data-mb-ctx=accueil],body[data-mb-ctx=compte]{--mb-accent:#2bd9c7;--mb-accent2:#35c759;--mb-accent-fonce:#0a7c6e}
 body[data-mb-ctx=objets]{--mb-accent:#57d977;--mb-accent2:#2bd9c7;--mb-accent-fonce:#1c7a3d}

@@ -1,8 +1,8 @@
 /* Karibazar — « Déposer une annonce » (20/12/2026) : petite annonce entre particuliers, vérifiée avant publication.
    Écrit dans la file de validation du réseau (commun/reseau2.sql : rs_annonce_deposer, rs_mes_annonces). Toutes les règles (titre, prix, commune,
    arnaques, liens, numéros, quota) sont contrôlées par la base ; ici on ne fait que les afficher. Aucun prix calculé dans le navigateur.
-   Tarifs (commun/reseau3.sql) : après le dépôt, écran « Faites-la voir plus » ; page « Faire de la pub » (#/pub). Aucun paiement : on enregistre une demande,
-   IloTech contacte la personne. Les prix viennent de rs_offres_publiques, tels quels.
+   Tarifs (commun/reseau3.sql) : après le dépôt, écran « Faites-la voir plus » ; page « Faire de la pub » (#/pub). On enregistre une demande ; les prix viennent
+   de rs_offres_publiques, tels quels. Paiement par carte (commun/business.sql, fonction reseau-paiement) : bouton visible seulement si la base dit « payable ».
    Photos : compressées par envoyerPhoto (base.js) puis rangées dans le bucket « photos », dossier <uid>/. Noms globaux : tous préfixés « ann ». */
 'use strict';
 (() => {
@@ -23,8 +23,13 @@
     : '<p class="muted petit">Vous n’avez encore déposé aucune annonce.</p>';
   const annDemStatuts = { recue: ['att', 'Demande reçue'], a_payer: ['info', 'À payer'], payee: ['ok', 'Payée'], annulee: ['gris', 'Annulée'] };
   const annOffrePrix = o => Number(o.prix) === 0 ? 'Gratuit' : annPrix(o) + (o.unite === '/mois' ? ' /mois' : '');
-  const annDemandes = l => l.length ? l.map(c => `<div class="lig-p"><span style="min-width:0"><b>${esc(c.nom)}</b> · ${annPrix({ prix: c.montant, devise: c.devise })}${c.unite === '/mois' ? ' /mois' : ''}<br>
-      ${tag(annDemStatuts[c.statut] || ['gris', c.statut])} <span class="petit muted">${new Date(c.cree_le).toLocaleDateString('fr-FR')}${c.annonce_titre ? ' · ' + esc(c.annonce_titre) : ''}</span></span></div>`).join('')
+  // compte rendu honnête : nombre de passages réels dans les chaînes (rs_diffusions), jamais une estimation de vues
+  const annPassages = c => { if (c.statut !== 'payee' || !c.prevus) return ''; const n = Math.min(Number(c.passages) || 0, c.prevus);
+    return `<span class="annPassages" style="display:block;margin-top:6px"><span class="petit">${n ? `Passée <b>${n} fois sur ${c.prevus}</b> dans nos chaînes` : `Premier passage à venir, <b>${c.prevus}</b> prévu${c.prevus > 1 ? 's' : ''}`}${c.dernier ? ', la dernière le ' + new Date(c.dernier).toLocaleDateString('fr-FR') : ''}</span>
+      <span aria-hidden="true" style="display:block;height:8px;border-radius:4px;background:var(--doux-fond);overflow:hidden;margin-top:4px;max-width:260px"><span style="display:block;height:100%;width:${Math.round(n / c.prevus * 100)}%;background:var(--p, #0a7d5a)"></span></span></span>`; };
+  const annDemandes = l => l.length ? l.map(c => `<div class="lig-p" style="grid-template-columns:minmax(0,1fr)"><span style="min-width:0"><b>${esc(c.nom)}</b> · ${annPrix({ prix: c.montant, devise: c.devise })}${c.unite === '/mois' ? ' /mois' : ''}<br>
+      ${tag(annDemStatuts[c.statut] || ['gris', c.statut])} <span class="petit muted">${new Date(c.cree_le).toLocaleDateString('fr-FR')}${c.annonce_titre ? ' · ' + esc(c.annonce_titre) : ''}</span>${annPassages(c)}
+      ${c.payable ? `<br><button type="button" class="btn btn-p btn-s" data-act="ann-payer" data-id="${esc(c.id)}" style="margin-top:8px">Payer par carte</button>` : ''}</span></div>`).join('')
     : '<p class="muted petit">Aucune demande pour le moment.</p>';
   const annMessageDemande = 'Demande reçue : IloTech vous contacte pour le paiement. Rien n’est prélevé automatiquement.';
 
@@ -41,7 +46,7 @@
       <div id="annOffres" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px">${payantes.map(o => `<section class="carte" data-offre="${esc(o.code)}" style="margin:0"><h3 style="margin-top:0">${esc(o.nom)}</h3>
         <p><b class="annPrixOffre">${annOffrePrix(o)}</b></p><p class="petit muted">${esc(o.description)}</p>
         <button type="button" class="btn btn-sec" data-act="ann-choisir" data-offre="${esc(o.code)}">Choisir</button></section>`).join('') || '<p class="muted petit">Aucune offre pour le moment.</p>'}</div>
-      <p class="petit muted">Aucun paiement maintenant : IloTech vous contacte pour confirmer et encaisser. Rien n’est prélevé automatiquement.</p>
+      <p class="petit muted">Choisir n’engage à rien : vous payez ensuite, et rien n’est prélevé automatiquement.</p>
       <section class="carte" id="annDem"><h2>Mes demandes</h2>${annDemandes(dem || [])}</section></div>`);
   };
 
@@ -115,8 +120,13 @@
     const [offres, dem] = await Promise.all([rpc('rs_offres_publiques', { p_cible: 'annonceur' }).catch(() => []), moi ? rpc('rs_mes_commandes').catch(() => null) : null]);
     const cartes = offres.map((o, k) => `<label class="carte" style="margin:0;cursor:pointer;display:block"><input type="radio" name="offre" value="${esc(o.code)}" required${k === 0 ? ' checked' : ''} style="width:auto">
       <b>${esc(o.nom)}</b><br><b class="annPrixOffre">${annOffrePrix(o)}</b><br><span class="petit muted">${esc(o.description)}</span></label>`).join('');
+    const retour = param().paiement;   // « Mes demandes » passe en premier dès qu'il y en a une : c'est là qu'on paie et qu'on suit
+    const mesDem = moi ? `<section class="carte" id="pubDem"><h2>Mes demandes</h2>${dem ? annDemandes(dem) : '<p class="muted petit">La liste n’est pas disponible pour le moment.</p>'}</section>` : '';
     vue(`<div class="wrap tk"><h1>Faire de la pub</h1>
-      <p class="muted">Faites connaître votre entreprise sur Karibazar, dans nos chaînes Actu et Karibazar et dans le journal vidéo Actu. Chaque publicité est étiquetée « Publicité » en première ligne et lue avant diffusion. Aucun paiement maintenant : IloTech vous contacte pour confirmer et encaisser.</p>
+      ${retour === 'ok' ? '<div class="bandeau-b" id="pubRetour" role="status"><b>Merci, votre paiement est parti.</b> Votre demande passe à « Payée » dès que la banque confirme, en général en moins d’une minute.</div>' : retour === 'annule' ? '<div class="bandeau-b" id="pubRetour" role="status"><b>Paiement non terminé, rien n’a été prélevé.</b> Vous pouvez reprendre depuis « Mes demandes ».</div>' : ''}
+      ${dem && dem.length ? mesDem + '<h2>Nouvelle publicité</h2>' : ''}
+      <p class="muted">Faites connaître votre entreprise sur Karibazar, dans nos chaînes Actu et Karibazar et dans le journal vidéo Actu. Chaque publicité est étiquetée « Publicité » en première ligne et lue avant diffusion. Vous payez seulement après notre accord.</p>
+      <p class="petit muted" id="pubAudience">Nos chaînes sont récentes : demandez-nous combien de personnes les suivent aujourd’hui avant de payer. Après la diffusion, vous voyez ici combien de fois votre publicité est passée.</p>
       ${!offres.length ? '<p class="muted">Les offres ne sont pas disponibles pour le moment.</p>' : !moi ? `<div class="carte"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">${offres.map(o => `<div class="carte" style="margin:0"><b>${esc(o.nom)}</b><br><b class="annPrixOffre">${annOffrePrix(o)}</b><br><span class="petit muted">${esc(o.description)}</span></div>`).join('')}</div>
         <p>Le plus simple : dites-nous votre activité et votre commune sur WhatsApp.</p><p><a class="btn btn-p" id="pubWa" href="${PUB_WA}" target="_blank" rel="noopener">Écrire sur WhatsApp</a></p>
         <p class="petit muted">Ou faites votre demande en ligne, avec un compte gratuit :</p><a class="btn btn-sec" href="#/connexion?retour=${encodeURIComponent('#/pub')}">Se connecter</a> <a class="btn btn-sec" href="#/inscription">Créer un compte</a></div>`
@@ -127,11 +137,22 @@
         <div class="ligne2"><label>Territoire<select name="territoire" required>${Object.entries(ANN_TERR_PUB).map(([t, c]) => `<option value="${c}" ${t === annTerrDefaut(ANN_TERR_PUB) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
           <label>Date de début souhaitée<input name="debut" type="date" required min="${annAujourdhui()}" value="${annAujourdhui()}"></label></div>
         <button class="btn btn-p" id="pubEnvoi">Envoyer la demande</button></form>`}
-      ${moi ? `<section class="carte" id="pubDem"><h2>Mes demandes</h2>${dem ? annDemandes(dem) : '<p class="muted petit">La liste n’est pas disponible pour le moment.</p>'}</section>` : ''}</div>`);
+      ${dem && dem.length ? '' : mesDem}</div>`);
   });
 
   document.addEventListener('input', e => { if (e.target.id === 'pubTexte') { const a = $('#pubApercuTexte'); if (a) a.textContent = e.target.value; } });
   document.addEventListener('click', async e => {
+    const pay = e.target.closest('[data-act="ann-payer"]');
+    if (pay) {   // la page de paiement est celle de Stripe ; le montant vient de la base, pas d'ici
+      e.preventDefault(); pay.disabled = true; pay.textContent = 'Ouverture du paiement…';
+      try {
+        const { data, error } = await sb.functions.invoke('reseau-paiement/payer', { body: { commande: pay.dataset.id } });
+        const d = error ? await error.context?.json?.().catch(() => null) : data;
+        if (!/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(String(d?.url || ''))) throw new Error(d?.erreur || 'Le paiement ne répond pas, réessayez dans un instant');
+        location.assign(d.url); return;
+      } catch (x) { toast(x.message, true); }
+      if (pay.isConnected) { pay.disabled = false; pay.textContent = 'Payer par carte'; } return;
+    }
     const g = e.target.closest('[data-act="ann-gratuit"],[data-act="ann-booster"],[data-act="ann-choisir"]');
     if (g) {
       e.preventDefault();
@@ -141,7 +162,7 @@
       }
       if (!annApres) return;
       g.disabled = true;
-      try { await rpc('rs_commande_demander', { p: { offre: g.dataset.offre, annonce_id: annApres.id } }); toast(annMessageDemande); annApres = { ...annApres, fait: true }; $('#annOffres').insertAdjacentHTML('beforebegin', `<div class="bandeau-b" id="annDemandeRecue" role="status"><b>${esc(annMessageDemande)}</b></div>`); const dem = await rpc('rs_mes_commandes').catch(() => null); if (dem) $('#annDem').innerHTML = '<h2>Mes demandes</h2>' + annDemandes(dem); }
+      try { await rpc('rs_commande_demander', { p: { offre: g.dataset.offre, annonce_id: annApres.id } }); toast(annMessageDemande); annApres = { ...annApres, fait: true }; $('#annOffres').insertAdjacentHTML('beforebegin', `<div class="bandeau-b" id="annDemandeRecue" role="status"><b>${esc(annMessageDemande)}</b></div>`); const dem = await rpc('rs_mes_commandes').catch(() => null); if (dem && dem.some(c => c.payable && c.annonce_id === annApres.id)) $('#annDemandeRecue').innerHTML = '<b>Demande reçue : vous pouvez payer par carte ci-dessous.</b> Rien n’est prélevé automatiquement.'; if (dem) $('#annDem').innerHTML = '<h2>Mes demandes</h2>' + annDemandes(dem); }
       catch (x) { toast(erreur(x), true); }
       if (g.isConnected) g.disabled = false; return;
     }
