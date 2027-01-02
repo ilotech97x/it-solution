@@ -1,0 +1,51 @@
+/* Assistant d'un commerce : la page du client et l'espace du commerçant. Une seule couleur forte, celle du commerce (--teinte). */
+@font-face { font-family: 'Schibsted Grotesk'; src: url(../fonts/schibsted-grotesk.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url(../fonts/instrument-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+:root { --teinte: #0b4fae; --sur: #fff; --fond: #eef1f4; --plan: #fff; --encre: #14202b; --encre-2: #4a5765; --trait: #d3dae1; --ok: #0c6b3c; --attention: #8a4b00; }
+@media (prefers-color-scheme: dark) { :root { --fond: #0f171f; --plan: #18232e; --encre: #eef3f7; --encre-2: #b0bdca; --trait: #314150; --ok: #6fd6a0; --attention: #f3b765; } }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { margin: 0; background: var(--fond); color: var(--encre); font: 400 17px/1.45 'Instrument Sans', system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+h1, h2, h3 { font-family: 'Schibsted Grotesk', system-ui, sans-serif; letter-spacing: -.02em; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
+button, input, textarea { font: inherit; color: inherit; } button { cursor: pointer; } a { color: inherit; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+
+/* la conversation */
+.as-page { height: 100vh; height: 100dvh; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; }
+.as-tete { background: var(--teinte); color: var(--sur); padding: 20px 20px 18px; }
+.as-tete h1 { font-size: clamp(26px, 7.4vw, 36px); font-weight: 800; }
+.as-etat { margin: 8px 0 0; font-size: 16px; font-weight: 600; }
+.as-etat::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 2px solid currentColor; border-radius: 50%; vertical-align: 0; }
+.as-etat.ouvert::before { background: currentColor; }
+.as-fil { flex: 1; overflow-y: auto; padding: 18px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
+.as-b { max-width: 86%; padding: 11px 15px; border-radius: 18px; white-space: pre-line; overflow-wrap: anywhere; }
+.as-b.lui { align-self: flex-start; background: var(--plan); border-bottom-left-radius: 4px; }
+.as-b.moi { align-self: flex-end; background: var(--teinte); color: var(--sur); border-bottom-right-radius: 4px; }
+.as-b.lui + .as-b.moi, .as-b.moi + .as-b.lui { margin-top: 8px; }
+.as-b a { display: inline-block; margin-top: 8px; padding: 11px 16px; min-height: 44px; border-radius: 22px; background: #0f7d3f; color: #fff; font-weight: 600; text-decoration: none; }
+.as-choix { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px 12px; }
+.as-choix button { min-height: 44px; padding: 9px 16px; border-radius: 22px; border: 1.5px solid var(--trait); background: var(--plan); font-weight: 600; font-size: 16px; text-align: left; }
+.as-choix button:first-child { border-color: var(--encre); }
+.as-choix button:hover { border-color: var(--encre); }
+.as-ecrire { display: flex; gap: 8px; padding: 10px 16px; background: var(--plan); border-top: 1px solid var(--trait); }
+.as-ecrire input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--trait); border-radius: 24px; background: var(--fond); }
+.as-ecrire button { flex: none; min-height: 48px; padding: 0 20px; border: 0; border-radius: 24px; background: var(--teinte); color: var(--sur); font-weight: 700; }
+.as-piege { position: absolute; left: -9999px; }
+.as-pied { background: var(--plan); padding: 0 16px calc(8px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--encre-2); }
+.as-pied summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .as-pied p { margin: 0 0 10px; max-width: 62ch; }
+.as-dans .as-tete { padding: 14px 56px 12px 16px; } .as-dans .as-tete h1 { font-size: 22px; }
+@media (min-width: 720px) { .as-page:not(.as-dans *) { border-inline: 1px solid var(--trait); } }
+@media (prefers-reduced-motion: no-preference) { .as-b { animation: asArrive .2s ease-out; } @keyframes asArrive { from { opacity: 0; transform: translateY(6px); } } }
+
+/* l'espace du commerçant */
+.es { max-width: 760px; margin: 0 auto; padding-bottom: 60px; } .es main { padding: 0 20px; } .es section { margin-top: 36px; } .es h2 { font-size: 25px; margin-bottom: 14px; }
+.es-aide { color: var(--encre-2); margin: -6px 0 14px; max-width: 60ch; }
+.es-bt { min-height: 46px; padding: 10px 18px; border-radius: 23px; border: 1.5px solid var(--encre); background: transparent; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; }
+.es-bt.fort { background: var(--teinte); border-color: var(--teinte); color: var(--sur); }
+.es-rang { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.es-dem { background: var(--plan); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; border-left: 6px solid var(--teinte); } .es-dem.faite { border-left-color: var(--trait); opacity: .74; }
+.es-dem h3 { font-size: 20px; } .es-dem time { color: var(--encre-2); font-size: 15px; } .es-dem dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 12px 0 14px; } .es-dem dt { color: var(--encre-2); } .es-dem dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+.es-accord { background: var(--plan); border-radius: 14px; padding: 20px; } .es-accord dl { margin: 0 0 18px; } .es-accord dt { font-weight: 700; margin-top: 14px; } .es-accord dd { margin: 2px 0 0; white-space: pre-line; }
+.es form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; } .es label { display: block; font-weight: 600; font-size: 15px; } .es form input { display: block; margin-top: 5px; min-height: 46px; padding: 0 12px; border: 1.5px solid var(--trait); border-radius: 10px; background: var(--plan); max-width: 100%; }
+.es-ferm { list-style: none; padding: 0; margin: 0 0 16px; } .es-ferm li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--trait); }
+.es-qr { background: #fff; padding: 14px; width: 190px; border-radius: 10px; } .es-qr svg { display: block; width: 100%; height: auto; }
+.es-dit { margin: 20px 0 0; font-weight: 600; color: var(--ok); } .es-dit:empty { margin: 0; } .es-dit.non { color: var(--attention); }

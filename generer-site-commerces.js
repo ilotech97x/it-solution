@@ -47,6 +47,7 @@ const corps = `<main id="contenu" class="co">
         <div class="co-choix" id="coChoix" aria-label="Questions à essayer"></div>
       </div>
       <p class="co-note">Exemple. Le vôtre répondra avec vos horaires, vos prix et vos mots.</p>
+      <p class="co-note"><a class="bt bt-ligne" id="coVrai" href="/assistant/?demo=resto" target="_blank" rel="noopener" data-mesure="Commerces : écrire à l’assistant">Écrivez-lui vous-même</a></p>
     </div>
   </div>
 </section>

@@ -61,6 +61,7 @@
     $('coTitre').textContent = nom(); $('coRond').textContent = nom().charAt(0).toUpperCase();
     var v = $('coVille').value.trim(), m = 'Bonjour IloTech, j’ai essayé la démonstration' + ($('coNom').value.trim() ? ' pour ' + nom() : '') + (v ? ' (' + v + ')' : '') + '. Je voudrais en parler.';
     $('coWa').href = $('coWa').href.split('?')[0] + '?text=' + encodeURIComponent(m);
+    $('coVrai').href = '/assistant/?demo=' + $('coAct').value + ($('coNom').value.trim() ? '#n=' + encodeURIComponent($('coNom').value.trim()) : '');   // le vrai moteur, avec des prix d'exemple
     history.replaceState(null, '', lien());
   }
   var t; $('coForm').addEventListener('input', function (e) { habiller(); if (e.target.id === 'coVille') return; clearTimeout(t); t = setTimeout(depart, e.target.id === 'coAct' ? 0 : 500); });
